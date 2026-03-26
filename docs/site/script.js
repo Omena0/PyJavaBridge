@@ -226,10 +226,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const decompressed = fzstd.decompress(compressed);
         const json = new TextDecoder().decode(decompressed);
         searchIndex = JSON.parse(json);
+        // signal that the search index is ready
+        if (searchIndex && searchIndex.length) {
+          document.dispatchEvent(new CustomEvent('searchIndexLoaded'));
+          return true;
+        }
       } catch (e) {
         console.error('Failed to decompress search index:', e);
       }
-      return true;
+      return false;
     }
     if (!tryLoad()) {
       // fzstd not yet loaded — poll until available
@@ -237,6 +242,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   loadSearchIndex();
+
+  
 
   // ── Header full-text search ─────────────────────────────────
   const headerSearch = document.getElementById('header-search');
@@ -248,48 +255,62 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const q = query.toLowerCase().trim();
+    const tokens = q.split(/\s+/).filter(Boolean);
     const hits = [];
-    for (const page of searchIndex) {
-      // Title match
-      if (page.title.toLowerCase().includes(q)) {
-        hits.push({ url: page.url, title: page.title, text: '', score: 10 });
-      }
-      // Section matches
-      for (const sec of page.sections) {
-        if (sec.text.toLowerCase().includes(q) || sec.heading.toLowerCase().includes(q)) {
-          hits.push({
-            url: page.url + '#' + sec.heading.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
-            title: page.title,
-            heading: sec.heading,
-            text: sec.text,
-            score: sec.heading.toLowerCase().includes(q) ? 5 : 1,
-          });
+
+    function scorePage(page) {
+      let score = 0;
+      const title = (page.title || '').toLowerCase();
+      if (title === q) score += 200;
+      else if (title.includes(q)) score += 120 - Math.min(100, title.indexOf(q));
+
+      for (const sec of page.sections || []) {
+        const heading = (sec.heading || '').toLowerCase();
+        const text = (sec.text || '').toLowerCase();
+        if (heading.includes(q)) score += 40;
+        if (text.includes(q)) score += 20;
+        for (const t of tokens) {
+          if (heading.includes(t)) score += 8;
+          if (text.includes(t)) score += 4;
         }
       }
+
+      // token coverage bonus
+      let cover = 0;
+      for (const t of tokens) {
+        if (title.includes(t)) cover += 2;
+      }
+      score += cover;
+      return score;
     }
-    // Sort by score, dedupe by url
+
+    for (const page of searchIndex) {
+      const s = scorePage(page);
+      if (s > 0) {
+        // pick best matching section for snippet
+        let bestSec = null;
+        for (const sec of page.sections || []) {
+          for (const t of tokens) {
+            if ((sec.text || '').toLowerCase().includes(t) || (sec.heading || '').toLowerCase().includes(t)) {
+              bestSec = sec; break;
+            }
+          }
+          if (bestSec) break;
+        }
+        const hit = { url: page.url, title: page.title, text: bestSec ? bestSec.text : '', score: s };
+        hits.push(hit);
+      }
+    }
+
+    // Sort and dedupe
     hits.sort((a, b) => b.score - a.score);
     const seen = new Set();
     const unique = [];
     for (const h of hits) {
-      // When heading equals title, collapse to the base page URL
       const baseUrl = h.url.split('#')[0];
-      if (h.heading && h.heading === h.title) {
-        h.heading = null;
-        h.url = baseUrl;
-      }
-      const key = h.url;
-      if (!seen.has(key) && unique.length < 12) {
-        seen.add(key);
-        // Also mark the base URL as seen so title+section don't both appear
+      if (!seen.has(baseUrl) && unique.length < 12) {
         seen.add(baseUrl);
         unique.push(h);
-      } else {
-        // Merge: if existing entry has no text but this one does, update it
-        const existing = unique.find(u => u.url.split('#')[0] === baseUrl);
-        if (existing && !existing.text && h.text) {
-          existing.text = h.text;
-        }
       }
     }
     if (!unique.length) {
@@ -301,7 +322,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const snippet = h.text ? h.text.substring(0, 100) : '';
       const heading = h.heading ? ` › ${h.heading}` : '';
       const fmtTitle = (h.title + heading).replace(/\[ext\]/g, '<span class="ext-tag">ext</span>');
-      return `<a class="search-hit" href="${h.url}"><strong>${fmtTitle}</strong><span>${snippet}</span></a>`;
+      const href = addVerToHref(h.url);
+      return `<a class="search-hit" href="${href}"><strong>${fmtTitle}</strong><span>${snippet}</span></a>`;
     }).join('');
     searchResults.style.display = 'block';
   }
@@ -333,4 +355,437 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // ── Code block copy buttons ─────────────────────────────────
+  function addCopyButtons() {
+    document.querySelectorAll('pre > code').forEach(codeEl => {
+      const pre = codeEl.parentElement;
+      if (!pre) return;
+      if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Copy code');
+      btn.textContent = 'Copy';
+      wrap.appendChild(btn);
+      btn.addEventListener('click', async () => {
+        try {
+          const text = codeEl.innerText;
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'Copied';
+          setTimeout(() => btn.textContent = 'Copy', 1500);
+        } catch (e) {
+          console.error('Copy failed', e);
+          btn.textContent = 'Copy';
+        }
+      });
+    });
+  }
+  // Run immediately for the current page
+  try { addCopyButtons(); } catch (e) { /* ignore */ }
+
+  // ── Backlinks & Related pages ───────────────────────────────
+  function renderBacklinksAndRelated() {
+    if (!searchIndex || !searchIndex.length) return;
+    const me = searchIndex.find(p => (p.url || '').split('/').pop() === currentPage);
+    if (!me) return;
+    const content = document.querySelector('.content');
+    if (!content) return;
+    if (document.getElementById('page-extras')) return; // only once
+
+    const extras = document.createElement('div');
+    extras.id = 'page-extras';
+    extras.className = 'page-extras';
+
+    // Related comes first (as requested). Render as an H2-equivalent section.
+    if (me.related && me.related.length) {
+      const hr = document.createElement('h2'); hr.textContent = 'Related';
+      extras.appendChild(hr);
+      const rel = document.createElement('div');
+      rel.className = 'related';
+      const ul = document.createElement('ul');
+      me.related.slice(0, 12).forEach(slug => {
+        const p = searchIndex.find(x => x.slug === slug);
+        if (!p) return;
+        const a = document.createElement('a');
+        const hrefOrig = p.url || (slug === 'index' ? 'index.html' : slug + '.html');
+        a.href = addVerToHref(hrefOrig);
+        a.textContent = p.title || slug;
+        const li = document.createElement('li'); li.appendChild(a); ul.appendChild(li);
+      });
+      rel.appendChild(ul);
+      extras.appendChild(rel);
+    }
+
+    // Backlinks after Related. Collapsed by default using <details> so large lists don't overwhelm the page.
+    if (me.backlinks && me.backlinks.length) {
+      const hb = document.createElement('h2'); hb.textContent = 'Backlinks';
+      extras.appendChild(hb);
+      const det = document.createElement('details');
+      det.className = 'backlinks-details';
+      const summary = document.createElement('summary');
+      summary.textContent = `Show ${me.backlinks.length} backlinks`;
+      det.appendChild(summary);
+      const ul = document.createElement('ul');
+      me.backlinks.forEach(slug => {
+        const p = searchIndex.find(x => x.slug === slug);
+        if (!p) return;
+        const a = document.createElement('a');
+        const hrefOrig = p.url || (slug === 'index' ? 'index.html' : slug + '.html');
+        a.href = addVerToHref(hrefOrig);
+        a.textContent = p.title || slug;
+        const li = document.createElement('li'); li.appendChild(a); ul.appendChild(li);
+      });
+      det.appendChild(ul);
+      extras.appendChild(det);
+    }
+
+    if (extras.childElementCount) content.appendChild(extras);
+  }
+
+  // Ensure backlinks are rendered whenever the search index becomes available
+  document.addEventListener('searchIndexLoaded', () => {
+    try { renderBacklinksAndRelated(); } catch (e) { /* ignore */ }
+    try { persistVerOnLinks(); } catch (e) { /* ignore */ }
+  });
+
+  // ── Versioning: ?ver= parameter support (resolve to commit, fetch historical HTML) ──
+  async function loadGitMeta() {
+    // If opened via file://, skip network fetch to avoid CORS errors and
+    // read the inline <script id="git-meta"> injected at build-time.
+    if (location.protocol === 'file:') {
+      try {
+        const el = document.getElementById('git-meta');
+        if (el && el.textContent && el.textContent.trim()) return JSON.parse(el.textContent.trim());
+      } catch (e) {
+        console.error('Failed to parse inline git_meta:', e);
+      }
+      return null;
+    }
+
+    // Try network fetch first (works when served over HTTP)
+    try {
+      const r = await fetch('git_meta.json', { cache: 'no-store' });
+      if (r && r.ok) return await r.json();
+    } catch (e) {
+      // ignore network errors and fall back to inline data
+    }
+
+    // Fallback: read inline <script id="git-meta"> injected at build-time
+    try {
+      const el = document.getElementById('git-meta');
+      if (el && el.textContent && el.textContent.trim()) {
+        return JSON.parse(el.textContent.trim());
+      }
+    } catch (e) {
+      console.error('Failed to parse inline git_meta:', e);
+    }
+
+    return null;
+  }
+
+  function resolveVerToCommit(ver, meta) {
+    if (!meta) return null;
+    const commits = meta.commits || [];
+    // full or prefix hash
+    if (/^[0-9a-f]{7,40}$/i.test(ver)) {
+      const match = commits.find(c => c.startsWith(ver));
+      if (match) return match;
+      if (ver.length === 40) return ver; // accept full hash even if not in list
+      return null;
+    }
+    // If a short numeric index was provided, treat it as an index into the commits
+    if (/^\d+$/.test(ver)) {
+      const i = parseInt(ver, 10);
+      if (i >= 0 && i < commits.length) return commits[i];
+      return null;
+    }
+
+    // If a version code like "1A" was provided, look it up in meta.versions
+    if (meta.versions && Array.isArray(meta.versions)) {
+      for (const v of meta.versions) {
+        if (v.code && v.code.toLowerCase() === ver.toLowerCase()) return v.commit;
+      }
+    }
+
+    // Fallback: check tags (legacy)
+    if (meta.tags && meta.tags[ver]) return meta.tags[ver];
+    for (const t in (meta.tags || {})) {
+      if (t.toLowerCase() === ver.toLowerCase()) return meta.tags[t];
+    }
+    return null;
+  }
+
+  function applyPagesFilter(commit, meta) {
+    try {
+      if (!meta || !meta.pages_by_commit || !commit) return;
+      const allowed = new Set(meta.pages_by_commit[commit] || []);
+      if (!allowed.size) return;
+
+      document.querySelectorAll('.sidebar-links a').forEach(a => {
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#')) return;
+        const page = href.split('/').pop().split('?')[0].split('#')[0];
+        const base = page.replace(/\.html$/, '');
+        const li = a.closest('li') || a.parentElement;
+        if (!allowed.has(base)) {
+          if (li) li.style.display = 'none'; else a.style.display = 'none';
+        } else {
+          if (li) li.style.display = ''; else a.style.display = '';
+        }
+      });
+
+      // Hide entire sections with no visible links
+      document.querySelectorAll('.sidebar-section').forEach(sec => {
+        const links = sec.querySelectorAll('.sidebar-links a');
+        const any = Array.from(links).some(l => {
+          const li = l.closest('li') || l.parentElement;
+          return li ? li.style.display !== 'none' : l.style.display !== 'none';
+        });
+        sec.style.display = any ? '' : 'none';
+      });
+    } catch (e) {
+      console.error('applyPagesFilter failed:', e);
+    }
+  }
+
+  async function handleVersionParam() {
+    const params = new URLSearchParams(location.search);
+    const ver = params.get('ver');
+    if (!ver) return;
+    const meta = await loadGitMeta();
+    if (!meta) return;
+    const commit = resolveVerToCommit(ver, meta);
+    if (!commit) return;
+
+    // Build raw.githubusercontent URL to fetch historical HTML. If the
+    // generated HTML isn't present at that commit (404), fall back to
+    // fetching the source markdown and render it client-side using
+    // `marked` (included via CDN in the template).
+    if (!meta.repo) return;
+    const page = currentPage || 'index.html';
+    const rawHtmlUrl = `https://raw.githubusercontent.com/${meta.repo}/${commit}/docs/site/${page}`;
+    try {
+      const r = await fetch(rawHtmlUrl, { cache: 'no-store' });
+      if (r && r.ok) {
+        const html = await r.text();
+        const parser = new DOMParser();
+        const doc2 = parser.parseFromString(html, 'text/html');
+        const newContent = doc2.querySelector('.content');
+        if (!newContent) return;
+        // Insert a banner to indicate this is a historical version
+        const banner = document.createElement('div');
+        banner.className = 'callout callout-info';
+        const short = commit.slice(0, 8);
+        banner.innerHTML = `<strong>Viewing version ${short}</strong> — <a href="${page}">View live</a>`;
+        // Replace content
+        const content = document.querySelector('.content');
+        if (!content) return;
+        content.innerHTML = '';
+        content.appendChild(banner);
+        // Append the historical content body
+        Array.from(newContent.children).forEach(n => content.appendChild(document.importNode(n, true)));
+        document.title = doc2.title || document.title;
+        // Re-initialize copy buttons for the loaded content
+        try { addCopyButtons(); } catch (e) { /* ignore */ }
+        // Filter sidebar to pages that existed at this commit
+        try { applyPagesFilter(commit, meta); } catch (e) { /* ignore */ }
+        return;
+      }
+    } catch (e) {
+      // network error or CORS — continue to markdown fallback
+      console.error('Failed to fetch historical HTML page:', e);
+    }
+
+    // Markdown fallback: attempt to fetch the source markdown for this
+    // page at that commit. The build embeds a `src_map` in `git_meta`
+    // mapping page basenames to their docs/src path.
+    try {
+      const key = page.replace(/\.html$/, '');
+      const srcPath = meta.src_map && meta.src_map[key];
+      if (srcPath) {
+        const mdUrl = `https://raw.githubusercontent.com/${meta.repo}/${commit}/${srcPath}`;
+        try {
+          const rm = await fetch(mdUrl, { cache: 'no-store' });
+          if (rm && rm.ok) {
+            const md = await rm.text();
+            // Render markdown using `marked` (if available)
+            let rendered = md;
+            try {
+              if (typeof marked === 'function') rendered = marked(md);
+              else if (marked && typeof marked.parse === 'function') rendered = marked.parse(md);
+            } catch (e) {
+              console.error('Marked render failed:', e);
+            }
+            const content = document.querySelector('.content');
+            if (!content) return;
+            const banner = document.createElement('div');
+            banner.className = 'callout callout-info';
+            const short = commit.slice(0, 8);
+            banner.innerHTML = `<strong>Viewing version ${short}</strong> — <a href="${page}">View live</a>`;
+            content.innerHTML = '';
+            content.appendChild(banner);
+            // Insert rendered markdown (may be raw markdown if marked missing)
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = rendered;
+            Array.from(wrapper.children).forEach(n => content.appendChild(document.importNode(n, true)));
+            document.title = `${document.title} — ${short}`;
+            try { addCopyButtons(); } catch (e) { /* ignore */ }
+            // Filter sidebar to pages that existed at this commit
+            try { applyPagesFilter(commit, meta); } catch (e) { /* ignore */ }
+            return;
+          }
+        } catch (e) {
+          console.error('Failed to fetch historical markdown:', e);
+        }
+      }
+    } catch (e) {
+      console.error('Markdown fallback error:', e);
+    }
+  }
+
+  // Attempt to apply versioning if requested
+  try { handleVersionParam(); } catch (e) { /* ignore */ }
+
+  // Populate the version selector from git_meta.json
+  async function populateVersionSelector() {
+    const sel = document.getElementById('version-selector');
+    if (!sel) return;
+    const meta = await loadGitMeta();
+    if (!meta) return;
+    // Replace options with Live + commit-based versions detected in git commit messages
+    sel.innerHTML = '';
+    const live = document.createElement('option'); live.value = ''; live.textContent = 'Live';
+    sel.appendChild(live);
+
+    // If build emitted `meta.versions`, use that (commit messages like "1A - message")
+
+    if (meta.versions && Array.isArray(meta.versions) && meta.versions.length) {
+      // show newest first
+      const list = meta.versions.slice().reverse();
+      // Only include version codes that match digits+letter (e.g. 1A, 12B)
+      const codeRE = /^[0-9]+[A-Za-z]$/;
+      // If the builder provided pages_by_commit info, only include versions
+      // whose commit contains the current page.
+      const pagesByCommit = meta.pages_by_commit || {};
+      const pageBase = (currentPage || 'index.html').replace(/\.html$/, '');
+      const useFilter = pagesByCommit && Object.keys(pagesByCommit).length > 0;
+      for (const v of list) {
+        if (!v || !v.commit || !v.code) continue;
+        if (!codeRE.test(String(v.code))) continue;
+        if (useFilter) {
+          const avail = pagesByCommit[v.commit] || pagesByCommit[v.commit.slice(0,8)];
+          if (!avail || !avail.includes(pageBase)) continue;
+        }
+        const opt = document.createElement('option');
+        // Use the short version code as the option value so ?ver=1A is compact
+        opt.value = v.code;
+        // Display only the compact code in the select
+        opt.textContent = v.code;
+        if (v.label) opt.dataset.label = v.label;
+        if (v.commit) opt.dataset.commit = v.commit.slice(0,8);
+        sel.appendChild(opt);
+      }
+    } else {
+      // Fallback: show latest commit and recent commits (but filter by availability if possible)
+      const commits = meta.commits || [];
+      const pagesByCommit = meta.pages_by_commit || {};
+      const pageBase = (currentPage || 'index.html').replace(/\.html$/, '');
+      const useFilter = pagesByCommit && Object.keys(pagesByCommit).length > 0;
+      if (commits.length) {
+        const latest = commits[commits.length - 1];
+        if (!useFilter || (pagesByCommit[latest] && pagesByCommit[latest].includes(pageBase))) {
+          const opt = document.createElement('option'); opt.value = latest; opt.textContent = latest.slice(0,8); opt.dataset.commit = latest.slice(0,8); sel.appendChild(opt);
+        }
+        const recent = commits.slice(-10).reverse();
+        for (const c of recent) {
+          if (useFilter && (!(pagesByCommit[c] && pagesByCommit[c].includes(pageBase)))) continue;
+          const o = document.createElement('option'); o.value = c; o.textContent = c.slice(0,8); o.dataset.commit = c.slice(0,8); sel.appendChild(o);
+        }
+      }
+    }
+
+    // No description shown under selector by design.
+
+    // If a `ver` parameter exists in the URL, reflect it in the selector.
+    try {
+      const params = new URLSearchParams(location.search);
+      const verParam = params.get('ver');
+      if (verParam) {
+        const v = verParam;
+        // Try to find an exact option match (case-insensitive)
+        let found = Array.from(sel.options).find(o => String(o.value).toLowerCase() === String(v).toLowerCase());
+        if (!found) {
+          // Try matching by short commit in data-commit
+          const short = String(v).slice(0,8).toLowerCase();
+          found = Array.from(sel.options).find(o => o.dataset && o.dataset.commit && String(o.dataset.commit).toLowerCase() === short);
+        }
+        if (found) {
+          sel.value = found.value;
+        }
+      }
+    } catch (e) { /* ignore */ }
+
+    sel.addEventListener('change', () => {
+      const v = sel.value;
+      // Navigate explicitly so behavior is consistent across environments.
+      if (!v) {
+        const params = new URLSearchParams(location.search);
+        params.delete('ver');
+        const qs = params.toString();
+        const newUrl = qs ? `${location.pathname}?${qs}` : location.pathname;
+        location.href = newUrl;
+      } else {
+        const newUrl = `${location.pathname}?ver=${encodeURIComponent(v)}`;
+        location.href = newUrl;
+      }
+    });
+    try { persistVerOnLinks(); } catch (e) { /* ignore */ }
+  }
+
+  // Helper: append current `ver` query param to an internal href if present.
+  function addVerToHref(href) {
+    try {
+      if (!href) return href;
+      // Skip external or special links
+      if (href.startsWith('http:') || href.startsWith('https:') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return href;
+      if (href.startsWith('#')) return href;
+      const params = new URLSearchParams(location.search);
+      const ver = params.get('ver');
+      if (!ver) return href;
+      const u = new URL(href, location.href);
+      if (u.origin !== location.origin) return href;
+      u.searchParams.set('ver', ver);
+      return u.pathname + u.search + u.hash;
+    } catch (e) {
+      return href;
+    }
+  }
+
+  // Walk page links and persist `ver` for same-origin navigations.
+  function persistVerOnLinks() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const ver = params.get('ver');
+      if (!ver) return;
+      document.querySelectorAll('a[href]').forEach(a => {
+        const href = a.getAttribute('href');
+        if (!href) return;
+        if (href.startsWith('http:') || href.startsWith('https:') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+        if (href.startsWith('#')) return;
+        try {
+          const u = new URL(href, location.href);
+          if (u.origin !== location.origin) return;
+          u.searchParams.set('ver', ver);
+          a.setAttribute('href', u.pathname + u.search + u.hash);
+        } catch (e) { /* ignore */ }
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  try { populateVersionSelector(); } catch (e) { /* ignore */ }
 });

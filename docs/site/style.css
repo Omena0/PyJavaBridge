@@ -80,6 +80,37 @@ body {
   display: flex; align-items: center; justify-content: center;
   font-size: 14px; color: #fff; font-weight: 800;
 }
+/* Brand row layout (logo + version selector) */
+.header-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.version-selector-wrap { display: flex; flex-direction: column; align-items: flex-start; }
+.version-selector {
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+  border: 1px solid var(--sidebar-border);
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: .85rem;
+  min-width: 64px; /* compact by default; options are short codes */
+  width: auto;
+}
+.version-selector:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+  border-color: var(--primary);
+}
+
+.version-description {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  line-height: 1.1;
+  max-width: 420px;
+}
 .header-nav {
   display: flex; align-items: center; gap: 4px;
   margin-left: auto;
@@ -389,6 +420,28 @@ pre code {
   padding: 0;
   font-size: .84rem;
 }
+
+/* Code wrapper and copy button (hidden until hover) */
+.code-wrap { position: relative; display: block; }
+.copy-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .12s ease, transform .12s ease, background .12s;
+  z-index: 5;
+}
+.code-wrap:hover .copy-btn { opacity: 1; transform: translateY(0); }
+.copy-btn:active { transform: scale(.98); }
+.copy-btn.copied { background: var(--green); }
 
 /* Syntax highlighting */
 .kw  { color: #c792ea; }   /* keyword */
