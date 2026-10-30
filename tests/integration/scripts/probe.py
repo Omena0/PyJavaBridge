@@ -418,10 +418,12 @@ async def player_messages(event: Event, data: Dict[str, Any]) -> Any:
 async def player_teleport(event: Event, data: Dict[str, Any]) -> Any:
     """Test player teleport."""
     p = event.player
+    result = {}
     try:
         start = p.location
+        w = getattr(start, "world", None) or await server.world("world")
         sx, sy, sz = getattr(start, "x", 0), getattr(start, "y", -60), getattr(start, "z", 0)
-        await p.teleport(Location(start.world, sx + 5, sy + 1, sz + 5))
+        await p.teleport(Location(w, sx + 5, sy + 1, sz + 5))
         await server.after(10)
         end = p.location
         result = {"teleported": True, "ex": getattr(end, "x", None)}
