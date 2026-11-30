@@ -65,12 +65,13 @@ class EnumValue(metaclass=_EnumMeta):
     @classmethod
     def from_name(cls: type[_EV], name: str) -> _EV:
         """Look up or create an enum value by name."""
-        key = (cls, name)
+        canonical_name = str(name).upper()
+        key = (cls, canonical_name)
         cached = EnumValue._from_name_cache.get(key)
         if cached is not None:
             return cached  # type: ignore[return-value]
 
-        instance = cls(cls.TYPE_NAME or cls.__name__, name)
+        instance = cls(cls.TYPE_NAME or cls.__name__, canonical_name)
         EnumValue._from_name_cache[key] = instance
         return instance
 
