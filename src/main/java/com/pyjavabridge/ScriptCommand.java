@@ -59,7 +59,7 @@ class ScriptCommand extends Command {
         this.hasDynamicTabComplete = dynamic;
     }
 
-    static void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, Logger logger) {
+    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, Logger logger) {
         CommandMap map = getCommandMap(logger);
 
         if (map == null) {
@@ -186,6 +186,49 @@ class ScriptCommand extends Command {
         } catch (Exception e) {
             logger.warning("Failed to unregister script commands: " + e.getMessage());
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    static synchronized void unregisterScriptCommands(BridgeInstance instance, Logger logger) {
+        CommandMap map = getCommandMap(logger);
+        if (!(map instanceof SimpleCommandMap simpleMap) || instance == null) {
+            return;
+        }
+
+        try {
+            Field knownCommandsField = SimpleCommandMap.class.getDeclaredField("knownCommands");
+            knownCommandsField.setAccessible(true);
+            Map<String, Command> knownCommands = (Map<String, Command>) knownCommandsField.get(simpleMap);
+
+            Set<String> keysToRemove = new java.util.HashSet<>();
+            for (Map.Entry<String, Command> entry : knownCommands.entrySet()) {
+                if (entry.getValue() instanceof ScriptCommand scriptCommand
+                        && scriptCommand.isBoundTo(instance)) {
+                    keysToRemove.add(entry.getKey());
+                }
+            }
+            for (String key : keysToRemove) {
+                Command command = knownCommands.get(key);
+                if (command instanceof ScriptCommand scriptCommand) {
+                    try {
+                        scriptCommand.unregister(simpleMap);
+                    } catch (Exception e) {
+                        logger.fine("Failed to unregister script command '" + scriptCommand.getName() + "': " + e.getMessage());
+                    }
+                }
+                try {
+                    knownCommands.remove(key);
+                } catch (UnsupportedOperationException ignored) {
+                    // Some server implementations expose unmodifiable map views.
+                }
+            }
+        } catch (Exception e) {
+            logger.warning("Failed to unregister script commands for " + instance.getName() + ": " + e.getMessage());
+        }
+    }
+
+    boolean isBoundTo(BridgeInstance instance) {
+        return this.instance == instance;
     }
 
     @Override

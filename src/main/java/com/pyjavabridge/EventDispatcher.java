@@ -35,28 +35,35 @@ public class EventDispatcher {
     private final String name;
     private final Map<Integer, PendingEvent> pendingEvents;
     private final Consumer<JsonObject> sender;
+    private final Consumer<JsonObject> criticalSender;
     private final Gson gson;
 
     // Cache: (eventClass, methodName) -> Optional<Method> (empty = known-missing)
     private final ConcurrentHashMap<String, Optional<Method>> methodCache = new ConcurrentHashMap<>();
 
     EventDispatcher(PyJavaBridgePlugin plugin, BridgeSerializer serializer, String name,
-                    Map<Integer, PendingEvent> pendingEvents, Consumer<JsonObject> sender, Gson gson) {
+                    Map<Integer, PendingEvent> pendingEvents, Consumer<JsonObject> sender,
+                    Consumer<JsonObject> criticalSender, Gson gson) {
         this.plugin = plugin;
         this.serializer = serializer;
         this.name = name;
         this.pendingEvents = pendingEvents;
         this.sender = sender;
+        this.criticalSender = criticalSender;
         this.gson = gson;
     }
 
     /** Sends a pre-built event payload to the Python script. */
     public void sendEvent(String eventName, JsonObject payload) {
+        sendEvent(eventName, payload, false);
+    }
+
+    private void sendEvent(String eventName, JsonObject payload, boolean critical) {
         JsonObject message = new JsonObject();
         message.addProperty("type", "event");
         message.addProperty("event", eventName);
         message.add("payload", payload);
-        sender.accept(message);
+        (critical ? criticalSender : sender).accept(message);
     }
 
     /** Serializes and sends a Bukkit event to the Python script. */
@@ -142,15 +149,14 @@ public class EventDispatcher {
     private boolean dispatchCancellableEvent(Event event, String eventName, JsonObject payload,
             CancelMode cancelMode, long timeoutMs, Boolean nonBlockingOverride) {
         boolean cancellable = event instanceof org.bukkit.event.Cancellable;
-        // Treat certain non-cancellable events (notably `player_join`) as
-        // waitable so scripts can perform asynchronous work and signal
-        // completion via `event_done` before the server continues.
+        // Only cancellable events require a synchronous decision before Bukkit
+        // resumes. Non-cancellable notifications are dispatched asynchronously;
+        // a late reply cannot affect an event that has already returned.
         boolean waitForCompletion;
         if (nonBlockingOverride != null) {
-            // nonBlockingOverride==true -> do not wait
-            waitForCompletion = !nonBlockingOverride;
+            waitForCompletion = !nonBlockingOverride && cancellable;
         } else {
-            waitForCompletion = cancellable || "player_join".equalsIgnoreCase(eventName);
+            waitForCompletion = cancellable;
         }
 
         int eventId = -1;
@@ -166,7 +172,9 @@ public class EventDispatcher {
             pendingEvents.put(eventId, pending);
         }
 
-        sendEvent(eventName, payload);
+        // Cancellable decisions are protocol-critical and must not be dropped
+        // under backpressure; ordinary notifications may be dropped.
+        sendEvent(eventName, payload, waitForCompletion);
         if (!waitForCompletion) {
             return false;
         }
@@ -174,16 +182,15 @@ public class EventDispatcher {
         PendingEvent pending = pendingEvents.get(eventId);
         if (pending != null) {
             try {
-                long effectiveTimeoutMs = timeoutMs;
-                if (Bukkit.isPrimaryThread()) {
-                    // Avoid extended tick stalls when scripts are slow.
-                    effectiveTimeoutMs = Math.min(timeoutMs, 20L);
-                }
+                long effectiveTimeoutMs = Bukkit.isPrimaryThread()
+                        ? plugin.getSyncEventTimeoutMs()
+                        : timeoutMs;
                 long deadline = System.currentTimeMillis() + effectiveTimeoutMs;
                 try {
                     while (System.currentTimeMillis() < deadline && pending.latch.getCount() > 0) {
                         plugin.drainMainThreadQueue();
-                        pending.latch.await(5, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        pending.latch.await(Math.min(2L, Math.max(1L, deadline - System.currentTimeMillis())),
+                                java.util.concurrent.TimeUnit.MILLISECONDS);
                     }
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
@@ -209,8 +216,9 @@ public class EventDispatcher {
                 if (cancelRequested && cancelMode == CancelMode.EVENT && pending.cancellable != null) {
                     pending.cancellable.setCancelled(true);
                 }
-                if (pending.latch.getCount() > 0 && timeoutMs >= 100) {
-                    plugin.getLogger().warning("[" + name + "] Event handler timed out for " + eventName);
+                if (pending.latch.getCount() > 0) {
+                    plugin.getLogger().warning("[" + name + "] Event handler timed out for " + eventName
+                            + " after " + effectiveTimeoutMs + "ms");
                 }
             } finally {
                 pendingEvents.remove(eventId);
@@ -236,6 +244,7 @@ public class EventDispatcher {
         }
         List<PendingEvent> batch = new ArrayList<>(blocks.size());
         List<JsonObject> payloads = new ArrayList<>(blocks.size());
+        java.util.concurrent.CountDownLatch batchLatch = new java.util.concurrent.CountDownLatch(blocks.size());
         // Compute the base event payload once and clone per-block
         JsonObject basePayload = baseEventPayload(event, eventName);
         for (org.bukkit.block.Block block : blocks) {
@@ -249,33 +258,28 @@ public class EventDispatcher {
             PendingEvent pending = new PendingEvent();
             pending.block = block;
             pending.id = eventId;
+            pending.batchLatch = batchLatch;
             pendingEvents.put(eventId, pending);
             batch.add(pending);
             payloads.add(payload);
         }
         sendBatch(eventName, payloads);
-        long effectiveTimeoutMs = plugin.getExplosionTimeoutMs();
-        if (Bukkit.isPrimaryThread()) {
-            effectiveTimeoutMs = Math.min(effectiveTimeoutMs, 20L);
-        }
+        long effectiveTimeoutMs = Bukkit.isPrimaryThread()
+                ? plugin.getSyncExplosionTimeoutMs()
+                : plugin.getExplosionTimeoutMs();
         long deadline = System.currentTimeMillis() + effectiveTimeoutMs;
         try {
-            while (System.currentTimeMillis() < deadline) {
-                boolean allDone = true;
-                for (PendingEvent pending : batch) {
-                    if (pending.latch.getCount() > 0) {
-                        allDone = false;
-                        break;
-                    }
-                }
-                if (allDone) {
-                    break;
-                }
+            while (System.currentTimeMillis() < deadline && batchLatch.getCount() > 0) {
                 plugin.drainMainThreadQueue();
-                Thread.sleep(2);
+                batchLatch.await(Math.min(2L, Math.max(1L, deadline - System.currentTimeMillis())),
+                        java.util.concurrent.TimeUnit.MILLISECONDS);
             }
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
+        }
+        if (batchLatch.getCount() > 0) {
+            plugin.getLogger().warning("[" + name + "] Explosion handler timed out for " + eventName
+                    + " after " + effectiveTimeoutMs + "ms (" + batchLatch.getCount() + " pending blocks)");
         }
         java.util.Iterator<org.bukkit.block.Block> iterator = blocks.iterator();
         // Build identity map for O(1) lookup instead of O(n*m) nested loop
@@ -302,7 +306,7 @@ public class EventDispatcher {
         message.addProperty("type", "event_batch");
         message.addProperty("event", eventName);
         message.add("payloads", gson.toJsonTree(payloads));
-        sender.accept(message);
+        criticalSender.accept(message);
     }
 
     private Method getCachedMethod(Class<?> eventClass, String methodName) {

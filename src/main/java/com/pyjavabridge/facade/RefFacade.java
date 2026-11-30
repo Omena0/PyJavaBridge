@@ -36,6 +36,19 @@ public class RefFacade {
 
     public Object call(String refType, String refId, String method, List<Object> args, JsonObject kwargs) throws Exception {
         if ("player_name".equalsIgnoreCase(refType) && "getUniqueId".equals(method)) {
+            if (org.bukkit.Bukkit.isPrimaryThread()) {
+                // Name resolution may hit usercache files or the Mojang API. Never
+                // perform that I/O on the server thread; the bridge handles the
+                // returned future asynchronously.
+                return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                    UUID uuid = instance.getPlugin().resolvePlayerUuidByName(refId);
+                    if (uuid == null) {
+                        throw new java.util.concurrent.CompletionException(
+                                new EntityGoneException("player_name not found: " + refId));
+                    }
+                    return uuid;
+                });
+            }
             UUID uuid = instance.getPlugin().resolvePlayerUuidByName(refId);
             if (uuid != null) {
                 return uuid;

@@ -43,9 +43,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PyJavaBridgePlugin extends JavaPlugin {
     private final ConcurrentLinkedQueue<Runnable> mainThreadQueue = new ConcurrentLinkedQueue<>();
     private final Map<String, BridgeInstance> instances = new ConcurrentHashMap<>();
+    private final java.util.Set<String> reloadingScripts = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final DebugManager debugManager = new DebugManager();
     private final PlayerUuidResolver uuidResolver = new PlayerUuidResolver();
     private final Gson gson = new Gson();
+    private final java.util.concurrent.ExecutorService bridgeWorkers =
+            java.util.concurrent.Executors.newFixedThreadPool(2, runnable -> {
+                Thread thread = new Thread(runnable, "PyJavaBridge-Worker");
+                thread.setDaemon(true);
+                return thread;
+            });
     private Thread fileWatcherThread;
     private volatile boolean watchEnabled = false;
 
@@ -56,18 +63,30 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     private double lastTickTimeMs = 0.0;
 
     private final AtomicInteger eventCounter = new AtomicInteger(1);
-    private PacketBridge packetBridge;
     private ClientModChannelBridge clientModBridge;
 
     // Config values (loaded from config.yml)
     private int maxMessageSize = 16_777_216;
     private long eventTimeoutMs = 1000L;
+    private long syncEventTimeoutMs = 10L;
     private long explosionTimeoutMs = 100L;
+    private long syncExplosionTimeoutMs = 10L;
     private String pythonExecutableOverride = "auto";
+    private int clientModMaxFrameBytes = 16_777_216;
+    private int clientModMaxFramesPerSecond = 200;
+    private int clientModMaxBytesPerSecond = 4 * 1024 * 1024;
+    private int clientModMaxPendingRequests = 256;
+
+    /**
+     * Test probes are enabled only by an explicit server-side JVM flag.
+     * A client-supplied command argument can never enable them.
+     */
+    private boolean testMode = false;
 
     @Override
     public void onEnable() {
         debugManager.setLogger(getLogger());
+        debugManager.setPlugin(this);
         org.bukkit.command.PluginCommand bridgeCommand = getCommand("bridge");
         if (bridgeCommand == null) {
             getLogger().severe("Command 'bridge' not found in plugin.yml; disabling plugin.");
@@ -80,6 +99,10 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         // Load and validate config
         saveDefaultConfig();
         loadPluginConfig();
+
+        // Test mode is a server-side decision only.
+        testMode = Boolean.getBoolean("pjb.testMode");
+        configureTestCommand();
 
         Path dataDir = getDataFolder().toPath();
         Path scriptsDir = dataDir.resolve("scripts");
@@ -111,15 +134,6 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             drainMainThreadQueue();
         }, 1L, 1L);
 
-        // Attempt to initialize optional ProtocolLib PacketBridge
-        try {
-            packetBridge = new PacketBridge(this);
-            getLogger().info("PacketBridge: ProtocolLib integration enabled");
-        } catch (Throwable t) {
-            packetBridge = null;
-            getLogger().info("PacketBridge: ProtocolLib not available or failed to initialize: " + (t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage()));
-        }
-
         try {
             clientModBridge = new ClientModChannelBridge(this);
             clientModBridge.registerChannels();
@@ -142,9 +156,41 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         // Test-harness only: poll a request directory for data-driven probes.
         // Strictly gated behind a JVM system property so it can never be active
         // in a normal production server.
-        if (Boolean.getBoolean("pjb.testMode")) {
+        if (testMode) {
             startTestRequestPoller();
         }
+    }
+
+    /**
+     * Removes the test-only command entirely unless test mode is explicitly
+     * enabled on the server JVM. plugin.yml booleans are not a security
+     * mechanism, so the registration itself is dropped.
+     */
+    private void configureTestCommand() {
+        org.bukkit.command.PluginCommand testCommand = getCommand("pjbtest");
+        if (testCommand == null) {
+            return;
+        }
+        if (testMode) {
+            testCommand.setExecutor(this);
+            getLogger().warning("[TESTMODE] Test probe command /pjbtest is ENABLED (pjb.testMode=true)");
+            return;
+        }
+        try {
+            testCommand.unregister(getServer().getCommandMap());
+        } catch (Throwable t) {
+            getLogger().fine("Could not unregister /pjbtest: " + t.getMessage());
+        }
+        testCommand.setExecutor((sender, command, label, args) -> {
+            sender.sendMessage("\u00a7cThis command is only available in test mode.");
+            return true;
+        });
+        testCommand.setTabCompleter((sender, command, alias, args) -> List.of());
+    }
+
+    /** True only when the server was started with {@code -Dpjb.testMode=true}. */
+    public boolean isTestMode() {
+        return testMode;
     }
 
     private volatile boolean testPollerRunning = false;
@@ -161,19 +207,32 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                 return;
             }
             try (var files = Files.list(reqDir)) {
-                files.filter(p -> p.toString().endsWith(".request"))
+                files.filter(p -> p.getFileName().toString().endsWith(".request"))
+                        .filter(p -> Files.isRegularFile(p, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                        .filter(p -> !Files.isSymbolicLink(p))
                         .forEach(this::handleTestRequestFile);
             } catch (IOException ignored) { }
         }, 20L, 5L);
     }
 
     private void handleTestRequestFile(Path requestPath) {
+        java.nio.file.Path reqDir = getDataFolder().toPath().resolve("test-requests");
         Player player = Bukkit.getOnlinePlayers().stream().findFirst().orElse(null);
         String fileName = requestPath.getFileName().toString();
         String requestId = fileName.substring(0, fileName.length() - ".request".length());
+        if (!com.pyjavabridge.util.ProbePaths.isValidRequestId(requestId)) {
+            getLogger().warning("[TESTMODE] Rejecting probe request with unsafe id");
+            try { Files.deleteIfExists(requestPath); } catch (IOException ignored) {}
+            return;
+        }
         // Atomically claim this request.
         Path claimed = requestPath.resolveSibling(fileName + ".processing");
         try {
+            // Only direct children of the fixed request directory may be claimed.
+            Path realDir = reqDir.toRealPath();
+            if (!requestPath.toRealPath().getParent().equals(realDir)) {
+                return;
+            }
             Files.move(requestPath, claimed, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             return;
@@ -203,7 +262,12 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             // Chat progress: post a coloured status line to online players
             // (used to show live test progress when running with a visible client).
             if (requestId.startsWith("chat")) {
-                Path spec = getDataFolder().toPath().resolve("test-requests").resolve(requestId + ".json");
+                Path spec;
+                try {
+                    spec = com.pyjavabridge.util.ProbePaths.resolveFile(reqDir, requestId, ".json");
+                } catch (IOException | IllegalArgumentException e) {
+                    return;
+                }
                 if (Files.exists(spec)) {
                     try {
                         JsonObject o = gson.fromJson(Files.readString(spec), JsonObject.class);
@@ -217,18 +281,6 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                             try { p.sendMessage(text); } catch (Exception ignored) {}
                         }
                     } catch (Exception ignored) {
-                    }
-                }
-                return;
-            }
-            // Server-side Python API self-test trigger: dispatch an event that the
-            // api_selftest.py script listens for. Does not require a player.
-            if (requestId.startsWith("python_selftest")) {
-                JsonObject payload = new JsonObject();
-                payload.addProperty("requestId", requestId);
-                for (BridgeInstance instance : instances.values()) {
-                    if (instance.isRunning()) {
-                        instance.sendEvent("pjbselftest_run", payload);
                     }
                 }
                 return;
@@ -251,31 +303,75 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         testPollerRunning = false;
         stopFileWatcher();
 
-        if (packetBridge != null) {
-            packetBridge.removeAllListeners();
-        }
-
         if (clientModBridge != null) {
             clientModBridge.shutdown();
             clientModBridge = null;
         }
 
+        shutdownAllInstances(3000L);
+
+        ScriptCommand.unregisterAllScriptCommands(getLogger());
+        instances.clear();
+        reloadingScripts.clear();
+
+        // The pump is only cancelled after shutdown work no longer needs it.
         if (mainThreadPump != null) {
             mainThreadPump.cancel();
+            mainThreadPump = null;
+        }
+        bridgeWorkers.shutdownNow();
+    }
+
+    /**
+     * Signal every script, then run cleanup concurrently with one bounded total
+     * deadline. The primary thread keeps draining queued main-thread work while
+     * it waits, and never waits on a single script for an unbounded time.
+     */
+    private void shutdownAllInstances(long totalTimeoutMs) {
+        List<BridgeInstance> all = new ArrayList<>(instances.values());
+        if (all.isEmpty()) {
+            return;
+        }
+        long deadline = System.nanoTime() + totalTimeoutMs * 1_000_000L;
+        for (BridgeInstance instance : all) {
+            instance.requestShutdown(totalTimeoutMs);
         }
 
-        // Send shutdown events and wait
-        for (BridgeInstance instance : instances.values()) {
-            instance.sendShutdownEvent();
+        java.util.concurrent.CountDownLatch done =
+                new java.util.concurrent.CountDownLatch(all.size());
+        for (BridgeInstance instance : all) {
+            runBridgeTask(() -> {
+                try {
+                    long remainingMs = Math.max(1L, (deadline - System.nanoTime()) / 1_000_000L);
+                    instance.shutdownBlocking(remainingMs);
+                } catch (Throwable t) {
+                    getLogger().fine("Shutdown cleanup failed for " + instance.getName() + ": " + t.getMessage());
+                } finally {
+                    done.countDown();
+                }
+            });
         }
 
-        // Then shut down
-        for (BridgeInstance instance : instances.values()) {
-            instance.shutdown();
+        while (done.getCount() > 0) {
+            if (System.nanoTime() >= deadline) {
+                break;
+            }
+            drainMainThreadQueue();
+            try {
+                done.await(10, java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
         }
 
-        instances.clear();
-        ScriptCommand.unregisterAllScriptCommands(getLogger());
+        if (done.getCount() > 0) {
+            getLogger().warning("Shutdown deadline reached with " + done.getCount()
+                    + " script(s) not finished; forcing pipe cleanup");
+            for (BridgeInstance instance : all) {
+                instance.forceClose();
+            }
+        }
     }
 
     private void startScripts(Path scriptsDir, Path runtimeDir) {
@@ -303,33 +399,102 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
         BridgeInstance instance = new BridgeInstance(this, scriptName, scriptPath, scriptsDir, runtimeDir);
 
+        BridgeInstance previous = instances.putIfAbsent(scriptName, instance);
+        if (previous != null && previous.isRunning()) {
+            getLogger().fine("Script already running, not starting duplicate: " + scriptName);
+            return;
+        }
         instances.put(scriptName, instance);
         instance.start();
     }
 
+    /** Resolve a script name safely inside the scripts directory. */
+    private Path resolveScriptPath(String scriptName) {
+        if (scriptName == null || scriptName.isBlank()
+                || scriptName.contains("/") || scriptName.contains("\\")
+                || scriptName.equals(".") || scriptName.equals("..")) {
+            return null;
+        }
+        Path scriptsDir = getDataFolder().toPath().resolve("scripts").toAbsolutePath().normalize();
+        Path candidate = scriptsDir.resolve(scriptName).normalize();
+        if (!scriptsDir.equals(candidate.getParent())) {
+            return null;
+        }
+        return candidate;
+    }
+
     private void restartScript(String scriptName) {
-        BridgeInstance existing = instances.get(scriptName);
-
-        if (existing != null) {
-            existing.shutdown();
+        Path scriptPath = resolveScriptPath(scriptName);
+        if (scriptPath == null) {
+            getLogger().warning("Refusing to reload invalid script name: " + scriptName);
+            return;
+        }
+        if (!reloadingScripts.add(scriptName)) {
+            return;
         }
 
-        Path scriptPath = getDataFolder().toPath().resolve("scripts").resolve(scriptName);
+        Path scriptsDir = scriptPath.getParent();
+        Path runtimeDir = getDataFolder().toPath().resolve("runtime");
+        BridgeInstance existing = instances.remove(scriptName);
 
-        if (Files.exists(scriptPath)) {
-            startScript(scriptPath, getDataFolder().toPath().resolve("scripts"),
-                    getDataFolder().toPath().resolve("runtime"));
-        }
+        runBridgeTask(() -> {
+            try {
+                if (existing != null) {
+                    existing.shutdownBlocking(1500L);
+                }
+                if (Files.isRegularFile(scriptPath)) {
+                    Bukkit.getScheduler().runTask(PyJavaBridgePlugin.this, () -> {
+                        try {
+                            if (!instances.containsKey(scriptName)) {
+                                startScript(scriptPath, scriptsDir, runtimeDir);
+                            }
+                        } finally {
+                            reloadingScripts.remove(scriptName);
+                        }
+                    });
+                } else {
+                    getLogger().info("Script deleted, removed from live instances: " + scriptName);
+                    reloadingScripts.remove(scriptName);
+                }
+            } catch (Throwable t) {
+                getLogger().warning("Reload failed for " + scriptName + ": " + t.getMessage());
+                reloadingScripts.remove(scriptName);
+            }
+        });
     }
 
     private void restartAllScripts() {
-        for (BridgeInstance instance : instances.values()) {
-            instance.shutdown();
+        List<String> names = new ArrayList<>(instances.keySet());
+        Map<String, BridgeInstance> removed = new HashMap<>();
+        for (String name : names) {
+            BridgeInstance instance = instances.remove(name);
+            if (instance != null) {
+                removed.put(name, instance);
+            }
+        }
+        if (!removed.isEmpty()) {
+            reloadingScripts.addAll(removed.keySet());
         }
 
-        instances.clear();
-        ScriptCommand.unregisterAllScriptCommands(getLogger());
-        startScripts(getDataFolder().toPath().resolve("scripts"), getDataFolder().toPath().resolve("runtime"));
+        runBridgeTask(() -> {
+            for (BridgeInstance instance : removed.values()) {
+                try {
+                    instance.shutdownBlocking(1500L);
+                } catch (Throwable t) {
+                    getLogger().fine("Reload cleanup failed for " + instance.getName() + ": " + t.getMessage());
+                }
+            }
+            Bukkit.getScheduler().runTask(PyJavaBridgePlugin.this, () -> {
+                try {
+                    ScriptCommand.unregisterAllScriptCommands(getLogger());
+                    reloadingScripts.clear();
+                    startScripts(getDataFolder().toPath().resolve("scripts"),
+                            getDataFolder().toPath().resolve("runtime"));
+                } finally {
+                    reloadingScripts.clear();
+                }
+            });
+        });
     }
 
     public void registerScriptCommand(String name, BridgeInstance instance) {
@@ -346,6 +511,11 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
     public void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete) {
         ScriptCommand.registerScriptCommand(name, instance, permission, completions, hasDynamicTabComplete, getLogger());
+    }
+
+    /** Remove only the commands owned by one bridge instance (reload/delete). */
+    void unregisterScriptCommands(BridgeInstance instance) {
+        ScriptCommand.unregisterScriptCommands(instance, getLogger());
     }
 
     public UUID resolvePlayerUuidByName(String name) {
@@ -386,9 +556,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
     private void loadPluginConfig() {
         maxMessageSize = getConfig().getInt("max-message-size", 16_777_216);
-        eventTimeoutMs = getConfig().getLong("event-timeout-ms", 1000L);
+        eventTimeoutMs = getConfig().getLong("event-timeout-ms", 30_000L);
+        syncEventTimeoutMs = getConfig().getLong("sync-event-timeout-ms", 10L);
         explosionTimeoutMs = getConfig().getLong("explosion-timeout-ms", 100L);
+        syncExplosionTimeoutMs = getConfig().getLong("sync-explosion-timeout-ms", 10L);
         pythonExecutableOverride = getConfig().getString("python-executable", "auto");
+        clientModMaxFrameBytes = getConfig().getInt("client-mod.max-frame-bytes", 16_777_216);
+        clientModMaxFramesPerSecond = getConfig().getInt("client-mod.max-frames-per-second", 200);
+        clientModMaxBytesPerSecond = getConfig().getInt("client-mod.max-bytes-per-second", 4 * 1024 * 1024);
+        clientModMaxPendingRequests = getConfig().getInt("client-mod.max-pending-requests", 256);
 
         // Validate config values
         if (maxMessageSize < 1024) {
@@ -407,6 +583,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             getLogger().warning("Config: event-timeout-ms too large (" + eventTimeoutMs + "), using maximum of 30000");
             eventTimeoutMs = 30_000;
         }
+        syncEventTimeoutMs = clamp(syncEventTimeoutMs, 1L, 50L, "sync-event-timeout-ms");
         if (explosionTimeoutMs < 10) {
             getLogger().warning("Config: explosion-timeout-ms too small (" + explosionTimeoutMs + "), using minimum of 10");
             explosionTimeoutMs = 10;
@@ -415,6 +592,19 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             getLogger().warning("Config: explosion-timeout-ms too large (" + explosionTimeoutMs + "), using maximum of 5000");
             explosionTimeoutMs = 5000;
         }
+        syncExplosionTimeoutMs = clamp(syncExplosionTimeoutMs, 1L, 50L, "sync-explosion-timeout-ms");
+        clientModMaxFrameBytes = (int) clamp(clientModMaxFrameBytes, 1024, 64_000_000, "client-mod.max-frame-bytes");
+        clientModMaxFramesPerSecond = (int) clamp(clientModMaxFramesPerSecond, 1L, 100_000L, "client-mod.max-frames-per-second");
+        clientModMaxBytesPerSecond = (int) clamp(clientModMaxBytesPerSecond, 1024L, Integer.MAX_VALUE, "client-mod.max-bytes-per-second");
+        clientModMaxPendingRequests = (int) clamp(clientModMaxPendingRequests, 1L, 100_000L, "client-mod.max-pending-requests");
+    }
+
+    private long clamp(long value, long min, long max, String name) {
+        long clamped = Math.max(min, Math.min(max, value));
+        if (clamped != value) {
+            getLogger().warning("Config: " + name + " out of range (" + value + "), using " + clamped);
+        }
+        return clamped;
     }
 
     /** Returns the configured maximum bridge message size in bytes. */
@@ -427,9 +617,35 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         return eventTimeoutMs;
     }
 
+    /** Synchronous main-thread deadline for cancellable event decisions. */
+    public long getSyncEventTimeoutMs() {
+        return syncEventTimeoutMs;
+    }
+
     /** Returns the configured explosion batch timeout in milliseconds. */
     public long getExplosionTimeoutMs() {
         return explosionTimeoutMs;
+    }
+
+    /** Synchronous main-thread deadline for explosion block decisions. */
+    public long getSyncExplosionTimeoutMs() {
+        return syncExplosionTimeoutMs;
+    }
+
+    public int getClientModMaxFrameBytes() {
+        return clientModMaxFrameBytes;
+    }
+
+    public int getClientModMaxFramesPerSecond() {
+        return clientModMaxFramesPerSecond;
+    }
+
+    public int getClientModMaxBytesPerSecond() {
+        return clientModMaxBytesPerSecond;
+    }
+
+    public int getClientModMaxPendingRequests() {
+        return clientModMaxPendingRequests;
     }
 
     /** Returns the configured python executable path, or "auto" for auto-detection. */
@@ -490,6 +706,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         return future;
     }
 
+    /** Run non-main-thread bridge work on a small bounded daemon pool. */
+    void runBridgeTask(Runnable task) {
+        try {
+            bridgeWorkers.execute(task);
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            getLogger().fine("Bridge worker rejected task (plugin shutting down): " + e.getMessage());
+        }
+    }
+
     private static final long SPIN_WAIT_NS = 5_000_000; // 5ms spin to catch chained calls
     private static final long MAX_SPIN_NS = 20_000_000; // 20ms hard cap per drain cycle
 
@@ -545,7 +770,8 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                 watcher = java.nio.file.FileSystems.getDefault().newWatchService();
                 scriptsDir.register(watcher,
                         java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY,
-                        java.nio.file.StandardWatchEventKinds.ENTRY_CREATE);
+                        java.nio.file.StandardWatchEventKinds.ENTRY_CREATE,
+                        java.nio.file.StandardWatchEventKinds.ENTRY_DELETE);
                 Map<String, Long> pending = new HashMap<>();
                 while (watchEnabled) {
                     java.nio.file.WatchKey key = watcher.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -630,14 +856,6 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         return clientModBridge;
     }
 
-    public boolean hasPacketBridge() {
-        return packetBridge != null;
-    }
-
-    public PacketBridge getPacketBridge() {
-        return packetBridge;
-    }
-
     public void emitClientModDataEvent(Player player, Map<String, Object> data) {
         JsonObject payload = new JsonObject();
         payload.addProperty("player_uuid", player.getUniqueId().toString());
@@ -690,22 +908,31 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                 return true;
             }
 
-            getClientModBridge().handlePermissionDecisionFromChat(player, reqId, allow, remember);
+            boolean accepted = getClientModBridge().handlePermissionDecisionFromChat(player, reqId, allow, remember);
+            if (!accepted) {
+                player.sendMessage("\u00a7cNo pending permission request with that id.");
+                return true;
+            }
             player.sendMessage(allow ? "\u00a7aPermission decision sent: accepted" : "\u00a7ePermission decision sent: denied");
             return true;
         }
         // Handle integration test probe cases: /pjbtest <caseName> <requestId>
         if (command.getName().equalsIgnoreCase("pjbtest")) {
-            Player player;
-            if (sender instanceof Player p) {
-                player = p;
-            } else {
-                // Console sender: use the first online player
-                player = Bukkit.getOnlinePlayers().stream().findFirst().orElse(null);
-                if (player == null) {
-                    sender.sendMessage("\u00a7cNo online players available for test.");
-                    return true;
-                }
+            if (!testMode) {
+                sender.sendMessage("\u00a7cThis command is only available in test mode.");
+                return true;
+            }
+            // Probes are driven by the test harness / console only. Allowing
+            // arbitrary players to invoke them would expose a test-only
+            // interface during normal operation.
+            if (sender instanceof Player) {
+                sender.sendMessage("\u00a7cThis command can only be used by the console/test harness.");
+                return true;
+            }
+            Player player = Bukkit.getOnlinePlayers().stream().findFirst().orElse(null);
+            if (player == null) {
+                sender.sendMessage("\u00a7cNo online players available for test.");
+                return true;
             }
             if (args.length < 2) {
                 sender.sendMessage("\u00a7eUsage: /pjbtest <caseName> <requestId>");
@@ -713,9 +940,14 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             }
             String caseName = args[0];
             String requestId = args[1];
+            if (!com.pyjavabridge.util.ProbePaths.isValidCaseName(caseName)
+                    || !com.pyjavabridge.util.ProbePaths.isValidRequestId(requestId)) {
+                sender.sendMessage("\u00a7cInvalid case name or request id.");
+                return true;
+            }
 
             if (getClientModBridge() == null) {
-                player.sendMessage("\u00a7cClient-mod bridge not available.");
+                sender.sendMessage("\u00a7cClient-mod bridge not available.");
                 return true;
             }
 
@@ -726,17 +958,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                     sender.sendMessage("\u00a7aMatrix probe dispatched: " + requestId);
                 } catch (Exception e) {
                     sender.sendMessage("\u00a7cMatrix probe failed: " + e.getMessage());
-                    e.printStackTrace();
                 }
                 return true;
             }
 
             try {
                 runProbeCase(caseName, player, requestId);
-                player.sendMessage("\u00a7aTest case dispatched: " + caseName + " (" + requestId + ")");
+                sender.sendMessage("\u00a7aTest case dispatched: " + caseName + " (" + requestId + ")");
             } catch (Exception e) {
-                player.sendMessage("\u00a7cTest case failed: " + e.getMessage());
-                e.printStackTrace();
+                sender.sendMessage("\u00a7cTest case failed: " + e.getMessage());
             }
             return true;
         }
@@ -1037,14 +1267,19 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     }
 
     private void writeProbeResult(String caseName, String requestId, Map<String, Object> result) {
+        if (!testMode) {
+            return;
+        }
         try {
+            com.pyjavabridge.util.ProbePaths.requireValidCaseName(caseName);
+            com.pyjavabridge.util.ProbePaths.requireValidRequestId(requestId);
             Path resultsDir = getDataFolder().toPath().resolve("test-results");
-            Files.createDirectories(resultsDir);
-            Path resultFile = resultsDir.resolve(caseName + "-" + requestId + ".json");
+            Path resultFile = com.pyjavabridge.util.ProbePaths.resolveFile(
+                    resultsDir, caseName + "-" + requestId, ".json");
             String json = gson.toJson(result);
-            Files.writeString(resultFile, json);
-        } catch (IOException e) {
-            e.printStackTrace();
+            com.pyjavabridge.util.ProbePaths.writeAtomically(resultFile, json.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException | IllegalArgumentException e) {
+            getLogger().warning("[TESTMODE] Refusing to write probe result: " + e.getMessage());
         }
     }
 
@@ -1071,7 +1306,18 @@ public class PyJavaBridgePlugin extends JavaPlugin {
      */
     @SuppressWarnings("unchecked")
     private void runMatrixProbeFromFile(String requestId, Player player) {
-        Path requestFile = getDataFolder().toPath().resolve("test-requests").resolve(requestId + ".json");
+        if (!testMode) {
+            return;
+        }
+        Path requestFile;
+        try {
+            requestFile = com.pyjavabridge.util.ProbePaths.resolveFile(
+                    getDataFolder().toPath().resolve("test-requests"), requestId, ".json");
+        } catch (IOException | IllegalArgumentException e) {
+            writeMatrixResult(requestId, Map.of("status", "fail", "code", "BAD_REQUEST",
+                    "message", "Invalid request id"));
+            return;
+        }
         if (!Files.exists(requestFile)) {
             writeMatrixResult(requestId, Map.of("status", "fail", "code", "REQUEST_NOT_FOUND",
                     "message", "No request spec: " + requestId));
@@ -1139,13 +1385,16 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     }
 
     private void writeMatrixResult(String requestId, Map<String, Object> result) {
+        if (!testMode) {
+            return;
+        }
         try {
             Path resultsDir = getDataFolder().toPath().resolve("test-results");
-            Files.createDirectories(resultsDir);
-            Path resultFile = resultsDir.resolve("matrix-" + requestId + ".json");
-            Files.writeString(resultFile, gson.toJson(result));
-        } catch (IOException e) {
-            e.printStackTrace();
+            Path resultFile = com.pyjavabridge.util.ProbePaths.resolveFile(resultsDir, "matrix-" + requestId, ".json");
+            String json = gson.toJson(result);
+            com.pyjavabridge.util.ProbePaths.writeAtomically(resultFile, json.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException | IllegalArgumentException e) {
+            getLogger().warning("[TESTMODE] Refusing to write matrix result: " + e.getMessage());
         }
     }
 
