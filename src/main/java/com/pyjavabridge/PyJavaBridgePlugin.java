@@ -163,8 +163,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             try (var files = Files.list(reqDir)) {
                 files.filter(p -> p.toString().endsWith(".request"))
                         .forEach(this::handleTestRequestFile);
-            } catch (IOException ignored) {
-            }
+            } catch (IOException ignored) { }
         }, 20L, 5L);
     }
 
@@ -180,6 +179,27 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             return;
         }
         try {
+            // Chat progress: post a coloured status line to online players
+            // (used to show live test progress when running with a visible client).
+            if (requestId.startsWith("chat")) {
+                Path spec = getDataFolder().toPath().resolve("test-requests").resolve(requestId + ".json");
+                if (Files.exists(spec)) {
+                    try {
+                        JsonObject o = gson.fromJson(Files.readString(spec), JsonObject.class);
+                        String msg = o.has("message") ? o.get("message").getAsString() : "";
+                        String col = o.has("color") ? o.get("color").getAsString() : "white";
+                        org.bukkit.ChatColor color;
+                        try { color = org.bukkit.ChatColor.valueOf(col.toUpperCase()); }
+                        catch (Exception e) { color = org.bukkit.ChatColor.WHITE; }
+                        String text = color + msg;
+                        for (Player p : Bukkit.getOnlinePlayers()) {
+                            try { p.sendMessage(text); } catch (Exception ignored) {}
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                return;
+            }
             // Server-side Python API self-test trigger: dispatch an event that the
             // api_selftest.py script listens for. Does not require a player.
             if (requestId.startsWith("python_selftest")) {
@@ -1077,8 +1097,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         if (spec.has("args") && spec.get("args").isJsonObject()) {
             try {
                 args = gson.fromJson(spec.get("args"), Map.class);
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) { }
         }
         final Map<String, Object> finalArgs = args == null ? Map.of() : args;
 
