@@ -632,7 +632,45 @@ async def run_all() -> None:
             assert len(ps) >= 1, "no players in world"
         await _check("World.players contains online player", "world", _world_players)
 
+    # ================= wave-5 coverage (items/potion/sidebar) =================
+    from bridge import Potion, Sidebar
+    if player is not None:
+        async def _item_enchant():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            await inv.set_item(int(fe), ItemBuilder("DIAMOND_SWORD").enchant("sharpness", 3).build())
+            await asyncio.sleep(0.3)
+            got = await inv.get_item(int(fe))
+            assert got is not None
+            enc = got.enchantments
+            assert enc and any("sharp" in str(k).lower() for k in enc), enc
+        await _check("ItemBuilder.enchant -> set_item -> get_item.enchantments", "items", _item_enchant)
+
+        async def _potion():
+            p = list(server.players)[0]
+            r = Potion.apply(p, "SPEED", 100, 1)
+            if r is not None and hasattr(r, "__await__"):
+                await r
+            await asyncio.sleep(0.3)
+            assert len(list(p.effects)) >= 1
+            p.remove_effect(EffectType.SPEED)
+        await _check("Potion.apply", "player", _potion)
+
+        async def _sidebar():
+            p = list(server.players)[0]
+            sb = Sidebar("Selftester")
+            sb[0] = "line-zero"
+            assert sb[0] == "line-zero"
+            sb.title = "Selftester2"
+            assert "Selftester2" in str(sb.title), sb.title
+            sb.show(p)
+        await _check("Sidebar ctor/__setitem__/__getitem__/title/show", "helpers", _sidebar)
+
     # --- write report ---
+
 
 
 
