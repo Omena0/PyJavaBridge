@@ -87,7 +87,7 @@ see [`python_api_manifest.json`](python_api_manifest.json).
 
 `PythonApiIntegrationTest` triggers `api_selftest.py`, which runs **inside the
 real PyJavaBridge Python runtime against the real Paper server** and writes
-`test-results/python_api.json`. Current: **23/23 checks pass, all
+`test-results/python_api.json`. Current: **45/45 checks pass, all
 behaviour-verified** — covering:
 
 - decorators: `command` (registered + executed via `server.execute`), `event`
@@ -105,8 +105,8 @@ behaviour-verified** — covering:
 - errors: invalid `Config` format raises; `EntityType.from_name`
 - api: `get_scripts`, `has_packet_api` (graceful when ProtocolLib absent)
 
-**Honest coverage: 23 behaviour-verified check-groups (~50+ individual methods)
-out of 835 public operations ≈ 2.8% of the full Python surface.** This is a
+**Honest coverage: 45 behaviour-verified check-groups (many methods each)
+out of 835 public operations ≈ 5.4% of the full Python surface.** This is a
 real, assertion-based core slice — not 100%. The remaining ~785 operations
 (other wrapper classes: `Block` container/sign/furnace APIs, `Item`/`ItemBuilder`
 build paths, `Inventory` mutation, `Scoreboard`/`Team`/`Objective`,
@@ -126,7 +126,7 @@ client matrix; only actual sound I/O is manual.
 ### Enforced by `verifyApiCoverage`
 
 - Every client capability must have passing deny + grant (63/63).
-- `api_selftest.py` must report 0 failures (23/23).
+- `api_selftest.py` must report 0 failures (45/45).
 - Client matrix distinguishes behaviour-verified (12) vs execution-verified (51).
 
 ---
@@ -146,10 +146,20 @@ client matrix; only actual sound I/O is manual.
 | Category | Behaviour / error-verified | Execution-verified | Untested |
 |----------|-----------------------------|--------------------|----------|
 | Client capabilities (63) | 12 | 51 | 0 |
-| Python API in-server (23 checks) | 23 | 0 | (of 835 surface: ~2.8%) |
+| Python API in-server (45 checks) | 45 | 0 | (of 835 surface: ~5.4%) |
 | Python unit tier (14 groups) | 13 behaviour + 1 error | 0 | — |
 | Rendering | 0 (execution only) | 14 draw/texture/hud invocations | pixel verification not implemented |
 
 The large remainder of the 835-op Python surface (see `python_api_manifest.json`)
 is **untested** and explicitly reported by `validate_coverage.py`. This is not
 100% coverage.
+
+
+---
+
+## Bugs found and fixed by this suite
+
+- `helpers.State`: slotted class called `weakref.ref(self)` without a `__weakref__` slot → `State()` always raised. Fixed by adding `__weakref__` to `__slots__`.
+- Package-private CraftBukkit impls: `BridgeInstance`/`RefFacade` invoked their public methods without `setAccessible(true)` → `IllegalAccessException` on `CraftTeam` (scoreboard/team). Fixed with `setAccessible(true)` before invoke.
+- `EffectType` → `PotionEffectType`: `BridgeSerializer.convertArg` treated it as a Java enum, but `PotionEffectType` is registry-backed → `removePotionEffect` silently skipped. Fixed with a dedicated conversion.
+- **Server-freezing hangs**: `world.set_block(x,y,z,"")` (empty material) and `inventory.get_item(-1)` (negative slot) blocked the Paper **main thread** with no error response, hanging the server. Guarded at the Python layer to raise `BridgeError` immediately. Regression checks added.

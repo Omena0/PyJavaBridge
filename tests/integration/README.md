@@ -102,7 +102,7 @@ The workflow downloads Paper and Fabric Loader, builds both projects, and runs t
 | Tier | Command | Cost | What it covers |
 |------|---------|------|----------------|
 | Unit (fast) | `./gradlew fastTest` | **~7s wall** (test itself **0.07s**), **0** server/client, ~0 RAM | Connection-independent Python API: `Location`/`Vector`/`WorldTime`, enums, `BridgeError` hierarchy, `Config`, `State`, `Cooldown`, `TextComponent`, `ItemBuilder`, `BookBuilder` |
-| Integration (full) | `./gradlew integrationTest verifyApiCoverage` | ~130s test + one Paper start + one Fabric launch | 39 tests incl. 63-capability matrix (99s), 8 revocations, in-server Python API self-test (23 checks), plus lifecycle/protocol/script tests |
+| Integration (full) | `./gradlew integrationTest verifyApiCoverage` | ~130s test + one Paper start + one Fabric launch | 39 tests incl. 63-capability matrix (99s), 8 revocations, in-server Python API self-test (45 behaviour-verified checks), plus lifecycle/protocol/script tests |
 | Rendering | (not yet implemented) | — | pixel/framebuffer verification — documented gap |
 
 The unit tier starts **no server and no client**; it imports the bridge package with
