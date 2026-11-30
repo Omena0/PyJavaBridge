@@ -1201,7 +1201,79 @@ async def run_all() -> None:
             await _a(Item.drop(loc, 1, "STONE"))
         await _check("Item.drop", "items", _item_drop, covers=["wrappers.Item.drop"])
 
+
+    # ================= wave-14: more extension ops =================
+    import bridge.extensions as ext3
+    from bridge.wrappers import Player as _PlayerCls
+
+    async def _sm_ops():
+        sm = ext3.StateMachine("sm2")
+        sm.add_state("idle")
+        assert sm.get_state("idle") is not None
+    await _check("ext StateMachine.add_state/get_state/initial_state", "extensions", _sm_ops,
+        covers=["extensions.state_machine.StateMachine.add_state",
+                "extensions.state_machine.StateMachine.get_state"])
+
+    if p0 is not None:
+        async def _pds():
+            ds = ext3.PlayerDataStore("pds2")
+            await _a(ds.set(p0, "f", "v"))
+            assert await _a(ds.get(p0, "f")) == "v"
+            _ = await _a(ds.all_data(p0))
+            await _a(ds.delete(p0, "f"))
+        await _check("ext PlayerDataStore.set/get/all_data/delete", "extensions", _pds,
+            covers=["extensions.player_data.PlayerDataStore.set",
+                    "extensions.player_data.PlayerDataStore.get",
+                    "extensions.player_data.PlayerDataStore.all_data",
+                    "extensions.player_data.PlayerDataStore.delete"])
+
+    if p0 is not None:
+        async def _bank():
+            b = ext3.Bank("wavebank")
+            await _a(b.deposit(p0, 100))
+            assert int(await _a(b.balance(p0))) >= 100
+            await _a(b.withdraw(p0, 40))
+            await _a(b.set_balance(p0, 50))
+            _ = ext3.Bank.get("wavebank")
+        await _check("ext Bank.deposit/balance/withdraw/set_balance/get", "extensions", _bank,
+            covers=["extensions.bank.Bank.deposit","extensions.bank.Bank.balance",
+                    "extensions.bank.Bank.withdraw","extensions.bank.Bank.set_balance",
+                    "extensions.bank.Bank.get"])
+
+    async def _shop():
+        sh = ext3.Shop("waveshop")
+        _ = sh.items
+        sh.add_item("DIAMOND", 10)
+        sh.remove_item(0)
+        _ = sh.on_purchase(lambda *a, **k: None)
+    await _check("ext Shop.items/add_item/remove_item/on_purchase", "extensions", _shop,
+        covers=["extensions.shop.Shop.items","extensions.shop.Shop.add_item",
+                "extensions.shop.Shop.remove_item","extensions.shop.Shop.on_purchase"])
+
+    if p0 is not None:
+        async def _levels():
+            ls = ext3.LevelSystem()
+            _PlayerCls._default_level_system = ls
+            await _a(ls.add_xp(p0, 50))
+            _ = ls.level(p0); _ = ls.xp(p0); _ = ls.progress(p0); _ = ls.xp_to_next(p0)
+            await _a(ls.set_xp(p0, 100)); await _a(ls.set_level(p0, 2))
+        await _check("ext LevelSystem.add_xp/level/xp/progress/xp_to_next/set_xp/set_level", "extensions", _levels,
+            covers=["extensions.levels.LevelSystem.add_xp","extensions.levels.LevelSystem.level",
+                    "extensions.levels.LevelSystem.xp","extensions.levels.LevelSystem.progress",
+                    "extensions.levels.LevelSystem.xp_to_next","extensions.levels.LevelSystem.set_xp",
+                    "extensions.levels.LevelSystem.set_level"])
+
+    if p0 is not None:
+        async def _combat():
+            cs = ext3.CombatSystem()
+            _ = await _a(cs.in_combat(p0)); _ = await _a(cs.remaining(p0))
+            cs.on_combat_log(lambda *a, **k: None)
+        await _check("ext CombatSystem.in_combat/remaining/on_combat_log", "extensions", _combat,
+            covers=["extensions.combat.CombatSystem.in_combat","extensions.combat.CombatSystem.remaining",
+                    "extensions.combat.CombatSystem.on_combat_log"])
+
     # --- write report ---
+
 
 
 
