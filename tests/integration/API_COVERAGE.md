@@ -9,6 +9,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `functional_containers.test.mjs`: chest inventory insert, Mineflayer withdrawal, Python inventory readback, and API clear; verifies the resulting container window and item counts.
 - `functional_signs.test.mjs`: front/back sign lines including Unicode; verifies Mineflayer's actual block-entity NBT.
 - `functional_furnaces.test.mjs`: insert iron ore and coal through Python, start a burn, and wait for Paper to smelt an ingot; verifies the real furnace output window through Mineflayer.
+- `functional_items_inventory.test.mjs`: verifies 70 items split into 64+6 stacks, full storage returns a 1-item overflow without mutation, `ItemBuilder` name/lore/enchantment/unbreakable metadata through Mineflayer components, and a negative slot rejection with runtime recovery.
 - `functional_persistence.test.mjs`: `Config` nested values/defaults/deletion, `State` save/reload, and cooldown allow/deny/expiry/reset; checks saved JSON files and exact transitions.
 - `functional_commands.test.mjs`: registered commands with typed/default arguments, invalid numeric input, user `print()` isolation from bridge IPC, callback exception recovery, and permission denial/allowance with a real block side effect.
 - `functional_events.test.mjs`: real join/chat/block-break triggers, two independent scripts, exception isolation, unregister/re-register behavior; checks chat and server world state.
@@ -21,7 +22,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
 - `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
 
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **62 tests passed** in approximately 71 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **66 tests passed** in approximately 74 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
 ## Client-side permission checks
 
@@ -36,7 +37,7 @@ These deterministic tests exercise implementation behavior but do not replace Pa
 
 ## Important unverified areas
 
-Most public server APIs are not yet covered: sign/furnace state, broader block data/snapshots/chunks, inventory boundary/full/stacking cases, entity subtypes/properties/stale handles, offline-player semantics, server metadata/permissions/game modes/effects beyond the tested calls, scoreboard/objectives/teams/boss bars/action bars, books/advancements/recipes/fireworks/raycasting/reflection/datapacks, and many error/cleanup boundaries.
+Most public server APIs are not yet covered: broader block data/snapshots/chunks, container-full/stacking boundaries, entity subtypes/properties/stale handles, offline-player semantics, server metadata/permissions/game modes/effects beyond the tested calls, scoreboard/objectives/teams/boss bars/action bars, books/advancements/recipes/fireworks/raycasting/reflection/datapacks, and many error/cleanup boundaries.
 
 The extension inventory also remains incomplete: trade settlement/refund paths are not behavior-tested, and only a subset of each tested extension is exercised. The remaining client extension has no Paper-side functional coverage. Client-side framebuffer pixel/color verification is also unimplemented.
 
