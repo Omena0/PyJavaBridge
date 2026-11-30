@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const INTEGRATION_DIR = path.resolve(HERE, '..')
 export const CACHE_DIR = path.join(INTEGRATION_DIR, '.cache')
-const SERVER_DIR = path.join(INTEGRATION_DIR, '.server')
-const PAPER_VERSION = process.env.PJB_MC_VERSION || '1.21.4'
-const PAPER_BUILD = process.env.PJB_PAPER_BUILD || '232'
+const SERVER_DIR = process.env.PJB_SERVER_DIR
+  ? path.resolve(process.env.PJB_SERVER_DIR)
+  : path.join(INTEGRATION_DIR, '.server')
+const PAPER_VERSION = process.env.PJB_MC_VERSION || '1.21.11'
+const PAPER_BUILD = process.env.PJB_PAPER_BUILD || '132'
 const PAPER_API = `https://fill.papermc.io/v3/projects/paper/versions/${PAPER_VERSION}/builds`
 const PROTOCOL_LIB_URL = process.env.PJB_PROTOCOL_LIB_URL ||
   'https://repo.dmulloy2.net/repository/public/com/comphenix/protocol/ProtocolLib/5.3.0/ProtocolLib-5.3.0.jar'
@@ -37,13 +39,15 @@ async function resolveServerJar () {
   const explicit = process.env.PJB_SERVER_JAR
   if (explicit) return path.resolve(explicit)
 
-  const localCandidates = [
-    path.resolve(INTEGRATION_DIR, '../../server/leaf-1.21.4-524.jar'),
-    path.resolve(INTEGRATION_DIR, '../../server/leaf-1.21.11-49.jar'),
-  ]
-  if (!process.env.PJB_FORCE_DOWNLOAD) {
+  // Only use a local server jar built for the same Minecraft version. A stale
+  // 1.21.4 jar must not silently satisfy a 1.21.11 test run.
+  const localServerDir = path.resolve(INTEGRATION_DIR, '../../server')
+  if (!process.env.PJB_FORCE_DOWNLOAD && fs.existsSync(localServerDir)) {
+    const localCandidates = fs.readdirSync(localServerDir)
+      .filter(name => name.endsWith('.jar') && name.includes(PAPER_VERSION))
+      .map(name => path.join(localServerDir, name))
     for (const candidate of localCandidates) {
-      if (fs.existsSync(candidate)) return candidate
+      return candidate
     }
   }
 
@@ -186,7 +190,7 @@ export class TestServer {
       'server-ip=127.0.0.1',
       'max-players=20',
       'view-distance=4',
-      'simulation-distance=4',
+      'simulation-distance=5',
       'level-name=world',
       'level-seed=12345',
       'level-type=minecraft\\:flat',
@@ -221,8 +225,16 @@ export class TestServer {
       await fsp.copyFile(protocolLib, path.join(this.dir, 'plugins', 'ProtocolLib.jar'))
     }
 
-    const probe = path.resolve(INTEGRATION_DIR, 'scripts', 'probe.py')
+    const probe = path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_probe.py')
     await fsp.copyFile(probe, path.join(this.dataDir, 'scripts', 'pjb_probe.py'))
+    await fsp.cp(path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_cases'),
+      path.join(this.dataDir, 'scripts', 'pjb_cases'), { recursive: true })
+    await fsp.copyFile(path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_events.py'),
+      path.join(this.dataDir, 'scripts', 'pjb_events.py'))
+    await fsp.copyFile(path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_lifecycle.py'),
+      path.join(this.dataDir, 'scripts', 'pjb_lifecycle.py'))
+    await fsp.copyFile(path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_lifecycle_check.py'),
+      path.join(this.dataDir, 'scripts', 'pjb_lifecycle_check.py'))
 
     this.serverJar = serverJar
   }
@@ -245,8 +257,8 @@ export class TestServer {
     await this.prepare()
 
     const args = [
-      '-Xms512M',
-      '-Xmx2G',
+      '-Xms256M',
+      '-Xmx1G',
       '-XX:+UseG1GC',
       '-Dcom.mojang.eula.agree=true',
       '-Ddisable.watchdog=true',
@@ -263,10 +275,16 @@ export class TestServer {
     }
     this.child.stdout.on('data', record)
     this.child.stderr.on('data', record)
+    // Do not let the server keep the test process alive after the suite ends;
+    // the exit handler below kills it deterministically.
+    this.child.unref()
+    this.child.stdout.unref?.()
+    this.child.stderr.unref?.()
 
     await waitForLine(this.child, /Done \([\d.]+s\)! For help/, 180_000, 'server startup')
     this.ready = true
     await waitForFile(path.join(this.dataDir, '.probe-ready'), 60_000, 'test probe readiness')
+    await waitForFile(path.join(this.dataDir, '.events-ready'), 60_000, 'event fixture readiness')
 
     const readyPath = path.join(this.dataDir, '.probe-info.json')
     await waitForFile(readyPath, 10_000, 'test probe info')
@@ -299,12 +317,20 @@ export class TestServer {
     await fsp.mkdir(this.requestDir, { recursive: true })
     const file = path.join(this.requestDir, `${id}.json`)
     await fsp.writeFile(file, JSON.stringify(payload))
+    await fsp.writeFile(path.join(this.requestDir, `${id}.request`), '')
     return file
   }
 
   async readResult (id) {
     const file = path.join(this.resultDir, `${id}.json`)
     return JSON.parse(await fsp.readFile(file, 'utf8'))
+  }
+
+  async removeRequest (id) {
+    await Promise.all([
+      fsp.rm(path.join(this.requestDir, `${id}.json`), { force: true }),
+      fsp.rm(path.join(this.requestDir, `${id}.request`), { force: true }),
+    ])
   }
 
   async waitForResult (id, timeoutMs = 30_000) {

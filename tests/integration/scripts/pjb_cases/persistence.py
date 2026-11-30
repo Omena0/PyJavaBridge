@@ -1,0 +1,96 @@
+"""Config/State/Cooldown functional cases.
+
+The Node harness verifies persistence by reading the real files on disk, and
+verifies cooldown timing from the returned real-time sequence.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict
+
+from .registry import case
+
+
+@case("config_roundtrip")
+async def config_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
+    """Set nested config values, save, and reload from disk via the public API."""
+    from bridge import Config
+
+    name = str(data["name"])
+    cfg = Config(name, defaults={"seed": "default"}, format="json")
+    cfg.set("nested.value", int(data["number"]))
+    cfg.set("nested.text", str(data["text"]))
+    cfg.save()
+    reloaded = Config(name, defaults={"seed": "default"}, format="json")
+    return {
+        "path": cfg.path,
+        "seed": reloaded.get("seed"),
+        "number": reloaded.get_int("nested.value"),
+        "text": reloaded.get("nested.text"),
+        "missing": reloaded.get("nested.absent", "fallback"),
+    }
+
+
+@case("config_delete")
+async def config_delete(event: Any, data: Dict[str, Any]) -> Any:
+    """Delete a saved key, save, and confirm it is gone after reload."""
+    from bridge import Config
+
+    name = str(data["name"])
+    cfg = Config(name, format="json")
+    cfg.set("keep", "yes")
+    cfg.set("remove", "no")
+    cfg.save()
+    deleted = cfg.delete("remove")
+    cfg.save()
+    reloaded = Config(name, format="json")
+    return {
+        "path": cfg.path,
+        "deleted": deleted,
+        "keep": reloaded.get("keep"),
+        "remove": reloaded.get("remove", "ABSENT"),
+    }
+
+
+@case("state_roundtrip")
+async def state_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
+    """Write state, save, and load it from disk through a new State instance."""
+    from bridge import State
+
+    name = str(data["name"])
+    st = State(name)
+    st.update({"count": int(data["count"]), "label": str(data["label"])})
+    st.save()
+    loaded = State(name)
+    return {
+        "path": st.path,
+        "count": loaded.get("count"),
+        "label": loaded.get("label"),
+        "missing": loaded.get("absent", "fallback"),
+    }
+
+
+@case("cooldown_sequence")
+async def cooldown_sequence(event: Any, data: Dict[str, Any]) -> Any:
+    """Exercise allow -> deny -> expire -> allow and an explicit reset."""
+    from bridge import Cooldown, server
+
+    p = event.player
+    cd = Cooldown(float(data.get("seconds", 1.0)))
+    first = cd.check(p)
+    second = cd.check(p)
+    remaining = cd.remaining(p)
+    await server.after(int(data.get("wait_ticks", 25)))
+    third = cd.check(p)
+    cd.reset(p)
+    remaining_after_reset = cd.remaining(p)
+    fourth = cd.check(p)
+    return {
+        "first": first,
+        "second": second,
+        "remaining_positive": remaining > 0.0,
+        "third": third,
+        "fourth": fourth,
+        "remaining_after_reset": remaining_after_reset,
+        "after_check_remaining_positive": cd.remaining(p) > 0.0,
+    }
