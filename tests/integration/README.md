@@ -1,117 +1,54 @@
-# Integration Test Documentation
+# Integration tests
 
-This directory contains the unified integration test infrastructure for PyJavaBridge +
-PJBClient. The tests exercise the complete system: Paper server + PyJavaBridge plugin +
-Fabric client + PJBClient mod, communicating over the real plugin message channel.
+This directory has two separate real-environment tiers:
 
-## Repository Layout
+- **Paper + Mineflayer** (`specs/functional_*.test.mjs`): launches one isolated Paper server and connects real Mineflayer players. Each fixture invokes the public Python API through PyJavaBridge's script runtime; assertions use Mineflayer state, actual received chat, or persisted files.
+- **Paper + Fabric client**: the independent `client_mod` repository's Gradle integration suite exercises the real client handshake, capability permission denial/grant, revocation, and client runtime. It is required only for client-side capabilities.
 
-```tree
-tests/integration/
-├── API_COVERAGE.md         # Machine-readable API coverage inventory
-├── README.md               # This file
-├── fixtures/
-│   ├── python/
-│   │   └── client_mod_probe.py   # Server-side Python probe cases
-│   ├── javascript/
-│   │   ├── test_core.js          # pjb core API
-│   │   ├── test_network.js       # pjb.network.*
-│   │   ├── test_chat.js          # pjb.chat.*
-│   │   ├── test_commands.js      # pjb.commands.*
-│   │   ├── test_keybinds.js      # pjb.keybinds.*
-│   │   ├── test_audio.js         # pjb.audio.*
-│   │   ├── test_microphone.js    # pjb.microphone.*
-│   │   ├── test_draw2d.js        # pjb.draw_2d.*
-│   │   ├── test_draw3d.js        # pjb.draw_3d.*
-│   │   ├── test_world.js         # raycast, entities, particles, metrics
-│   │   ├── test_ui.js            # pjb.ui.*, pjb.menu
-│   │   ├── test_misc.js          # texture, animate, voice, client pref
-│   │   └── test_player_storage.js # player, inventory, storage, logger
-│   └── wasm/
-│       ├── answer.wasm           # WASM module returning 42
-│       ├── add.wasm              # WASM module adding two i32
-│       ├── answer.wat            # WAT source for answer.wasm
-│       └── add.wat               # WAT source for add.wasm
-├── .github/
-│   └── workflows/
-│       └── integration.yml       # GitHub Actions CI
-```
+Neither tier treats method existence, invocation without an assertion, signatures, types, or a generic success response as functional coverage. The functional inventory is in `API_COVERAGE.md`.
 
-## How It Works
+## Run Paper + Mineflayer
 
-1. **Build**: The Paper plugin (`shadowJar`) and PJBClient mod (`:client_mod:shadowJar`) are built.
-2. **Server**: A temporary Paper server is created in an isolated directory with the freshly built plugin installed.
-3. **Client**: A Fabric development client is launched with the freshly built PJBClient mod, auto-connecting to the Paper server via Quick Play.
-4. **Handshake**: The client completes the client_mod handshake (HELLO → HELLO_ACK).
-5. **Tests**: The Java orchestrator sends `/pjbtest <caseName> <requestId>` commands to the server. Python probe cases on the server use `client_mod.session(player)` to call client APIs and verify results.
-6. **Results**: Probe results are written as JSON files which the orchestrator reads and reports.
-7. **Cleanup**: All processes are shut down, logs preserved.
-
-## Running Locally
+From the repository root, build the plugin, then:
 
 ```bash
-# From the PyJavaBridge root
+cd tests/integration
+PJB_SERVER_JAR=/path/to/paper-1.21.11.jar npm test
+```
+
+`npm test` runs Node's test runner with concurrency 1. It reuses one Paper server for the suite and starts Mineflayer bots only where needed. By default Paper 1.21.11 build 132 is downloaded/cached under `.cache`; `PJB_TEST_PORT`, `PJB_SERVER_DIR`, `PJB_MC_VERSION`, and `PJB_PAPER_BUILD` can isolate or configure a run. The functional harness does not launch Fabric and uses `/pjbprobe`, distinct from the test-mode-only Java `/pjbtest` interface.
+
+## Run Paper + Fabric client
+
+From the `client_mod` repository:
+
+```bash
 ./gradlew integrationTest \
-  -PpaperJar=/path/to/paper.jar \
-  -PfabricLoaderJar=/path/to/fabric-loader.jar
+  -PpaperJar=/path/to/paper-1.21.11.jar \
+  -PfabricLoaderJar=/path/to/fabric-loader.jar \
+  -PserverPluginJar=/path/to/pyjavabridge-dev.jar
 ```
 
-### Required artifacts
+Headless Linux runs use Xvfb. The Fabric test instance is isolated from personal Minecraft configuration. Keep the server-authoritative HELLO_ACK readiness gate and test-mode permission isolation enabled.
 
-- **Paper server JAR**: Download from <https://papermc.io/> or use the CI URL (Paper 1.21.4)
-- **Fabric Loader JAR**: Download from <https://maven.fabricmc.net/> (version 0.17.3)
-
-### Headless execution
-
-The integration tests support headless Linux execution. Set `-Dpjb.test.headless=true` or use Xvfb:
+## Other tests
 
 ```bash
-Xvfb :99 -screen 0 1024x768x24 &
-export DISPLAY=:99
-./gradlew integrationTest -PpaperJar=... -PfabricLoaderJar=...
+./gradlew test
+PYTHONPATH=src/main/resources/python python3 -m unittest discover -s tests/python_runtime
 ```
 
-## Adding Tests for a New Client API Operation
+The Java JUnit tests cover frame/protocol behavior, bounded writer/backpressure, probe path safety, and client rate limits. The Python runtime tests cover bridge protocol errors and cleanup, config isolation, preservation, cooldown expiry, and menu lifecycle. These deterministic tests complement, but do not replace, the Paper/Mineflayer functional tier.
 
-1. Add a probe case to `fixtures/python/client_mod_probe.py` using the `@probe("case_name")` decorator.
-2. Create a JS fixture in `fixtures/javascript/` if the operation needs client-side JavaScript.
-3. Create a Java test class in `client_mod/src/integration-test/java/com/pyjavabridge/client/integration/` that calls `runProbeCase("case_name", "request_id")`.
-4. Register the test in `IntegrationTestOrchestrator.main()`.
-5. Update `API_COVERAGE.md` with the new operation and its test.
+## Diagnostics
 
-## Debugging Failures
+- Paper + Mineflayer logs/results: `tests/integration/.server/`
+- Fabric integration logs: `client_mod/build/integration-test/logs/`
+- Fabric Paper server: `client_mod/build/integration-test/server/`
+- Paper + Mineflayer request/results: `.server/plugins/PyJavaBridge/test-requests/` and `test-results/`
 
-- Server logs: `client_mod/build/integration-test/server/logs/`
-- Client logs: `client_mod/build/integration-test/client/logs/`
-- Test results: `client_mod/build/integration-test/server/plugins/PyJavaBridge/test-results/`
-- Probe requests: `client_mod/build/integration-test/server/plugins/PyJavaBridge/test-requests/`
+Successful-run logs should remain concise; failure logs preserve relevant server/client output. Use a distinct `PJB_SERVER_DIR` and port when running alongside another suite.
 
-## CI
+## Manual-only behavior
 
-The GitHub Actions workflow (`.github/workflows/integration.yml`) runs on:
-
-- Pushes to `main`
-- Pull requests targeting `main`
-- Manual dispatch
-- Repository dispatch from PJBClient (when `pjb-client-changed` event is received)
-
-The workflow downloads Paper and Fabric Loader, builds both projects, and runs the full integration suite on Ubuntu with Xvfb.
-
-## Test tiers and cost (measured)
-
-| Tier | Command | Cost | What it covers |
-|------|---------|------|----------------|
-| Unit (fast) | `./gradlew fastTest` | **~7s wall** (test itself **0.07s**), **0** server/client, ~0 RAM | Connection-independent Python API: `Location`/`Vector`/`WorldTime`, enums, `BridgeError` hierarchy, `Config`, `State`, `Cooldown`, `TextComponent`, `ItemBuilder`, `BookBuilder` |
-| Integration (full) | `./gradlew integrationTest verifyApiCoverage` | ~130s test + one Paper start + one Fabric launch | 39 tests incl. 63-capability matrix (99s), 8 revocations, in-server Python API self-test (52 behaviour-verified checks), plus lifecycle/protocol/script tests |
-| Rendering | (not yet implemented) | — | pixel/framebuffer verification — documented gap |
-
-The unit tier starts **no server and no client**; it imports the bridge package with
-`PYTHONPATH=src/main/resources/python` and exercises pure-Python behaviour.
-
-### Reuse strategy (avoid per-test client launches)
-- All integration tests share **one** Paper server and **one** Fabric client per run.
-- Server-side Python API tests run **inside** the live server (`api_selftest.py`)
-  via the test-mode request poller — no extra client launch.
-- `tests/integration/lib/{server,bot}.mjs` provide a Mineflayer harness (node +
-  `mineflayer` installed) for tests that need only a connected player; use it
-  instead of launching Minecraft when the Fabric client is not required.
+Audio, microphone capture, and voice features depend on real hardware/audio devices and require manual verification. The current test inventory lists them as unverified; no functional claim is inferred from registration or invocation.

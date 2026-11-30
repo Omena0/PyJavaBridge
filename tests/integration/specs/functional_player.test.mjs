@@ -1,0 +1,99 @@
+import { test, describe } from 'node:test'
+import assert from 'node:assert/strict'
+import { getServer } from '../lib/server.mjs'
+import {
+  connectBot, runCase, closeBot, waitUntil, inventoryItems, position,
+} from '../lib/bot.mjs'
+
+function countOf (bot, name) {
+  return inventoryItems(bot)
+    .filter(item => item.name === name)
+    .reduce((sum, item) => sum + item.count, 0)
+}
+
+describe('Player operations (oracle: real bot state)', () => {
+  let server, bot
+
+  test.before(async () => {
+    server = await getServer()
+    bot = await connectBot(server)
+    await bot.waitForChunksToLoad()
+    const before = inventoryItems(bot).map(item => [item.name, item.count]).sort()
+    const cleared = await runCase(server, bot, 'player_reset_inventory', {})
+    assert.deepEqual(cleared.before.map(item => [item.material.toLowerCase(), item.amount]).sort(), before)
+    assert.deepEqual(cleared.after, [])
+    await waitUntil(() => inventoryItems(bot).length === 0, { label: 'dedicated test inventory cleared' })
+  })
+
+  test.after(async () => {
+    await closeBot(bot)
+  })
+
+  test('inventory.add_item puts the item in the real player inventory', async () => {
+    const empty = await waitUntil(() => countOf(bot, 'emerald') === 0, {
+      label: 'empty emerald slots',
+    })
+    assert.equal(empty, true)
+
+    const r = await runCase(server, bot, 'player_give_item', {
+      material: 'EMERALD', amount: 7, name: 'PJB Emerald',
+    })
+
+    const stack = await waitUntil(() => {
+      const found = inventoryItems(bot).find(item => item.name === 'emerald')
+      return found && found.count === 7 ? found : null
+    }, { label: '7 emeralds in bot inventory' })
+
+    assert.equal(stack.count, 7)
+    const pythonEmerald = r.snapshot.find(item => item.material === 'EMERALD')
+    assert.ok(pythonEmerald, 'Python API sees the emerald')
+    assert.equal(pythonEmerald.amount, 7)
+    const custom = (stack.components || []).find(c => c.type === 'custom_name')
+    assert.ok(custom, 'custom name component present on the real item')
+    assert.equal(custom.data.value, 'PJB Emerald')
+  })
+
+  test('a bot dropping the item is visible through the Python inventory API', async () => {
+    const stack = inventoryItems(bot).find(item => item.name === 'emerald')
+    assert.ok(stack, 'emerald stack exists before drop')
+    await bot.tossStack(stack)
+
+    await waitUntil(() => countOf(bot, 'emerald') === 0, { label: 'bot inventory empty' })
+    const r = await runCase(server, bot, 'player_inventory', {})
+    assert.equal(
+      r.snapshot.filter(item => item.material === 'EMERALD').length,
+      0,
+      'Python sees the drop performed by the real client',
+    )
+  })
+
+  test('send_message is actually received by the player', async () => {
+    const token = `PJB-MSG-${Date.now()}`
+    await runCase(server, bot, 'player_send_message', { token })
+    assert.ok(bot.__chatHistory.includes(token), `bot received ${token}`)
+  })
+
+  test('teleport moves the real player to the requested coordinates', async () => {
+    const r = await runCase(server, bot, 'player_teleport', { x: 20.5, y: -59, z: 20.5 })
+    assert.ok(Math.abs(r.x - 20.5) < 0.01, `x=${r.x}`)
+    assert.ok(Math.abs(r.y - (-59)) < 0.25, `y=${r.y}`)
+    assert.ok(Math.abs(r.z - 20.5) < 0.01, `z=${r.z}`)
+    const pos = await waitUntil(() => {
+      const p = position(bot)
+      return p && Math.abs(p.x - 20.5) < 0.75 ? p : null
+    }, { label: 'bot teleported' })
+    assert.ok(Math.abs(pos.z - 20.5) < 0.75)
+  })
+
+  test('set_health/set_food_level change real player state', async () => {
+    await runCase(server, bot, 'player_health', { health: 7.5, food: 10 })
+    const state = await waitUntil(() => {
+      const ok = Math.abs((bot.health ?? -1) - 7.5) < 0.01 && bot.food === 10
+      return ok ? { health: bot.health, food: bot.food } : null
+    }, { label: 'health=7.5 food=10' })
+    assert.equal(state.food, 10)
+
+    const restored = await runCase(server, bot, 'player_health', { health: 20, food: 20 })
+    assert.equal(restored.health, 20)
+  })
+})

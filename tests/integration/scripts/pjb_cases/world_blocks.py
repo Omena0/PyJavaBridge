@@ -1,0 +1,90 @@
+"""World/block functional cases.
+
+Each case mutates or reads real world state through the public Python API and
+returns the raw observation. The Node test verifies the same coordinates with
+Mineflayer's independent block view (bot.blockAt).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict
+
+from .registry import case, material, world
+
+
+async def _block_type(w: Any, x: int, y: int, z: int) -> str:
+    block = await w.block_at(x, y, z)
+    return str(block.type)
+
+
+@case("world_get_block")
+async def world_get_block(event: Any, data: Dict[str, Any]) -> Any:
+    """Read one block via world.block_at and report its type."""
+    x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
+    w = await world(data)
+    return {"x": x, "y": y, "z": z, "type": await _block_type(w, x, y, z)}
+
+
+@case("world_set_block")
+async def world_set_block(event: Any, data: Dict[str, Any]) -> Any:
+    """Set one block via world.set_block, then read it back through block_at."""
+    x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
+    mat = str(data["material"])
+    w = await world(data)
+    before = await _block_type(w, x, y, z)
+    await w.set_block(x, y, z, material(mat))
+    after = await _block_type(w, x, y, z)
+    return {"x": x, "y": y, "z": z, "material": mat, "before": before, "after": after}
+
+
+@case("world_block_set_type")
+async def world_block_set_type(event: Any, data: Dict[str, Any]) -> Any:
+    """Resolve a Block, call Block.set_type, and read the resulting type."""
+    x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
+    mat = str(data["material"])
+    w = await world(data)
+    block = await w.block_at(x, y, z)
+    before = str(block.type)
+    await block.set_type(material(mat))
+    after = await _block_type(w, x, y, z)
+    return {"x": x, "y": y, "z": z, "material": mat, "before": before, "after": after}
+
+
+@case("world_fill")
+async def world_fill(event: Any, data: Dict[str, Any]) -> Any:
+    """Fill a box via world.fill and report all eight corners read back."""
+    x1, y1, z1 = int(data["x1"]), int(data["y1"]), int(data["z1"])
+    x2, y2, z2 = int(data["x2"]), int(data["y2"]), int(data["z2"])
+    mat = str(data["material"])
+    from bridge import Location
+
+    w = await world(data)
+    await w.fill(Location(x1, y1, z1, world=w), Location(x2, y2, z2, world=w), material(mat))
+    corners = []
+    for x in (x1, x2):
+        for y in (y1, y2):
+            for z in (z1, z2):
+                corners.append({"x": x, "y": y, "z": z, "type": await _block_type(w, x, y, z)})
+    return {"material": mat, "corners": corners}
+
+
+@case("world_replace")
+async def world_replace(event: Any, data: Dict[str, Any]) -> Any:
+    """Replace one material with another inside a box via world.replace."""
+    x1, y1, z1 = int(data["x1"]), int(data["y1"]), int(data["z1"])
+    x2, y2, z2 = int(data["x2"]), int(data["y2"]), int(data["z2"])
+    from bridge import Location
+
+    w = await world(data)
+    await w.replace(
+        Location(x1, y1, z1, world=w),
+        Location(x2, y2, z2, world=w),
+        material(data["from"]),
+        material(data["to"]),
+    )
+    types = []
+    for x in range(x1, x2 + 1):
+        for y in range(y1, y2 + 1):
+            for z in range(z1, z2 + 1):
+                types.append(await _block_type(w, x, y, z))
+    return {"types": types}

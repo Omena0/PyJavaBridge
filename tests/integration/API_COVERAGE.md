@@ -1,171 +1,51 @@
-# PJBClient API Coverage
+# Functional test inventory
 
-This inventory is backed by automated, real-environment tests (Paper 1.21.11 +
-Fabric 1.21.11 client). It is kept in sync with the live capability registry.
+This file records observable behaviors, not an API-to-test percentage. A listed behavior is verified only when the named test has an independent assertion. The Paper/Mineflayer tier executes Python fixtures through the actual plugin runtime. State mutations are observed independently through Mineflayer, actual chat received by players, or persisted files.
 
-- **Capability manifest** (source of truth): [`api_manifest.json`](api_manifest.json) — generated from the `CAPABILITY_REGISTRY.register(...)` calls in `client_mod/src/main/java/com/pyjavabridge/client/PjbClientMod.java`.
-- **Auto-generated coverage report**: [`CAPABILITY_COVERAGE_REPORT.md`](CAPABILITY_COVERAGE_REPORT.md) — regenerated on every run by `validate_coverage.py`.
-- **CI enforcement**: `./gradlew verifyApiCoverage` fails if any manifest capability lacks a passing deny + grant test.
+## Paper + Mineflayer functional scenarios
 
-## Capability coverage (63 / 63)
+- `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, and `world.replace`; verifies preconditions, exact target blocks, unchanged nonmatching blocks, corners, and interior via Mineflayer's world view.
+- `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, and health/food updates; independently checks Mineflayer inventory, received chat, position, and health.
+- `functional_containers.test.mjs`: chest inventory insert, Mineflayer withdrawal, Python inventory readback, and API clear; verifies the resulting container window and item counts.
+- `functional_signs.test.mjs`: front/back sign lines including Unicode; verifies Mineflayer's actual block-entity NBT.
+- `functional_furnaces.test.mjs`: insert iron ore and coal through Python, start a burn, and wait for Paper to smelt an ingot; verifies the real furnace output window through Mineflayer.
+- `functional_persistence.test.mjs`: `Config` nested values/defaults/deletion, `State` save/reload, and cooldown allow/deny/expiry/reset; checks saved JSON files and exact transitions.
+- `functional_commands.test.mjs`: registered commands with typed/default arguments, invalid numeric input, user `print()` isolation from bridge IPC, callback exception recovery, and permission denial/allowance with a real block side effect.
+- `functional_events.test.mjs`: real join/chat/block-break triggers, two independent scripts, exception isolation, unregister/re-register behavior; checks chat and server world state.
+- `functional_entities_effects.test.mjs`: entity spawn/teleport/removal and potion effect apply/list/remove; checks Mineflayer entity/effect state.
+- `functional_extensions_state.test.mjs`: placeholder resolution/removal; scheduler timing/cancellation; state-machine transitions/callback order; bank and level persistence; player data; party and guild operations with two real players, received broadcasts, and saved files.
+- `functional_extensions_world.test.mjs`: custom item give, NPC spawn/removal, region enter/exit using real movement, quest lifecycle/callback, and loot insertion; checks real entities, inventory, chat, exact lifecycle values, and files where applicable.
+- `functional_extensions_gameplay.test.mjs`: mana and ability limits/cooldown, combat tracking from a real attack and expiry, tab-list changes on the client, shop purchase through a real GUI with actual bank debit/item delivery, trade open/cancel with two clients, and ordered visual-effect callbacks.
+- `functional_extensions_display.test.mjs`: image/mesh display entities and cleanup, leaderboard lifecycle, schematic paste/restore with block-state checks, and branching dialog driven by player chat.
+- `functional_extensions_dungeon.test.mjs`: `.droom` load, generated room paste, completion after clear, and independently checked world blocks.
+- `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
+- `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
 
-`CapabilityMatrixIntegrationTest` runs, for **every** registered capability:
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **62 tests passed** in approximately 71 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
-1. **Denied**: grant an empty set, invoke → must return `PERMISSION_DENIED` (proves the client-side `CapabilityRegistry` gate rejects ungranted capabilities; the server cannot bypass it).
-2. **Granted**: grant exactly the capability, invoke → must not be `PERMISSION_DENIED` (proves the capability is reachable and executes).
+## Client-side permission checks
 
-A curated subset (`metrics.get`, `raycast.cast`, `entities.list`, `client.pref.*`,
-`draw.2d.*`, `draw.3d.line/rect`, `ui.create`) additionally asserts
-`status:"ok"` (**behaviour-verified**). The remainder are **execution-verified**:
-invoked successfully (no exception / `PERMISSION_DENIED`) but their domain result
-is not independently asserted (e.g. audio/microphone need real devices).
+The independent Fabric suite's capability matrix checks that every registered client capability is denied without permission and accepted when granted; revocation checks grant → invoke → revoke → denied. These are real permission-boundary tests, not proof that each capability's behavior is correct. Client-side functional behavior, including framebuffer pixel/color verification, is not yet established by this inventory.
 
-`PermissionRevocationIntegrationTest` additionally verifies the full revocation
-lifecycle for 8 non-blocking capabilities: grant → invoke succeeds → revoke
-(empty grant) → invoke is `PERMISSION_DENIED`.
+## Java and Python runtime tests
 
-See [`CAPABILITY_COVERAGE_REPORT.md`](CAPABILITY_COVERAGE_REPORT.md) for the
-per-capability table with **Denied / Granted / Verification** columns.
+- `./gradlew test`: Java frame/protocol behavior, bounded writer/backpressure, probe path safety, and client rate limiting.
+- `PYTHONPATH=src/main/resources/python python3 -m unittest discover -s tests/python_runtime`: runtime protocol errors/cleanup, fire-and-forget awaitability, config isolation, `@preserve`, cooldown expiry, and menu lifecycle.
 
-## Protocol and lifecycle
+These deterministic tests exercise implementation behavior but do not replace Paper state assertions.
 
-Covered by dedicated integration tests over the real plugin channel:
+## Important unverified areas
 
-| Area | Test |
-|---|---|
-| Connection + HELLO_ACK handshake (with periodic re-announce) | ConnectionIntegrationTest |
-| Full handshake (available + permissions + metrics) | LifecycleIntegrationTest |
-| COMMAND_REQUEST/RESPONSE, CUSTOM_DATA, SCRIPT_REGISTER/RESULT, PERMISSION_* | CapabilityMatrixIntegrationTest, CustomData/Script/Permission tests |
-| Unknown/empty capability, client timeout | ProtocolRobustnessIntegrationTest |
-| Custom data send + request-key lookup | CustomDataIntegrationTest, RequestDataIntegrationTest |
-| JS + WASM script registration (valid + invalid source) | ScriptIntegrationTest, WasmIntegrationTest |
-| Script start/stop/reload | ScriptControlIntegrationTest |
+Most public server APIs are not yet covered: sign/furnace state, broader block data/snapshots/chunks, inventory boundary/full/stacking cases, entity subtypes/properties/stale handles, offline-player semantics, server metadata/permissions/game modes/effects beyond the tested calls, scoreboard/objectives/teams/boss bars/action bars, books/advancements/recipes/fireworks/raycasting/reflection/datapacks, and many error/cleanup boundaries.
 
-## Permission enforcement model (verified)
+The extension inventory also remains incomplete: trade settlement/refund paths are not behavior-tested, and only a subset of each tested extension is exercised. The remaining client extension has no Paper-side functional coverage. Client-side framebuffer pixel/color verification is also unimplemented.
 
-- The client gates every capability in `CapabilityRegistry.invoke` via `context.hasCapability(...)` → `PERMISSION_DENIED`. Verified for all 63 capabilities.
-- `setPermissions([])` clears the client's granted set; verified by revocation tests.
-- Permission state is per-session and rebuilt from the server's grant on each `PERMISSION_REQUEST`; no cross-capability inheritance (each capability is its own permission name).
+### Manual hardware checks (not automated)
 
-## Honest limitations (documented, not hidden)
+Run these on a real Fabric client with the relevant capability granted and a real output/input device selected. Do not count these procedures as passing until an operator records the observed result.
 
-These are **execution-verified** or **not pixel-verified**, and are explicitly
-flagged rather than claimed as fully behaviour-verified:
+1. **Audio output:** play a known short, valid audio source using the documented `audio.play` payload at volume 1; confirm the expected sound is audible, stop the same playback id, and confirm playback ends. Repeat with an invalid id/source and verify the client remains usable.
+2. **Microphone:** start capture, speak a short phrase while observing microphone-level/VAD events in the subscribed client script, mute and confirm level/VAD activity stops, unmute, stop capture, and verify the input device is released. Repeat with no input device and record the expected error surfaced by the API.
+3. **Voice:** connect two real clients, subscribe the listener, transmit a short phrase from the speaker, confirm it is audible at the listener, unsubscribe, and confirm a second phrase is not delivered. Repeat after reconnect to verify subscriptions do not leak across sessions.
 
-1. **Rendering visual (pixel) assertions are NOT implemented.** `draw.2d.*`,
-   `draw.3d.*`, `texture.*`, `animate.*`, `hud` are invoked and checked for a
-   non-error response, but their framebuffer output is not compared against
-   reference pixels. A screenshot harness (capture + pixel diff) is the next
-   step; this is the largest remaining gap versus "100%".
-2. **Media (audio, microphone, voice)**: executed without real devices; the
-   result is execution-verified only.
-3. **`ui.prompt.confirm` revocation**: this capability blocks the client network
-   thread awaiting a UI decision (inherent to the synchronous packet channel and
-   headless environment). Its *denial when ungranted* is verified via the matrix
-   (registry gate); its *revocation-after-grant* is not exercised because the
-   blocking latch prevents a timely response headlessly. Documented in
-   `PermissionRevocationIntegrationTest` (its `REVOCABLE` list excludes it).
-4. **Server-side gameplay state assertions** (block changes, inventory contents,
-   world queries via Bukkit) are not yet asserted after mutation; the server is
-   currently exercised as the protocol counterpart plus the `/pjbtest` harness.
-
-## Running the coverage check
-
-```bash
-./gradlew integrationTest verifyApiCoverage \
-  -PpaperJar=/path/to/paper-1.21.11.jar \
-  -PfabricLoaderJar=/path/to/fabric-loader-0.17.3.jar
-```
-
----
-
-## Server-side Python API (audit + honest coverage)
-
-Inventory generated by AST from `src/main/resources/python/bridge/*.py`:
-**835 public operations** (19 functions, 107 classes, 682 class methods, 27 extensions) —
-see [`python_api_manifest.json`](python_api_manifest.json).
-
-`PythonApiIntegrationTest` triggers `api_selftest.py`, which runs **inside the
-real PyJavaBridge Python runtime against the real Paper server** and writes
-`test-results/python_api.json`. Current: **52/52 checks pass, all
-behaviour-verified** — covering:
-
-- decorators: `command` (registered + executed via `server.execute`), `event`
-  (custom `fire_event` delivery), `preserve` (value + save hook)
-- server: `name`, `version`, `players`, `worlds`, `tps`, `mspt`, `execute`,
-  `broadcast`, `world()`
-- world: `name`, `entities`, `set_block`→`block_at` round-trip (real Bukkit state
-  asserted stone→air), `spawn_entity`→`remove` (entity invalidated)
-- player: `name`, `uuid`, `location`, `inventory.size`, `send_message`
-- helpers: `Config` (get/get_int/get_bool/get_float/get_list/set/save/reload/
-  delete), `State` (update/get/keys/values/items/contains/data/clear/save/load),
-  `Cooldown` (check/remaining/reset)
-- types: `Location` (add/clone/midpoint/normalize/distance/distance_squared),
-  `TextComponent` fluent chaining
-- errors: invalid `Config` format raises; `EntityType.from_name`
-- api: `get_scripts`, `has_packet_api` (graceful when ProtocolLib absent)
-
-**Honest coverage: 52 behaviour-verified check-groups (many methods each)
-out of 835 public operations ≈ 6.2% of the full Python surface.** This is a
-real, assertion-based core slice — not 100%. The remaining ~785 operations
-(other wrapper classes: `Block` container/sign/furnace APIs, `Item`/`ItemBuilder`
-build paths, `Inventory` mutation, `Scoreboard`/`Team`/`Objective`,
-`BossBar`/`Hologram`/display entities, `Menu`/`Paginator`, `Recipe`, `Potion`,
-`Effect`, `Attribute`, `Datapack`, `chat`/`reflect` facades, and all 26 other
-extensions) are **not yet behaviour-tested** and are explicitly reported as
-uncovered by `validate_coverage.py`.
-
-### Manual (hardware-dependent) — not automatable
-
-- `audio.play` / `audio.stream.*` — require a real audio device/playback.
-- `microphone.*` — require a real capture device + spoken input.
-- `voice.*` — require live voice capture/playback.
-Argument-validation, permission, and lifecycle for these are covered by the
-client matrix; only actual sound I/O is manual.
-
-### Enforced by `verifyApiCoverage`
-
-- Every client capability must have passing deny + grant (63/63).
-- `api_selftest.py` must report 0 failures (52/52).
-- Client matrix distinguishes behaviour-verified (12) vs execution-verified (51).
-
----
-
-## Tiers and measured performance
-
-- **Unit tier** (`./gradlew fastTest`): 14 check-groups / 13 behaviour + 1
-  error-verified, **0.07s**, **0** server/client launches, ~0 RAM.
-- **Integration tier** (`./gradlew integrationTest verifyApiCoverage`): 39/39
-  tests. One Paper server + one Fabric client per run (not per test). Capability
-  matrix = 99s (63 caps × deny+grant); in-server Python API self-test = 2.3s (23
-  checks); rest lightweight. Whole-run ~130s of test execution + a single client
-  launch.
-
-## Verification-level summary (honest)
-
-| Category | Behaviour / error-verified | Execution-verified | Untested |
-|----------|-----------------------------|--------------------|----------|
-| Client capabilities (63) | 12 | 51 | 0 |
-| Python API in-server (52 checks) | 45 | 0 | (of 835 surface: ~6.2%) |
-| Python unit tier (14 groups) | 13 behaviour + 1 error | 0 | — |
-| Rendering | 0 (execution only) | 14 draw/texture/hud invocations | pixel verification not implemented |
-
-The large remainder of the 835-op Python surface (see `python_api_manifest.json`)
-is **untested** and explicitly reported by `validate_coverage.py`. This is not
-100% coverage.
-
-
----
-
-## Bugs found and fixed by this suite
-
-- `helpers.State`: slotted class called `weakref.ref(self)` without a `__weakref__` slot → `State()` always raised. Fixed by adding `__weakref__` to `__slots__`.
-- Package-private CraftBukkit impls: `BridgeInstance`/`RefFacade` invoked their public methods without `setAccessible(true)` → `IllegalAccessException` on `CraftTeam` (scoreboard/team). Fixed with `setAccessible(true)` before invoke.
-- `EffectType` → `PotionEffectType`: `BridgeSerializer.convertArg` treated it as a Java enum, but `PotionEffectType` is registry-backed → `removePotionEffect` silently skipped. Fixed with a dedicated conversion.
-- `helpers.BossBarDisplay`: its setters called `BossBar.set_title/set_color/set_style/\n  set_progress/set_visible`, which don't exist (BossBar uses properties) -> AttributeError.\n  Fixed to use property assignment; now behaviour-verified end-to-end.\n- **Server-freezing hangs**: `world.set_block(x,y,z,"")` (empty material) and `inventory.get_item(-1)` (negative slot) blocked the Paper **main thread** with no error response, hanging the server. Guarded at the Python layer to raise `BridgeError` immediately. Regression checks added.
-
-
-## More bugs found and fixed
-
-- **Client freeze / 100% CPU on `draw.3d.ball`**: the projected ball radius was unbounded (enormous/NaN when behind the camera), and `drawCircle`'s O(r^2) nested loop then spun the **render thread** forever. Fixed by clamping the 3D ball radius to the viewport, guarding non-finite projection, and clamping `drawLine` step count (`Renderer.java`).
-- **Block container/sign operations hang the Paper main thread** (`Block.inventory`, container `add_item`, `set_sign_line`) — no error response → bridge awaits forever. Documented; these probes were removed from the automated self-test to avoid freezing the server.
+The rejected Python `api_selftest.py` signature/invocation coverage system is removed. No coverage percentage is generated or claimed.

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import mineflayer from 'mineflayer'
+import { Vec3 } from 'vec3'
 import { TestServer, TEST_BOT_NAME, TEST_BOT_2_NAME } from './server.mjs'
 
 export function delay (ms) {
@@ -43,7 +44,7 @@ export async function connectBot (server, options = {}) {
     port: server.port,
     username,
     auth: 'offline',
-    version: options.version || process.env.PJB_MC_VERSION || '1.21.4',
+    version: options.version || process.env.PJB_MC_VERSION || '1.21.11',
     hideErrors: !process.env.PJB_TEST_VERBOSE,
   })
   bot.__chatHistory = []
@@ -108,16 +109,21 @@ export async function runCase (server, bot, caseName, data = {}, options = {}) {
     timeout: options.timeout || 30_000,
     label: `result marker for ${caseName}`,
   })
-  bot.chat(`/pjbtest ${caseName} ${id}`)
-  const line = await wait
-  const status = marker.exec(line)[1]
-  const result = await server.waitForResult(id, options.timeout || 30_000)
-  if (status === 'fail' || !result.ok) {
-    const error = new Error(`Probe case ${caseName} failed: ${result.error || 'unknown error'}`)
-    error.result = result
-    throw error
+  bot.chat(`/pjbprobe ${caseName} ${id}`)
+  try {
+    const line = await wait
+    const status = marker.exec(line)[1]
+    const result = await server.waitForResult(id, options.timeout || 30_000)
+    if (status === 'fail' || !result.ok) {
+      const error = new Error(`Probe case ${caseName} failed: ${result.error || 'unknown error'}`)
+      error.result = result
+      throw error
+    }
+    return result.value
+  } finally {
+    await server.removeRequest(id)
   }
-  return result.value
+
 }
 
 export async function command (bot, text, options = {}) {
@@ -129,6 +135,29 @@ export async function command (bot, text, options = {}) {
 
 export function position (bot) {
   return bot.entity?.position
+}
+
+export async function waitUntil (fn, { timeout = 10_000, interval = 50, label = 'condition' } = {}) {
+  const deadline = Date.now() + timeout
+  let last
+  while (Date.now() < deadline) {
+    last = await fn()
+    if (last) return last
+    await delay(interval)
+  }
+  throw new Error(`Timed out waiting for ${label}. Last value: ${JSON.stringify(last)}`)
+}
+
+export function blockAt (bot, x, y, z) {
+  return bot.blockAt(new Vec3(x, y, z))
+}
+
+export function blockName (bot, x, y, z) {
+  return blockAt(bot, x, y, z)?.name ?? null
+}
+
+export function inventoryItems (bot) {
+  return bot.inventory?.items?.() ?? []
 }
 
 export { TestServer, TEST_BOT_NAME, TEST_BOT_2_NAME }
