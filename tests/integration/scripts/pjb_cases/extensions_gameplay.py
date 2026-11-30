@@ -98,10 +98,11 @@ async def ext_combat_start(event: Any, data: Dict[str, Any]) -> Any:
     cs.start()
     w = await server.world("world")
     loc = Location(float(data["x"]), float(data["y"]), float(data["z"]), world=w)
-    zombie = await Entity.spawn("ZOMBIE", loc)
+    entity_type = str(data.get("entity_type", "ZOMBIE")).upper()
+    target = await Entity.spawn(entity_type, loc)
     _COMBAT["system"] = cs
-    _COMBAT["zombie"] = zombie
-    return {"uuid": str(zombie.uuid)}
+    _COMBAT["target"] = target
+    return {"uuid": str(target.uuid)}
 
 
 @case("ext_combat_status")
@@ -120,9 +121,9 @@ async def ext_combat_cleanup(event: Any, data: Dict[str, Any]) -> Any:
     """Remove the combat test mob."""
     from bridge import server
 
-    zombie = _COMBAT.pop("zombie", None)
-    if zombie is not None:
-        zombie.remove()
+    target = _COMBAT.pop("target", None)
+    if target is not None:
+        target.remove()
     await server.after(2)
     _COMBAT.pop("system", None)
     return {"removed": True}
