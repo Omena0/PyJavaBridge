@@ -729,7 +729,7 @@ class BossBarDisplay:
     @text.setter
     def text(self, value: str) -> None:
         """Set the title text of the boss bar."""
-        self._bar.set_title(value)
+        self._bar.title = value
 
     @property
     def color(self) -> BarColor:
@@ -739,7 +739,7 @@ class BossBarDisplay:
     @color.setter
     def color(self, value: str) -> None:
         """Set the boss bar colour by name."""
-        self._bar.set_color(BarColor.from_name(value.upper()))
+        self._bar.color = BarColor.from_name(value.upper())
 
     @property
     def style(self) -> BarStyle:
@@ -749,7 +749,7 @@ class BossBarDisplay:
     @style.setter
     def style(self, value: str) -> None:
         """Set the boss bar style by name."""
-        self._bar.set_style(BarStyle.from_name(value.upper()))
+        self._bar.style = BarStyle.from_name(value.upper())
 
     @property
     def value(self) -> float:
@@ -781,7 +781,7 @@ class BossBarDisplay:
     @progress.setter
     def progress(self, v: float) -> None:
         """Set the raw progress fraction."""
-        self._bar.set_progress(max(0.0, min(1.0, v)))
+        self._bar.progress = max(0.0, min(1.0, v))
 
     @property
     def visible(self) -> bool:
@@ -791,11 +791,11 @@ class BossBarDisplay:
     @visible.setter
     def visible(self, v: bool) -> None:
         """Set the boss bar visibility."""
-        self._bar.set_visible(v)
+        self._bar.visible = v
 
     def _update_progress(self) -> None:
         """Recalculate the bar progress from value/max."""
-        self._bar.set_progress(max(0.0, min(1.0, self._value / self._max)))
+        self._bar.progress = max(0.0, min(1.0, self._value / self._max))
 
     def link_cooldown(self, cooldown: Cooldown, player: Any) -> None:
         """Deprecated: use link_to instead."""
