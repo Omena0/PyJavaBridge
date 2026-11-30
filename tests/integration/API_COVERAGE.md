@@ -87,7 +87,7 @@ see [`python_api_manifest.json`](python_api_manifest.json).
 
 `PythonApiIntegrationTest` triggers `api_selftest.py`, which runs **inside the
 real PyJavaBridge Python runtime against the real Paper server** and writes
-`test-results/python_api.json`. Current: **45/45 checks pass, all
+`test-results/python_api.json`. Current: **48/48 checks pass, all
 behaviour-verified** — covering:
 
 - decorators: `command` (registered + executed via `server.execute`), `event`
@@ -105,8 +105,8 @@ behaviour-verified** — covering:
 - errors: invalid `Config` format raises; `EntityType.from_name`
 - api: `get_scripts`, `has_packet_api` (graceful when ProtocolLib absent)
 
-**Honest coverage: 45 behaviour-verified check-groups (many methods each)
-out of 835 public operations ≈ 5.4% of the full Python surface.** This is a
+**Honest coverage: 48 behaviour-verified check-groups (many methods each)
+out of 835 public operations ≈ 5.7% of the full Python surface.** This is a
 real, assertion-based core slice — not 100%. The remaining ~785 operations
 (other wrapper classes: `Block` container/sign/furnace APIs, `Item`/`ItemBuilder`
 build paths, `Inventory` mutation, `Scoreboard`/`Team`/`Objective`,
@@ -126,7 +126,7 @@ client matrix; only actual sound I/O is manual.
 ### Enforced by `verifyApiCoverage`
 
 - Every client capability must have passing deny + grant (63/63).
-- `api_selftest.py` must report 0 failures (45/45).
+- `api_selftest.py` must report 0 failures (48/48).
 - Client matrix distinguishes behaviour-verified (12) vs execution-verified (51).
 
 ---
@@ -146,7 +146,7 @@ client matrix; only actual sound I/O is manual.
 | Category | Behaviour / error-verified | Execution-verified | Untested |
 |----------|-----------------------------|--------------------|----------|
 | Client capabilities (63) | 12 | 51 | 0 |
-| Python API in-server (45 checks) | 45 | 0 | (of 835 surface: ~5.4%) |
+| Python API in-server (48 checks) | 45 | 0 | (of 835 surface: ~5.7%) |
 | Python unit tier (14 groups) | 13 behaviour + 1 error | 0 | — |
 | Rendering | 0 (execution only) | 14 draw/texture/hud invocations | pixel verification not implemented |
 
