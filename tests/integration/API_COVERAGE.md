@@ -6,6 +6,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 
 - `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, and `world.replace`; verifies preconditions, exact target blocks, unchanged nonmatching blocks, corners, and interior via Mineflayer's world view.
 - `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, and health/food updates; independently checks Mineflayer inventory, received chat, position, and health.
+- `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
 - `functional_containers.test.mjs`: chest inventory insert, Mineflayer withdrawal, Python inventory readback, and API clear; verifies the resulting container window and item counts.
 - `functional_signs.test.mjs`: front/back sign lines including Unicode; verifies Mineflayer's actual block-entity NBT.
 - `functional_furnaces.test.mjs`: insert iron ore and coal through Python, start a burn, and wait for Paper to smelt an ingot; verifies the real furnace output window through Mineflayer.
@@ -22,7 +23,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
 - `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
 
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **66 tests passed** in approximately 74 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **67 tests passed** in approximately 75 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
 ## Client-side permission checks
 
