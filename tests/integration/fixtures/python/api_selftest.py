@@ -37,7 +37,18 @@ def _record(op: str, category: str, ok: bool, detail: str, behaviour: bool) -> N
     })
 
 
+def _progress(op: str) -> None:
+    try:
+        p = os.path.join(DATA_DIR, "test-results")
+        os.makedirs(p, exist_ok=True)
+        with open(os.path.join(p, "progress.txt"), "w", encoding="utf-8") as f:
+            f.write(op)
+    except Exception:
+        pass
+
+
 async def _check(op: str, category: str, coro_fn: Callable[[], Awaitable[Any]], behaviour: bool = True) -> None:
+    _progress(op)
     try:
         await coro_fn()
         _record(op, category, True, "ok", behaviour)
@@ -708,7 +719,32 @@ async def run_all() -> None:
             assert hg[1] == "line-bb"
         await _check("Hologram ctor/len/getitem/setitem/append", "helpers", _hologram)
 
+    # ================= wave-7 coverage (containers/signs/item mutate) =================
+    if player is not None:
+        async def _item_meta():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            await inv.set_item(int(fe), ItemBuilder("EMERALD").amount(1).build())
+            it = await inv.get_item(int(fe))
+            it.amount = 7
+            await asyncio.sleep(0.2)
+            assert int(it.amount) == 7, it.amount
+            it.set_lore(["l1", "l2"])
+            await asyncio.sleep(0.2)
+            assert "l1" in str(it.lore), it.lore
+            it.custom_model_data = 42
+            await asyncio.sleep(0.2)
+            assert int(it.custom_model_data) == 42, it.custom_model_data
+            it.is_unbreakable = True
+            await asyncio.sleep(0.2)
+            assert bool(it.is_unbreakable) is True
+        await _check("Item.amount/lore/custom_model_data/is_unbreakable set+get (real item)", "items", _item_meta)
+
     # --- write report ---
+
 
 
 

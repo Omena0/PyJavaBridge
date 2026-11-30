@@ -12,6 +12,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PAPER_VERSION: '1.21.11'
+  FABRIC_LOADER_VERSION: '0.17.3'
+
 jobs:
   integration-test:
     runs-on: ubuntu-latest
@@ -44,56 +52,51 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            xvfb \
-            libxi6 \
-            libgl1 \
-            libgl1-mesa-dri \
-            libxrandr2 \
-            libxinerama1 \
-            libxcursor1 \
-            libxfixes3
+            xvfb libxi6 libgl1 libgl1-mesa-dri libglu1-mesa \
+            libxrandr2 libxinerama1 libxcursor1 libxfixes3 libxxf86vm1 \
+            libopenal1 libxext6 libxrender1
 
-      - name: Download Paper server JAR (1.21.11)
-        id: paper
-        run: |
-          # Use PaperMC fill API v3 to get the latest stable build
-          BUILD_JSON=$(curl -fsSL \
-            -H "User-Agent: PyJavaBridge-CI/1.0" \
-            "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds")
-          BUILD_ID=$(echo "$BUILD_JSON" | python3 -c "
-          import json, sys
-          data = json.load(sys.stdin)
-          stable = [b for b in data if b.get('channel') == 'STABLE']
-          print(stable[0]['id'])
-                    ")
-                    DOWNLOAD_URL=$(echo "$BUILD_JSON" | python3 -c "
-          import json, sys
-          data = json.load(sys.stdin)
-          stable = [b for b in data if b.get('channel') == 'STABLE']
-          print(stable[0]['downloads']['server:default']['url'])
-          ")
-          mkdir -p /tmp/kilo/artifacts
-          curl -fsSL -H "User-Agent: PyJavaBridge-CI/1.0" -o /tmp/kilo/artifacts/paper.jar "$DOWNLOAD_URL"
-          echo "paper_jar=/tmp/kilo/artifacts/paper.jar" >> $GITHUB_OUTPUT
-          echo "Paper build $BUILD_ID downloaded"
-
-      - name: Download Fabric Loader JAR
-        id: fabric
-        run: |
-          mkdir -p /tmp/kilo/artifacts
-          curl -fsSL -o /tmp/kilo/artifacts/fabric-loader.jar \
-            "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.17.3/fabric-loader-0.17.3.jar"
-          echo "fabric_loader_jar=/tmp/kilo/artifacts/fabric-loader.jar" >> $GITHUB_OUTPUT
-
-      - name: Cache Gradle
+      # ---- Caches (speed + fewer download/compile minutes) ----
+      - name: Cache Gradle + Loom/Minecraft artifacts
         uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/gradle.properties') }}
+            pyjavabridge/client_mod/.gradle/loom-cache
+            pyjavabridge/client_mod/run/assets
+          key: ${{ runner.os }}-gradle-${{ hashFiles('pyjavabridge/**/*.gradle*', 'pyjavabridge/**/gradle.properties', 'pyjavabridge/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
+
+      - name: Cache Paper server JAR
+        id: paper-cache
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache/paper.jar
+          key: paper-${{ env.PAPER_VERSION }}-stable
+
+      - name: Cache Fabric Loader JAR
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache/fabric-loader.jar
+          key: fabric-loader-${{ env.FABRIC_LOADER_VERSION }}
+
+      - name: Download artifacts (Paper + Fabric Loader)
+        run: |
+          mkdir -p .ci-cache
+          if [ ! -s .ci-cache/paper.jar ]; then
+            BUILD_JSON=$(curl -fsSL -H "User-Agent: PyJavaBridge-CI/1.0" \
+              "https://fill.papermc.io/v3/projects/paper/versions/${PAPER_VERSION}/builds")
+            DOWNLOAD_URL=$(printf '%s' "$BUILD_JSON" | python3 -c "import json,sys; d=json.load(sys.stdin); s=[b for b in d if b.get('channel')=='STABLE']; print(s[0]['downloads']['server:default']['url'])")
+            echo "Downloading Paper: $DOWNLOAD_URL"
+            curl -fsSL -H "User-Agent: PyJavaBridge-CI/1.0" -o .ci-cache/paper.jar "$DOWNLOAD_URL"
+          fi
+          if [ ! -s .ci-cache/fabric-loader.jar ]; then
+            curl -fsSL -o .ci-cache/fabric-loader.jar \
+              "https://maven.fabricmc.net/net/fabricmc/fabric-loader/${FABRIC_LOADER_VERSION}/fabric-loader-${FABRIC_LOADER_VERSION}.jar"
+          fi
+          ls -l .ci-cache
 
       - name: Build server plugin
         working-directory: pyjavabridge
@@ -106,13 +109,14 @@ jobs:
       - name: Run integration tests
         working-directory: pyjavabridge
         env:
-          DISPLAY: :99
+          DISPLAY: ':99'
+          LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          Xvfb :99 -screen 0 1024x768x24 &
+          Xvfb :99 -screen 0 1280x720x24 &
           sleep 2
           ./gradlew integrationTest verifyApiCoverage \
-            -PpaperJar=${{ steps.paper.outputs.paper_jar }} \
-            -PfabricLoaderJar=${{ steps.fabric.outputs.fabric_loader_jar }} \
+            -PpaperJar=$GITHUB_WORKSPACE/.ci-cache/paper.jar \
+            -PfabricLoaderJar=$GITHUB_WORKSPACE/.ci-cache/fabric-loader.jar \
             -PclientModDir=$PWD/client_mod \
             --console=plain
 
@@ -121,23 +125,25 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: integration-logs
+          if-no-files-found: warn
           path: |
             pyjavabridge/client_mod/build/integration-test/logs/
             pyjavabridge/client_mod/build/integration-test/server/logs/
+            pyjavabridge/client_mod/run/logs/
 
       - name: Publish test summary
         if: always()
         run: |
-          echo "# Integration Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Paper server: 1.21.11" >> $GITHUB_STEP_SUMMARY
-          echo "Fabric Loader: 0.17.3" >> $GITHUB_STEP_SUMMARY
-          echo "Java: 21 (Temurin)" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          if [ -f pyjavabridge/client_mod/build/integration-test/logs/orchestrator.log ]; then
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            cat pyjavabridge/client_mod/build/integration-test/logs/orchestrator.log >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-          else
-            echo "Integration tests completed. Check logs for details." >> $GITHUB_STEP_SUMMARY
-          fi
+          {
+            echo "# Integration Test Results";
+            echo "";
+            echo "Paper ${PAPER_VERSION} | Fabric Loader ${FABRIC_LOADER_VERSION} | Java 21 (Temurin)";
+            echo "";
+            if [ -f pyjavabridge/client_mod/build/integration-test/logs/orchestrator.log ]; then
+              echo '```';
+              cat pyjavabridge/client_mod/build/integration-test/logs/orchestrator.log;
+              echo '```';
+            else
+              echo "Integration tests did not produce an orchestrator log.";
+            fi
+          } >> $GITHUB_STEP_SUMMARY

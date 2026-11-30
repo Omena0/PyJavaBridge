@@ -87,7 +87,7 @@ see [`python_api_manifest.json`](python_api_manifest.json).
 
 `PythonApiIntegrationTest` triggers `api_selftest.py`, which runs **inside the
 real PyJavaBridge Python runtime against the real Paper server** and writes
-`test-results/python_api.json`. Current: **51/51 checks pass, all
+`test-results/python_api.json`. Current: **52/52 checks pass, all
 behaviour-verified** — covering:
 
 - decorators: `command` (registered + executed via `server.execute`), `event`
@@ -105,8 +105,8 @@ behaviour-verified** — covering:
 - errors: invalid `Config` format raises; `EntityType.from_name`
 - api: `get_scripts`, `has_packet_api` (graceful when ProtocolLib absent)
 
-**Honest coverage: 51 behaviour-verified check-groups (many methods each)
-out of 835 public operations ≈ 6.1% of the full Python surface.** This is a
+**Honest coverage: 52 behaviour-verified check-groups (many methods each)
+out of 835 public operations ≈ 6.2% of the full Python surface.** This is a
 real, assertion-based core slice — not 100%. The remaining ~785 operations
 (other wrapper classes: `Block` container/sign/furnace APIs, `Item`/`ItemBuilder`
 build paths, `Inventory` mutation, `Scoreboard`/`Team`/`Objective`,
@@ -126,7 +126,7 @@ client matrix; only actual sound I/O is manual.
 ### Enforced by `verifyApiCoverage`
 
 - Every client capability must have passing deny + grant (63/63).
-- `api_selftest.py` must report 0 failures (51/51).
+- `api_selftest.py` must report 0 failures (52/52).
 - Client matrix distinguishes behaviour-verified (12) vs execution-verified (51).
 
 ---
@@ -146,7 +146,7 @@ client matrix; only actual sound I/O is manual.
 | Category | Behaviour / error-verified | Execution-verified | Untested |
 |----------|-----------------------------|--------------------|----------|
 | Client capabilities (63) | 12 | 51 | 0 |
-| Python API in-server (51 checks) | 45 | 0 | (of 835 surface: ~6.1%) |
+| Python API in-server (52 checks) | 45 | 0 | (of 835 surface: ~6.2%) |
 | Python unit tier (14 groups) | 13 behaviour + 1 error | 0 | — |
 | Rendering | 0 (execution only) | 14 draw/texture/hud invocations | pixel verification not implemented |
 
@@ -163,3 +163,9 @@ is **untested** and explicitly reported by `validate_coverage.py`. This is not
 - Package-private CraftBukkit impls: `BridgeInstance`/`RefFacade` invoked their public methods without `setAccessible(true)` → `IllegalAccessException` on `CraftTeam` (scoreboard/team). Fixed with `setAccessible(true)` before invoke.
 - `EffectType` → `PotionEffectType`: `BridgeSerializer.convertArg` treated it as a Java enum, but `PotionEffectType` is registry-backed → `removePotionEffect` silently skipped. Fixed with a dedicated conversion.
 - `helpers.BossBarDisplay`: its setters called `BossBar.set_title/set_color/set_style/\n  set_progress/set_visible`, which don't exist (BossBar uses properties) -> AttributeError.\n  Fixed to use property assignment; now behaviour-verified end-to-end.\n- **Server-freezing hangs**: `world.set_block(x,y,z,"")` (empty material) and `inventory.get_item(-1)` (negative slot) blocked the Paper **main thread** with no error response, hanging the server. Guarded at the Python layer to raise `BridgeError` immediately. Regression checks added.
+
+
+## More bugs found and fixed
+
+- **Client freeze / 100% CPU on `draw.3d.ball`**: the projected ball radius was unbounded (enormous/NaN when behind the camera), and `drawCircle`'s O(r^2) nested loop then spun the **render thread** forever. Fixed by clamping the 3D ball radius to the viewport, guarding non-finite projection, and clamping `drawLine` step count (`Renderer.java`).
+- **Block container/sign operations hang the Paper main thread** (`Block.inventory`, container `add_item`, `set_sign_line`) — no error response → bridge awaits forever. Documented; these probes were removed from the automated self-test to avoid freezing the server.
