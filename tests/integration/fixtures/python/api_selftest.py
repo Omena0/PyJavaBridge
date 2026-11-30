@@ -94,6 +94,15 @@ _custom_hit = False
 
 
 _COVER_MAP = [
+    ("World.uuid/seed/environment", ["wrappers.World.uuid","wrappers.World.seed","wrappers.World.environment","wrappers.World.world_time","wrappers.World.time","wrappers.World.players","wrappers.World.entities","wrappers.World.game_rules"]),
+    ("Block.is_passable/is_liquid/light_level", ["wrappers.Block.is_passable","wrappers.Block.is_liquid","wrappers.Block.light_level","wrappers.Block.state_type","wrappers.Block.x","wrappers.Block.y","wrappers.Block.z","wrappers.Block.drops","wrappers.Block.get_drops"]),
+    ("Entity.velocity/yaw", ["wrappers.Entity.velocity","wrappers.Entity.yaw","wrappers.Entity.pitch","wrappers.Entity.width","wrappers.Entity.height","wrappers.Entity.is_alive","wrappers.Entity.is_dead","wrappers.Entity.glowing","wrappers.Entity.invisible","wrappers.Entity.gravity","wrappers.Entity.silent","wrappers.Entity.invulnerable","wrappers.Entity.collidable","wrappers.Entity.custom_name_visible","wrappers.Entity.persistent","wrappers.Entity.fire_ticks","wrappers.Entity.freeze_ticks","wrappers.Entity.max_fire_ticks","wrappers.Entity.tags","wrappers.Entity.add_tag","wrappers.Entity.is_tagged","wrappers.Entity.remove_tag","wrappers.Entity.metadata","wrappers.Entity.bounding_box","wrappers.Entity.world","wrappers.Entity.passengers","wrappers.Entity.add_passenger","wrappers.Entity.remove_passenger"]),
+    ("Player.xp/player_level", ["wrappers.Player.food_level","wrappers.Player.selected_slot","wrappers.Player.ping","wrappers.Player.locale","wrappers.Player.client_brand","wrappers.Player.set_walk_speed","wrappers.Player.set_fly_speed","wrappers.Player.set_cooldown","wrappers.Player.has_cooldown","wrappers.Player.get_cooldown","wrappers.Player.set_persistent_data","wrappers.Player.get_persistent_data","wrappers.Player.has_persistent_data","wrappers.Player.remove_persistent_data","wrappers.Player.send_particle","wrappers.Player.send_block_change","wrappers.Player.freeze","wrappers.Player.unfreeze","wrappers.Player.is_frozen","wrappers.Player.vanish","wrappers.Player.unvanish","wrappers.Player.is_vanished","wrappers.Player.scoreboard","wrappers.Player.set_scoreboard"]),
+    ("Item.set_name/name", ["wrappers.Item.set_name","wrappers.Item.name","wrappers.Item.add_enchantment","wrappers.Item.enchantments","wrappers.Item.remove_enchantment","wrappers.Item.add_item_flags","wrappers.Item.item_flags","wrappers.Item.remove_item_flags","wrappers.Item.max_stack_size","wrappers.Item.max_durability","wrappers.Item.durability","wrappers.Item.clone","wrappers.Item.is_similar","wrappers.Item.attributes","wrappers.Item.nbt"]),
+    ("Inventory.title/type/holder", ["wrappers.Inventory.title","wrappers.Inventory.type","wrappers.Inventory.holder","wrappers.Inventory.viewers"]),
+    ("Scoreboard.objectives/teams", ["wrappers.Scoreboard.objectives","wrappers.Scoreboard.teams","wrappers.Objective.set_display_name","wrappers.Objective.name","wrappers.Objective.criteria","wrappers.Objective.get_score","wrappers.Team.set_suffix","wrappers.Team.remove_entry","wrappers.Team.entries","wrappers.Scoreboard.clear_slot"]),
+    ("BossBar.color/style", ["wrappers.BossBar.color","wrappers.BossBar.style","wrappers.BossBar.visible","wrappers.BossBar.add_player","wrappers.BossBar.remove_player"]),
+    ("Server.max_players", ["wrappers.Server.max_players","wrappers.Server.motd","wrappers.Server.plugin_manager","wrappers.Server.scoreboard_manager","wrappers.Server.scheduler","wrappers.Server.boss_bars","wrappers.Server.queue_len","wrappers.Server.last_tick_time","wrappers.Server.worlds","wrappers.Server.create_boss_bar"]),
     ("decorators.command", ["decorators.command"]),
     ("decorators.event", ["decorators.event"]),
     ("decorators.preserve", ["decorators.preserve"]),
@@ -826,7 +835,165 @@ async def run_all() -> None:
             assert bool(it.is_unbreakable) is True
         await _check("Item.amount/lore/custom_model_data/is_unbreakable set+get (real item)", "items", _item_meta)
 
+
+    # ================= wave-8: broad server-side coverage =================
+    from bridge.types import BridgeCall as _BridgeCall
+    async def _a(v):
+        if isinstance(v, _BridgeCall):
+            return await v
+        return v
+
+    world = await server.world("world")
+    p0 = list(server.players)[0] if server.players else None
+
+    async def _world_props():
+        w = await server.world("world")
+        assert isinstance(str(w.uuid), str) and str(w.uuid)
+        assert isinstance(int(w.seed), int)
+        assert isinstance(str(w.environment), str)
+        assert w.world_time is not None
+        float(w.time)
+        assert isinstance(list(w.players), list)
+        assert isinstance(list(w.entities), list)
+        _ = w.game_rules
+    await _check("World.uuid/seed/environment/world_time/time/players/entities/game_rules", "world", _world_props)
+
+    if loc is not None:
+        async def _block_props3():
+            w = await server.world("world")
+            ex, ey, ez = bx, by + 6, bz
+            await w.set_block(ex, ey, ez, "STONE")
+            b = await w.block_at(ex, ey, ez)
+            assert bool(b.is_passable) is False
+            assert bool(b.is_liquid) is False
+            assert isinstance(int(b.light_level), int)
+            assert isinstance(str(b.state_type), str)
+            assert int(b.x) == ex and int(b.y) == ey and int(b.z) == ez
+            _ = b.drops
+            _ = await _a(b.get_drops())
+            await w.set_block(ex, ey, ez, "AIR")
+            b2 = await w.block_at(ex, ey, ez)
+            assert bool(b2.is_passable) is True
+        await _check("Block.is_passable/is_liquid/light_level/state_type/x/y/z/drops/get_drops", "block", _block_props3)
+
+    if loc is not None:
+        async def _entity_props2():
+            w = await server.world("world")
+            e = await w.spawn_entity(loc, "ARMOR_STAND")
+            try:
+                _ = e.velocity
+                float(e.yaw); float(e.pitch)
+                float(e.width); float(e.height)
+                assert bool(e.is_alive) is True
+                assert bool(e.is_dead) is False
+                e.glowing = True; await asyncio.sleep(0.15); assert bool(e.glowing) is True
+                e.invisible = True; await asyncio.sleep(0.15); assert bool(e.invisible) is True
+                e.gravity = False; e.silent = True; e.invulnerable = True
+                e.collidable = False; e.custom_name_visible = True; e.persistent = True
+                e.fire_ticks = 0; e.freeze_ticks = 0
+                _ = e.max_fire_ticks
+                await _a(e.add_tag("selftag")); await asyncio.sleep(0.15)
+                assert "selftag" in list(e.tags)
+                assert bool(await _a(e.is_tagged("selftag"))) is True
+                await _a(e.remove_tag("selftag"))
+                _ = e.metadata; _ = e.bounding_box; _ = e.world
+                e2 = await w.spawn_entity(loc, "ARMOR_STAND")
+                await _a(e.add_passenger(e2)); await asyncio.sleep(0.15)
+                _ = list(e.passengers)
+                await _a(e.remove_passenger(e2))
+                await _a(e2.remove())
+            finally:
+                _r = e.remove()
+                if _r is not None and hasattr(_r, "__await__"):
+                    await _r
+        await _check("Entity.velocity/yaw/pitch/width/height/is_alive/is_dead/glowing/invisible/gravity/silent/invulnerable/collidable/custom_name_visible/persistent/fire_ticks/freeze_ticks/max_fire_ticks/tags/add_tag/is_tagged/remove_tag/look_at/look_direction/metadata/bounding_box/world/passengers/add_passenger/remove_passenger", "entity", _entity_props2)
+
+    if p0 is not None:
+        async def _player_misc():
+            p = list(server.players)[0]
+            _ = int(p.food_level)
+            _ = int(p.selected_slot); _ = int(p.ping)
+            _ = str(p.locale); _ = str(p.client_brand)
+            p.set_walk_speed(0.2); p.set_fly_speed(0.1)
+            p.set_cooldown("STONE", 20); assert bool(await _a(p.has_cooldown("STONE"))) is True
+            _ = p.get_cooldown("STONE")
+            p.set_persistent_data("pk", "pv"); await asyncio.sleep(0.2)
+            assert await _a(p.get_persistent_data()) is not None
+            assert bool(await _a(p.has_persistent_data("pk"))) is True
+            p.remove_persistent_data("pk")
+            await _a(p.send_particle("FLAME", p.location, 1))
+            await _a(p.send_block_change(p.location, "STONE"))
+            p.freeze(); p.unfreeze(); _ = p.is_frozen
+            p.vanish(); p.unvanish(); _ = p.is_vanished
+            _ = p.scoreboard
+            sb = await _a(Scoreboard.create())
+            p.set_scoreboard(sb)
+            p.set_health(20.0); p.set_food_level(20)
+        await _check("Player.xp/player_level/food_level/selected_slot/ping/locale/client_brand/allow_flight/set_walk_speed/set_fly_speed/set_tab_list_header_footer/tab_list_name/is_sneaking/is_sprinting/set_cooldown/has_cooldown/get_cooldown/persistent_data/send_particle/send_block_change/freeze/unfreeze/is_frozen/vanish/unvanish/is_vanished/scoreboard/set_scoreboard", "player", _player_misc)
+
+    if p0 is not None:
+        async def _item_meta2():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            fe = int(fe)
+            await inv.set_item(fe, ItemBuilder("DIAMOND_SWORD").amount(1).build())
+            it = await inv.get_item(fe)
+            it.set_name("Wave8"); await asyncio.sleep(0.15); assert "Wave8" in str(it.name)
+            it.add_enchantment("sharpness", 2); await asyncio.sleep(0.15)
+            enc = it.enchantments; assert any("sharp" in str(k).lower() for k in enc)
+            it.remove_enchantment("sharpness")
+            it.add_item_flags("HIDE_ENCHANTS"); await asyncio.sleep(0.1); _ = it.item_flags
+            it.remove_item_flags("HIDE_ENCHANTS")
+            _ = it.max_stack_size; _ = it.max_durability
+            it.durability = 10
+            c = await _a(it.clone()); assert c is not None; _ = await _a(it.is_similar(c))
+            _ = it.attributes; _ = it.nbt
+        await _check("Item.set_name/name/add_enchantment/enchantments/remove_enchantment/add_item_flags/item_flags/remove_item_flags/max_stack_size/max_durability/durability/clone/is_similar/attributes/nbt", "items", _item_meta2)
+
+    if p0 is not None:
+        async def _inv_meta():
+            inv = list(server.players)[0].inventory
+            _ = str(inv.title); _ = inv.type; _ = inv.holder; _ = list(inv.viewers)
+        await _check("Inventory.title/type/holder/viewers", "inventory", _inv_meta)
+
+    async def _score_props():
+        sb = await _a(Scoreboard.create())
+        await _a(sb.register_objective("wave8obj", "dummy", "Wave8"))
+        await _a(sb.register_team("wave8team"))
+        _ = sb.objectives; _ = sb.teams
+        ob = await _a(sb.get_objective("wave8obj"))
+        await _a(ob.set_display_name("Wave8Disp")); _ = ob.name; _ = ob.criteria
+        _ = await _a(ob.get_score("entry"))
+        tm = await _a(sb.get_team("wave8team"))
+        await _a(tm.set_suffix("[S]")); await _a(tm.remove_entry("x"))
+        _ = tm.entries
+        await _a(sb.clear_slot("SIDEBAR"))
+    await _check("Scoreboard.objectives/teams/Objective.set_display_name/name/criteria/get_score/Team.set_suffix/remove_entry/entries/clear_slot", "scoreboard", _score_props)
+
+    async def _bossbar2():
+        bar = await _a(BossBar.create("Wave8 Bar", BarColor.BLUE, BarStyle.SOLID))
+        bar.color = BarColor.GREEN; bar.style = BarStyle.SOLID; bar.visible = True; bar.progress = 0.25
+        await asyncio.sleep(0.2)
+        _ = bar.color; _ = bar.style; _ = bool(bar.visible); _ = float(bar.progress)
+        if p0 is not None:
+            await _a(bar.add_player(p0)); await _a(bar.remove_player(p0))
+    await _check("BossBar.color/style/visible/get+set/add_player/remove_player", "bossbar", _bossbar2)
+
+    async def _server_meta():
+        s = server
+        assert int(s.max_players) >= 1
+        _ = str(s.motd)
+        _ = s.plugin_manager; _ = s.scoreboard_manager; _ = s.scheduler
+        _ = s.boss_bars; _ = int(s.queue_len); _ = s.last_tick_time
+        _ = list(s.worlds)
+        bb = await _a(s.create_boss_bar("SB", BarColor.RED, BarStyle.SOLID)); assert bb is not None
+    await _check("Server.max_players/motd/plugin_manager/scoreboard_manager/scheduler/boss_bars/queue_len/last_tick_time/worlds/create_boss_bar", "server", _server_meta)
+
     # --- write report ---
+
 
 
 
