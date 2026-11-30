@@ -62,7 +62,6 @@ import org.joml.Vector3f;
 import org.joml.Quaternionf;
 
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -113,9 +112,23 @@ public class BridgeInstance {
     private static final JsonObject EMPTY_JSON_OBJ = new JsonObject();
 
     private final Map<Integer, PendingEvent> pendingEvents = new ConcurrentHashMap<>();
-    private final Map<Integer, CompletableFuture<List<String>>> pendingTabCompletes = new ConcurrentHashMap<>();
+    private final Map<Integer, TabRequest> pendingTabCompletes = new ConcurrentHashMap<>();
+    private final Map<String, CachedCompletions> tabCompleteCache = new ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicInteger tabCompleteIdCounter = new java.util.concurrent.atomic.AtomicInteger(0);
     private final Object writeLock = new Object();
+
+    private static final long TAB_CACHE_TTL_MS = 2_000L;
+    private static final long TAB_PENDING_TTL_MS = 5_000L;
+    private static final int MAX_TAB_CACHE_ENTRIES = 512;
+
+    private record TabRequest(String key, long createdNanos) {
+    }
+
+    private record CachedCompletions(List<String> results, long expiresAtMs) {
+    }
+
+    private static final int WRITE_QUEUE_MAX_MESSAGES = 1024;
+    private static final long WRITE_QUEUE_MAX_BYTES = 4L * 1024 * 1024;
 
     // Serialization format negotiation: default JSON, may switch to msgpack on handshake
     private volatile boolean useMsgpack = false;
@@ -137,11 +150,15 @@ public class BridgeInstance {
     private final ClientModFacade clientModFacade;
 
     private DataInputStream reader;
-    private DataOutputStream writer;
+    private volatile BridgeWriter messageWriter;
     private Thread bridgeThread;
     private Process pythonProcess;
     private volatile boolean running = false;
     private volatile CountDownLatch shutdownLatch;
+    private final java.util.concurrent.atomic.AtomicBoolean shutdownSignalSent =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+    private volatile long shutdownDeadlineNanos;
+    private org.bukkit.event.Listener playerQuitListener;
 
     BridgeInstance(PyJavaBridgePlugin plugin, String name, Path scriptPath, Path scriptsDir, Path runtimeDir) {
         this.plugin = plugin;
@@ -151,7 +168,8 @@ public class BridgeInstance {
         this.runtimeDir = runtimeDir;
         this.serializer = new BridgeSerializer(registry, gson, plugin);
         this.entitySpawner = new EntitySpawner(plugin.getLogger(), name);
-        this.eventDispatcher = new EventDispatcher(plugin, serializer, name, pendingEvents, this::send, gson);
+        this.eventDispatcher = new EventDispatcher(plugin, serializer, name, pendingEvents,
+                this::sendNotification, this::send, gson);
         this.permissionsFacade = new PermissionsFacade(plugin, permissionAttachments);
         this.metricsFacade = new MetricsFacade(plugin);
         this.refFacade = new RefFacade(this);
@@ -159,7 +177,7 @@ public class BridgeInstance {
         this.datapackFacade = new DatapackFacade(plugin);
         this.clientModFacade = new ClientModFacade(plugin);
 
-        Bukkit.getPluginManager().registerEvents(new Listener() {
+        playerQuitListener = new Listener() {
             @EventHandler
             public void onPlayerQuit(PlayerQuitEvent event) {
                 PermissionAttachment attachment = permissionAttachments.remove(event.getPlayer().getUniqueId());
@@ -172,15 +190,21 @@ public class BridgeInstance {
                     }
                 }
             }
-        }, plugin);
+        };
+        Bukkit.getPluginManager().registerEvents(playerQuitListener, plugin);
     }
 
     public boolean isRunning() {
-        return running && writer != null;
+        BridgeWriter writer = messageWriter;
+        return running && writer != null && !writer.isFailed();
     }
 
     public PyJavaBridgePlugin getPlugin() {
         return plugin;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public Gson getGson() {
@@ -228,66 +252,176 @@ public class BridgeInstance {
     private volatile boolean shutdownStarted = false;
 
     void shutdown() {
+        shutdown(1500L);
+    }
+
+    /**
+     * Begin shutdown. When called on the primary thread the blocking cleanup is
+     * moved to a daemon thread; the returned method never waits on Python I/O
+     * from the server thread.
+     */
+    void shutdown(long timeoutMs) {
         synchronized (writeLock) {
             if (shutdownStarted) return;
             shutdownStarted = true;
         }
+        requestShutdown(timeoutMs);
         if (Bukkit.isPrimaryThread()) {
-            new Thread(this::shutdownInternal, "PyJavaBridge-Shutdown-" + name).start();
+            Thread thread = new Thread(this::shutdownInternal, "PyJavaBridge-Shutdown-" + name);
+            thread.setDaemon(true);
+            thread.start();
         } else {
             shutdownInternal();
         }
     }
 
+    /**
+     * Blocking shutdown for a bridge worker (never call on the primary thread).
+     */
+    void shutdownBlocking(long timeoutMs) {
+        synchronized (writeLock) {
+            if (shutdownStarted) return;
+            shutdownStarted = true;
+        }
+        requestShutdown(timeoutMs);
+        shutdownInternal();
+    }
+
+    /** Send the shutdown notification once, without waiting for the ack. */
+    void requestShutdown(long timeoutMs) {
+        if (!running) {
+            return;
+        }
+        if (!shutdownSignalSent.compareAndSet(false, true)) {
+            return;
+        }
+        shutdownLatch = new CountDownLatch(1);
+        shutdownDeadlineNanos = System.nanoTime() + Math.max(0L, timeoutMs) * 1_000_000L;
+        JsonObject msg = new JsonObject();
+        msg.addProperty("type", "shutdown");
+        send(msg);
+    }
+
+    private void awaitShutdownAck() {
+        CountDownLatch latch = shutdownLatch;
+        if (latch == null) {
+            return;
+        }
+        long remaining = shutdownDeadlineNanos - System.nanoTime();
+        if (remaining <= 0L) {
+            return;
+        }
+        try {
+            latch.await(remaining, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Force-close communication when graceful cleanup exceeds the global deadline. */
+    void forceClose() {
+        running = false;
+        BridgeWriter writer = messageWriter;
+        messageWriter = null;
+        if (writer != null) {
+            writer.abort(new IOException("Bridge shutdown deadline exceeded"));
+        }
+        closeQuietly(reader);
+        if (pythonProcess != null) {
+            pythonProcess.destroyForcibly();
+        }
+        failPendingWork(new IOException("Bridge forced closed"));
+    }
+
+    private void removePermissionAttachments() {
+        for (Map.Entry<UUID, PermissionAttachment> entry : permissionAttachments.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null) {
+                try {
+                    player.removeAttachment(entry.getValue());
+                } catch (Throwable t) {
+                    plugin.getLogger().fine("[" + name + "] permission attachment cleanup failed: " + t.getMessage());
+                }
+            }
+        }
+    }
+
     private void shutdownInternal() {
+        awaitShutdownAck();
         running = false;
 
-        // Remove all boss bars so they disappear from players' screens
+        // Cleanup must be reliable even when Python never acknowledged.
+        // HandlerList.unregisterAll is safe off the server thread; boss-bar and
+        // command-map cleanup are best-effort and bounded.
+        for (EventSubscription subscription : subscriptions.values()) {
+            if (subscription != null) {
+                try {
+                    subscription.unregister();
+                } catch (Throwable t) {
+                    plugin.getLogger().fine("[" + name + "] subscription cleanup failed: " + t.getMessage());
+                }
+            }
+        }
+        subscriptions.clear();
+        subscriptionNonBlocking.clear();
+        scriptOnlySubscriptions.clear();
+
+        if (!pendingEvents.isEmpty()) {
+            failPendingWork(new IllegalStateException("Bridge shutting down"));
+        }
+        pendingTabCompletes.clear();
+        tabCompleteCache.clear();
+        pendingEvents.clear();
+
+        // Remove every permission attachment this script created, not just ones
+        // belonging to players who happened to disconnect. Do it on the server
+        // thread (bounded) and fall back to a direct best-effort removal.
+        try {
+            plugin.runOnMainThread(this, () -> {
+                removePermissionAttachments();
+                return null;
+            }).get(1000L, TimeUnit.MILLISECONDS);
+        } catch (Throwable t) {
+            removePermissionAttachments();
+        }
+        permissionAttachments.clear();
+
+        if (playerQuitListener != null) {
+            try {
+                org.bukkit.event.HandlerList.unregisterAll(playerQuitListener);
+            } catch (Throwable ignored) {
+            }
+            playerQuitListener = null;
+        }
+
+        plugin.unregisterScriptCommands(this);
+
+        // Remove boss bars so they disappear from players' screens.
         for (Object obj : registry.getAll()) {
             if (obj instanceof org.bukkit.boss.BossBar bar) {
                 try {
                     bar.removeAll();
-                } catch (Exception e) {
-                    plugin.getLogger().fine("[" + name + "] Could not remove boss bar: " + e.getMessage());
+                } catch (Throwable t) {
+                    plugin.getLogger().fine("[" + name + "] Could not remove boss bar: " + t.getMessage());
                 }
-            }
-        }
-
-        if (!subscriptions.isEmpty()) {
-            try {
-                plugin.runOnMainThread(this, () -> {
-                    for (EventSubscription subscription : subscriptions.values()) {
-                        if (subscription != null) {
-                            subscription.unregister();
-                        }
-                    }
-                    subscriptions.clear();
-                    scriptOnlySubscriptions.clear();
-                    return null;
-                }).get(2, TimeUnit.SECONDS);
-            } catch (Exception e) {
-                // Fallback best-effort cleanup if main-thread scheduling is unavailable.
-                for (EventSubscription subscription : subscriptions.values()) {
-                    if (subscription != null) {
-                        subscription.unregister();
-                    }
-                }
-                subscriptions.clear();
-                scriptOnlySubscriptions.clear();
             }
         }
 
         closeQuietly(reader);
-        closeQuietly(writer);
+        BridgeWriter writer = messageWriter;
+        messageWriter = null;
+        if (writer != null) {
+            writer.close(1000L);
+        }
 
         if (pythonProcess != null) {
             pythonProcess.destroy();
-
             try {
-                if (!pythonProcess.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                long remainingMs = Math.max(0L, (shutdownDeadlineNanos - System.nanoTime()) / 1_000_000L);
+                long waitMs = Math.min(1000L, remainingMs);
+                if (waitMs > 0 && !pythonProcess.waitFor(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)) {
                     pythonProcess.destroyForcibly();
                 }
-
             } catch (InterruptedException ignored) {
                 Thread.currentThread().interrupt();
                 pythonProcess.destroyForcibly();
@@ -298,7 +432,10 @@ public class BridgeInstance {
     private void bridgeLoop() {
         try {
             reader = new DataInputStream(pythonProcess.getInputStream());
-            writer = new DataOutputStream(pythonProcess.getOutputStream());
+            BridgeWriter writer = new BridgeWriter(name, pythonProcess.getOutputStream(),
+                    WRITE_QUEUE_MAX_MESSAGES, WRITE_QUEUE_MAX_BYTES, this::handleWriterFailure);
+            messageWriter = writer;
+            writer.start();
             plugin.getLogger().info("[" + name + "] Bridge connected via stdin/stdout");
 
             while (running) {
@@ -325,7 +462,23 @@ public class BridgeInstance {
                     plugin.getLogger().warning("[" + name + "] Received message without valid 'type' field, skipping");
                     continue;
                 }
-                handleMessage(message);
+                try {
+                    handleMessage(message);
+                } catch (Throwable t) {
+                    // One malformed or unexpected message must not tear down an
+                    // otherwise healthy bridge. Complete the originating request
+                    // exceptionally when it has a numeric id.
+                    String failedType = message.get("type").getAsString();
+                    plugin.getLogger().warning("[" + name + "] Message handler failed for type '"
+                            + failedType + "': " + t);
+                    boolean isRequest = "call".equals(failedType)
+                            || "call_batch".equals(failedType)
+                            || "wait".equals(failedType);
+                    if (isRequest && message.has("id") && message.get("id").isJsonPrimitive()
+                            && message.getAsJsonPrimitive("id").isNumber()) {
+                        sendError(message.get("id").getAsInt(), "Malformed bridge message", t, "INVALID_MESSAGE");
+                    }
+                }
             }
 
         } catch (IOException e) {
@@ -509,44 +662,85 @@ public class BridgeInstance {
 
     private void handleTabCompleteResponse(JsonObject message) {
         int id = message.get("id").getAsInt();
-        CompletableFuture<List<String>> future = pendingTabCompletes.remove(id);
-        if (future == null) return;
+        TabRequest request = pendingTabCompletes.remove(id);
+        if (request == null) {
+            // Late/duplicate response after expiry: ignore, never touch live state.
+            return;
+        }
 
         List<String> results = new ArrayList<>();
         if (message.has("results") && message.get("results").isJsonArray()) {
             var arr = message.getAsJsonArray("results");
-            results = new ArrayList<>(arr.size());
-            for (var el : arr) {
-                results.add(el.getAsString());
+            int limit = Math.min(arr.size(), 200);
+            results = new ArrayList<>(limit);
+            for (int i = 0; i < limit; i++) {
+                JsonElement el = arr.get(i);
+                if (!el.isJsonNull()) {
+                    results.add(el.getAsString());
+                }
             }
         }
-        future.complete(results);
+        if (request.key() != null) {
+            long expires = System.currentTimeMillis() + TAB_CACHE_TTL_MS;
+            tabCompleteCache.put(request.key(), new CachedCompletions(List.copyOf(results), expires));
+            if (tabCompleteCache.size() > MAX_TAB_CACHE_ENTRIES) {
+                long now = System.currentTimeMillis();
+                tabCompleteCache.entrySet().removeIf(e -> e.getValue().expiresAtMs() < now);
+            }
+        }
     }
 
+    /**
+     * Dynamic tab completion must return before the vanilla command dispatcher
+     * continues, so the primary thread cannot wait for Python. We return a
+     * cached result when available, dispatch one request at a time, and let a
+     * later completion use the refreshed cache.
+     */
     public List<String> requestTabComplete(String commandName, String[] args, org.bukkit.command.CommandSender sender) {
         if (!running) return List.of();
 
-        int requestId = tabCompleteIdCounter.incrementAndGet();
-        CompletableFuture<List<String>> future = new CompletableFuture<>();
-        pendingTabCompletes.put(requestId, future);
+        String senderKey = sender instanceof Player player
+                ? player.getUniqueId().toString()
+                : sender != null ? sender.getClass().getName() : "?";
+        String key = commandName + "|" + senderKey + "|" + String.join("\u0000", args);
 
-        JsonObject request = new JsonObject();
-        request.addProperty("type", "tab_complete");
-        request.addProperty("id", requestId);
-        request.addProperty("command", commandName);
-        request.add("args", gson.toJsonTree(args));
-        request.add("sender", serialize(sender));
-        if (sender instanceof Player player) {
-            request.add("player", serialize(player));
+        long now = System.currentTimeMillis();
+        CachedCompletions cached = tabCompleteCache.get(key);
+        if (cached != null && cached.expiresAtMs() >= now) {
+            return cached.results();
         }
-        send(request);
+        if (cached != null) {
+            tabCompleteCache.remove(key);
+        }
 
-        try {
-            return future.get(500, TimeUnit.MILLISECONDS);
-        } catch (Exception e) {
-            pendingTabCompletes.remove(requestId);
-            return List.of();
+        // Opportunistically expire abandoned in-flight requests.
+        long staleBefore = System.nanoTime() - TAB_PENDING_TTL_MS * 1_000_000L;
+        pendingTabCompletes.entrySet().removeIf(e -> e.getValue().createdNanos() < staleBefore);
+
+        boolean alreadyInFlight = false;
+        for (TabRequest request : pendingTabCompletes.values()) {
+            if (key.equals(request.key())) {
+                alreadyInFlight = true;
+                break;
+            }
         }
+        if (!alreadyInFlight && pendingTabCompletes.size() < 64) {
+            int requestId = tabCompleteIdCounter.incrementAndGet();
+            pendingTabCompletes.put(requestId, new TabRequest(key, System.nanoTime()));
+
+            JsonObject request = new JsonObject();
+            request.addProperty("type", "tab_complete");
+            request.addProperty("id", requestId);
+            request.addProperty("command", commandName);
+            request.add("args", gson.toJsonTree(args));
+            request.add("sender", serialize(sender));
+            if (sender instanceof Player player) {
+                request.add("player", serialize(player));
+            }
+            send(request);
+        }
+
+        return cached == null ? List.of() : cached.results();
     }
 
     private void handleScriptMessage(JsonObject message) {
@@ -711,18 +905,9 @@ public class BridgeInstance {
         sendEvent(eventName, payload);
     }
 
+    /** Signal shutdown without blocking; bounded cleanup is done by shutdown(). */
     void sendShutdownEvent() {
-        if (!running)
-            return;
-        try {
-            shutdownLatch = new CountDownLatch(1);
-            JsonObject msg = new JsonObject();
-            msg.addProperty("type", "shutdown");
-            send(msg);
-            shutdownLatch.await(10, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            plugin.getLogger().warning("[" + name + "] Shutdown wait interrupted");
-        }
+        requestShutdown(1500L);
     }
 
     public Object handleKick(Player player, List<Object> args) {
@@ -762,7 +947,17 @@ public class BridgeInstance {
         PendingEvent pending = pendingEvents.get(id);
 
         if (pending != null) {
-            pending.latch.countDown();
+            completePendingEvent(pending);
+        }
+    }
+
+    private void completePendingEvent(PendingEvent pending) {
+        if (!pending.completed.compareAndSet(false, true)) {
+            return;
+        }
+        pending.latch.countDown();
+        if (pending.batchLatch != null) {
+            pending.batchLatch.countDown();
         }
     }
 
@@ -772,7 +967,7 @@ public class BridgeInstance {
 
         if (pending != null) {
             pending.cancelRequested.set(true);
-            pending.latch.countDown();
+            completePendingEvent(pending);
         }
     }
 
@@ -897,35 +1092,18 @@ public class BridgeInstance {
                         nestedFuture.whenComplete((value, error) -> {
                             if (noResponse) return;
                             if (error != null) {
-                                Throwable cause = error instanceof java.util.concurrent.CompletionException && error.getCause() != null
-                                        ? error.getCause() : error;
-                                String errorMessage = cause.getMessage();
-                                if (errorMessage == null || errorMessage.isBlank()) errorMessage = cause.getClass().getSimpleName();
-                                sendError(id, errorMessage, cause);
+                                sendError(id, errorMessage(error), unwrap(error));
                             } else {
-                                JsonObject response = new JsonObject();
-                                response.addProperty("type", "return");
-                                response.addProperty("id", id);
-                                response.add("result", serialize(value));
-                                sendWithTiming(response, startNano);
+                                sendResult(id, value, startNano, false);
                             }
                         });
                     } else {
-                        JsonObject response = new JsonObject();
-                        response.addProperty("type", "return");
-                        response.addProperty("id", id);
-                        response.add("result", serialize(result));
-                        sendWithTiming(response, startNano);
+                        sendResult(id, result, startNano, false);
                     }
                 }
             } catch (Exception ex) {
                 if (!noResponse) {
-                    Throwable cause = ex;
-                    String errorMessage = cause.getMessage();
-                    if (errorMessage == null || errorMessage.isBlank()) {
-                        errorMessage = cause.getClass().getSimpleName();
-                    }
-                    sendError(id, errorMessage, cause);
+                    sendError(id, errorMessage(ex), ex);
                 }
             }
             return;
@@ -933,46 +1111,65 @@ public class BridgeInstance {
 
         CompletableFuture<Object> future = plugin.runOnMainThread(this, () -> invoke(message));
 
-        future.whenCompleteAsync((result, error) -> {
+        future.whenComplete((result, error) -> {
             if (noResponse) return;
             if (error != null) {
-                Throwable cause = error instanceof java.util.concurrent.CompletionException
-                        && error.getCause() != null ? error.getCause() : error;
-                String errorMessage = cause.getMessage();
-                if (errorMessage == null || errorMessage.isBlank()) {
-                    errorMessage = cause.getClass().getSimpleName();
-                }
-                sendError(id, errorMessage, cause);
-
+                sendError(id, errorMessage(error), unwrap(error));
+            } else if (result instanceof java.util.concurrent.CompletableFuture<?> nested) {
+                nested.whenComplete((value, nestedError) -> {
+                    if (noResponse) return;
+                    if (nestedError != null) {
+                        sendError(id, errorMessage(nestedError), unwrap(nestedError));
+                    } else {
+                        // The nested value may be a Bukkit object; serialize on main.
+                        sendResult(id, value, startNano, true);
+                    }
+                });
             } else {
-                if (result instanceof java.util.concurrent.CompletableFuture<?> nested) {
-                    nested.whenComplete((value, nestedError) -> {
-                        if (noResponse) return;
-                        if (nestedError != null) {
-                            Throwable cause = nestedError instanceof java.util.concurrent.CompletionException && nestedError.getCause() != null
-                                    ? nestedError.getCause() : nestedError;
-                            String errorMessage = cause.getMessage();
-                            if (errorMessage == null || errorMessage.isBlank()) errorMessage = cause.getClass().getSimpleName();
-                            sendError(id, errorMessage, cause);
-                        } else {
-                            JsonObject response = new JsonObject();
-                            response.addProperty("type", "return");
-                            response.addProperty("id", id);
-                            response.add("result", serialize(value));
-                            sendWithTiming(response, startNano);
-                        }
-                    });
-                } else {
-                    JsonObject response = new JsonObject();
-
-                    response.addProperty("type", "return");
-                    response.addProperty("id", id);
-                    response.add("result", serialize(result));
-
-                    sendWithTiming(response, startNano);
-                }
+                sendResult(id, result, startNano, true);
             }
         });
+    }
+
+    private static String errorMessage(Throwable error) {
+        Throwable cause = unwrap(error);
+        String message = cause.getMessage();
+        return message == null || message.isBlank() ? cause.getClass().getSimpleName() : message;
+    }
+
+    private static Throwable unwrap(Throwable error) {
+        return error instanceof java.util.concurrent.CompletionException && error.getCause() != null
+                ? error.getCause() : error;
+    }
+
+    /**
+     * Serialize a call result on the server thread when the value came from a
+     * non-thread-safe Bukkit call, then send it. Serialization failures always
+     * produce an error response instead of leaving the Python future pending.
+     */
+    private void sendResult(int id, Object value, long startNano, boolean onMain) {
+        if (onMain && !Bukkit.isPrimaryThread()) {
+            plugin.runOnMainThread(this, () -> {
+                serializeAndSendResult(id, value, startNano);
+                return null;
+            });
+            return;
+        }
+        serializeAndSendResult(id, value, startNano);
+    }
+
+    private void serializeAndSendResult(int id, Object value, long startNano) {
+        try {
+            JsonObject response = new JsonObject();
+            response.addProperty("type", "return");
+            response.addProperty("id", id);
+            response.add("result", serialize(value));
+            sendWithTiming(response, startNano);
+        } catch (Throwable serializationError) {
+            logError("Failed to serialize call result", serializationError);
+            sendError(id, "Failed to serialize result: " + errorMessage(serializationError),
+                    serializationError, "SERIALIZATION_ERROR");
+        }
     }
 
     private void handleCallBatch(JsonObject message, long startNano) {
@@ -998,23 +1195,40 @@ public class BridgeInstance {
         }
 
         if (allThreadSafe) {
-            executeBatchCalls(calls, atomic, startNano);
+            executeBatchCalls(calls, atomic, startNano, false);
             return;
         }
 
-        CompletableFuture<Object> future = plugin.runOnMainThread(this, () -> {
-            executeBatchCalls(calls, atomic, startNano);
-            return null;
-        });
-
-        future.whenComplete((result, error) -> {
-            if (error != null) {
-                logError("Batch call failed", error);
-            }
-        });
+        // Non-thread-safe Bukkit calls must run on the server thread, but the
+        // batch itself (including resolving nested async results) must not block
+        // the server thread. Run the batch on a bridge worker which dispatches
+        // individual calls to the main thread and waits there, not on main.
+        plugin.runBridgeTask(() -> executeBatchCalls(calls, atomic, startNano, true));
     }
 
-    private void executeBatchCalls(List<JsonObject> calls, boolean atomic, long startNano) {
+    private Object invokeBatchCall(JsonObject callMessage, boolean offloadToMain) throws Exception {
+        if (!offloadToMain) {
+            return invoke(callMessage);
+        }
+        long timeoutMs = Math.max(100L, plugin.getEventTimeoutMs());
+        try {
+            return plugin.runOnMainThread(this, () -> invoke(callMessage))
+                    .get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.ExecutionException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof Exception inner) {
+                throw inner;
+            }
+            throw new RuntimeException(cause == null ? ex : cause);
+        } catch (java.util.concurrent.TimeoutException ex) {
+            throw new IllegalStateException("Timed out waiting for server thread during batch call", ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new InterruptedException("Batch call interrupted");
+        }
+    }
+
+    private void executeBatchCalls(List<JsonObject> calls, boolean atomic, long startNano, boolean offloadToMain) {
         if (atomic) {
             List<JsonObject> responses = new ArrayList<>(calls.size());
             List<Integer> ids = new ArrayList<>(calls.size());
@@ -1033,13 +1247,13 @@ public class BridgeInstance {
                 }
 
                 try {
-                    Object result = resolveInvokeResult(invoke(callMessage));
+                    Object result = resolveInvokeResult(invokeBatchCall(callMessage, offloadToMain));
 
                     if (!noResponse) {
                         JsonObject response = new JsonObject();
                         response.addProperty("type", "return");
                         response.addProperty("id", id);
-                        response.add("result", serialize(result));
+                        response.add("result", serializeBatchResult(result, offloadToMain));
                         responses.add(response);
                     }
 
@@ -1075,13 +1289,13 @@ public class BridgeInstance {
             boolean noResponse = callMessage.has("no_response") && callMessage.get("no_response").getAsBoolean();
 
             try {
-                Object result = resolveInvokeResult(invoke(callMessage));
+                Object result = resolveInvokeResult(invokeBatchCall(callMessage, offloadToMain));
 
                 if (!noResponse) {
                     JsonObject response = new JsonObject();
                     response.addProperty("type", "return");
                     response.addProperty("id", id);
-                    response.add("result", serialize(result));
+                    response.add("result", serializeBatchResult(result, offloadToMain));
                     batchResponses.add(response);
                 }
 
@@ -1096,6 +1310,25 @@ public class BridgeInstance {
         }
         if (!batchResponses.isEmpty()) {
             sendAll(batchResponses, startNano);
+        }
+    }
+
+    private JsonElement serializeBatchResult(Object result, boolean offloadToMain) throws Exception {
+        if (!offloadToMain || Bukkit.isPrimaryThread()) {
+            return serialize(result);
+        }
+        long timeoutMs = Math.max(100L, plugin.getEventTimeoutMs());
+        try {
+            return (JsonElement) plugin.runOnMainThread(this, () -> serialize(result))
+                    .get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.ExecutionException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof Exception inner) {
+                throw inner;
+            }
+            throw new RuntimeException(cause == null ? ex : cause);
+        } catch (java.util.concurrent.TimeoutException ex) {
+            throw new IllegalStateException("Timed out serializing batch result on server thread", ex);
         }
     }
 
@@ -1118,18 +1351,11 @@ public class BridgeInstance {
 
     private static final Set<String> THREAD_SAFE_SERVER_METHODS = Set.of(
         "getName", "getVersion", "getBukkitVersion", "getMaxPlayers",
-        "getOnlinePlayers", "getOfflinePlayer", "getWorlds",
         "getPort", "getViewDistance", "getMotd", "hasWhitelist"
     );
 
     private static final Set<String> THREAD_SAFE_OFFLINEPLAYER_METHODS = Set.of(
-        "getUniqueId", "getName", "hasPermission", "isPermissionSet",
-        "isWhitelisted", "isBanned", "isOnline", "getFirstPlayed",
-        "getLastPlayed", "hasPlayedBefore"
-    );
-
-    private static final Set<String> THREAD_SAFE_METADATA_METHODS = Set.of(
-        "hasMetadata", "getMetadata"
+        "getUniqueId", "getName"
     );
 
     private static final Set<String> THREAD_SAFE_ENTITY_METHODS = Set.of(
@@ -1165,13 +1391,7 @@ public class BridgeInstance {
             Object target = registry.get(message.get("handle").getAsInt());
             if (target == null) return false;
 
-            // Metadatable read-only checks (hasMetadata, getMetadata)
-            if (target instanceof org.bukkit.metadata.Metadatable
-                    && THREAD_SAFE_METADATA_METHODS.contains(method)) {
-                return true;
-            }
-
-            // OfflinePlayer (also covers Player): UUID, name, permission checks, ban/whitelist status
+            // OfflinePlayer (also covers Player): UUID and name only.
             if (target instanceof org.bukkit.OfflinePlayer) {
                 return THREAD_SAFE_OFFLINEPLAYER_METHODS.contains(method);
             }
@@ -1407,24 +1627,22 @@ public class BridgeInstance {
         }
         if ("getGameRule".equals(method) && !args.isEmpty()) {
             String ruleName = args.get(0) instanceof EnumValue ev ? ev.name : String.valueOf(args.get(0));
-            @SuppressWarnings("unchecked")
-            GameRule<Object> rule = (GameRule<Object>) GameRule.getByName(ruleName);
+            GameRule<?> rule = GameRule.getByName(ruleName);
             if (rule != null) return world.getGameRuleValue(rule);
             return null;
         }
         if ("setGameRule".equals(method) && args.size() >= 2) {
             String ruleName = args.get(0) instanceof EnumValue ev ? ev.name : String.valueOf(args.get(0));
-            @SuppressWarnings("unchecked")
-            GameRule<Object> rule = (GameRule<Object>) GameRule.getByName(ruleName);
+            GameRule<?> rule = GameRule.getByName(ruleName);
             if (rule != null) {
                 Object val = args.get(1);
                 if (val instanceof Boolean b) {
                     @SuppressWarnings("unchecked")
-                    GameRule<Boolean> boolRule = (GameRule<Boolean>) GameRule.getByName(ruleName);
+                    GameRule<Boolean> boolRule = (GameRule<Boolean>) rule;
                     world.setGameRule(boolRule, b);
                 } else if (val instanceof Number n) {
                     @SuppressWarnings("unchecked")
-                    GameRule<Integer> intRule = (GameRule<Integer>) GameRule.getByName(ruleName);
+                    GameRule<Integer> intRule = (GameRule<Integer>) rule;
                     world.setGameRule(intRule, n.intValue());
                 }
             }
@@ -3144,42 +3362,79 @@ public class BridgeInstance {
 
     /** Sends a JSON message to the Python process over the bridge. */
     public void send(JsonObject response) {
+        sendCritical(response);
+    }
+
+    /**
+     * Event/notification path: never blocks the caller and may drop under
+     * sustained backpressure. Critical protocol frames use {@link #send}.
+     */
+    public void sendNotification(JsonObject response) {
+        BridgeWriter writer = messageWriter;
         if (writer == null || !running) {
             return;
         }
         try {
             byte[] payload = serializePayload(response);
-            synchronized (writeLock) {
-                writer.writeInt(payload.length);
-                writer.write(payload);
-                writer.flush();
+            if (!writer.submit(payload, false, 0L)) {
+                long dropped = writer.droppedNotifications();
+                if (dropped == 1L || (dropped & 0xFFL) == 0L) {
+                    plugin.getLogger().warning("[" + name + "] Dropped bridge notifications under backpressure: " + dropped);
+                }
+                return;
             }
-            if (plugin.isDebugEnabled()) {
-                String type = response.has("type") ? response.get("type").getAsString() : "?";
-                plugin.broadcastDebug("[PJB] J2P " + name + ": " + type + " " + summarizeMessage(response));
-            }
+            debugSent(response, null);
+        } catch (IOException e) {
+            logError("Failed to send notification", e);
+            handleWriterFailure(e);
+        }
+    }
+
+    private void sendCritical(JsonObject response) {
+        BridgeWriter writer = messageWriter;
+        if (writer == null || !running) {
+            return;
+        }
+        try {
+            byte[] payload = serializePayload(response);
+            long waitMs = BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread());
+            writer.submit(payload, true, waitMs);
+            debugSent(response, null);
         } catch (IOException e) {
             logError("Failed to send message", e);
+            handleWriterFailure(e);
+        }
+    }
+
+    private void debugSent(JsonObject response, Long startNano) {
+        if (!plugin.isDebugEnabled()) {
+            return;
+        }
+        String type = response.has("type") ? response.get("type").getAsString() : "?";
+        if (startNano == null) {
+            plugin.broadcastDebug("[PJB] J2P " + name + ": " + type + " " + summarizeMessage(response));
+        } else {
+            double ms = (System.nanoTime() - startNano) / 1_000_000.0;
+            plugin.broadcastDebug(String.format("[PJB] J2P (%.2fms) %s: %s %s",
+                    ms, name, type, summarizeMessage(response)));
         }
     }
 
     /**
-     * Write multiple responses under a single lock acquisition and single flush.
-     * More efficient than calling send() in a loop for batch responses.
+     * Write multiple responses under a single queue reservation. More efficient
+     * than calling send() in a loop for batch responses.
      */
     private void sendAll(List<JsonObject> responses, long startNano) {
+        BridgeWriter writer = messageWriter;
         if (writer == null || !running || responses.isEmpty()) {
             return;
         }
+        List<byte[]> payloads = new ArrayList<>(responses.size());
+        for (JsonObject response : responses) {
+            payloads.add(serializePayload(response));
+        }
         try {
-            synchronized (writeLock) {
-                for (JsonObject response : responses) {
-                    byte[] payload = serializePayload(response);
-                    writer.writeInt(payload.length);
-                    writer.write(payload);
-                }
-                writer.flush();
-            }
+            writer.submitAll(payloads, true, BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread()));
             if (plugin.isDebugEnabled()) {
                 double ms = (System.nanoTime() - startNano) / 1_000_000.0;
                 plugin.broadcastDebug(String.format("[PJB] J2P (%.2fms) %s: batch %d responses",
@@ -3187,29 +3442,48 @@ public class BridgeInstance {
             }
         } catch (IOException e) {
             logError("Failed to send batch responses", e);
+            handleWriterFailure(e);
         }
     }
 
     private void sendWithTiming(JsonObject response, long startNano) {
+        BridgeWriter writer = messageWriter;
         if (writer == null || !running) {
             return;
         }
         try {
             byte[] payload = serializePayload(response);
-            synchronized (writeLock) {
-                writer.writeInt(payload.length);
-                writer.write(payload);
-                writer.flush();
-            }
-            if (plugin.isDebugEnabled()) {
-                double ms = (System.nanoTime() - startNano) / 1_000_000.0;
-                String type = response.has("type") ? response.get("type").getAsString() : "?";
-                plugin.broadcastDebug(String.format("[PJB] J2P (%.2fms) %s: %s %s",
-                        ms, name, type, summarizeMessage(response)));
-            }
+            writer.submit(payload, true, BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread()));
+            debugSent(response, startNano);
         } catch (IOException e) {
             logError("Failed to send message", e);
+            handleWriterFailure(e);
         }
+    }
+
+    /**
+     * Called when the writer cannot accept more data or the pipe fails. Pending
+     * event decisions are released and the instance is shut down; Python-side
+     * pending futures observe EOF and terminate exceptionally.
+     */
+    private void handleWriterFailure(Throwable cause) {
+        if (shutdownStarted) {
+            return;
+        }
+        logError("Bridge communication failed; shutting down", cause);
+        failPendingWork(cause);
+        Thread shutdownThread = new Thread(this::shutdown, "PyJavaBridge-WriterFailureShutdown-" + name);
+        shutdownThread.setDaemon(true);
+        shutdownThread.start();
+    }
+
+    private void failPendingWork(Throwable cause) {
+        for (PendingEvent pending : pendingEvents.values()) {
+            completePendingEvent(pending);
+        }
+        pendingEvents.clear();
+        pendingTabCompletes.clear();
+        tabCompleteCache.clear();
     }
 
     private void sendError(JsonObject message, String error, Exception ex) {

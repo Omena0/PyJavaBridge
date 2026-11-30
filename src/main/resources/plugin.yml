@@ -4,8 +4,6 @@ version: '${version}'
 api: '1.21'
 api-version: '1.21'
 author: Omena0
-softdepend:
-  - ProtocolLib
 commands:
   bridge:
     description: Manage PyJavaBridge
@@ -14,11 +12,9 @@ commands:
   pjbperm:
     description: Reply to a client permission request (internal)
     usage: /pjbperm <requestId> <accept|deny> [remember]
-    permission: false
   pjbtest:
-    description: Run integration test probe case (test only)
+    description: Run integration test probe case (test only; removed unless pjb.testMode=true)
     usage: /pjbtest <caseName> <requestId>
-    permission: false
 permissions:
   pyjavabridge.admin:
     default: op

@@ -9,6 +9,8 @@ import org.bukkit.event.Event;
 public class PendingEvent {
     public final CountDownLatch latch = new CountDownLatch(1);
     public final AtomicBoolean cancelRequested = new AtomicBoolean(false);
+    public final AtomicBoolean completed = new AtomicBoolean(false);
+    public CountDownLatch batchLatch;
     public Cancellable cancellable;
     public Block block;
     public Event event;

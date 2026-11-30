@@ -39,6 +39,8 @@ public class ClientModSessionManager {
         // synthetic replies (e.g. from chat/click handlers) can reconstruct
         // the original request context.
         private final Map<Integer, Map<String, Object>> requestBodies = new ConcurrentHashMap<>();
+        private final ClientModRateLimiter rateLimiter = new ClientModRateLimiter();
+        private final AtomicInteger malformedFrames = new AtomicInteger();
 
         private volatile boolean connected;
         private volatile int protocolVersion;
@@ -70,8 +72,20 @@ public class ClientModSessionManager {
             return requestBodies.remove(requestId);
         }
 
+        public Map<String, Object> requestBody(int requestId) {
+            return requestBodies.get(requestId);
+        }
+
         public Set<String> grantedCapabilities() {
             return grantedCapabilities;
+        }
+
+        public ClientModRateLimiter rateLimiter() {
+            return rateLimiter;
+        }
+
+        public int recordMalformedFrame() {
+            return malformedFrames.incrementAndGet();
         }
 
         public boolean connected() {

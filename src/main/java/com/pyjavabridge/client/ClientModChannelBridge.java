@@ -148,6 +148,18 @@ public class ClientModChannelBridge implements PluginMessageListener {
             return;
         }
 
+        ClientModSessionManager.SessionState session = sessions.getOrCreate(player.getUniqueId());
+        int length = message == null ? 0 : message.length;
+        if (length > plugin.getClientModMaxFrameBytes()) {
+            logThrottled(session, "oversized frame from " + player.getName() + " (" + length + " bytes)");
+            return;
+        }
+        if (!session.rateLimiter().allow(length, plugin.getClientModMaxFramesPerSecond(),
+                plugin.getClientModMaxBytesPerSecond(), System.nanoTime())) {
+            logThrottled(session, "rate limit exceeded for " + player.getName());
+            return;
+        }
+
         try {
             ClientModFrameCodec.Frame frame;
             try {
@@ -161,26 +173,30 @@ public class ClientModChannelBridge implements PluginMessageListener {
             }
             handleIncomingFrame(player, frame);
         } catch (Exception ex) {
-            String hex;
-            try {
-                if (message != null && message.length > 0) {
-                    int max = Math.min(32, message.length);
-                    StringBuilder sb = new StringBuilder();
-                    for (int i = 0; i < max; i++) {
-                        sb.append(String.format("%02X", message[i] & 0xFF));
-                        if (i < max - 1) sb.append(' ');
-                    }
-                    if (message.length > max) sb.append("...");
-                    hex = sb.toString();
-                } else {
-                    hex = "(empty)";
-                }
-            } catch (Throwable t) {
-                hex = "(hex dump failed: " + t.getMessage() + ")";
+            int malformed = session.recordMalformedFrame();
+            // Do not log attacker-controlled payload bytes at normal levels.
+            plugin.getLogger().warning("Client mod frame rejected from " + player.getName()
+                    + " len=" + length + " reason=" + sanitize(ex.getMessage())
+                    + " malformed_count=" + malformed);
+            if (plugin.isDebugEnabled()) {
+                plugin.getLogger().fine("Client mod payload preview: " + hexPreview(message, 32));
             }
-
-            plugin.getLogger().warning("Client mod frame decode failed: " + ex.getMessage() + " payload_hex=" + hex);
         }
+    }
+
+    private void logThrottled(ClientModSessionManager.SessionState session, String message) {
+        int count = session.recordMalformedFrame();
+        if (count <= 3 || (count & 0xFF) == 0) {
+            plugin.getLogger().warning("Client mod: " + message + " (count=" + count + ")");
+        }
+    }
+
+    private static String sanitize(String value) {
+        if (value == null) {
+            return "unknown";
+        }
+        String cleaned = value.replaceAll("[\\r\\n\\t]", " ");
+        return cleaned.length() > 160 ? cleaned.substring(0, 160) + "..." : cleaned;
     }
 
     private static byte[] stripVarIntPrefix(byte[] payload) {
@@ -226,10 +242,17 @@ public class ClientModChannelBridge implements PluginMessageListener {
                 session.setProtocolVersion(frame.protocolVersion());
             }
             case ClientModProtocol.PERMISSION_DECISION -> {
-                plugin.getLogger().info("Received PERMISSION_DECISION from " + player.getName() + " req=" + frame.requestId());
-                updateGrantedCapabilities(session, frame.body());
-                completePending(session, frame.requestId(), frame.body());
-                plugin.emitClientModPermissionEvent(player, frame.body());
+                // Consent decisions are advisory client state, but they must at
+                // least correspond to a request this server actually issued.
+                if (!session.pending().containsKey(frame.requestId())) {
+                    plugin.getLogger().fine("Ignoring stale/unknown PERMISSION_DECISION req="
+                            + frame.requestId() + " from " + player.getName());
+                    return;
+                }
+                Map<String, Object> decision = withRequestedCapabilities(session, frame.requestId(), frame.body());
+                updateGrantedCapabilities(session, decision);
+                completePending(session, frame.requestId(), decision);
+                plugin.emitClientModPermissionEvent(player, decision);
             }
             case ClientModProtocol.COMMAND_RESPONSE, ClientModProtocol.SCRIPT_RESULT ->
                     completePending(session, frame.requestId(), frame.body());
@@ -293,6 +316,13 @@ public class ClientModChannelBridge implements PluginMessageListener {
                     "message", "Client mod is not connected"
             ));
         }
+        if (session.pending().size() >= plugin.getClientModMaxPendingRequests()) {
+            return CompletableFuture.completedFuture(Map.of(
+                    "status", "fail",
+                    "code", "CLIENT_BUSY",
+                    "message", "Too many pending client requests"
+            ));
+        }
 
         int requestId = session.nextRequestId();
         CompletableFuture<Map<String, Object>> future = new CompletableFuture<>();
@@ -334,22 +364,24 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
     private void sendPacket(Player player, int packetType, int requestId, Map<String, Object> body) throws IOException {
         byte[] payload = ClientModFrameCodec.encodeFrame(packetType, 0, requestId, body);
-        // Log outgoing request for debugging
-        try {
-            plugin.getLogger().info(
-                    "Sending client_mod packet to " + player.getName()
-                            + " type=" + packetType
-                            + " req=" + requestId
-                            + " len=" + payload.length
-                            + " payload_hex=" + hexPreview(payload, 16)
-            );
-        } catch (Throwable t) {
-            plugin.getLogger().info(
-                    "Sending client_mod packet to " + player.getName()
-                            + " type=" + packetType
-                            + " req=" + requestId
-                            + " len=" + payload.length
-            );
+        // Detailed payload diagnostics are debug-only; normal logs carry shape only.
+        if (plugin.isDebugEnabled()) {
+            try {
+                plugin.getLogger().fine(
+                        "Sending client_mod packet to " + player.getName()
+                                + " type=" + packetType
+                                + " req=" + requestId
+                                + " len=" + payload.length
+                                + " payload_hex=" + hexPreview(payload, 16)
+                );
+            } catch (Throwable t) {
+                plugin.getLogger().fine(
+                        "Sending client_mod packet to " + player.getName()
+                                + " type=" + packetType
+                                + " req=" + requestId
+                                + " len=" + payload.length
+                );
+            }
         }
 
         byte[] wrapped = encodeWithVarIntPrefix(payload);
@@ -409,7 +441,10 @@ public class ClientModChannelBridge implements PluginMessageListener {
             future.complete(body == null ? Map.of("status", "ok") : body);
         } else {
             int pendingSize = session.pending().size();
-            plugin.getLogger().warning("No pending client_mod request found for req=" + requestId + " (pendingSize=" + pendingSize + ")");
+            // Duplicate or late/forged responses are expected under attack; do not
+            // emit a warning per message.
+            plugin.getLogger().fine("No pending client_mod request found for req=" + requestId
+                    + " (pendingSize=" + pendingSize + ")");
         }
     }
 
@@ -417,15 +452,30 @@ public class ClientModChannelBridge implements PluginMessageListener {
      * Handle a server-side synthetic permission decision (e.g. from chat/click).
      * This reconstructs the PERMISSION_DECISION payload and completes the
      * pending request as if the client had sent the plugin-channel frame.
+     *
+     * @return true only when a matching pending request owned by {@code player}
+     *         existed and was completed.
      */
-    public void handlePermissionDecisionFromChat(Player player, int requestId, boolean allowed, boolean remember) {
-        if (player == null) return;
+    public boolean handlePermissionDecisionFromChat(Player player, int requestId, boolean allowed, boolean remember) {
+        if (player == null) return false;
         ClientModSessionManager.SessionState session = sessions.get(player.getUniqueId());
-        if (session == null) return;
+        if (session == null || !session.pending().containsKey(requestId)) {
+            return false;
+        }
 
         Map<String, Object> original = session.takeRequestBody(requestId);
+        if (original == null) {
+            // Stale request: drop any recorded pending future without claiming success.
+            completePending(session, requestId, Map.of(
+                    "status", "fail",
+                    "code", "REQUEST_STALE",
+                    "message", "Permission request is no longer pending"
+            ));
+            return false;
+        }
+
         java.util.List<String> granted = new ArrayList<>();
-        if (allowed && original != null && original.get("capabilities") instanceof java.util.List<?> caps) {
+        if (allowed && original.get("capabilities") instanceof java.util.List<?> caps) {
             for (Object v : caps) {
                 if (v != null) granted.add(String.valueOf(v));
             }
@@ -441,23 +491,56 @@ public class ClientModChannelBridge implements PluginMessageListener {
         updateGrantedCapabilities(session, payload);
         completePending(session, requestId, payload);
         plugin.emitClientModPermissionEvent(player, payload);
+        return true;
     }
 
+    /**
+     * Consent is tracked per session as advisory client state only. It must not
+     * be used to authorise server-side privileged operations; those must check
+     * the player's real server permissions independently.
+     */
     private void updateGrantedCapabilities(ClientModSessionManager.SessionState session, Map<String, Object> payload) {
         if (payload == null) {
             return;
         }
 
-        Object grantedObj = payload.get("granted_capabilities");
-        if (!(grantedObj instanceof List<?> list)) {
-            return;
-        }
-
+        // A decision replaces the previous consent set. A deny (or a decision
+        // without a grant list) must clear old grants, not leave them stale.
         session.grantedCapabilities().clear();
-        for (Object value : list) {
-            if (value != null) {
-                session.grantedCapabilities().add(String.valueOf(value));
+        Object grantedObj = payload.get("granted_capabilities");
+        if (grantedObj instanceof List<?> list) {
+            for (Object value : list) {
+                if (value != null) {
+                    session.grantedCapabilities().add(String.valueOf(value));
+                }
             }
         }
+    }
+
+    /**
+     * Restrict a client-reported grant list to capabilities the server actually
+     * requested, so a stale/hostile client cannot claim arbitrary grants.
+     */
+    private Map<String, Object> withRequestedCapabilities(ClientModSessionManager.SessionState session,
+            int requestId, Map<String, Object> body) {
+        Map<String, Object> original = session.requestBody(requestId);
+        if (original == null || !(original.get("capabilities") instanceof List<?> requested)) {
+            return body == null ? Map.of() : body;
+        }
+        Map<String, Object> filtered = new LinkedHashMap<>(body == null ? Map.of() : body);
+        if (filtered.get("granted_capabilities") instanceof List<?> claimed) {
+            java.util.Set<String> allowed = new java.util.HashSet<>();
+            for (Object cap : requested) {
+                if (cap != null) allowed.add(String.valueOf(cap));
+            }
+            List<String> granted = new ArrayList<>();
+            for (Object cap : claimed) {
+                if (cap != null && allowed.contains(String.valueOf(cap))) {
+                    granted.add(String.valueOf(cap));
+                }
+            }
+            filtered.put("granted_capabilities", granted);
+        }
+        return filtered;
     }
 }
