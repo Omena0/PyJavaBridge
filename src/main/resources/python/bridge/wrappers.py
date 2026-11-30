@@ -2243,6 +2243,8 @@ class World(ProxyBase):
     def set_block(self, x: int, y: int, z: int, material: Any, apply_physics: bool = False) -> Any:
         """Set the block."""
         if isinstance(material, str):
+            if not material.strip():
+                raise BridgeError("Invalid material: empty string")
             material = Material.from_name(material.upper())
 
         return _connection.call(
@@ -3268,6 +3270,8 @@ class Inventory(ProxyBase):
 
     def get_item(self, slot: int) -> Any:
         """Return the item."""
+        if slot < 0:
+            raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
             return contents[slot] if 0 <= slot < len(contents) else None
@@ -3276,6 +3280,8 @@ class Inventory(ProxyBase):
 
     def set_item(self, slot: int, item: Item) -> Any:
         """Set the item."""
+        if slot < 0:
+            raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
             while len(contents) <= slot:
