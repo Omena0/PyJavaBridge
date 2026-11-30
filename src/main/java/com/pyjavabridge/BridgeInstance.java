@@ -836,8 +836,7 @@ public class BridgeInstance {
         if (message.has("priority")) {
             try {
                 priority = EventPriority.valueOf(message.get("priority").getAsString().toUpperCase());
-            } catch (IllegalArgumentException ignored) {
-            }
+            } catch (IllegalArgumentException ignored) { }
         }
 
         if (eventName.equalsIgnoreCase("server_boot")) {
@@ -1753,8 +1752,7 @@ public class BridgeInstance {
                     try {
                         block.setBlockData(Bukkit.createBlockData(Material.valueOf(dataStr.toUpperCase())));
                         return null;
-                    } catch (IllegalArgumentException ignored) {
-                    }
+                    } catch (IllegalArgumentException ignored) { }
                 }
             }
         }

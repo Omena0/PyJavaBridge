@@ -1,8 +1,7 @@
 package com.pyjavabridge.client;
 
 public final class ClientModProtocol {
-    private ClientModProtocol() {
-    }
+    private ClientModProtocol() { }
 
     public static final String CHANNEL = "pyjavabridge:client_mod";
     public static final int MAGIC = 0x504A;

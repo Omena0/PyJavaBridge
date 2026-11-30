@@ -16,11 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 public final class ClientModFrameCodec {
-    private ClientModFrameCodec() {
-    }
+    private ClientModFrameCodec() { }
 
-    public record Frame(int protocolVersion, int packetType, int flags, int requestId, Map<String, Object> body) {
-    }
+    public record Frame(int protocolVersion, int packetType, int flags, int requestId, Map<String, Object> body) { }
 
     public static byte[] encodeFrame(int packetType, int flags, int requestId, Map<String, Object> body) throws IOException {
         byte[] bodyBytes = encodeBody(body == null ? Map.of() : body);
