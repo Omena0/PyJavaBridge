@@ -14,7 +14,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `functional_persistence.test.mjs`: `Config` nested values/defaults/deletion, `State` save/reload, and cooldown allow/deny/expiry/reset; checks saved JSON files and exact transitions.
 - `functional_commands.test.mjs`: registered commands with typed/default arguments, invalid numeric input, user `print()` isolation from bridge IPC, callback exception recovery, and permission denial/allowance with a real block side effect.
 - `functional_events.test.mjs`: real join/chat/block-break triggers, two independent scripts, exception isolation, unregister/re-register behavior; checks chat and server world state.
-- `functional_entities_effects.test.mjs`: entity spawn/teleport/removal and potion effect apply/list/remove; checks Mineflayer entity/effect state.
+- `functional_entities_effects.test.mjs`: entity spawn/teleport/removal, custom name and visibility, stale-handle rejection after removal, and potion effect apply/list/remove; checks Mineflayer entity/effect metadata and runtime recovery.
 - `functional_extensions_state.test.mjs`: placeholder resolution/removal; scheduler timing/cancellation; state-machine transitions/callback order; bank and level persistence; player data; party and guild operations with two real players, received broadcasts, and saved files.
 - `functional_extensions_world.test.mjs`: custom item give, NPC spawn/removal, region enter/exit using real movement, quest lifecycle/callback, and loot insertion; checks real entities, inventory, chat, exact lifecycle values, and files where applicable.
 - `functional_extensions_gameplay.test.mjs`: mana and ability limits/cooldown, combat tracking from a real attack and expiry, tab-list changes on the client, shop purchase through a real GUI with actual bank debit/item delivery, trade open/cancel with two clients, and ordered visual-effect callbacks.
@@ -23,7 +23,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
 - `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
 
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **67 tests passed** in approximately 75 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **68 tests passed** in approximately 82 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
 ## Client-side permission checks
 
