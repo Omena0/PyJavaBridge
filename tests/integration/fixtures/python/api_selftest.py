@@ -1547,7 +1547,35 @@ async def run_all() -> None:
         await _check("Player.has_group/add_group/remove_group", "player", _groups,
             covers=["wrappers.Player.has_group","wrappers.Player.add_group","wrappers.Player.remove_group"])
 
+
+    # ================= wave-22 =================
+    import bridge.extensions as ext7
+    import inspect as _inspect
+    async def _aw(v):
+        return await v if _inspect.isawaitable(v) else v
+
+    if p0 is not None:
+        async def _party2():
+            pty = ext7.Party("waveparty2", p0)
+            _ = bool(await _aw(pty.is_member(p0)))
+            _ = bool(await _aw(pty.is_leader(p0)))
+            await _aw(pty.leave(p0)); await _aw(pty.disband())
+        await _check("ext Party ctor/is_member/is_leader/leave/disband", "extensions", _party2,
+            covers=["extensions.party.Party.is_member","extensions.party.Party.is_leader",
+                    "extensions.party.Party.leave","extensions.party.Party.disband"])
+
+    if p0 is not None:
+        async def _tab2():
+            tl = ext7.TabList()
+            tl.auto_update(200)
+            tl.template("default")
+            tl.apply_all()
+        await _check("ext TabList.auto_update/template/apply_all", "extensions", _tab2,
+            covers=["extensions.tab_list.TabList.auto_update","extensions.tab_list.TabList.template",
+                    "extensions.tab_list.TabList.apply_all"])
+
     # --- write report ---
+
 
 
 
