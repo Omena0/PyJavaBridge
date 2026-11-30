@@ -124,6 +124,14 @@ public class RefFacade {
             Object[] converted = instance.convertArgs(candidate.getParameterTypes(), args);
             if (converted != null) {
                 try {
+                    // CraftBukkit implementation classes (e.g. CraftTeam) are often
+                    // package-private, so reflectively invoking their public methods
+                    // requires setAccessible(true) from another package.
+                    try {
+                        candidate.setAccessible(true);
+                    } catch (Throwable ignored) {
+                        // fall through; invoke may still succeed for public classes
+                    }
                     return candidate.invoke(target, converted);
                 } catch (InvocationTargetException ex) {
                     Throwable cause = ex.getCause();

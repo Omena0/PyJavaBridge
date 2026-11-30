@@ -2688,6 +2688,10 @@ public class BridgeInstance {
                 Object[] converted = serializer.convertArgs(candidate.getParameterTypes(), effectiveArgs);
                 if (converted != null) {
                     try {
+                        // CraftBukkit impls (CraftTeam, CraftObjective, ...) are often
+                        // package-private, so invoking their public methods requires
+                        // setAccessible(true) from another package.
+                        try { candidate.setAccessible(true); } catch (Throwable ignored) {}
                         return candidate.invoke(target, converted);
                     } catch (InvocationTargetException ex) {
                         Throwable cause = ex.getCause();

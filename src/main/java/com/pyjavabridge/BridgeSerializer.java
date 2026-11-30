@@ -968,6 +968,26 @@ public class BridgeSerializer {
             return null;
         }
 
+        // PotionEffectType is a registry-backed class (not a Java enum), so the
+        // generic enum path below cannot resolve it. Map by its static field name.
+        if (org.bukkit.potion.PotionEffectType.class.equals(parameterType)) {
+            String nm = arg instanceof EnumValue ev ? ev.name
+                    : (arg instanceof String s2 ? s2 : null);
+            if (nm != null) {
+                try {
+                    return org.bukkit.potion.PotionEffectType.class.getField(nm.toUpperCase()).get(null);
+                } catch (Throwable t) {
+                    try {
+                        return org.bukkit.potion.PotionEffectType.class
+                                .getField(nm.toUpperCase().replace(' ', '_')).get(null);
+                    } catch (Throwable t2) {
+                        return CONVERSION_FAIL;
+                    }
+                }
+            }
+            return CONVERSION_FAIL;
+        }
+
         if (arg instanceof Boolean) {
             if (parameterType == boolean.class || parameterType == Boolean.class) {
                 return arg;
