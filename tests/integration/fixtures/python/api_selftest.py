@@ -1416,7 +1416,53 @@ async def run_all() -> None:
                 "extensions.scheduler.Scheduler.schedule","extensions.scheduler.Scheduler.cancel",
                 "extensions.scheduler.Scheduler.cancel_all"])
 
+
+    # ================= wave-19 =================
+    import bridge.extensions as ext4
+    if loc is not None:
+        async def _region():
+            x0, y0, z0 = int(loc.x), int(loc.y), int(loc.z)
+            rg = ext4.Region("waveregion", "world", x0 - 5, y0 - 5, z0 - 5, x0 + 5, y0 + 5, z0 + 5)
+            _ = bool(await _a(rg.contains(loc)))
+            if p0 is not None:
+                _ = await _a(rg.is_inside(p0))
+            rg.on_enter(lambda *a, **k: None); rg.on_exit(lambda *a, **k: None)
+            rg.remove()
+        await _check("ext Region ctor/contains/is_inside/on_enter/on_exit/remove", "extensions", _region,
+            covers=["extensions.region.Region.contains","extensions.region.Region.is_inside",
+                    "extensions.region.Region.on_enter","extensions.region.Region.on_exit",
+                    "extensions.region.Region.remove"])
+
+    if p0 is not None:
+        async def _ability():
+            ab = ext4.Ability("waveab", "d")
+            ab.can_use(lambda *a, **k: True); ab.on_use(lambda *a, **k: None)
+            _ = await _a(ab.last_used(p0)); _ = await _a(ab.remaining_cooldown(p0))
+        await _check("ext Ability.can_use/on_use/last_used/remaining_cooldown", "extensions", _ability,
+            covers=["extensions.ability.Ability.can_use","extensions.ability.Ability.on_use",
+                    "extensions.ability.Ability.last_used","extensions.ability.Ability.remaining_cooldown"])
+
+    if p0 is not None:
+        async def _dialog():
+            root = ext4.DialogEntry("sp", "txt")
+            dlg = ext4.Dialog(root)
+            _ = await _a(dlg.is_active(p0))
+        await _check("ext Dialog.is_active", "extensions", _dialog,
+            covers=["extensions.dialog.Dialog.is_active"])
+
+    if p0 is not None:
+        async def _mana():
+            ms = ext4.ManaStore()
+            _ = await _a(ms.max_mana(p0)); _ = await _a(ms.regen_rate(p0))
+            await _a(ms.restore(p0, 5)); await _a(ms.consume(p0, 1))
+            await _a(ms.set_max_mana(p0, 100)); await _a(ms.set_regen_rate(p0, 1))
+        await _check("ext ManaStore.max_mana/regen_rate/restore/consume/set_max_mana/set_regen_rate", "extensions", _mana,
+            covers=["extensions.mana.ManaStore.max_mana","extensions.mana.ManaStore.regen_rate",
+                    "extensions.mana.ManaStore.restore","extensions.mana.ManaStore.consume",
+                    "extensions.mana.ManaStore.set_max_mana","extensions.mana.ManaStore.set_regen_rate"])
+
     # --- write report ---
+
 
 
 
