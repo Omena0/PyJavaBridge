@@ -72,3 +72,4 @@ class ClientMod:
 
 
 client_mod: ClientMod
+client: ClientMod
