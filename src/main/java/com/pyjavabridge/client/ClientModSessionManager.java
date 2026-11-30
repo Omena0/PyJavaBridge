@@ -1,5 +1,7 @@
 package com.pyjavabridge.client;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -51,9 +53,13 @@ public class ClientModSessionManager {
             return requestCounter.getAndIncrement();
         }
 
-        public Map<Integer, CompletableFuture<Map<String, Object>>> pending() {
-            return pending;
-        }
+    public List<Integer> getPendingRequestIds() {
+        return new ArrayList<>(pending.keySet());
+    }
+
+    public Map<Integer, CompletableFuture<Map<String, Object>>> pending() {
+        return pending;
+    }
 
         public void storeRequestBody(int requestId, Map<String, Object> body) {
             if (body == null) return;
