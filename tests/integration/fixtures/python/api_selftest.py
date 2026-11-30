@@ -669,7 +669,47 @@ async def run_all() -> None:
             sb.show(p)
         await _check("Sidebar ctor/__setitem__/__getitem__/title/show", "helpers", _sidebar)
 
+    # ================= wave-6 coverage (helper UI classes) =================
+    from bridge import BossBarDisplay, Menu, Hologram
+    if player is not None:
+        async def _bossbar_display():
+            p = list(server.players)[0]
+            b = BossBarDisplay("PJBDisplay")
+            assert "PJBDisplay" in str(b.text), b.text
+            b.text = "Updated"
+            await asyncio.sleep(0.25)
+            assert "Updated" in str(b.text), b.text
+            b.progress = 0.5
+            await asyncio.sleep(0.25)
+            assert abs(float(b.progress) - 0.5) < 0.05, b.progress
+            b.visible = False
+            await asyncio.sleep(0.2)
+            assert bool(b.visible) is False
+            b.show(p)
+            b.hide(p)
+        await _check("BossBarDisplay.text/progress/visible/show/hide", "helpers", _bossbar_display)
+
+        async def _menu():
+            m = Menu("MTitle", 3)
+            m.fill_border("STONE")
+            assert m.title == "MTitle"
+            assert m.rows == 3
+            assert m[0] is not None
+        await _check("Menu ctor/fill_border/title/rows/getitem", "helpers", _menu)
+
+    if loc is not None:
+        async def _hologram():
+            hg = Hologram(loc, "line-a", "line-b")
+            assert len(hg) == 2, len(hg)
+            assert hg[0] == "line-a"
+            hg.append("line-c")
+            assert len(hg) == 3
+            hg[1] = "line-bb"
+            assert hg[1] == "line-bb"
+        await _check("Hologram ctor/len/getitem/setitem/append", "helpers", _hologram)
+
     # --- write report ---
+
 
 
 
