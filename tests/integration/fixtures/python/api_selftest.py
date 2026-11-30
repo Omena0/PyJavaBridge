@@ -1353,7 +1353,28 @@ async def run_all() -> None:
         _ = server.structures
     await _check("Server.structures", "server", _server_structs, covers=["wrappers.Server.structures"])
 
+
+    # ================= wave-17 =================
+    if p0 is not None:
+        async def _player_effect2():
+            p = list(server.players)[0]
+            eff = Effect("SPEED", 100, 1)
+            await _a(p.add_effect(eff))
+            await asyncio.sleep(0.2)
+            _ = list(p.effects)
+            await _a(p.remove_effect(EffectType.SPEED))
+            _ = p.compass_target
+            _ = p.bed_spawn_location
+        await _check("Player.add_effect/compass_target/bed_spawn_location", "player", _player_effect2,
+            covers=["wrappers.Player.add_effect","wrappers.Player.compass_target",
+                    "wrappers.Player.bed_spawn_location"])
+
+    async def _server_flush():
+        await _a(server.flush())
+    await _check("Server.flush", "server", _server_flush, covers=["wrappers.Server.flush"])
+
     # --- write report ---
+
 
 
 
