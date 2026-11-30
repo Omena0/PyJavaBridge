@@ -92,12 +92,17 @@ async def raycast(
     else:
         getter = lambda key, default=None: getattr(result, key, default)  # type: ignore[reportUnknownLambdaType]
 
+    entity = getter("entity")
+    block = getter("block")
+    if entity is None and block is None:
+        return None
+
     return RaycastResult(
         x=float(getter("x", 0)),
         y=float(getter("y", 0)),
         z=float(getter("z", 0)),
-        entity=getter("entity"),
-        block=getter("block"),
+        entity=entity,
+        block=block,
         start_x=float(getter("startX", 0)),
         start_y=float(getter("startY", 0)),
         start_z=float(getter("startZ", 0)),
