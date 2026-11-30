@@ -179,6 +179,27 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             return;
         }
         try {
+            // Status: server-authoritative view of whether a client-mod session
+            // is actually registered for an online player (HELLO_ACK received).
+            if (requestId.startsWith("status")) {
+                boolean online = false;
+                boolean available = false;
+                int players = 0;
+                try {
+                    var onlinePlayers = Bukkit.getOnlinePlayers();
+                    players = onlinePlayers.size();
+                    Player p = onlinePlayers.stream().findFirst().orElse(null);
+                    online = p != null;
+                    ClientModChannelBridge bridge = getClientModBridge();
+                    available = p != null && bridge != null && bridge.isClientAvailable(p);
+                } catch (Throwable ignored) {
+                }
+                writeMatrixResult(requestId, Map.of(
+                        "online", online,
+                        "available", available,
+                        "players", players));
+                return;
+            }
             // Chat progress: post a coloured status line to online players
             // (used to show live test progress when running with a visible client).
             if (requestId.startsWith("chat")) {
