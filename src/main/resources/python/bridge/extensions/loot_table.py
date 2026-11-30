@@ -127,6 +127,8 @@ def _spread_into_inventory(inventory: "Inventory", items: List["Item"]) -> List[
         return []
 
     size = int(inventory.size)
+    if inventory._handle is not None and str(inventory.type).upper() == "PLAYER":
+        size = min(size, 36)
     if size <= 0:
         return []
 
