@@ -1,4 +1,4 @@
-"""Public API helpers: packet API, inter-script communication, raycast."""
+"""Public API helpers: inter-script communication and raycast."""
 from __future__ import annotations
 
 import sys
@@ -6,11 +6,6 @@ from typing import Any, Callable, Dict, cast
 from bridge.types import async_task
 
 __all__ = [
-    "has_packet_api",
-    "on_packet_send",
-    "on_packet_receive",
-    "send_packet",
-    "remove_packet_listener",
     "script_send",
     "on_script_message",
     "get_scripts",
@@ -27,74 +22,6 @@ _print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins
 def print(*args: Any) -> None:
     """Redirect print to stderr so stdout stays reserved for IPC."""
     _print(*args, file=sys.stderr)
-
-def _extract_packet_type(payload: Any) -> str | None:
-    """Extract packet_type from bridge payload/event wrappers."""
-    if isinstance(payload, dict):
-        packet_type = payload.get("packet_type") or payload.get("packetType")
-        return str(packet_type) if packet_type is not None else None
-
-    fields = getattr(payload, "fields", None)
-    if isinstance(fields, dict):
-        packet_type = fields.get("packet_type") or fields.get("packetType")
-        return str(packet_type) if packet_type is not None else None
-
-    return None
-
-# --- Packet API (requires ProtocolLib) ---
-def has_packet_api() -> BridgeCall:
-    """Check if ProtocolLib packet API is available. Returns Awaitable[bool]."""
-    return _connection.call("hasPacketApi", target="server")
-
-def on_packet_send(packet_type: str) -> Any:
-    """Decorator: listen for outgoing packets of the given type."""
-    expected = packet_type.upper()
-
-    def decorator(handler: Callable) -> Callable:
-        """Register *handler* for outgoing packets of *packet_type*."""
-        def _filtered(payload: Any) -> Any:
-            """Run handler only for the requested packet type."""
-            actual = _extract_packet_type(payload)
-            if actual is None or actual.upper() != expected:
-                return None
-
-            return handler(payload)
-
-        _connection.call("listenPacketSend", target="server", args=[packet_type])
-        _connection.on("packet_send", _filtered)
-        _connection.subscribe("packet_send", False)
-        return handler
-
-    return decorator
-
-def on_packet_receive(packet_type: str) -> Any:
-    """Decorator: listen for incoming packets of the given type."""
-    expected = packet_type.upper()
-
-    def decorator(handler: Callable) -> Callable:
-        """Register *handler* for incoming packets of *packet_type*."""
-        def _filtered(payload: Any) -> Any:
-            """Run handler only for the requested packet type."""
-            actual = _extract_packet_type(payload)
-            if actual is None or actual.upper() != expected:
-                return None
-
-            return handler(payload)
-
-        _connection.call("listenPacketReceive", target="server", args=[packet_type])
-        _connection.on("packet_receive", _filtered)
-        _connection.subscribe("packet_receive", False)
-        return handler
-
-    return decorator
-
-def send_packet(player: Any, packet_type: str, fields: Dict[str, Any] | None = None) -> Any:
-    """Send a raw packet to a player. Requires ProtocolLib."""
-    return _connection.call("sendPacket", target="server", args=[player, packet_type, fields or {}])
-
-def remove_packet_listener(key: str) -> Any:
-    """Remove a packet listener by key (e.g. 'send:ENTITY_VELOCITY')."""
-    return _connection.call("removePacketListener", target="server", args=[key])
 
 # --- Inter-script communication ---
 def script_send(target: str, data: Any = None) -> None:

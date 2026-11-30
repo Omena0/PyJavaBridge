@@ -6,6 +6,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from bridge.extensions.bank import Bank
 
+def _item_fields(item: Any) -> Dict[str, Any]:
+    """Return local fields for a builder-created item (no server handle)."""
+    fields = getattr(item, "fields", None)
+    if isinstance(fields, dict):
+        return dict(fields)
+    return {}
+
+
 class Shop:
     """Interactive chest-GUI shop backed by a Bank.
 
@@ -92,7 +100,7 @@ class Shop:
         info = WItem("GOLD_INGOT", name=f"Balance: {bal}")
         menu[nav_start + 4] = MenuItem(info)
 
-        menu.open(player)
+        return menu.open(player)
 
     def close(self, player: Any) -> None:
         """Close the UI."""
@@ -104,13 +112,15 @@ class Shop:
     def _make_display_item(self, item: Any, price: int) -> Any:
         """Handle make display item."""
         from bridge import Item as WItem
-        # Create a display copy with price in lore
-        lore = list(item.lore) if hasattr(item, "lore") and item.lore else []
+        # Create a display copy with price in lore. Items built locally have no
+        # server handle, so read their local fields instead of bridge getters.
+        fields = _item_fields(item)
+        lore = list(fields.get("lore") or [])
         lore.append(f"§ePrice: §f{price} {self._bank.currency if self._bank else 'coins'}")
         return WItem(
-            material=item.type if hasattr(item, "type") else str(item),
-            amount=item.amount if hasattr(item, "amount") else 1,
-            name=item.name if hasattr(item, "name") else None,
+            material=fields.get("material") or fields.get("type") or str(item),
+            amount=int(fields.get("amount", 1) or 1),
+            name=fields.get("name"),
             lore=lore,
         )
 
@@ -121,23 +131,24 @@ class Shop:
 
         item, price = self._items[item_idx]
         if self._bank is None:
-            await player.send_message("§cNo bank configured for this shop.")
+            player.send_message("§cNo bank configured for this shop.")
             return
 
         if not self._bank.withdraw(player, price):
-            await player.send_message(f"§cNot enough {self._bank.currency}! Need {price}.")
+            player.send_message(f"§cNot enough {self._bank.currency}! Need {price}.")
             return
 
         # Give item to player
         from bridge import Item as WItem
+        fields = _item_fields(item)
         give_item = WItem(
-            material=item.type if hasattr(item, "type") else str(item),
-            amount=item.amount if hasattr(item, "amount") else 1,
-            name=item.name if hasattr(item, "name") else None,
-            lore=item.lore if hasattr(item, "lore") else None,
+            material=fields.get("material") or fields.get("type") or str(item),
+            amount=int(fields.get("amount", 1) or 1),
+            name=fields.get("name"),
+            lore=list(fields.get("lore") or []) or None,
         )
         player.inventory.add_item(give_item)
-        await player.send_message(
+        player.send_message(
             f"§aPurchased {item.name or item.type} for {price} {self._bank.currency}!")
 
         for handler in self._on_purchase_handlers:

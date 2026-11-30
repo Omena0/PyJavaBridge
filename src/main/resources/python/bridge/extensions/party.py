@@ -118,7 +118,7 @@ class Party:
     def broadcast(self, message: str) -> None:
         """Broadcast a message."""
         for member in self._members.values():
-            asyncio.ensure_future(member.send_message(f"§d[Party] §f{message}"))
+            member.send_message(f"§d[Party] §f{message}")
 
     def on_join(self, handler: Callable[..., Any]) -> Callable[..., Any]:
         """Handle the join event."""

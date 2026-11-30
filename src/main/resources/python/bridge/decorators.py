@@ -35,6 +35,8 @@ def print(*args: object) -> None:
 P = ParamSpec("P")
 R = TypeVar("R")
 
+_TYPE_MAP = {"int": int, "float": float, "bool": bool, "str": str, "integer": int, "number": float}
+
 
 def _require_connection() -> BridgeConnection:
     """Return the injected connection, asserting it has been bootstrapped."""
@@ -208,6 +210,30 @@ def command(
 
             return text
 
+        def _coerce_token(value: object, annotation: object) -> object:
+            """Convert a raw command token to the annotated Python type."""
+            target = _TYPE_MAP.get(annotation) if isinstance(annotation, str) else annotation
+            if target is None:
+                target = {"int": int, "float": float, "bool": bool, "str": str}.get(
+                    getattr(annotation, "__name__", "")
+                )
+            if target is None or target is str:
+                return str(value) if target is str else value
+            if target is bool:
+                if isinstance(value, bool):
+                    return value
+                text = str(value).strip().lower()
+                if text in ("1", "true", "yes", "on"):
+                    return True
+                if text in ("0", "false", "no", "off"):
+                    return False
+                raise ValueError(f"expected a boolean, got {value!r}")
+            if target is int:
+                return int(str(value))
+            if target is float:
+                return float(str(value))
+            return value
+
         def _usage_text(cmd_name: str) -> str:
             """Build a usage string from the command's parameters."""
             parts: list[str] = []
@@ -266,6 +292,31 @@ def command(
 
             used_names = {p.name for p in positional_params[: len(pos_args)]}
             kwargs = {k: v for k, v in kwargs.items() if k not in used_names}
+
+            try:
+                pos_args = [
+                    _coerce_token(value, positional_params[i].annotation)
+                    for i, value in enumerate(pos_args)
+                ]
+                by_name = {p.name: p for p in positional_params}
+                by_name.update({name: sig.parameters[name] for name in keyword_only_names})
+                kwargs = {
+                    key: _coerce_token(value, by_name[key].annotation)
+                    if key in by_name else value
+                    for key, value in kwargs.items()
+                }
+            except (TypeError, ValueError) as exc:
+                target = None
+                if isinstance(event_obj, ProxyBase):
+                    target = cast(_Sendable | None, event_obj.fields.get("player") or event_obj.fields.get("sender"))
+                elif isinstance(event_obj, dict):
+                    evt4 = cast(Dict[str, object], event_obj)
+                    target = cast(_Sendable | None, evt4.get("player") or evt4.get("sender"))
+                if target is not None:
+                    result = target.send_message(f"Invalid argument: {exc}")
+                    if inspect.isawaitable(result):
+                        await result
+                return None
 
             if positional_tokens and not positional_params and not has_varargs:
                 target: _Sendable | None = None
@@ -340,6 +391,7 @@ def command(
 # @preserve — hot-reload state persistence
 # ---------------------------------------------------------------------------
 _PRESERVE_DIR: str | None = None
+_PRESERVE_ATEXIT: list = []
 _PRESERVE_FILE_KEY_RE = re.compile(r"[^A-Za-z0-9_.-]+")
 
 
@@ -377,9 +429,11 @@ def preserve(func: Callable[[], object]) -> object:
     """
     key = func.__qualname__
     path = os.path.join(_preserve_dir(), f"{_preserve_file_key(key)}.json")
+    loaded_from_disk = False
     try:
         with open(path, "r", encoding="utf-8") as f:
             value = json.load(f)
+        loaded_from_disk = True
     except (FileNotFoundError, json.JSONDecodeError):
         value = func()
 
@@ -388,8 +442,15 @@ def preserve(func: Callable[[], object]) -> object:
         try:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(value, f)
+        except (TypeError, ValueError) as e:
+            print(f"[PyJavaBridge] preserve value for {key} is not JSON-serializable: {e}")
         except Exception as e:
             print(f"[PyJavaBridge] preserve save error for {key}: {e}")
+
+    if not loaded_from_disk:
+        # Persist the initial factory value as well, so the first reload sees it
+        # even if the process is terminated without a graceful shutdown event.
+        _save()
 
     if _connection is not None:
         conn = _connection
@@ -401,11 +462,14 @@ def preserve(func: Callable[[], object]) -> object:
             """Save preserved value on script unload."""
             _save()
 
-        conn.on("server_shutdown", cast(Callable[[object], Awaitable[None]], _on_shutdown))
+        conn.on("shutdown", cast(Callable[[object], Awaitable[None]], _on_shutdown))
         conn.on("script_unload", cast(Callable[[object], Awaitable[None]], _on_unload))
 
-    # Make the value itself the return, but stash save for explicit use
-    if isinstance(value, dict):
-        value.setdefault("__preserve_save__", _save)
+    try:
+        import atexit
+        atexit.register(_save)
+        _PRESERVE_ATEXIT.append(_save)
+    except Exception:
+        pass
 
     return value

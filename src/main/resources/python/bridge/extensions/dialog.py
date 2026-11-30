@@ -77,12 +77,12 @@ class Dialog:
 
         # Show the dialog text
         msg = f"<{entry.speaker}> {entry.text}"
-        await player.send_message(msg)
+        player.send_message(msg)
 
         if entry.answers:
             # Show answer options
             for i, (answer_text, _) in enumerate(entry.answers):
-                await player.send_message(f"  [{i + 1}] {answer_text}")
+                player.send_message(f"  [{i + 1}] {answer_text}")
 
             # Wait for player chat response
             chosen = await self._wait_for_answer(player, len(entry.answers), entry.delay)

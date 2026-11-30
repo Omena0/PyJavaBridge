@@ -59,8 +59,9 @@ class LootEntry:
         # Item proxies store local creation data in `.fields`.
         item_fields = getattr(self.item, "fields", None)
         if isinstance(item_fields, dict):
-            amount = int(item_fields.get("amount", rolled_amount))
-            return _clone_item_with_amount(self.item, amount)
+            # min_amount/max_amount on the loot entry are authoritative; an item
+            # object's own amount (often the builder default 1) must not mask it.
+            return _clone_item_with_amount(self.item, rolled_amount)
 
         if rolled_amount <= 0:
             return None

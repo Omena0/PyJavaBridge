@@ -5,6 +5,7 @@ import asyncio
 import copy
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -163,6 +164,23 @@ class Sidebar:
         """Set the display name of the sidebar objective."""
         self._obj._call_sync("setDisplayName", value)
 
+
+
+_STORAGE_NAME_RE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}\Z")
+
+
+def _validate_storage_name(name: str) -> str:
+    """Reject storage names that could escape the plugin data directory."""
+    if (
+        not isinstance(name, str)
+        or not _STORAGE_NAME_RE.fullmatch(name)
+        or ".." in name
+        or name in (".", "..")
+    ):
+        raise ValueError(f"Invalid storage name: {name!r}")
+    return name
+
+
 class Config:
     """Per-script configuration helper with dot-path access and file persistence."""
 
@@ -177,6 +195,7 @@ class Config:
         script_path = os.environ.get("PYJAVABRIDGE_SCRIPT", "")
         if name is None:
             name = os.path.splitext(os.path.basename(script_path))[0] if script_path else "config"
+        name = _validate_storage_name(name)
 
         scripts_dir = os.path.dirname(script_path) if script_path else "."
         plugin_dir = os.path.dirname(scripts_dir)
@@ -185,8 +204,10 @@ class Config:
 
         ext = self._EXTENSIONS[format]
         self._path = os.path.join(config_dir, f"config{ext}")
-        self._data: Dict[str, Any] = dict(defaults) if defaults else {}
-        self._defaults: Dict[str, Any] = dict(defaults) if defaults else {}
+        # Deep copies keep caller-owned defaults isolated and prevent nested
+        # mutations from leaking into _defaults (and thus other instances).
+        self._defaults: Dict[str, Any] = copy.deepcopy(defaults) if defaults else {}
+        self._data: Dict[str, Any] = copy.deepcopy(self._defaults)
         self._lock = threading.RLock()
         self.reload()
 
@@ -208,7 +229,7 @@ class Config:
             except Exception:
                 data = {}
 
-        merged = dict(self._defaults)
+        merged = copy.deepcopy(self._defaults)
         _deep_merge(merged, data)
         with self._lock:
             self._data = merged
@@ -337,6 +358,7 @@ class State:
         script_path = os.environ.get("PYJAVABRIDGE_SCRIPT", "")
         if name is None:
             name = os.path.splitext(os.path.basename(script_path))[0] if script_path else "state"
+        name = _validate_storage_name(name)
 
         scripts_dir = os.path.dirname(script_path) if script_path else "."
         plugin_dir = os.path.dirname(scripts_dir)
@@ -480,6 +502,10 @@ class Cooldown:
         """Start the background task that fires on_expire callbacks."""
         from bridge import Player, server
 
+        if _connection is None:
+            self._task_started = False
+            return
+
         async def _check_expiry() -> None:
             """Poll for expired cooldowns and invoke callbacks."""
             while _connection is not None:
@@ -504,7 +530,20 @@ class Cooldown:
                 except BridgeError:
                     break
 
-        _connection.on("server_boot", lambda _: asyncio.ensure_future(_check_expiry()))
+        # Start immediately/lazily. Subscribing to server_boot was broken for
+        # cooldowns first used after boot (the event had already fired).
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        if loop is not None:
+            loop.create_task(_check_expiry())
+        else:
+            conn_loop = getattr(_connection, "_loop", None)
+            if conn_loop is not None:
+                conn_loop.call_soon_threadsafe(
+                    lambda: asyncio.ensure_future(_check_expiry(), loop=conn_loop)
+                )
 
 class Hologram:
     """Floating text display using a TextDisplay entity."""
@@ -561,13 +600,13 @@ class Hologram:
         self._lines.append(text)
         self._update_text()
 
-    def teleport(self, location: Any) -> None:
+    def teleport(self, location: Any) -> Any:
         """Move the hologram to a new location."""
-        self._entity.teleport(location)
+        return self._entity.teleport(location)
 
-    def remove(self) -> None:
+    def remove(self) -> Any:
         """Remove the hologram entity from the world."""
-        self._entity.remove()
+        return self._entity.remove()
 
     @property
     def billboard(self) -> str:
@@ -854,13 +893,13 @@ class BlockDisplay:
         self._entity._call("setBlock", block_type)
         self._entity._call("setBillboard", billboard)
 
-    def teleport(self, location: Any) -> None:
+    def teleport(self, location: Any) -> Any:
         """Move the block display to a new location."""
-        self._entity.teleport(location)
+        return self._entity.teleport(location)
 
-    def remove(self) -> None:
+    def remove(self) -> Any:
         """Remove the block display entity from the world."""
-        self._entity.remove()
+        return self._entity.remove()
 
     @property
     def billboard(self) -> str:
@@ -898,13 +937,13 @@ class ItemDisplay:
         self._entity._call("setItemStack", item)
         self._entity._call("setBillboard", billboard)
 
-    def teleport(self, location: Any) -> None:
+    def teleport(self, location: Any) -> Any:
         """Move the item display to a new location."""
-        self._entity.teleport(location)
+        return self._entity.teleport(location)
 
-    def remove(self) -> None:
+    def remove(self) -> Any:
         """Remove the item display entity from the world."""
-        self._entity.remove()
+        return self._entity.remove()
 
     @property
     def billboard(self) -> str:
@@ -959,9 +998,12 @@ class Menu:
             inv.set_item(slot, menu_item.item)
 
         p_uuid = str(player.uuid)
-        _menu_pending_open.add(p_uuid)
+        if p_uuid in _open_menus:
+            # Opening a new screen closes the old one; ignore exactly one close
+            # event so the replacement menu is not removed immediately.
+            _menu_ignore_closes[p_uuid] = _menu_ignore_closes.get(p_uuid, 0) + 1
         _open_menus[p_uuid] = self
-        inv.open(player)
+        return inv.open(player)
 
     @property
     def title(self) -> str:
@@ -1070,7 +1112,7 @@ class Paginator(Menu):
 
 # Global menu tracking
 _open_menus: Dict[str, Menu] = {}
-_menu_pending_open: set = set()  # player UUIDs with a menu open in progress
+_menu_ignore_closes: Dict[str, int] = {}
 _menu_events_registered = False
 _menu_events_lock = threading.Lock()
 
@@ -1128,15 +1170,33 @@ def _register_menu_events() -> None:
         if player_uuid is None:
             return
 
-        # If a new menu is being opened, this close is from the old one — skip removal
-        if player_uuid in _menu_pending_open:
-            _menu_pending_open.discard(player_uuid)
+        # If this close belongs to an inventory replaced by a newer open, ignore
+        # exactly one event. Counters avoid the stale "pending" flag that used to
+        # permanently suppress the next real close and leave a dead menu active.
+        pending = _menu_ignore_closes.get(player_uuid, 0)
+        if pending > 0:
+            if pending == 1:
+                _menu_ignore_closes.pop(player_uuid, None)
+            else:
+                _menu_ignore_closes[player_uuid] = pending - 1
             return
 
         _open_menus.pop(player_uuid, None)
+        _menu_ignore_closes.pop(player_uuid, None)
+
+    async def _on_player_quit(event: Any) -> None:
+        """Drop menu state when a player disconnects."""
+        player = event.fields.get("player")
+        player_uuid = player.fields.get("uuid") if hasattr(player, "fields") else None
+        if player_uuid is None:
+            return
+        _open_menus.pop(player_uuid, None)
+        _menu_ignore_closes.pop(player_uuid, None)
 
     _connection.on("inventory_click", _on_inventory_click)
     _connection.subscribe("inventory_click", False)
     _connection.on("inventory_close", _on_inventory_close)
     _connection.subscribe("inventory_close", False)
+    _connection.on("player_quit", _on_player_quit)
+    _connection.subscribe("player_quit", False)
 

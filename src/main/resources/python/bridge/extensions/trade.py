@@ -170,11 +170,11 @@ class _TradeSession:
         self._executing = True
         # Countdown
         for p in (self.p1, self.p2):
-            await p.send_message(f"§eTrade executing in {self.window._delay:.0f}s...")
+            p.send_message(f"§eTrade executing in {self.window._delay:.0f}s...")
 
         try:
             await server.after(int(self.window._delay * 20))
-        except Exception:
+        except Exception as exc:
             self.cancel()
             return
 
@@ -185,12 +185,12 @@ class _TradeSession:
         bank = self.window._bank
         if bank:
             if self.balance1 > 0 and bank.balance(self.p1) < self.balance1:
-                await self.p1.send_message("§cNot enough funds!")
+                self.p1.send_message("§cNot enough funds!")
                 self.cancel()
                 return
 
             if self.balance2 > 0 and bank.balance(self.p2) < self.balance2:
-                await self.p2.send_message("§cNot enough funds!")
+                self.p2.send_message("§cNot enough funds!")
                 self.cancel()
                 return
 
@@ -207,8 +207,8 @@ class _TradeSession:
             withdrawn2 = 0
             if self.balance1 > 0:
                 if not bank.withdraw(self.p1, self.balance1):
-                    await self.p1.send_message("§cTrade failed: insufficient funds.")
-                    await self.p2.send_message("§cTrade failed: balance changed before completion.")
+                    self.p1.send_message("§cTrade failed: insufficient funds.")
+                    self.p2.send_message("§cTrade failed: balance changed before completion.")
                     self.cancel()
                     return
                 withdrawn1 = self.balance1
@@ -217,8 +217,8 @@ class _TradeSession:
                 if not bank.withdraw(self.p2, self.balance2):
                     if withdrawn1 > 0:
                         bank.deposit(self.p1, withdrawn1)
-                    await self.p1.send_message("§cTrade failed: balance changed before completion.")
-                    await self.p2.send_message("§cTrade failed: insufficient funds.")
+                    self.p1.send_message("§cTrade failed: balance changed before completion.")
+                    self.p2.send_message("§cTrade failed: insufficient funds.")
                     self.cancel()
                     return
                 withdrawn2 = self.balance2
@@ -229,7 +229,7 @@ class _TradeSession:
                 bank.deposit(self.p1, withdrawn2)
 
         for p in (self.p1, self.p2):
-            await p.send_message("§aTrade complete!")
+            p.send_message("§aTrade complete!")
 
         # Fire handlers
         for handler in self.window._on_trade_handlers:
@@ -253,6 +253,7 @@ class _TradeSession:
         from bridge.helpers import _open_menus
         for p in (self.p1, self.p2):
             _open_menus.pop(str(p.uuid), None)
-            asyncio.ensure_future(p.send_message("§cTrade cancelled."))
+            p.send_message("§cTrade cancelled.")
+            p.close_inventory()
 
         self.window._remove_session(self)

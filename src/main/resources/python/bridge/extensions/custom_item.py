@@ -1,7 +1,7 @@
 """CustomItem extension — registered custom items with a global registry.
 
 Extends :class:`~bridge.wrappers.ItemBuilder` so every fluent builder
-method (`$1`, `$1`, `$1`, `$1`, etc.) is available
+method (``name``, ``lore``, ``amount``, ``enchant``, etc.) is available
 directly on CustomItem instances.
 """
 from __future__ import annotations
@@ -28,11 +28,11 @@ class CustomItem(ItemBuilder):
         self.item_id = item_id
         CustomItem._registry[item_id] = self
 
-    def give(self, player: Any, amount: int = 1) -> None:
-        """Give this custom item to a player."""
+    def give(self, player: Any, amount: int = 1) -> Any:
+        """Give this custom item to a player (returns an awaitable BridgeCall)."""
         item = self.build()
         item.fields["amount"] = int(amount)
-        player.give(item)
+        return player.inventory.add_item(item)
 
     @classmethod
     def get(cls, item_id: str) -> Optional["CustomItem"]:
