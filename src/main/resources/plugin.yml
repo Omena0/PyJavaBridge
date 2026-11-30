@@ -15,6 +15,10 @@ commands:
     description: Reply to a client permission request (internal)
     usage: /pjbperm <requestId> <accept|deny> [remember]
     permission: false
+  pjbtest:
+    description: Run integration test probe case (test only)
+    usage: /pjbtest <caseName> <requestId>
+    permission: false
 permissions:
   pyjavabridge.admin:
     default: op

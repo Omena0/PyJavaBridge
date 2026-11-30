@@ -106,6 +106,19 @@ public class ClientModChannelBridge implements PluginMessageListener {
         return new ArrayList<>(session.grantedCapabilities());
     }
 
+    public List<Integer> getPendingRequestIds(Player player) {
+        if (player == null) {
+            return List.of();
+        }
+
+        ClientModSessionManager.SessionState session = sessions.get(player.getUniqueId());
+        if (session == null) {
+            return List.of();
+        }
+
+        return session.getPendingRequestIds();
+    }
+
     public void registerRequestData(String key, Object value) {
         if (key == null || key.isBlank()) {
             return;

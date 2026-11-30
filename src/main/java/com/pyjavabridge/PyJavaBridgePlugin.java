@@ -25,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -137,10 +138,76 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         }
 
         startScripts(scriptsDir, runtimeDir);
+
+        // Test-harness only: poll a request directory for data-driven probes.
+        // Strictly gated behind a JVM system property so it can never be active
+        // in a normal production server.
+        if (Boolean.getBoolean("pjb.testMode")) {
+            startTestRequestPoller();
+        }
+    }
+
+    private volatile boolean testPollerRunning = false;
+
+    private void startTestRequestPoller() {
+        testPollerRunning = true;
+        getLogger().info("[TESTMODE] Request poller enabled");
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            if (!testPollerRunning) {
+                return;
+            }
+            Path reqDir = getDataFolder().toPath().resolve("test-requests");
+            if (!Files.isDirectory(reqDir)) {
+                return;
+            }
+            try (var files = Files.list(reqDir)) {
+                files.filter(p -> p.toString().endsWith(".request"))
+                        .forEach(this::handleTestRequestFile);
+            } catch (IOException ignored) {
+            }
+        }, 20L, 5L);
+    }
+
+    private void handleTestRequestFile(Path requestPath) {
+        Player player = Bukkit.getOnlinePlayers().stream().findFirst().orElse(null);
+        String fileName = requestPath.getFileName().toString();
+        String requestId = fileName.substring(0, fileName.length() - ".request".length());
+        // Atomically claim this request.
+        Path claimed = requestPath.resolveSibling(fileName + ".processing");
+        try {
+            Files.move(requestPath, claimed, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            return;
+        }
+        try {
+            // Server-side Python API self-test trigger: dispatch an event that the
+            // api_selftest.py script listens for. Does not require a player.
+            if (requestId.startsWith("python_selftest")) {
+                JsonObject payload = new JsonObject();
+                payload.addProperty("requestId", requestId);
+                for (BridgeInstance instance : instances.values()) {
+                    if (instance.isRunning()) {
+                        instance.sendEvent("pjbselftest_run", payload);
+                    }
+                }
+                return;
+            }
+            if (player == null) {
+                writeMatrixResult(requestId, Map.of("status", "fail", "code", "NO_PLAYER",
+                        "message", "No online player"));
+                return;
+            }
+            // Reuse the same probe dispatch, but read the spec once and run it
+            // inline (no stdin round-trip).
+            runMatrixProbeFromFile(requestId, player);
+        } finally {
+            try { Files.deleteIfExists(claimed); } catch (IOException ignored) {}
+        }
     }
 
     @Override
     public void onDisable() {
+        testPollerRunning = false;
         stopFileWatcher();
 
         if (packetBridge != null) {
@@ -586,6 +653,52 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             player.sendMessage(allow ? "\u00a7aPermission decision sent: accepted" : "\u00a7ePermission decision sent: denied");
             return true;
         }
+        // Handle integration test probe cases: /pjbtest <caseName> <requestId>
+        if (command.getName().equalsIgnoreCase("pjbtest")) {
+            Player player;
+            if (sender instanceof Player p) {
+                player = p;
+            } else {
+                // Console sender: use the first online player
+                player = Bukkit.getOnlinePlayers().stream().findFirst().orElse(null);
+                if (player == null) {
+                    sender.sendMessage("\u00a7cNo online players available for test.");
+                    return true;
+                }
+            }
+            if (args.length < 2) {
+                sender.sendMessage("\u00a7eUsage: /pjbtest <caseName> <requestId>");
+                return true;
+            }
+            String caseName = args[0];
+            String requestId = args[1];
+
+            if (getClientModBridge() == null) {
+                player.sendMessage("\u00a7cClient-mod bridge not available.");
+                return true;
+            }
+
+            // Data-driven matrix probe: /pjbtest matrix <requestId>
+            if (caseName.equals("matrix")) {
+                try {
+                    runMatrixProbe(requestId, player);
+                    sender.sendMessage("\u00a7aMatrix probe dispatched: " + requestId);
+                } catch (Exception e) {
+                    sender.sendMessage("\u00a7cMatrix probe failed: " + e.getMessage());
+                    e.printStackTrace();
+                }
+                return true;
+            }
+
+            try {
+                runProbeCase(caseName, player, requestId);
+                player.sendMessage("\u00a7aTest case dispatched: " + caseName + " (" + requestId + ")");
+            } catch (Exception e) {
+                player.sendMessage("\u00a7cTest case failed: " + e.getMessage());
+                e.printStackTrace();
+            }
+            return true;
+        }
         if (args.length == 0) {
             sender.sendMessage("\u00a7eUsage: /bridge reload [<script>] | debug | plugins | watch | schem <x> <y> <z> <w> <h> <d>");
             return true;
@@ -665,6 +778,335 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
         sender.sendMessage("\u00a7cUnknown subcommand.");
         return true;
+    }
+
+    /**
+     * Runs an integration test probe case using the Java client-mod bridge.
+     * This directly invokes the same methods that the Python-facing API uses,
+     * ensuring the real client-mod channel bridge and protocol are exercised.
+     * <p>
+     * The method is non-blocking: it returns immediately and the result is
+     * written to a JSON file asynchronously when the client responds. This
+     * avoids deadlocking the server's main thread while waiting for client
+     * responses over the plugin channel.
+     */
+    private void runProbeCase(String caseName, Player player, String requestId) {
+        ClientModChannelBridge bridge = getClientModBridge();
+        if (bridge == null) {
+            writeProbeResult(caseName, requestId, Map.of("error", "Client-mod bridge not available"));
+            return;
+        }
+
+        CompletableFuture<Map<String, Object>> future;
+
+        switch (caseName) {
+            case "client_mod_available":
+                future = CompletableFuture.completedFuture(
+                        Map.of("available", bridge.isClientAvailable(player)));
+                break;
+
+            case "client_mod_handshake":
+                future = bridge.sendCommand(player, "metrics.get", Map.of(), null, 5000)
+                        .thenApply(metrics -> Map.of(
+                                "available", bridge.isClientAvailable(player),
+                                "permissions", bridge.getPermissions(player),
+                                "metrics", metrics));
+                break;
+
+            case "client_mod_capabilities":
+                future = bridge.sendCommand(player, "metrics.get", Map.of(), null, 5000)
+                        .thenApply(metrics -> Map.of("metrics", metrics));
+                break;
+
+            case "client_mod_command_raycast":
+                future = bridge.sendCommand(player, "raycast",
+                        Map.of("max_distance", 10.0), null, 5000)
+                        .thenApply(result -> Map.of("raycast", result));
+                break;
+
+            case "client_mod_command_entities_list":
+                future = bridge.sendCommand(player, "entities.list", Map.of(), null, 5000)
+                        .thenApply(result -> Map.of("entities_list", result));
+                break;
+
+            case "client_mod_command_entities_query":
+                future = bridge.sendCommand(player, "entities.query",
+                        Map.of("type", "player"), null, 5000)
+                        .thenApply(result -> Map.of("entities_query", result));
+                break;
+
+            case "client_mod_command_particles":
+                future = bridge.sendCommand(player, "particles.spawn",
+                        Map.of("particle", "minecraft:smoke", "count", 1), null, 5000)
+                        .thenApply(result -> Map.of("particles", result));
+                break;
+
+            case "client_mod_command_metrics":
+                future = bridge.sendCommand(player, "metrics.get", Map.of(), null, 5000)
+                        .thenApply(result -> Map.of("metrics", result));
+                break;
+
+            case "client_mod_command_unknown_capability":
+                future = bridge.sendCommand(player, "nonexistent.capability", Map.of(), null, 3000)
+                        .thenApply(result -> Map.of("unknown_capability", result));
+                break;
+
+            case "client_mod_permissions_get":
+                future = CompletableFuture.completedFuture(Map.of("permissions", bridge.getPermissions(player)));
+                break;
+
+            case "client_mod_permissions_set":
+                future = bridge.setPermissions(player,
+                        List.of("client_mod.test_capability"), "integration test", false, 10000)
+                        .thenCompose(grantResult -> {
+                            List<String> after = bridge.getPermissions(player);
+                            return CompletableFuture.completedFuture(Map.of(
+                                    "before", bridge.getPermissions(player),
+                                    "grant_result", grantResult,
+                                    "after", after,
+                                    "granted", after.contains("client_mod.test_capability")));
+                        });
+                break;
+
+            case "client_mod_permissions_revoke":
+                future = bridge.setPermissions(player, List.of(), "revoke test", false, 10000)
+                        .thenApply(v -> {
+                            List<String> after = bridge.getPermissions(player);
+                            return Map.of("after", after, "empty", after.isEmpty());
+                        });
+                break;
+
+            case "client_mod_script_register_js":
+                String jsSource = "(function() { 'use strict'; pjb.log('JS test script running'); " +
+                        "return { status: 'ok', result: 42, message: 'Hello from JS sandbox' }; })();";
+                future = bridge.registerScript(player, "integration_test_js",
+                        jsSource, true, Map.of("test", true), 5000)
+                        .thenApply(result -> Map.of("register_js", result));
+                break;
+
+            case "client_mod_script_register_js_invalid":
+                future = bridge.registerScript(player, "integration_test_js_invalid",
+                        "this is not valid javascript {{{", true, Map.of("test", true), 5000)
+                        .thenApply(result -> Map.of("invalid_js", result));
+                break;
+
+            case "client_mod_script_register_wasm":
+                String wasmB64 = "AGFzbQEAAAABBwFgAmYC";
+                future = bridge.registerScript(player, "integration_test_wasm",
+                        wasmB64, true, Map.of("type", "wasm", "test", true), 5000)
+                        .thenApply(result -> Map.of("register_wasm", result));
+                break;
+
+            case "client_mod_script_register_wasm_invalid":
+                future = bridge.registerScript(player, "integration_test_wasm_invalid",
+                        "not valid base64 wasm!!!", true, Map.of("type", "wasm", "test", true), 5000)
+                        .thenApply(result -> Map.of("invalid_wasm", result));
+                break;
+
+            case "client_mod_custom_data_send":
+                Map<String, Object> payload = new LinkedHashMap<>();
+                payload.put("test_id", "integration_custom_data");
+                payload.put("value", "hello");
+                payload.put("number", 123);
+                payload.put("nested", Map.of("key", "value"));
+                payload.put("array", List.of(1, 2, 3));
+                future = bridge.sendData(player, "test_channel", payload, 5000)
+                        .thenApply(result -> Map.of("custom_data", result));
+                break;
+
+            case "client_mod_custom_data_request_key":
+                bridge.registerRequestData("test_request_key", Map.of("server_value", "from_registry"));
+                future = bridge.sendData(player, "request_key",
+                        Map.of("request_key", "test_request_key"), 5000)
+                        .thenApply(result -> {
+                            bridge.unregisterRequestData("test_request_key");
+                            return Map.of("request_key_data", result);
+                        });
+                break;
+
+            case "client_mod_client_pref_set_get":
+                future = bridge.sendCommand(player, "client_pref.set",
+                        Map.of("key", "test_key", "value", "test_value"), null, 5000)
+                        .thenCompose(setResult -> bridge.sendCommand(player, "client_pref.get",
+                                Map.of("key", "test_key"), null, 5000)
+                                .thenApply(getResult -> Map.of("set", setResult, "get", getResult)));
+                break;
+
+            case "client_mod_ui_prompt_confirm":
+                future = bridge.sendCommand(player, "ui_prompt.confirm",
+                        Map.of("title", "Test Prompt", "message", "Do you accept?",
+                                "remember_option", false), null, 5000)
+                        .thenApply(result -> Map.of("prompt", result));
+                break;
+
+            case "client_mod_script_control":
+                String jsLifecycle = "(function() { 'use strict'; pjb.log('Lifecycle test script'); " +
+                        "return { status: 'ok', lifecycle: true }; })();";
+                future = bridge.registerScript(player, "integration_test_lifecycle",
+                        jsLifecycle, false, Map.of("test", true), 5000)
+                        .thenCompose(reg -> bridge.sendCommand(player, "script.control.start",
+                                Map.of("name", "integration_test_lifecycle"), null, 5000)
+                                .thenCompose(start -> bridge.sendCommand(player, "script.control.stop",
+                                        Map.of("name", "integration_test_lifecycle"), null, 5000)
+                                        .thenApply(stop -> Map.of("register", reg, "start", start, "stop", stop))));
+                break;
+
+            case "client_mod_audio_stream":
+                future = bridge.sendCommand(player, "audio.stream.start",
+                        Map.of("sample_rate", 48000, "channels", 2), null, 5000)
+                        .thenApply(result -> Map.of("audio_stream", result));
+                break;
+
+            case "client_mod_voice_subscribe":
+                future = bridge.sendCommand(player, "voice.subscribe",
+                        Map.of("stream_id", "test_voice_stream", "mix", false), null, 5000)
+                        .thenApply(result -> Map.of("voice", result));
+                break;
+
+            case "client_mod_protocol_invalid_packet":
+                future = bridge.sendCommand(player, "", Map.of(), null, 1000)
+                        .thenApply(result -> {
+                            Map<String, Object> wrapped = new HashMap<>();
+                            wrapped.put("empty_capability", result);
+                            return wrapped;
+                        })
+                        .exceptionally(ex -> {
+                            Map<String, Object> error = new HashMap<>();
+                            Map<String, Object> inner = new HashMap<>();
+                            inner.put("empty_capability_error", ex.getMessage());
+                            error.put("empty_capability", inner);
+                            return error;
+                        });
+                break;
+
+            case "client_mod_timeout":
+                future = bridge.sendCommand(player, "metrics.get", Map.of(), null, 1)
+                        .thenApply(result -> Map.of("timeout_result", result));
+                break;
+
+            default:
+                future = CompletableFuture.completedFuture(Map.of("error", "Unknown probe case: " + caseName));
+        }
+
+        future.thenAccept(result -> writeProbeResult(caseName, requestId, result))
+              .exceptionally(ex -> {
+                  writeProbeResult(caseName, requestId, Map.of("error", ex.getMessage()));
+                  return null;
+              });
+    }
+
+    private void writeProbeResult(String caseName, String requestId, Map<String, Object> result) {
+        try {
+            Path resultsDir = getDataFolder().toPath().resolve("test-results");
+            Files.createDirectories(resultsDir);
+            Path resultFile = resultsDir.resolve(caseName + "-" + requestId + ".json");
+            String json = gson.toJson(result);
+            Files.writeString(resultFile, json);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Data-driven integration probe. Reads a request spec from
+     * {@code test-requests/<requestId>.json} describing an optional permission
+     * grant plus an optional capability invocation, then writes the outcome to
+     * {@code test-results/matrix-<requestId>.json}.
+     * <p>
+     * Request JSON shape:
+     * <pre>
+     * {
+     *   "grant": ["cap.a", "cap.b"],   // exact set of capabilities to grant first
+     *   "capability": "draw.2d.rect",  // capability to invoke (optional)
+     *   "args": { ... },               // invocation args (optional)
+     *   "timeout_ms": 5000,            // invocation timeout
+     *   "settle_ms": 300               // delay after grant before invoke
+     * }
+     * </pre>
+     * Ordering note: the grant packet is written to the plugin channel before
+     * the invoke is scheduled, and the client applies the grant synchronously
+     * when it receives the PERMISSION_REQUEST frame, so the client has the
+     * permission by the time the (settle-delayed) invoke arrives.
+     */
+    @SuppressWarnings("unchecked")
+    private void runMatrixProbeFromFile(String requestId, Player player) {
+        Path requestFile = getDataFolder().toPath().resolve("test-requests").resolve(requestId + ".json");
+        if (!Files.exists(requestFile)) {
+            writeMatrixResult(requestId, Map.of("status", "fail", "code", "REQUEST_NOT_FOUND",
+                    "message", "No request spec: " + requestId));
+            return;
+        }
+        try {
+            JsonObject spec = gson.fromJson(Files.readString(requestFile), JsonObject.class);
+            executeMatrixSpec(requestId, player, spec);
+        } catch (Exception e) {
+            writeMatrixResult(requestId, Map.of("status", "fail", "code", "BAD_REQUEST",
+                    "message", String.valueOf(e.getMessage())));
+        }
+    }
+
+    private void runMatrixProbe(String requestId, Player player) {
+        runMatrixProbeFromFile(requestId, player);
+    }
+
+    private void executeMatrixSpec(String requestId, Player player, JsonObject spec) {
+        ClientModChannelBridge bridge = getClientModBridge();
+        if (bridge == null) {
+            writeMatrixResult(requestId, Map.of("status", "fail", "code", "NO_BRIDGE",
+                    "message", "Client-mod bridge not available"));
+            return;
+        }
+
+        long timeout = spec.has("timeout_ms") ? spec.get("timeout_ms").getAsLong() : 5000L;
+        long settleMs = spec.has("settle_ms") ? spec.get("settle_ms").getAsLong() : 300L;
+
+        // Fire the permission grant first; the client grants synchronously on
+        // receipt, and the packet is written to the channel before the invoke
+        // below is scheduled, preserving ordering.
+        if (spec.has("grant") && spec.get("grant").isJsonArray()) {
+            List<String> grants = new ArrayList<>();
+            for (var el : spec.getAsJsonArray("grant")) {
+                grants.add(el.getAsString());
+            }
+            bridge.setPermissions(player, grants, "integration test", false, timeout + 2000);
+        }
+
+        String capability = spec.has("capability") && !spec.get("capability").isJsonNull()
+                ? spec.get("capability").getAsString() : null;
+        Map<String, Object> args = new LinkedHashMap<>();
+        if (spec.has("args") && spec.get("args").isJsonObject()) {
+            try {
+                args = gson.fromJson(spec.get("args"), Map.class);
+            } catch (Exception ignored) {
+            }
+        }
+        final Map<String, Object> finalArgs = args == null ? Map.of() : args;
+
+        long settleTicks = Math.max(1L, (long) Math.ceil(settleMs / 50.0));
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            if (capability == null) {
+                writeMatrixResult(requestId, Map.of("status", "ok", "note", "grant-only"));
+                return;
+            }
+            bridge.sendCommand(player, capability, finalArgs, null, timeout)
+                    .thenAccept(result -> writeMatrixResult(requestId, result))
+                    .exceptionally(ex -> {
+                        writeMatrixResult(requestId, Map.of("status", "fail", "code", "EXCEPTION",
+                                "message", String.valueOf(ex.getMessage())));
+                        return null;
+                    });
+        }, settleTicks);
+    }
+
+    private void writeMatrixResult(String requestId, Map<String, Object> result) {
+        try {
+            Path resultsDir = getDataFolder().toPath().resolve("test-results");
+            Files.createDirectories(resultsDir);
+            Path resultFile = resultsDir.resolve("matrix-" + requestId + ".json");
+            Files.writeString(resultFile, gson.toJson(result));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
