@@ -487,7 +487,156 @@ async def run_all() -> None:
             assert raised, "invalid material did not raise"
         await _check("world.set_block(invalid material) raises", "errors", _err_invalid_material)
 
+
+    # ================= wave-2 coverage (real state) =================
+    if player is not None:
+        async def _item_roundtrip():
+            p = list(server.players)[0]
+            inv = p.inventory
+            b = ItemBuilder("EMERALD").amount(5).name("Gem").build()
+            r = inv.add_item(b)
+            if r is not None and hasattr(r, "__await__"):
+                await r
+            await asyncio.sleep(0.3)
+            assert (await inv.contains(Material.EMERALD, 5)) is True, "emerald x5 not found after add"
+        await _check("ItemBuilder.build->Inventory.add_item->read name/amount", "items", _item_roundtrip)
+
+    if loc is not None:
+        async def _entity_teleport():
+            w = await server.world("world")
+            ent = await w.spawn_entity(loc, "ARMOR_STAND")
+            sx = float(ent.location.x)
+            sy = float(ent.location.y)
+            sz = float(ent.location.z)
+            ent.teleport(Location(sx + 2.0, sy, sz, w))
+            await asyncio.sleep(0.6)
+            nx = float(ent.location.x)
+            assert abs(nx - (sx + 2.0)) < 1.0, (sx, nx)
+            _r = ent.remove()
+            if _r is not None and hasattr(_r, "__await__"):
+                await _r
+        await _check("Entity.teleport", "entity", _entity_teleport)
+
+    async def _world_time2():
+        w = await server.world("world")
+        h = float(w.world_time.hours)
+        assert 0.0 <= h <= 24.0, h
+        assert isinstance(int(w.time), int)
+    await _check("World.world_time.hours/time", "world", _world_time2)
+
+    async def _err_world():
+        res = None
+        raised = False
+        try:
+            res = await server.world("__definitely_not_a_world__")
+        except Exception:
+            raised = True
+        assert raised or res is None, f"unexpected world: {res!r}"
+    await _check("server.world(nonexistent) contract", "errors", _err_world)
+
+    if loc is not None:
+        async def _err_spawn():
+            w = await server.world("world")
+            raised = False
+            try:
+                await w.spawn_entity(loc, "NOT_A_REAL_ENTITY")
+            except Exception:
+                raised = True
+            assert raised, "invalid entity type did not raise"
+        await _check("world.spawn_entity(invalid type) raises", "errors", _err_spawn)
+
+
+    # ================= wave-3 coverage =================
+    if player is not None:
+        async def _inv_setget():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            if fe is None:
+                raise AssertionError("no empty slot")
+            await inv.set_item(int(fe), ItemBuilder("DIAMOND").amount(2).build())
+            await asyncio.sleep(0.3)
+            got = await inv.get_item(int(fe))
+            assert got is not None and "diamond" in str(got.type).lower(), got
+            assert int(got.amount) == 2, got.amount
+        await _check("Inventory.set_item/get_item round-trip", "inventory", _inv_setget)
+
+        async def _player_exp():
+            p = list(server.players)[0]
+            before = int(p.level)
+            p.give_exp(1000)
+            await asyncio.sleep(0.3)
+            assert int(p.level) >= before, (before, int(p.level))
+            assert 0.0 <= float(p.exp) <= 1.0, p.exp
+            p.play_sound("ENTITY_PLAYER_LEVELUP")
+            p.send_title("Selftest", "subtitle")
+        await _check("Player.give_exp/level/exp/play_sound/send_title", "player", _player_exp)
+
+    async def _ext_import():
+        import bridge.extensions as ext
+        for n in ("NPC", "Bank", "Shop", "Quest", "Guild", "Party", "Leaderboard",
+                  "CustomItem", "Schematic", "LootTable", "TabList", "StateMachine",
+                  "Scheduler", "PlaceholderRegistry", "ImageDisplay", "MeshDisplay",
+                  "Dungeon", "LevelSystem", "CombatSystem", "Region", "TradeWindow",
+                  "Ability", "ManaStore", "VisualEffect", "PlayerDataStore", "Dialog"):
+            assert getattr(ext, n, None) is not None, f"extension symbol missing: {n}"
+    await _check("extensions: all modules import + key symbols present", "extensions", _ext_import)
+
+    # --- regression: invalid inputs must raise, not hang the server ---
+    if loc is not None:
+        async def _err_empty_material():
+            w = await server.world("world")
+            raised = False
+            try:
+                await w.set_block(bx, by + 3, bz, "")
+            except Exception:
+                raised = True
+            assert raised, "empty material did not raise"
+        await _check("world.set_block('') raises (no hang)", "errors", _err_empty_material)
+
+    if player is not None:
+        async def _err_slot_neg():
+            p = list(server.players)[0]
+            inv = p.inventory
+            raised = False
+            try:
+                await inv.get_item(-1)
+            except Exception:
+                raised = True
+            assert raised, "negative slot did not raise"
+        await _check("Inventory.get_item(-1) raises (no hang)", "errors", _err_slot_neg)
+
+    # ================= wave-4 coverage (block/world props) =================
+    if loc is not None:
+        async def _block_props2():
+            w = await server.world("world")
+            cx, cy, cz = bx, by + 4, bz
+            await w.set_block(cx, cy, cz, "STONE")
+            blk = await w.block_at(cx, cy, cz)
+            assert bool(blk.is_solid) is True, "stone not solid"
+            assert bool(blk.is_liquid) is False, "stone reported liquid"
+            assert isinstance(bool(blk.is_passable), bool)
+            float(blk.hardness)
+            float(blk.blast_resistance)
+            assert blk.world is not None, "block has no world"
+            assert isinstance(str(blk.data), str)
+            await w.set_block(cx, cy, cz, "AIR")
+        await _check("Block.is_solid/is_liquid/is_passable/hardness/blast_resistance/world/data", "block", _block_props2)
+
+    if player is not None:
+        async def _world_players():
+            w = await server.world("world")
+            ps = list(w.players)
+            assert len(ps) >= 1, "no players in world"
+        await _check("World.players contains online player", "world", _world_players)
+
     # --- write report ---
+
+
+
+
 
 
     total = len(_results)

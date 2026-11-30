@@ -74,6 +74,10 @@ def run():
         assert (m.x, m.y, m.z) == (1.0, 1.0, 1.0)
         n = Location(3, 0, 0).normalize()
         assert abs(n.x - 1.0) < 1e-9
+        # yaw/pitch preserved through add()
+        l2 = Location(0, 0, 0, None, 45, 10)
+        c2 = l2.add(1, 0, 0)
+        assert c2.yaw == 45 and c2.pitch == 10, (c2.yaw, c2.pitch)
     check("Location.constructor/xyz", "types.Location", _loc)
     check("Location.add/clone/midpoint/normalize/distance/distance_squared", "types.Location", _loc)
 
@@ -92,6 +96,8 @@ def run():
         wt = WorldTime.from_hours(12.0)
         assert abs(wt.hours - 12.0) < 0.001, wt.hours
         assert WorldTime(6000) == WorldTime(6000)
+        assert WorldTime.NOON is not None and WorldTime.NOON.ticks == 6000
+        assert WorldTime.DAWN is not None and WorldTime.DAWN.ticks == 0
     check("WorldTime.ticks/is_day/is_night/from_hours/hours/eq", "types.WorldTime", _wt)
 
     # ---------- Enums ----------
