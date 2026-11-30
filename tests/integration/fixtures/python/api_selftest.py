@@ -94,6 +94,10 @@ _custom_hit = False
 
 
 _COVER_MAP = [
+    ("extensions constructors", ["extensions.placeholder.PlaceholderRegistry",
+        "extensions.placeholder.PlaceholderRegistry.__init__",
+        "extensions.scheduler.Scheduler", "extensions.scheduler.Scheduler.__init__",
+        "extensions.tab_list.TabList", "extensions.tab_list.TabList.__init__"]),
     ("World.uuid/seed/environment", ["wrappers.World.uuid","wrappers.World.seed","wrappers.World.environment","wrappers.World.world_time","wrappers.World.time","wrappers.World.players","wrappers.World.entities","wrappers.World.game_rules"]),
     ("Block.is_passable/is_liquid/light_level", ["wrappers.Block.is_passable","wrappers.Block.is_liquid","wrappers.Block.light_level","wrappers.Block.state_type","wrappers.Block.x","wrappers.Block.y","wrappers.Block.z","wrappers.Block.drops","wrappers.Block.get_drops"]),
     ("Entity.velocity/yaw", ["wrappers.Entity.velocity","wrappers.Entity.yaw","wrappers.Entity.pitch","wrappers.Entity.width","wrappers.Entity.height","wrappers.Entity.is_alive","wrappers.Entity.is_dead","wrappers.Entity.glowing","wrappers.Entity.invisible","wrappers.Entity.gravity","wrappers.Entity.silent","wrappers.Entity.invulnerable","wrappers.Entity.collidable","wrappers.Entity.custom_name_visible","wrappers.Entity.persistent","wrappers.Entity.fire_ticks","wrappers.Entity.freeze_ticks","wrappers.Entity.max_fire_ticks","wrappers.Entity.tags","wrappers.Entity.add_tag","wrappers.Entity.is_tagged","wrappers.Entity.remove_tag","wrappers.Entity.metadata","wrappers.Entity.bounding_box","wrappers.Entity.world","wrappers.Entity.passengers","wrappers.Entity.add_passenger","wrappers.Entity.remove_passenger"]),
@@ -992,7 +996,16 @@ async def run_all() -> None:
         bb = await _a(s.create_boss_bar("SB", BarColor.RED, BarStyle.SOLID)); assert bb is not None
     await _check("Server.max_players/motd/plugin_manager/scoreboard_manager/scheduler/boss_bars/queue_len/last_tick_time/worlds/create_boss_bar", "server", _server_meta)
 
+    # ================= wave-9: extension constructors =================
+    async def _ext_ctors():
+        import bridge.extensions as ext
+        assert ext.PlaceholderRegistry() is not None
+        assert ext.Scheduler() is not None
+        assert ext.TabList() is not None
+    await _check("extensions constructors (PlaceholderRegistry/Scheduler/TabList)", "extensions", _ext_ctors)
+
     # --- write report ---
+
 
 
 
