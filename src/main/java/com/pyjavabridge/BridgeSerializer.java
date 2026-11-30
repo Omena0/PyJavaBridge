@@ -537,8 +537,7 @@ public class BridgeSerializer {
                 org.bukkit.entity.Player player = null;
                 try {
                     player = Bukkit.getPlayer(UUID.fromString(refId));
-                } catch (IllegalArgumentException ignored) {
-                }
+                } catch (IllegalArgumentException ignored) { }
                 if (player == null) {
                     player = Bukkit.getPlayer(refId);
                 }
@@ -734,8 +733,7 @@ public class BridgeSerializer {
                                 if (!flagElement.isJsonNull()) {
                                     try {
                                         meta.addItemFlags(ItemFlag.valueOf(flagElement.getAsString().toUpperCase()));
-                                    } catch (IllegalArgumentException ignored) {
-                                    }
+                                    } catch (IllegalArgumentException ignored) { }
                                 }
                             }
                         }
@@ -1100,14 +1098,12 @@ public class BridgeSerializer {
         try {
             Method getter = target.getClass().getMethod(getterName);
             return getter.invoke(target);
-        } catch (NoSuchMethodException ignored) {
-        }
+        } catch (NoSuchMethodException ignored) { }
         String isName = "is" + capitalize(field);
         try {
             Method getter = target.getClass().getMethod(isName);
             return getter.invoke(target);
-        } catch (NoSuchMethodException ignored) {
-        }
+        } catch (NoSuchMethodException ignored) { }
         return target.getClass().getField(field).get(target);
     }
 
@@ -1197,8 +1193,7 @@ public class BridgeSerializer {
             if (obj.has("operation")) {
                 try {
                     operation = AttributeModifier.Operation.valueOf(obj.get("operation").getAsString());
-                } catch (IllegalArgumentException ignored) {
-                }
+                } catch (IllegalArgumentException ignored) { }
             }
 
             AttributeModifier modifier = new AttributeModifier(modifierKey, amount, operation);
@@ -1459,8 +1454,7 @@ public class BridgeSerializer {
                     if (suffix == 's') return Integer.parseInt(base);
                     if (suffix == 'l') return Long.parseLong(base);
                     if (suffix == 'f' || suffix == 'd') return Double.parseDouble(base);
-                } catch (NumberFormatException ignored) {
-                }
+                } catch (NumberFormatException ignored) { }
             }
 
             try {
@@ -1468,8 +1462,7 @@ public class BridgeSerializer {
                     return Double.parseDouble(token);
                 }
                 return Integer.parseInt(token);
-            } catch (NumberFormatException ignored) {
-            }
+            } catch (NumberFormatException ignored) { }
 
             return token;
         }

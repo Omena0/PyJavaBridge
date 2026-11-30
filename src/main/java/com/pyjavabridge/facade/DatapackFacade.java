@@ -306,8 +306,7 @@ public class DatapackFacade {
             if (packVersion instanceof Number n) {
                 return n.intValue();
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) { }
         return 61;
     }
 

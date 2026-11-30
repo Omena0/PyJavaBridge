@@ -113,8 +113,7 @@ public class EventSubscription implements Listener {
                     eventClassCache.put(eventName, eventClass);
                     return eventClass;
                 }
-            } catch (ClassNotFoundException ignored) {
-            }
+            } catch (ClassNotFoundException ignored) { }
         }
         throw new ClassNotFoundException("Event not found for " + eventName);
     }

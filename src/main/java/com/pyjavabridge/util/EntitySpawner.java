@@ -65,8 +65,7 @@ public class EntitySpawner {
         if (entityClass != null && LivingEntity.class.isAssignableFrom(entityClass)) {
             @SuppressWarnings("unchecked")
             Class<? extends LivingEntity> livingClass = (Class<? extends LivingEntity>) entityClass;
-            spawned = worldTarget.spawn(location, livingClass, CreatureSpawnEvent.SpawnReason.CUSTOM, true, entity -> {
-            });
+            spawned = worldTarget.spawn(location, livingClass, CreatureSpawnEvent.SpawnReason.CUSTOM, true, entity -> { });
 
         } else {
             NonLivingSpawner nonLivingSpawner = NON_LIVING_SPAWNERS.get(entityType);
@@ -282,8 +281,7 @@ public class EntitySpawner {
 
             TextDisplay raw = null;
             try {
-                raw = worldTarget.spawn(spawnLocation, TextDisplay.class, entity -> {
-                });
+                raw = worldTarget.spawn(spawnLocation, TextDisplay.class, entity -> { });
                 if (raw != null) {
                     spawnedViaWorldSpawn++;
                 }
@@ -564,8 +562,7 @@ public class EntitySpawner {
         Object nmsEntity = create.invoke(
                 nmsEntityType,
                 serverLevel,
-                (java.util.function.Consumer<Object>) entity -> {
-                },
+                (java.util.function.Consumer<Object>) entity -> { },
                 blockPos,
                 spawnReason,
                 false,
@@ -605,8 +602,7 @@ public class EntitySpawner {
             cached = Class.forName("net.minecraft.world.entity.EntitySpawnReason");
             cachedSpawnReasonClass = cached;
             return cached;
-        } catch (ClassNotFoundException ignored) {
-        }
+        } catch (ClassNotFoundException ignored) { }
 
         // 1.21-1.21.1 name
         cached = Class.forName("net.minecraft.world.entity.MobSpawnType");

@@ -80,8 +80,7 @@ public class RefFacade {
                         blockTarget.setBlockData(org.bukkit.Bukkit.createBlockData(
                                 org.bukkit.Material.valueOf(dataStr.toUpperCase())));
                         return null;
-                    } catch (IllegalArgumentException ignored) {
-                    }
+                    } catch (IllegalArgumentException ignored) { }
                 }
             }
         }
