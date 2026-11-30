@@ -1373,7 +1373,51 @@ async def run_all() -> None:
         await _a(server.flush())
     await _check("Server.flush", "server", _server_flush, covers=["wrappers.Server.flush"])
 
+
+    # ================= wave-18 =================
+    if loc is not None:
+        async def _world_fills():
+            w = await server.world("world")
+            def L(x, y, z):
+                return Location(x, y, z, w)
+            bx0, by0, bz0 = int(loc.x) + 20, int(loc.y) + 15, int(loc.z)
+            await _a(w.fill_line(L(bx0, by0, bz0), L(bx0 + 3, by0, bz0), "STONE"))
+            await _a(w.fill_sphere(L(bx0 + 6, by0, bz0), 1, "STONE"))
+            await _a(w.fill_cylinder(L(bx0 + 10, by0, bz0), 1, 3, "STONE"))
+            await _a(w.replace(L(bx0, by0, bz0), L(bx0 + 3, by0, bz0), "STONE", "AIR"))
+            await _a(w.async_fill(bx0, by0, bz0 + 4, bx0 + 1, by0, bz0 + 4, "STONE", 4))
+        await _check("World.fill_line/fill_sphere/fill_cylinder/replace/async_fill", "world", _world_fills,
+            covers=["wrappers.World.fill_line","wrappers.World.fill_sphere",
+                    "wrappers.World.fill_cylinder","wrappers.World.replace",
+                    "wrappers.World.async_fill"])
+
+    if p0 is not None:
+        async def _item_flags_set():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            fe = int(fe)
+            await _a(inv.set_item(fe, ItemBuilder("STONE").amount(1).build()))
+            it = await inv.get_item(fe)
+            it.item_flags = ["HIDE_ENCHANTS"]; await asyncio.sleep(0.1); _ = it.item_flags
+        await _check("Item.item_flags set", "items", _item_flags_set, covers=["wrappers.Item.item_flags"])
+
+    async def _sched_ops():
+        sch = ext3.Scheduler()
+        sch.after(0.1, "a")
+        sch.every(0.1, "b")
+        sch.schedule("c", lambda *a, **k: None, interval=0.1)
+        sch.cancel("a")
+        sch.cancel_all()
+    await _check("ext Scheduler.after/every/schedule/cancel/cancel_all", "extensions", _sched_ops,
+        covers=["extensions.scheduler.Scheduler.after","extensions.scheduler.Scheduler.every",
+                "extensions.scheduler.Scheduler.schedule","extensions.scheduler.Scheduler.cancel",
+                "extensions.scheduler.Scheduler.cancel_all"])
+
     # --- write report ---
+
 
 
 
