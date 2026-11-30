@@ -31,9 +31,9 @@ The independent Fabric suite's capability matrix checks that every registered cl
 ## Java and Python runtime tests
 
 - `./gradlew test`: Java frame/protocol behavior, bounded writer/backpressure, probe path safety, and client rate limiting.
-- `PYTHONPATH=src/main/resources/python python3 -m unittest discover -s tests/python_runtime`: runtime protocol errors/cleanup, fire-and-forget awaitability, config isolation, `@preserve`, cooldown expiry, and menu lifecycle.
+- `PYTHONPATH=src/main/resources/python python3 -m unittest discover -s tests/python_runtime`: runtime protocol errors/cleanup, fire-and-forget awaitability, config isolation, `@preserve`, cooldown expiry, menu lifecycle, and exact public `Location`/`Vector` arithmetic (distance, midpoint, normalization, tuple/scalar operations, invalid operands).
 
-These deterministic tests exercise implementation behavior but do not replace Paper state assertions.
+These deterministic tests exercise implementation behavior but do not replace Paper state assertions. The Python runtime suite currently has 25 passing tests.
 
 ## Important unverified areas
 
