@@ -20,7 +20,6 @@ import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Entity;
@@ -28,7 +27,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Tameable;
 import org.bukkit.entity.AnimalTamer;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -246,11 +244,6 @@ public class BridgeSerializer {
             fields.add("location", serialize(block.getLocation(), seen));
             fields.add("type", serialize(block.getType(), seen));
             fields.add("world", serialize(block.getWorld(), seen));
-
-            BlockState state = block.getState();
-            if (state instanceof InventoryHolder holder) {
-                fields.add("inventory", serialize(holder.getInventory(), seen));
-            }
         }
 
         if (value instanceof org.bukkit.Location location) {
@@ -313,7 +306,6 @@ public class BridgeSerializer {
 
         if (value instanceof org.bukkit.inventory.Inventory inventory) {
             fields.addProperty("size", inventory.getSize());
-            fields.add("contents", serialize(java.util.Arrays.asList(inventory.getContents()), seen));
 
             if (inventory.getHolder() != null) {
                 fields.add("holder", serialize(inventory.getHolder(), seen));
