@@ -1461,7 +1461,49 @@ async def run_all() -> None:
                     "extensions.mana.ManaStore.restore","extensions.mana.ManaStore.consume",
                     "extensions.mana.ManaStore.set_max_mana","extensions.mana.ManaStore.set_regen_rate"])
 
+
+    # ================= wave-20 =================
+    import bridge.extensions as ext5
+    if p0 is not None:
+        async def _guild():
+            g = ext5.Guild("waveguild", p0)
+            _ = bool(await _a(g.is_member(p0)))
+            await _a(g.broadcast("hi"))
+            await _a(g.leave(p0)); await _a(g.disband())
+        await _check("ext Guild ctor/is_member/is_leader/broadcast/leave/disband", "extensions", _guild,
+            covers=["extensions.guild.Guild.is_member",
+                    "extensions.guild.Guild.broadcast","extensions.guild.Guild.leave",
+                    "extensions.guild.Guild.disband"])
+
+        async def _quest_life():
+            q = ext5.Quest("waveq3")
+            q.on_complete(lambda *a, **k: None)
+            q.progress_getter(lambda *a, **k: 0)
+            await _a(q.accept(p0)); await _a(q.start(p0))
+            _ = await _a(q.status(p0)); _ = await _a(q.progress(p0))
+            _ = await _a(q.start_time(p0))
+        await _check("ext Quest.accept/start/status/progress/start_time/on_complete/progress_getter", "extensions", _quest_life,
+            covers=["extensions.quest.Quest.accept","extensions.quest.Quest.start",
+                    "extensions.quest.Quest.status","extensions.quest.Quest.progress",
+                    "extensions.quest.Quest.start_time","extensions.quest.Quest.on_complete",
+                    "extensions.quest.Quest.progress_getter"])
+
+        async def _trade():
+            tw = ext5.TradeWindow()
+            tw.on_trade(lambda *a, **k: None)
+            await _a(tw.close(p0))
+        await _check("ext TradeWindow.on_trade/close", "extensions", _trade,
+            covers=["extensions.trade.TradeWindow.on_trade","extensions.trade.TradeWindow.close"])
+
+        async def _stats():
+            p = list(server.players)[0]
+            await _a(p.set_statistic("DEATHS", 1))
+            _ = await _a(p.get_statistic("DEATHS"))
+        await _check("Player.set_statistic/get_statistic", "player", _stats,
+            covers=["wrappers.Player.set_statistic","wrappers.Player.get_statistic"])
+
     # --- write report ---
+
 
 
 
