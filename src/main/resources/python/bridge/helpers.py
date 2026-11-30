@@ -330,7 +330,7 @@ class State:
     """Simple persistent key-value store that survives script reloads."""
 
     _instances: list[weakref.ref] = []
-    __slots__ = ("_path", "_data")
+    __slots__ = ("_path", "_data", "__weakref__")
 
     def __init__(self, name: Optional[str] = None) -> None:
         """Create or load a persistent state file for the current script."""
