@@ -96,3 +96,112 @@ tasks.register('copyBridgePython', Copy) {
 tasks.named('build') {
     finalizedBy tasks.named('copyPluginJar'), tasks.named('copyReleaseJar'), tasks.named('copyBridgePython')
 }
+
+/**
+ * Unified integration test task.
+ *
+ * Builds both the Paper plugin and PJBClient mod, then runs the full
+ * cross-component integration test suite against a temporary Paper server
+ * and Fabric client.
+ *
+ * Usage:
+ *   ./gradlew integrationTest
+ *   ./gradlew integrationTest -PpaperJar=/path/to/paper.jar -PfabricLoaderJar=/path/to/fabric-loader.jar
+ */
+tasks.register('integrationTest') {
+    dependsOn tasks.named('shadowJar')
+    group = 'verification'
+    description = 'Runs the unified integration test suite (Paper plugin + PJBClient mod)'
+
+    doLast {
+        def paperJar = project.findProperty('paperJar') ?: ''
+        def fabricLoaderJar = project.findProperty('fabricLoaderJar') ?: ''
+        def serverPluginJar = tasks.named('shadowJar').get().archiveFile.get().asFile.absolutePath
+
+        if (paperJar == '') {
+            throw new GradleException("No paperJar specified. Integration tests require a Paper server JAR.\n  Usage: ./gradlew integrationTest -PpaperJar=/path/to/paper.jar -PfabricLoaderJar=/path/to/fabric-loader.jar")
+        }
+        if (fabricLoaderJar == '') {
+            throw new GradleException("No fabricLoaderJar specified. Integration tests require a Fabric Loader JAR.\n  Usage: ./gradlew integrationTest -PpaperJar=/path/to/paper.jar -PfabricLoaderJar=/path/to/fabric-loader.jar")
+        }
+
+        // Build PJBClient mod shadowJar
+        def buildClientMod = {
+            def proc = new ProcessBuilder('./gradlew', ':shadowJar', '--console=plain')
+                .directory(file('client_mod'))
+                .redirectErrorStream(true)
+                .start()
+            def output = proc.inputStream.text
+            proc.waitFor()
+            if (proc.exitValue() != 0) {
+                println output
+                throw new GradleException("Failed to build PJBClient mod shadowJar")
+            }
+        }
+        buildClientMod()
+
+        // Find the client mod shadowJar output
+        def clientModLib = file("client_mod/build/libs")
+        def clientModJar = clientModLib.listFiles()?.find { it.name =~ /pjb_client-.*\.jar/ && !it.name.contains('-sources') && !it.name.contains('-dev') && it.name.contains('1.21.11') }
+        if (!clientModJar) {
+            throw new GradleException("PJBClient mod shadowJar not found in client_mod/build/libs/")
+        }
+
+        // Run the client mod integration test
+        def proc = new ProcessBuilder(
+            './gradlew', ':integrationTest',
+            '-PpaperJar=' + paperJar,
+            '-PfabricLoaderJar=' + fabricLoaderJar,
+            '-PserverPluginJar=' + serverPluginJar,
+            '-PclientModDir=' + file('client_mod').absolutePath,
+            '--console=plain'
+        )
+            .directory(file('client_mod'))
+            .redirectErrorStream(true)
+            .start()
+        def output = proc.inputStream.text
+        proc.waitFor()
+        println output
+        if (proc.exitValue() != 0) {
+            throw new GradleException("Integration tests failed with exit code ${proc.exitValue()}")
+        }
+    }
+}
+
+/**
+ * Automated API coverage validation.
+ *
+ * Fails if any capability in the manifest lacks a passing deny + grant test
+ * in the capability matrix report, preventing a new public capability from
+ * being added without corresponding permission/denial coverage.
+ */
+tasks.register('verifyApiCoverage', Exec) {
+    dependsOn tasks.named('integrationTest')
+    group = 'verification'
+    description = 'Validates that every discovered capability has passing deny+grant coverage'
+    commandLine 'python3', 'tests/integration/validate_coverage.py', 'tests/integration'
+}
+
+/**
+ * Fast pure-Python API unit tier: no Paper, no Minecraft client, ~0.1s.
+ * Covers connection-independent Python API (types, enums, helpers, builders).
+ */
+tasks.register('pythonUnitTest', Exec) {
+    group = 'verification'
+    description = 'Runs fast pure-Python API unit tests (no server/client)'
+    def pyPath = file('src/main/resources/python').absolutePath
+    def report = file('tests/integration/reports/python_unit.json')
+    doFirst { report.parentFile.mkdirs() }
+    environment 'PYTHONPATH', pyPath
+    commandLine 'python3', 'tests/integration/unit/python_api_unit_test.py', '--json', report.absolutePath
+}
+
+/**
+ * Fast development feedback: only the cheap pure-Python tier.
+ * Full verification is `integrationTest verifyApiCoverage`.
+ */
+tasks.register('fastTest') {
+    dependsOn tasks.named('pythonUnitTest')
+    group = 'verification'
+    description = 'Fast dev tier: pure-Python unit tests only (no client/server)'
+}

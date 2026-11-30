@@ -1,0 +1,607 @@
+{
+  "capabilities": [
+    {
+      "name": "audio.play",
+      "impl": "capabilities.audio::play",
+      "category": "media",
+      "args": {
+        "sound": "minecraft:ui.button.click",
+        "volume": 1.0
+      },
+      "permission": "audio.play"
+    },
+    {
+      "name": "audio.stop",
+      "impl": "capabilities.audio::stop",
+      "category": "media",
+      "args": {
+        "id": "audio1"
+      },
+      "permission": "audio.stop"
+    },
+    {
+      "name": "microphone.start",
+      "impl": "capabilities.microphone::start",
+      "category": "media",
+      "args": {},
+      "permission": "microphone.start"
+    },
+    {
+      "name": "microphone.stop",
+      "impl": "capabilities.microphone::stop",
+      "category": "media",
+      "args": {
+        "id": "mic1"
+      },
+      "permission": "microphone.stop"
+    },
+    {
+      "name": "microphone.set_mute",
+      "impl": "capabilities.microphone::set_mute",
+      "category": "media",
+      "args": {
+        "muted": true
+      },
+      "permission": "microphone.set_mute"
+    },
+    {
+      "name": "microphone.get_state",
+      "impl": "capabilities.microphone::get_state",
+      "category": "media",
+      "args": {},
+      "permission": "microphone.get_state"
+    },
+    {
+      "name": "microphone.level.subscribe",
+      "impl": "capabilities.microphone::level_subscribe",
+      "category": "media",
+      "args": {},
+      "permission": "microphone.level.subscribe"
+    },
+    {
+      "name": "microphone.level.unsubscribe",
+      "impl": "capabilities.microphone::level_unsubscribe",
+      "category": "media",
+      "args": {},
+      "permission": "microphone.level.unsubscribe"
+    },
+    {
+      "name": "microphone.vad.set",
+      "impl": "capabilities.microphone::vad_set",
+      "category": "media",
+      "args": {
+        "enabled": true,
+        "threshold": 0.02
+      },
+      "permission": "microphone.vad.set"
+    },
+    {
+      "name": "audio.stream.start",
+      "impl": "capabilities.audio_stream::start",
+      "category": "media",
+      "args": {
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "permission": "audio.stream.start"
+    },
+    {
+      "name": "audio.stream.stop",
+      "impl": "capabilities.audio_stream::stop",
+      "category": "media",
+      "args": {
+        "stream_id": "s1"
+      },
+      "permission": "audio.stream.stop"
+    },
+    {
+      "name": "audio.stream.set_volume",
+      "impl": "capabilities.audio_stream::set_volume",
+      "category": "media",
+      "args": {
+        "stream_id": "s1",
+        "volume": 0.5
+      },
+      "permission": "audio.stream.set_volume"
+    },
+    {
+      "name": "audio.stream.pause",
+      "impl": "capabilities.audio_stream::pause",
+      "category": "media",
+      "args": {
+        "stream_id": "s1"
+      },
+      "permission": "audio.stream.pause"
+    },
+    {
+      "name": "audio.stream.resume",
+      "impl": "capabilities.audio_stream::resume",
+      "category": "media",
+      "args": {
+        "stream_id": "s1"
+      },
+      "permission": "audio.stream.resume"
+    },
+    {
+      "name": "draw.2d.line",
+      "impl": "capabilities.draw_2d::line",
+      "category": "render",
+      "args": {
+        "x1": 0,
+        "y1": 0,
+        "x2": 10,
+        "y2": 10,
+        "color": 16711680
+      },
+      "permission": "draw.2d.line"
+    },
+    {
+      "name": "draw.2d.rect",
+      "impl": "capabilities.draw_2d::rect",
+      "category": "render",
+      "args": {
+        "x": 10,
+        "y": 10,
+        "width": 20,
+        "height": 20,
+        "color": 65280
+      },
+      "permission": "draw.2d.rect"
+    },
+    {
+      "name": "draw.2d.circle",
+      "impl": "capabilities.draw_2d::circle",
+      "category": "render",
+      "args": {
+        "x": 10,
+        "y": 10,
+        "radius": 5,
+        "color": 255
+      },
+      "permission": "draw.2d.circle"
+    },
+    {
+      "name": "draw.2d.text",
+      "impl": "capabilities.draw2d_modules.components::text",
+      "category": "render",
+      "args": {
+        "text": "hi",
+        "x": 10,
+        "y": 10,
+        "font_size": 12,
+        "color": 16777215
+      },
+      "permission": "draw.2d.text"
+    },
+    {
+      "name": "draw.2d.update",
+      "impl": "capabilities.draw2d_modules.components::update",
+      "category": "render",
+      "args": {
+        "handle": "h1",
+        "text": "x"
+      },
+      "permission": "draw.2d.update"
+    },
+    {
+      "name": "draw.2d.remove",
+      "impl": "capabilities.draw2d_modules.components::remove",
+      "category": "render",
+      "args": {
+        "handle": "h1"
+      },
+      "permission": "draw.2d.remove"
+    },
+    {
+      "name": "draw.2d.image.show",
+      "impl": "capabilities.draw2d_modules.image::show",
+      "category": "render",
+      "args": {
+        "handle": "i1",
+        "texture": "t",
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      },
+      "permission": "draw.2d.image.show"
+    },
+    {
+      "name": "draw.2d.image.update",
+      "impl": "capabilities.draw2d_modules.image::update",
+      "category": "render",
+      "args": {
+        "handle": "i1",
+        "x": 1
+      },
+      "permission": "draw.2d.image.update"
+    },
+    {
+      "name": "draw.2d.image.remove",
+      "impl": "capabilities.draw2d_modules.image::remove",
+      "category": "render",
+      "args": {
+        "handle": "i1"
+      },
+      "permission": "draw.2d.image.remove"
+    },
+    {
+      "name": "draw.3d.line",
+      "impl": "capabilities.draw_3d::line",
+      "category": "render",
+      "args": {
+        "x1": 0,
+        "y1": 0,
+        "z1": 0,
+        "x2": 1,
+        "y2": 1,
+        "z2": 1,
+        "color": 16711680
+      },
+      "permission": "draw.3d.line"
+    },
+    {
+      "name": "draw.3d.rect",
+      "impl": "capabilities.draw_3d::rect",
+      "category": "render",
+      "args": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "width": 1,
+        "height": 1,
+        "color": 65280
+      },
+      "permission": "draw.3d.rect"
+    },
+    {
+      "name": "draw.3d.ball",
+      "impl": "capabilities.draw_3d::ball",
+      "category": "render",
+      "args": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "radius": 1,
+        "color": 255
+      },
+      "permission": "draw.3d.ball"
+    },
+    {
+      "name": "draw.3d.text",
+      "impl": "capabilities.draw3d_modules.components::text",
+      "category": "render",
+      "args": {
+        "text": "hi",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "color": 16777215
+      },
+      "permission": "draw.3d.text"
+    },
+    {
+      "name": "draw.3d.image",
+      "impl": "capabilities.draw3d_modules.components::image",
+      "category": "render",
+      "args": {
+        "handle": "i1",
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "width": 1,
+        "height": 1
+      },
+      "permission": "draw.3d.image"
+    },
+    {
+      "name": "events.keydown",
+      "impl": "capabilities.events::keydown",
+      "category": "events",
+      "args": {},
+      "permission": "events.keydown"
+    },
+    {
+      "name": "events.keyup",
+      "impl": "capabilities.events::keyup",
+      "category": "events",
+      "args": {},
+      "permission": "events.keyup"
+    },
+    {
+      "name": "events.keybind",
+      "impl": "capabilities.events::keybind",
+      "category": "events",
+      "args": {},
+      "permission": "events.keybind"
+    },
+    {
+      "name": "events.mouse.move",
+      "impl": "capabilities.events::mousemove",
+      "category": "events",
+      "args": {},
+      "permission": "events.mouse.move"
+    },
+    {
+      "name": "events.mouse.button",
+      "impl": "capabilities.events::mousebutton",
+      "category": "events",
+      "args": {},
+      "permission": "events.mouse.button"
+    },
+    {
+      "name": "keybinds.register",
+      "impl": "capabilities.keybinds::register",
+      "category": "events",
+      "args": {
+        "bind": "b1",
+        "key": "KEY_A"
+      },
+      "permission": "keybinds.register"
+    },
+    {
+      "name": "keybinds.unregister",
+      "impl": "capabilities.keybinds::unregister",
+      "category": "events",
+      "args": {
+        "bind": "b1"
+      },
+      "permission": "keybinds.unregister"
+    },
+    {
+      "name": "raycast.cast",
+      "impl": "capabilities.raycast::cast",
+      "category": "world",
+      "args": {
+        "max_distance": 10.0
+      },
+      "permission": "raycast.cast"
+    },
+    {
+      "name": "entities.list",
+      "impl": "capabilities.entities::list",
+      "category": "world",
+      "args": {},
+      "permission": "entities.list"
+    },
+    {
+      "name": "entities.query",
+      "impl": "capabilities.entities::query",
+      "category": "world",
+      "args": {
+        "type": "player"
+      },
+      "permission": "entities.query"
+    },
+    {
+      "name": "particles.spawn",
+      "impl": "capabilities.particles::spawn",
+      "category": "world",
+      "args": {
+        "particle": "minecraft:smoke",
+        "x": 0,
+        "y": 64,
+        "z": 0,
+        "count": 1
+      },
+      "permission": "particles.spawn"
+    },
+    {
+      "name": "metrics.get",
+      "impl": "capabilities.metrics::get",
+      "category": "world",
+      "args": {},
+      "permission": "metrics.get"
+    },
+    {
+      "name": "event.subscriptions.on",
+      "impl": "capabilities.event.subscriptions::on",
+      "category": "events",
+      "args": {
+        "event": "tick"
+      },
+      "permission": "event.subscriptions.on"
+    },
+    {
+      "name": "event.subscriptions.off",
+      "impl": "capabilities.event.subscriptions::off",
+      "category": "events",
+      "args": {
+        "event": "tick"
+      },
+      "permission": "event.subscriptions.off"
+    },
+    {
+      "name": "script.control.start",
+      "impl": "capabilities.script.control::start",
+      "category": "script",
+      "args": {
+        "name": "nonexistent"
+      },
+      "permission": "script.control.start"
+    },
+    {
+      "name": "script.control.stop",
+      "impl": "capabilities.script.control::stop",
+      "category": "script",
+      "args": {
+        "name": "nonexistent"
+      },
+      "permission": "script.control.stop"
+    },
+    {
+      "name": "script.control.reload",
+      "impl": "capabilities.script.control::reload",
+      "category": "script",
+      "args": {
+        "name": "nonexistent"
+      },
+      "permission": "script.control.reload"
+    },
+    {
+      "name": "network.custom.send",
+      "impl": "capabilities.network.custom::send",
+      "category": "world",
+      "args": {
+        "channel": "c",
+        "payload": {}
+      },
+      "permission": "network.custom.send"
+    },
+    {
+      "name": "ui.create",
+      "impl": "capabilities.ui::create",
+      "category": "ui",
+      "args": {
+        "title": "T",
+        "width": 100,
+        "height": 100
+      },
+      "permission": "ui.create"
+    },
+    {
+      "name": "ui.open",
+      "impl": "capabilities.ui::open",
+      "category": "ui",
+      "args": {
+        "handle": "h1"
+      },
+      "permission": "ui.open"
+    },
+    {
+      "name": "ui.close",
+      "impl": "capabilities.ui::close",
+      "category": "ui",
+      "args": {
+        "handle": "h1"
+      },
+      "permission": "ui.close"
+    },
+    {
+      "name": "ui.destroy",
+      "impl": "capabilities.ui::destroy",
+      "category": "ui",
+      "args": {
+        "handle": "h1"
+      },
+      "permission": "ui.destroy"
+    },
+    {
+      "name": "texture.upload",
+      "impl": "capabilities.texture::upload",
+      "category": "texture",
+      "args": {
+        "handle": "t1"
+      },
+      "permission": "texture.upload"
+    },
+    {
+      "name": "texture.destroy",
+      "impl": "capabilities.texture::destroy",
+      "category": "texture",
+      "args": {
+        "handle": "t1"
+      },
+      "permission": "texture.destroy"
+    },
+    {
+      "name": "texture.atlas.create",
+      "impl": "capabilities.texture::atlas_create",
+      "category": "texture",
+      "args": {
+        "name": "a1"
+      },
+      "permission": "texture.atlas.create"
+    },
+    {
+      "name": "animate.start",
+      "impl": "capabilities.animate::start",
+      "category": "world",
+      "args": {
+        "id": "a1"
+      },
+      "permission": "animate.start"
+    },
+    {
+      "name": "animate.stop",
+      "impl": "capabilities.animate::stop",
+      "category": "world",
+      "args": {
+        "id": "a1"
+      },
+      "permission": "animate.stop"
+    },
+    {
+      "name": "events.network.custom_recv",
+      "impl": "capabilities.events_modules.network::custom_recv",
+      "category": "events",
+      "args": {},
+      "permission": "events.network.custom_recv"
+    },
+    {
+      "name": "chat.send.client",
+      "impl": "capabilities.chat::send_client",
+      "category": "world",
+      "args": {
+        "message": "integration hello"
+      },
+      "permission": "chat.send.client"
+    },
+    {
+      "name": "chat.send",
+      "impl": "capabilities.chat::send",
+      "category": "world",
+      "args": {
+        "message": "integration hello"
+      },
+      "permission": "chat.send"
+    },
+    {
+      "name": "voice.subscribe",
+      "impl": "capabilities.voice::subscribe",
+      "category": "media",
+      "args": {
+        "stream_id": "v1"
+      },
+      "permission": "voice.subscribe"
+    },
+    {
+      "name": "voice.unsubscribe",
+      "impl": "capabilities.voice::unsubscribe",
+      "category": "media",
+      "args": {
+        "stream_id": "v1"
+      },
+      "permission": "voice.unsubscribe"
+    },
+    {
+      "name": "client.pref.set",
+      "impl": "capabilities.client_pref::set",
+      "category": "pref",
+      "args": {
+        "key": "k1",
+        "value": "v1"
+      },
+      "permission": "client.pref.set"
+    },
+    {
+      "name": "client.pref.get",
+      "impl": "capabilities.client_pref::get",
+      "category": "pref",
+      "args": {
+        "key": "k1"
+      },
+      "permission": "client.pref.get"
+    },
+    {
+      "name": "ui.prompt.confirm",
+      "impl": "capabilities.ui::prompt_confirm",
+      "category": "ui",
+      "args": {
+        "title": "T",
+        "message": "m"
+      },
+      "permission": "ui.prompt.confirm"
+    }
+  ]
+}

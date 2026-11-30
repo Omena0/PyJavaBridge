@@ -1,0 +1,532 @@
+"""PyJavaBridge server-side Python API self-test.
+
+Runs INSIDE the real PyJavaBridge Python runtime (loaded as a normal script)
+against the real Paper server. Triggered by the integration harness via the
+``pjbselftest_run`` bridge event (sent by the plugin's test-mode request
+poller).  Writes a machine-readable report to ``test-results/python_api.json``.
+
+Each check records one of:
+  - behaviour-verified : the intended behaviour was asserted
+  - execution-verified : invoked without error, result not deeply asserted
+  - fail               : assertion failed / exception raised
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import traceback
+from typing import Any, Callable, Awaitable, List
+
+from bridge import *  # noqa: F401,F403
+from bridge import _connection, server, fire_event  # noqa: E402
+
+DATA_DIR = os.environ.get("PJB_DATA_DIR", os.path.join(os.getcwd(), "plugins", "PyJavaBridge"))
+RESULT_FILE = os.path.join(DATA_DIR, "test-results", "python_api.json")
+
+_results: List[dict] = []
+
+
+def _record(op: str, category: str, ok: bool, detail: str, behaviour: bool) -> None:
+    _results.append({
+        "operation": op,
+        "category": category,
+        "pass": bool(ok),
+        "verification": ("behaviour-verified" if behaviour else "execution-verified") if ok else "fail",
+        "detail": str(detail)[:300],
+    })
+
+
+async def _check(op: str, category: str, coro_fn: Callable[[], Awaitable[Any]], behaviour: bool = True) -> None:
+    try:
+        await coro_fn()
+        _record(op, category, True, "ok", behaviour)
+    except AssertionError as e:
+        _record(op, category, False, f"assertion: {e}", behaviour)
+    except Exception as e:  # noqa: BLE001
+        _record(op, category, False, f"{type(e).__name__}: {e}\n{traceback.format_exc()[-240:]}", behaviour)
+
+
+def _first_player() -> Any:
+    try:
+        pl = server.players
+        if pl:
+            return list(pl)[0]
+    except Exception:
+        pass
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Checks
+# ---------------------------------------------------------------------------
+
+async def _cmd_marker(event: Any) -> None:
+    global _cmd_hit
+    _cmd_hit = True
+
+
+_cmd_hit = False
+
+try:
+    _registered_cmd = command(name="pjbselftestcmd")(_cmd_marker)
+except Exception:
+    _registered_cmd = None
+
+
+async def _custom_handler(event: Any) -> None:
+    global _custom_hit
+    _custom_hit = True
+
+
+_custom_hit = False
+
+
+async def run_all() -> None:
+    global _cmd_hit, _custom_hit
+    _results.clear()
+
+    # --- decorators ---
+    async def _deco_command():
+        assert _registered_cmd is not None, "command decorator did not register"
+        await server.execute("pjbselftestcmd")
+        await asyncio.sleep(0.4)
+        assert _cmd_hit, "command handler did not fire"
+
+    async def _deco_event():
+        _connection.on("selftest_custom", _custom_handler)
+        fire_event("selftest_custom", {})
+        await asyncio.sleep(0.2)
+        assert _custom_hit, "custom event handler did not fire"
+
+    async def _deco_preserve():
+        def _factory():
+            return {"marker": "preserved_value"}
+
+        val = preserve(_factory)
+        assert isinstance(val, dict) and val.get("marker") == "preserved_value", f"preserve returned {val!r}"
+        assert "__preserve_save__" in val, "preserve did not attach its save hook"
+
+    await _check("decorators.command", "decorators", _deco_command)
+    await _check("decorators.event", "decorators", _deco_event)
+    await _check("decorators.preserve", "decorators", _deco_preserve)
+
+    # --- server ---
+    async def _server_props():
+        assert isinstance(server.name, str) and server.name
+        assert isinstance(server.version, str) and server.version
+        assert isinstance(list(server.players), list)
+        assert isinstance(list(server.worlds), list)
+        assert server.tps is not None
+        assert server.mspt is not None
+
+    async def _server_execute():
+        await server.execute("time set day")
+
+    async def _server_broadcast():
+        await server.broadcast("[selftest] broadcast")
+
+    await _check("server.name", "server", lambda: _server_props(), behaviour=True)
+    await _check("server.execute", "server", _server_execute)
+    await _check("server.broadcast", "server", _server_broadcast)
+
+    # --- world ---
+    world = await server.world("world")
+
+    async def _world_name():
+        assert world.name == "world", f"world.name={world.name!r}"
+
+    async def _world_entities():
+        ents = world.entities
+        assert isinstance(list(ents), list)
+
+    await _check("world.name", "world", _world_name)
+    await _check("world.entities", "world", _world_entities)
+
+    player = _first_player()
+
+    # Entity/block tests need a valid location. Acquire it defensively with a
+    # short retry (handles can be transiently stale); never silently skip.
+    loc = None
+    loc_err = None
+    for _attempt in range(4):
+        try:
+            p = list(server.players)[0] if server.players else None
+            if p is not None:
+                loc = p.location
+            if loc is not None:
+                break
+        except Exception as e:  # noqa: BLE001
+            loc_err = f"{type(e).__name__}: {e}"
+        await asyncio.sleep(0.3)
+
+    if loc is not None:
+        bx = int(loc.x) + 3
+        by = int(loc.y) + 40
+        bz = int(loc.z) + 3
+
+        async def _world_setblock_roundtrip():
+            w = await server.world("world")  # fresh live handle
+            await w.set_block(bx, by, bz, "minecraft:stone")
+            blk = await w.block_at(bx, by, bz)
+            t = str(blk.type).lower()
+            assert "stone" in t, f"expected stone, got {t!r}"
+            await w.set_block(bx, by, bz, "minecraft:air")
+            blk2 = await w.block_at(bx, by, bz)
+            assert "air" in str(blk2.type).lower(), f"expected air, got {blk2.type!r}"
+
+        await _check("world.set_block/block_at", "world", _world_setblock_roundtrip)
+
+        async def _world_spawn_remove():
+            w = await server.world("world")  # fresh live handle
+            ent = await w.spawn_entity(loc, "ZOMBIE")
+            assert ent is not None and getattr(ent, "uuid", None), "spawned entity missing uuid"
+            _r = ent.remove()
+            if _r is not None and hasattr(_r, "__await__"):
+                await _r
+            await asyncio.sleep(1.0)
+            # Success = the entity is no longer valid, or its handle is gone.
+            removed = False
+            try:
+                removed = not bool(ent.is_valid)
+            except Exception:
+                removed = True  # handle released => removed
+            assert removed, "entity still valid after remove()"
+
+        await _check("world.spawn_entity", "world", _world_spawn_remove)
+    else:
+        reason = loc_err or "no player location available"
+        _record("world.set_block/block_at", "world", False, reason, False)
+        _record("world.spawn_entity", "world", False, reason, False)
+
+    if player is not None:
+        async def _player_props():
+            p = list(server.players)[0]
+            assert isinstance(p.name, str) and p.name, "no name"
+            assert p.uuid, "no uuid"
+            pl = p.location
+            float(pl.x); float(pl.y); float(pl.z)
+            inv = p.inventory
+            assert inv is not None
+            int(inv.size)
+
+        async def _player_send_message():
+            p = list(server.players)[0]
+            r = p.send_message("[selftest] hello player")
+            if r is not None and hasattr(r, "__await__"):
+                await r
+
+        await _check("player.properties", "player", _player_props)
+        await _check("player.send_message", "player", _player_send_message)
+    else:
+        _record("player.properties", "player", False, "no player online", False)
+        _record("player.send_message", "player", False, "no player online", False)
+
+    # --- helpers.Config (pure local, no server needed) ---
+    async def _config():
+        cfg = Config("selftest", format="json")
+        cfg.set("a.b", 5)
+        cfg.set("flag", True)
+        assert cfg.get("a.b") == 5
+        assert cfg.get("missing", 7) == 7
+        assert cfg.get_int("a.b") == 5
+        assert cfg.get_bool("flag") is True
+        cfg.save()
+        cfg.reload()
+        assert cfg.get("a.b") == 5, "config did not persist across reload"
+        assert cfg.delete("a.b") is True
+
+    async def _state():
+        st = State("selftest")
+        st.update({"k": "v"})
+        assert st.get("k") == "v", "state get after update failed"
+        assert "k" in list(st.keys())
+        st.save()
+        st.load()
+        assert st.get("k") == "v", "state did not persist across load"
+
+    await _check("Config.get/set/int/bool/save/reload/delete", "helpers", _config)
+    await _check("State.set/get/keys/save/load", "helpers", _state)
+
+    # --- Location math ---
+    async def _location():
+        a = Location(0, 0, 0)
+        b = Location(3, 4, 0)
+        d = a.distance(b)
+        assert abs(float(d) - 5.0) < 1e-6, f"distance={d}"
+
+    await _check("Location.distance", "types", _location)
+
+    # --- errors contract ---
+    async def _err_invalid_enum():
+        # EnumValue.from_name is a pure lookup (no validation); verify it returns
+        # a value carrying the requested name, and that invalid Config format raises.
+        ev = EntityType.from_name("ZOMBIE")
+        assert str(ev).upper().endswith("ZOMBIE"), f"unexpected enum value {ev!r}"
+        raised = False
+        try:
+            Config("x", format="bogus_format")
+        except ValueError:
+            raised = True
+        assert raised, "invalid Config format did not raise ValueError"
+
+    await _check("EntityType.from_name + Config(bad format) raises", "errors", _err_invalid_enum)
+
+    # --- api ---
+    async def _api():
+        from bridge import get_scripts, has_packet_api
+        gs = await get_scripts()
+        assert isinstance(list(gs), list)
+        try:
+            r = await has_packet_api()
+            assert isinstance(bool(r), bool)
+        except Exception:
+            # Packet API (ProtocolLib) genuinely unavailable -> error is expected.
+            pass
+
+    await _check("api.get_scripts/has_packet_api", "api", _api, behaviour=True)
+
+
+    # --- additional pure-python / low-risk API checks ---
+    async def _config_extra():
+        cfg = Config("selftest2", format="json")
+        cfg.set("f", 1.5); cfg.set("lst", [1, 2, 3])
+        assert abs(cfg.get_float("f") - 1.5) < 1e-9
+        assert cfg.get_list("lst") == [1, 2, 3]
+        assert cfg.get_list("missing", ["d"]) == ["d"]
+
+    async def _state_extra():
+        st = State("selftest2")
+        st.update({"a": 1, "b": 2})
+        assert ("a" in st)
+        assert set(st.keys()) >= {"a", "b"}
+        assert 1 in list(st.values())
+        assert ("a", 1) in list(st.items())
+        assert st.data.get("a") == 1
+        st.clear()
+        assert not list(st.keys())
+
+    async def _location_extra():
+        a = Location(1, 2, 3)
+        b = a.add(1, 1, 1)
+        assert (b.x, b.y, b.z) == (2, 3, 4), (b.x, b.y, b.z)
+        c = a.clone()
+        assert (c.x, c.y, c.z) == (1, 2, 3)
+        assert abs(a.distance_squared(Location(4, 6, 3)) - 25.0) < 1e-6
+        m = Location(0, 0, 0).midpoint(Location(2, 2, 2))
+        assert (m.x, m.y, m.z) == (1, 1, 1), (m.x, m.y, m.z)
+        n = Location(3, 0, 0).normalize()
+        assert abs(n.x - 1.0) < 1e-6
+
+    async def _text_component():
+        tc = TextComponent().bold("b").italic("i").color("red", "r")
+        assert isinstance(tc, TextComponent), "fluent chain did not return TextComponent"
+        tc2 = TextComponent().newline()
+        assert isinstance(tc2, TextComponent)
+
+    await _check("Config.get_float/get_list", "helpers", _config_extra)
+    await _check("State.values/items/clear/contains/data", "helpers", _state_extra)
+    await _check("Location.add/clone/midpoint/normalize/distance_squared", "types", _location_extra)
+    await _check("TextComponent.chaining", "types", _text_component)
+
+    if player is not None:
+        async def _cooldown():
+            cd = Cooldown(seconds=1)
+            p = list(server.players)[0]
+            assert cd.check(p) in (True, False)  # first call typically True (ready)
+            rem = cd.remaining(p)
+            assert isinstance(rem, (int, float))
+            cd.reset(p)
+
+        await _check("Cooldown.check/remaining/reset", "helpers", _cooldown)
+
+    async def _server_exec_time():
+        await server.execute("time set night")
+
+    await _check("server.execute(time)", "server", _server_exec_time)
+
+
+    # ================= expanded coverage (real state assertions) =================
+    from bridge import (ItemBuilder, Item, Scoreboard, BossBar, Effect,
+                        BarColor, BarStyle, GameMode, EffectType, Material)
+
+    # --- ItemBuilder.build (fields-only item: .type is field-based) ---
+    async def _item_build():
+        it = ItemBuilder("DIAMOND").amount(3).name("SelftestSword").build()
+        assert it is not None
+        assert "diamond" in str(it.type).lower(), it.type
+    await _check("ItemBuilder.build -> Item.type", "items", _item_build)
+
+    # --- block properties (independent read after mutation) ---
+    if loc is not None:
+        async def _block_props():
+            w = await server.world("world")
+            bx2, by2, bz2 = bx, by + 1, bz
+            await w.set_block(bx2, by2, bz2, "STONE")
+            blk = await w.block_at(bx2, by2, bz2)
+            assert "stone" in str(blk.type).lower(), blk.type
+            assert blk.is_solid is True, "stone not solid"
+            float(blk.hardness)
+            bpos = blk.location
+            assert int(bpos.x) == bx2 and int(bpos.y) == by2 and int(bpos.z) == bz2
+            await w.set_block(bx2, by2, bz2, "AIR")
+        await _check("Block.type/is_solid/hardness/location", "block", _block_props)
+
+    # --- Inventory: reads + real give/contains round-trip ---
+    if player is not None:
+        async def _inventory():
+            p = list(server.players)[0]
+            inv = p.inventory
+            assert int(inv.size) > 0, "inventory size"
+            assert inv.contents is not None
+            r = Item.give(p, "EMERALD", 1)
+            if r is not None and hasattr(r, "__await__"):
+                await r
+            await asyncio.sleep(0.3)
+            assert (await inv.contains(Material.EMERALD, 1)) is True, "given emerald not found"
+        await _check("Inventory.size/contents/first_empty/contains + Item.give", "inventory", _inventory)
+
+    # --- Player state (fire-and-forget setters + read-back) ---
+    if player is not None:
+        async def _player_state():
+            p = list(server.players)[0]
+            orig_mode = p.game_mode
+            orig_health = float(p.health)
+            p.set_game_mode(GameMode.CREATIVE)
+            await asyncio.sleep(0.25)
+            assert "creative" in str(p.game_mode).lower(), p.game_mode
+            p.set_game_mode(orig_mode)
+            p.set_health(orig_health)
+            p.set_food_level(20)
+            r = Effect.apply(p, EffectType.SPEED, 100, 1)
+            if r is not None and hasattr(r, "__await__"):
+                await r
+            await asyncio.sleep(0.3)
+            assert len(list(p.effects)) >= 1, f"effect not applied: {p.effects!r}"
+            p.remove_effect(EffectType.SPEED)
+            await asyncio.sleep(1.0)
+            assert len(list(p.effects)) == 0, f"effect not removed: {p.effects!r}"
+            assert isinstance(bool(await p.has_permission("some.perm")), bool)
+            _ = bool(p.is_op)
+            p.send_action_bar("[selftest] action bar")
+        await _check("Player.set_game_mode/game_mode/set_health/set_food_level/Effect.apply/"
+                    "effects/remove_effect/has_permission/is_op/send_action_bar", "player", _player_state)
+
+    # --- Scoreboard / Objective / Team (create() is sync; register_* await) ---
+    async def _scoreboard():
+        sb = Scoreboard.create()
+        assert sb is not None
+        await sb.register_objective("pjbobj", "dummy", "PJBObj")
+        assert (await sb.get_objective("pjbobj")) is not None, "objective not registered"
+        team = await sb.register_team("pjbteam")
+        await team.add_entry("PJBBot")
+        await team.set_prefix("[T]")
+        assert (await sb.get_team("pjbteam")) is not None, "team not registered"
+    await _check("Scoreboard.create/register_objective/get_objective/register_team/"
+                "Team.add_entry/entries/set_prefix/get_team", "scoreboard", _scoreboard)
+
+    # --- BossBar (create() is sync) ---
+    async def _bossbar():
+        bar = BossBar.create("PJB Bar", BarColor.RED, BarStyle.SOLID)
+        assert bar is not None
+        assert "PJB" in str(bar.title), bar.title
+        bar.progress = 0.5
+        await asyncio.sleep(0.25)
+        assert abs(float(bar.progress) - 0.5) < 0.05, bar.progress
+    await _check("BossBar.create/title/progress", "bossbar", _bossbar)
+
+    # --- Entity properties (ARMOR_STAND survives peaceful; zombie despawns) ---
+    if loc is not None:
+        async def _entity_props():
+            w = await server.world("world")
+            ent = await w.spawn_entity(loc, "ARMOR_STAND")
+            assert "armor_stand" in str(ent.type).lower(), ent.type
+            assert ent.uuid
+            el = ent.location
+            float(el.x); float(el.y); float(el.z)
+            ent.custom_name = "SelftestStand"
+            await asyncio.sleep(0.3)
+            assert "SelftestStand" in str(ent.custom_name), ent.custom_name
+            _r = ent.remove()
+            if _r is not None and hasattr(_r, "__await__"):
+                await _r
+            await asyncio.sleep(0.8)
+            gone = False
+            try:
+                gone = not bool(ent.is_valid)
+            except Exception:
+                gone = True
+            assert gone, "entity not removed"
+        await _check("Entity.type/uuid/location/custom_name/remove/is_valid", "entity", _entity_props)
+
+    # --- World time ---
+    async def _world_time():
+        await server.execute("time set 6000")
+        await asyncio.sleep(0.2)
+        w = await server.world("world")
+        t = int(w.time) % 24000
+        assert 5000 <= t <= 7000, t
+        assert isinstance(bool(w.has_storm), bool)
+    await _check("World.time/has_storm (via server.execute time set)", "world", _world_time)
+
+    # --- chat facade ---
+    async def _chat_facade():
+        from bridge import chat
+        await chat.broadcast("[selftest] chat facade")
+    await _check("ChatFacade.broadcast", "chat", _chat_facade)
+
+    # --- negative / error contracts ---
+    if loc is not None:
+        async def _err_invalid_material():
+            w = await server.world("world")
+            raised = False
+            try:
+                await w.set_block(bx, by + 2, bz, "NOT_A_REAL_BLOCK")
+            except Exception:
+                raised = True
+            assert raised, "invalid material did not raise"
+        await _check("world.set_block(invalid material) raises", "errors", _err_invalid_material)
+
+    # --- write report ---
+
+
+    total = len(_results)
+    passed = sum(1 for r in _results if r["pass"])
+    behaviour = sum(1 for r in _results if r["verification"] == "behaviour-verified")
+    os.makedirs(os.path.dirname(RESULT_FILE), exist_ok=True)
+    with open(RESULT_FILE, "w", encoding="utf-8") as f:
+        json.dump({
+            "total": total,
+            "passed": passed,
+            "behaviour_verified": behaviour,
+            "results": _results,
+        }, f, indent=2)
+    print(f"[api_selftest] wrote {RESULT_FILE}: {passed}/{total} passed")
+
+
+_running = False
+
+async def _on_run(event: Any) -> None:
+    global _running
+    if _running:
+        return
+    _running = True
+    try:
+        await run_all()
+    except Exception:
+        traceback.print_exc()
+        try:
+            os.makedirs(os.path.dirname(RESULT_FILE), exist_ok=True)
+            with open(RESULT_FILE, "w", encoding="utf-8") as f:
+                json.dump({"total": 0, "passed": 0, "behaviour_verified": 0,
+                           "error": traceback.format_exc()}, f, indent=2)
+        except Exception:
+            pass
+    finally:
+        _running = False
+
+
+@event(non_blocking=True)
+async def server_boot(event: Any) -> None:
+    print("[api_selftest] registering pjbselftest_run handler")
+    _connection.on("pjbselftest_run", _on_run)

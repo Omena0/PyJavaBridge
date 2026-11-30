@@ -1,0 +1,4213 @@
+{
+  "total_operations": 835,
+  "by_kind": {
+    "function": 19,
+    "class": 107,
+    "method": 682,
+    "extension": 27
+  },
+  "entries": [
+    {
+      "module": "decorators",
+      "symbol": "print",
+      "kind": "function"
+    },
+    {
+      "module": "decorators",
+      "symbol": "event",
+      "kind": "function"
+    },
+    {
+      "module": "decorators",
+      "symbol": "task",
+      "kind": "function"
+    },
+    {
+      "module": "decorators",
+      "symbol": "command",
+      "kind": "function"
+    },
+    {
+      "module": "decorators",
+      "symbol": "preserve",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "print",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "has_packet_api",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "on_packet_send",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "on_packet_receive",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "send_packet",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "remove_packet_listener",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "script_send",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "on_script_message",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "get_scripts",
+      "kind": "function"
+    },
+    {
+      "module": "api",
+      "symbol": "raycast",
+      "kind": "function"
+    },
+    {
+      "module": "helpers",
+      "symbol": "print",
+      "kind": "function"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.name",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.uuid",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.is_op",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.has_permission",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.send_message",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.play_sound",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ConsolePlayer.kick",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Sidebar",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Sidebar.show",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Sidebar.title",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Sidebar.title",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.reload",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.save",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.get",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.get_int",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.get_float",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.get_bool",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.get_list",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.set",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.delete",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.data",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Config.path",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.load",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.save",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.get",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.keys",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.values",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.items",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.clear",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.update",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.data",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "State.path",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Cooldown",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Cooldown.check",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Cooldown.remaining",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Cooldown.reset",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.append",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.teleport",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.remove",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.billboard",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.billboard",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.see_through",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.see_through",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.shadowed",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.shadowed",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.alignment",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.alignment",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.line_width",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.line_width",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.background",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Hologram.background",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ActionBarDisplay",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.show",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.hide",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.text",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.text",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.color",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.color",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.style",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.style",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.value",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.value",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.max",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.max",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.progress",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.progress",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.visible",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.visible",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.link_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BossBarDisplay.link_to",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BlockDisplay",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BlockDisplay.teleport",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BlockDisplay.remove",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BlockDisplay.billboard",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "BlockDisplay.billboard",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ItemDisplay",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ItemDisplay.teleport",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ItemDisplay.remove",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ItemDisplay.billboard",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "ItemDisplay.billboard",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Menu",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Menu.fill_border",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Menu.open",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Menu.title",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Menu.rows",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "MenuItem",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Paginator",
+      "kind": "class"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Paginator.page_count",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Paginator.add_page",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Paginator.set_page_item",
+      "kind": "method"
+    },
+    {
+      "module": "helpers",
+      "symbol": "Paginator.open",
+      "kind": "method"
+    },
+    {
+      "module": "types",
+      "symbol": "RaycastResult",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EnumValue",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EnumValue.from_name",
+      "kind": "method"
+    },
+    {
+      "module": "types",
+      "symbol": "BridgeCall",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "async_task",
+      "kind": "function"
+    },
+    {
+      "module": "types",
+      "symbol": "BridgeMethod",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Material",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Biome",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EffectType",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "AttributeType",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "GameMode",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Sound",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Particle",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Difficulty",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "DamageCause",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Enchantment",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Enchantment.all",
+      "kind": "method"
+    },
+    {
+      "module": "types",
+      "symbol": "Enchantment.for_item",
+      "kind": "method"
+    },
+    {
+      "module": "types",
+      "symbol": "ItemFlag",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EquipmentSlot",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "DyeColor",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "SpawnReason",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EntityCategory",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EntityPose",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "BlockFace",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "TreeType",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "WeatherType",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "WorldType",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Action",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "ChatColor",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EventPriority",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "TeleportCause",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "InventoryType",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "Billboard",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "BarFlag",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "BarColor",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "BarStyle",
+      "kind": "class"
+    },
+    {
+      "module": "types",
+      "symbol": "EntityType",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "print",
+      "kind": "function"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ProxyBase",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Event",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Event.cancel",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Event.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Event.location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "WorldTime",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "WorldTime.from_hours",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "WorldTime.hours",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "WorldTime.is_day",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "WorldTime.is_night",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.broadcast",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.execute",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.players",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.worlds",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.scoreboard_manager",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.create_boss_bar",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.boss_bars",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.get_advancement",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.plugin_manager",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.scheduler",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.after",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.frame",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.atomic",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.flush",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.tps",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.mspt",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.last_tick_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.queue_len",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.version",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.motd",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.max_players",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.save_structure",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.load_structure",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.delete_structure",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.structures",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.create_world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Server.unload_world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.spawn",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.teleport",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.remove",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.velocity",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.velocity",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_dead",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_alive",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_valid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.fire_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.fire_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.add_passenger",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.remove_passenger",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.passengers",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.custom_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.custom_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.custom_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.custom_name_visible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.custom_name_visible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.uuid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_projectile",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.shooter",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_tamed",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.owner",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.owner_uuid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.owner_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.source",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.yaw",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.pitch",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.look_direction",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.equipment",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.inventory",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.held_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.target",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.target",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.target",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_aware",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_aware",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.pathfind_to",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.stop_pathfinding",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.has_line_of_sight",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.look_at",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.goal_types",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.remove_goal",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.remove_all_goals",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.damage",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.add_tag",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.remove_tag",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.tags",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.is_tagged",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.gravity",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.gravity",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.glowing",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.glowing",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.invisible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.invisible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.invulnerable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.invulnerable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.silent",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.silent",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.persistent",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.persistent",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.collidable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.collidable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.portal_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.portal_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.max_fire_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.freeze_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.freeze_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.height",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.width",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.bounding_box",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Entity.metadata",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.small",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.small",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.visible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.visible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.arms",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.arms",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.base_plate",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.base_plate",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.marker",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.marker",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.head_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.head_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.body_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.body_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.left_arm_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.left_arm_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.right_arm_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.right_arm_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.left_leg_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.left_leg_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.right_leg_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ArmorStand.right_leg_pose",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.profession",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.profession",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.villager_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.villager_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.villager_level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.villager_level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.villager_experience",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.villager_experience",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.recipes",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.recipes",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.recipe_count",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.add_recipe",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Villager.clear_recipes",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.rotation",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.rotation",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.fixed",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.fixed",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.item_drop_chance",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemFrame.item_drop_chance",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.material",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.drop_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.drop_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.can_hurt_entities",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.can_hurt_entities",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.damage_per_block",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.damage_per_block",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.max_damage",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FallingBlock.max_damage",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.radius",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.radius",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.wait_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.wait_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.radius_on_use",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.radius_on_use",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.radius_per_tick",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.radius_per_tick",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.particle",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AreaEffectCloud.particle",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.send_message",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.chat",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.kick",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.teleport",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.give_exp",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.add_effect",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.remove_effect",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.effects",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_game_mode",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.scoreboard",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_scoreboard",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.has_permission",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_op",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_op",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.add_permission",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.remove_permission",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.permission_groups",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.primary_group",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.has_group",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.add_group",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.remove_group",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.play_sound",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.send_action_bar",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.send_title",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.tab_list_header",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.tab_list_header",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.tab_list_footer",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.tab_list_footer",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_tab_list_header_footer",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.tab_list_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.tab_list_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_health",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_food_level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.exp",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.exp",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_flying",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_flying",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_sneaking",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_sneaking",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_sprinting",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_sprinting",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_hand_raised",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.hand_raised",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_blocking",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.item_in_use",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.item_in_use_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_sleeping",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.sleep_ticks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_walk_speed",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_fly_speed",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.uuid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.game_mode",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.health",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.food_level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_resource_pack",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.inventory",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.held_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.selected_slot",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.freeze",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.unfreeze",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_frozen",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.vanish",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.unvanish",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.is_vanished",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.balance",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.deposit",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.withdraw",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.mana",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.mana",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.xp",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.player_level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.absorption",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.absorption",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.saturation",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.saturation",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.exhaustion",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.exhaustion",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.attack_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.allow_flight",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.allow_flight",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.locale",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.ping",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.client_brand",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.hide_player",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.show_player",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.can_see",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.open_book",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.send_block_change",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.send_particle",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.get_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.has_cooldown",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.get_statistic",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_statistic",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.max_health",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.max_health",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.bed_spawn_location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.bed_spawn_location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.bed_spawn_location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.compass_target",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.compass_target",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.get_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.set_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.remove_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Player.has_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.block_at",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_entity",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.chunk_at",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.world_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.at_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.difficulty",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.difficulty",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_particle",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.play_sound",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.strike_lightning",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.strike_lightning_effect",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.full_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.full_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.has_storm",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.has_storm",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.is_thundering",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.is_thundering",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.weather_duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.weather_duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.thunder_duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.thunder_duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.players",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.entities",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.uuid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.environment",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.set_block",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.fill",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.replace",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.fill_sphere",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.fill_cylinder",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.fill_line",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.particle_line",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.particle_sphere",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.particle_cube",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.particle_ring",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_at_player",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_projectile",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.spawn_with_nbt",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.create_explosion",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.entities_near",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.blocks_near",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.seed",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.pvp",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.pvp",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.get_game_rule",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.set_game_rule",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.game_rules",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.world_border",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.world_border",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.get_highest_block_at",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.generate_tree",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.get_nearby_entities",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.get_chunk_at_async",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.batch_spawn",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.ray_trace",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.find_entities",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.async_fill",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "World.async_replace",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Firework",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Firework.launch",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FireworkEffect",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FireworkEffect.colors",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FireworkEffect.fade",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FireworkEffect.flicker",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "FireworkEffect.trail",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.apply",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.amplifier",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.ambient",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.particles",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.icon",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.with_duration",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Effect.with_amplifier",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Attribute",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Attribute.apply",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Attribute.attribute_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Attribute.value",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Attribute.base_value",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Attribute.base_value",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Dimension",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Dimension.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.x",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.y",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.z",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.yaw",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.pitch",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.add",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.clone",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.distance",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.distance_squared",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.normalize",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Location.midpoint",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.create",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.break_naturally",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.set_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.is_solid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.light_level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.biome",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.biome",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.inventory",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.is_container",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.state_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.sign_lines",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.sign_lines",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.sign_back_lines",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.sign_back_lines",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.set_sign_line",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.set_sign_back_line",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.is_sign_glowing",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.is_sign_glowing",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.furnace_burn_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.furnace_burn_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.furnace_cook_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.furnace_cook_time",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.furnace_cook_time_total",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.x",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.y",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.z",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.location",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.hardness",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.blast_resistance",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.is_passable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.is_liquid",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.get_drops",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.drops",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.get_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.set_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Block.remove_persistent_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BlockSnapshot",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BlockSnapshot.capture",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BlockSnapshot.restore",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BlockSnapshot.blocks",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk.x",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk.z",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk.world",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk.load",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk.unload",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Chunk.is_loaded",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.open",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.add_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.remove_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.clear",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.close",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.first_empty",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.get_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.set_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.contains",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.size",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.contents",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.title",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.holder",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.viewers",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Inventory.type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.drop",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.give",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.amount",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.amount",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.set_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.lore",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.lore",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.set_lore",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.custom_model_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.custom_model_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.attributes",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.attributes",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.nbt",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.nbt",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.clone",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.is_similar",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.max_stack_size",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.durability",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.durability",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.max_durability",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.enchantments",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.add_enchantment",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.remove_enchantment",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.item_flags",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.item_flags",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.add_item_flags",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.remove_item_flags",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.is_unbreakable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Item.is_unbreakable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.amount",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.lore",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.add_lore",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.enchant",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.unbreakable",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.glow",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.custom_model_data",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.model",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.attributes",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.add_attribute",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.nbt",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.flag",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.build",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ItemBuilder.from_item",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BookBuilder",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BookBuilder.title",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BookBuilder.author",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BookBuilder.page",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BookBuilder.pages",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BookBuilder.build",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Recipe",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Recipe.shaped",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Recipe.shapeless",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Recipe.furnace",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Recipe.remove",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.create",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.add_player",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.remove_player",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.title",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.title",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.progress",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.progress",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.style",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.style",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.visible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "BossBar.visible",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.create",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.register_objective",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.get_team",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.register_team",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.get_objective",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.objectives",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.teams",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Scoreboard.clear_slot",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.create",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.add_entry",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.remove_entry",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.set_prefix",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.set_suffix",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Team.entries",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.create",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.set_display_name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.get_score",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.name",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.criteria",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.display_slot",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Objective.display_slot",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Advancement",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Advancement.grant",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Advancement.revoke",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Advancement.key",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AdvancementProgress",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AdvancementProgress.is_done",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AdvancementProgress.award_criteria",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AdvancementProgress.revoke_criteria",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AdvancementProgress.remaining_criteria",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "AdvancementProgress.awarded_criteria",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Potion",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Potion.apply",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Potion.type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Potion.level",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Vector",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Vector.x",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Vector.y",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Vector.z",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ChatFacade",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ChatFacade.broadcast",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.text",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.bold",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.italic",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.underlined",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.strikethrough",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.obfuscated",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.color",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.gradient",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.click_url",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.click_command",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.click_suggest",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.click_copy",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.hover",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "TextComponent.newline",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ReflectFacade",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "ReflectFacade.clazz",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack",
+      "kind": "class"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_model",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_advancement",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_predicate",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_worldgen",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_tag",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_registry_entry",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_damage_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.register_chat_type",
+      "kind": "method"
+    },
+    {
+      "module": "wrappers",
+      "symbol": "Datapack.apply_all",
+      "kind": "method"
+    },
+    {
+      "module": "errors",
+      "symbol": "BridgeError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "EntityGoneException",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "ConnectionError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "TimeoutError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "AtomicAbortError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "PlayerOfflineException",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "WorldNotLoadedException",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "ChunkNotLoadedException",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "InvalidLocationError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "InvalidMaterialError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "InvalidItemError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "MethodNotFoundError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "ClassNotFoundError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "AccessDeniedError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "InvalidEventError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "CommandRegistrationError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "ConfigError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "UnsupportedFormatError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "InvalidEnumError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "SlotOutOfRangeError",
+      "kind": "class"
+    },
+    {
+      "module": "errors",
+      "symbol": "PermissionError",
+      "kind": "class"
+    },
+    {
+      "module": "connection",
+      "symbol": "print",
+      "kind": "function"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection",
+      "kind": "class"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.subscribe",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.register_command",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.on",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.off",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.call",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.call_fire_forget",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.call_sync",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.call_sync_raw",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.send_fire_forget",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.fire_event",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.wait",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.flush",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.frame",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.atomic",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.send",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.completed_call",
+      "kind": "method"
+    },
+    {
+      "module": "connection",
+      "symbol": "BridgeConnection.register_tab_complete",
+      "kind": "method"
+    },
+    {
+      "module": "extensions.ability",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.bank",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.client_mod",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 2
+    },
+    {
+      "module": "extensions.combat",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.custom_item",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.dialog",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 2
+    },
+    {
+      "module": "extensions.dungeon",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 6
+    },
+    {
+      "module": "extensions.guild",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.image_display",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.leaderboard",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.levels",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.loot_table",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 3
+    },
+    {
+      "module": "extensions.mana",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.mesh_display",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.npc",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 2
+    },
+    {
+      "module": "extensions.party",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.placeholder",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.player_data",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.quest",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 2
+    },
+    {
+      "module": "extensions.region",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.scheduler",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 2
+    },
+    {
+      "module": "extensions.schematic",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 3
+    },
+    {
+      "module": "extensions.shop",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.state_machine",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 2
+    },
+    {
+      "module": "extensions.tab_list",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 3
+    },
+    {
+      "module": "extensions.trade",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    },
+    {
+      "module": "extensions.visual_effect",
+      "symbol": "*",
+      "kind": "extension",
+      "public_top": 1
+    }
+  ]
+}
