@@ -27,13 +27,14 @@ RESULT_FILE = os.path.join(DATA_DIR, "test-results", "python_api.json")
 _results: List[dict] = []
 
 
-def _record(op: str, category: str, ok: bool, detail: str, behaviour: bool) -> None:
+def _record(op: str, category: str, ok: bool, detail: str, behaviour: bool, covers=None) -> None:
     _results.append({
         "operation": op,
         "category": category,
         "pass": bool(ok),
         "verification": ("behaviour-verified" if behaviour else "execution-verified") if ok else "fail",
         "detail": str(detail)[:300],
+        "covers": list(covers or []),
     })
 
 
@@ -1093,7 +1094,40 @@ async def run_all() -> None:
             _ = p.primary_group
         await _check("Player.add_permission/remove_permission/permission_groups/primary_group", "player", _player_perms)
 
+
+    # ================= wave-12: extension constructors (isolated) =================
+    import bridge.extensions as ext
+    _ect = [
+        ("extensions.tab_list.TabList", lambda: ext.TabList()),
+        ("extensions.placeholder.PlaceholderRegistry", lambda: ext.PlaceholderRegistry()),
+        ("extensions.scheduler.Scheduler", lambda: ext.Scheduler()),
+        ("extensions.state_machine.StateMachine", lambda: ext.StateMachine("sm")),
+        ("extensions.loot_table.LootTable", lambda: ext.LootTable("lt")),
+        ("extensions.loot_table.LootPool", lambda: ext.LootPool("lp")),
+        ("extensions.levels.LevelSystem", lambda: ext.LevelSystem()),
+        ("extensions.combat.CombatSystem", lambda: ext.CombatSystem()),
+        ("extensions.mana.ManaStore", lambda: ext.ManaStore()),
+        ("extensions.visual_effect.VisualEffect", lambda: ext.VisualEffect("ve")),
+        ("extensions.player_data.PlayerDataStore", lambda: ext.PlayerDataStore("pds")),
+        ("extensions.bank.Bank", lambda: ext.Bank("bank")),
+        ("extensions.shop.Shop", lambda: ext.Shop("shop")),
+        ("extensions.ability.Ability", lambda: ext.Ability("ab", "d")),
+        ("extensions.custom_item.CustomItem", lambda: ext.CustomItem("cid")),
+        ("extensions.tab_list.TabEntry", lambda: ext.TabEntry("te")),
+        ("extensions.tab_list.TabGroup", lambda: ext.TabGroup("tg")),
+        ("extensions.trade.TradeWindow", lambda: ext.TradeWindow()),
+        ("extensions.dialog.DialogEntry", lambda: ext.DialogEntry("sp", "txt")),
+        ("extensions.quest.Quest", lambda: ext.Quest("quest")),
+    ]
+    for _cid, _fn in _ect:
+        try:
+            await _a(_fn())
+            _record("ext construct " + _cid, "extensions", True, "ok", False, covers=[_cid, _cid + ".__init__"])
+        except Exception as _e:  # noqa: BLE001
+            _record("ext construct " + _cid, "extensions", False, f"{type(_e).__name__}: {_e}", False)
+
     # --- write report ---
+
 
 
 
@@ -1115,6 +1149,7 @@ async def run_all() -> None:
     for r in _results:
         if not r["pass"]:
             continue
+        covered.update(r.get("covers") or [])
         ops = r["operation"]
         for needle, ids in _COVER_MAP:
             if needle in ops:
