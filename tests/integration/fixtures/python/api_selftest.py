@@ -1304,7 +1304,57 @@ async def run_all() -> None:
             covers=["wrappers.Item.custom_model_data","wrappers.Item.attributes",
                     "wrappers.Item.max_durability","wrappers.Item.durability"])
 
+
+    # ================= wave-16 =================
+    if loc is not None:
+        async def _chunk_ops():
+            w = await server.world("world")
+            c = await _a(w.chunk_at(int(loc.x) // 16, int(loc.z) // 16))
+            assert c is not None
+            _ = c.x; _ = c.z; _ = c.world
+            _ = bool(c.is_loaded)
+            await _a(c.load())
+        await _check("Chunk.x/z/world/is_loaded/load", "world", _chunk_ops,
+            covers=["wrappers.Chunk.x","wrappers.Chunk.z","wrappers.Chunk.world",
+                    "wrappers.Chunk.is_loaded","wrappers.Chunk.load"])
+
+    async def _effect_obj():
+        eff = Effect("SPEED", 100, 1, False, True, True)
+        _ = eff.type; _ = eff.duration; _ = eff.amplifier
+        _ = eff.particles; _ = eff.icon; _ = eff.ambient
+    await _check("Effect ctor + type/duration/amplifier/particles/icon/ambient", "effects", _effect_obj,
+        covers=["wrappers.Effect","wrappers.Effect.__init__","wrappers.Effect.type",
+                "wrappers.Effect.duration","wrappers.Effect.amplifier","wrappers.Effect.particles",
+                "wrappers.Effect.icon","wrappers.Effect.ambient"])
+
+    if p0 is not None:
+        async def _player_chat():
+            p = list(server.players)[0]
+            await _a(p.chat("selftest chat"))
+        await _check("Player.chat", "player", _player_chat, covers=["wrappers.Player.chat"])
+
+    if loc is not None:
+        async def _entity_interact():
+            w = await server.world("world")
+            a = await w.spawn_entity(loc, "ARMOR_STAND")
+            b = await w.spawn_entity(loc, "ARMOR_STAND")
+            try:
+                _ = bool(await _a(a.has_line_of_sight(b)))
+                await _a(a.damage(0))
+            finally:
+                for e in (a, b):
+                    r = e.remove()
+                    if r is not None and hasattr(r, "__await__"):
+                        await r
+        await _check("Entity.has_line_of_sight/damage", "entity", _entity_interact,
+            covers=["wrappers.Entity.has_line_of_sight","wrappers.Entity.damage"])
+
+    async def _server_structs():
+        _ = server.structures
+    await _check("Server.structures", "server", _server_structs, covers=["wrappers.Server.structures"])
+
     # --- write report ---
+
 
 
 
