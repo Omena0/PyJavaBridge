@@ -1,6 +1,8 @@
 
 # PyJavaBridge
 
+[![Tests](https://github.com/Omena0/PyJavaBridge/actions/workflows/integration.yml/badge.svg)](https://github.com/Omena0/PyJavaBridge/actions/workflows/integration.yml)
+
 **Expose bukkit APIs to python scripts via easy-to-use wrappers.**
 
 ```py
@@ -35,8 +37,6 @@ See [changelog.md](changelog.md)
 
 PyJavaBridge includes a unified integration test suite that tests the complete
 Paper plugin + PJBClient Fabric client mod system together.
-
-[![Integration Tests](https://github.com/Omena0/PyJavaBridge/actions/workflows/integration.yml/badge.svg)](https://github.com/Omena0/PyJavaBridge/actions/workflows/integration.yml)
 
 ### Canonical test command
 
@@ -79,7 +79,7 @@ Fast feedback (no server/client, ~0.1s test): `./gradlew fastTest`.
 
 ## Client Mod (PJBClient)
 
-The PJBClient Fabric mod lives in the `client_mod/` directory (separate git repository at https://github.com/Omena0/PJBClient).
+The PJBClient Fabric mod lives in the `client_mod/` directory (separate git repository at [PJBClient](https://github.com/Omena0/PJBClient)).
 
 Unit tests for the client mod can be run independently:
 
