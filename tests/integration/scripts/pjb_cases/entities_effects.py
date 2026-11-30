@@ -7,6 +7,7 @@ from typing import Any, Dict
 from .registry import case
 
 _ENTITIES: Dict[str, Any] = {}
+_REMOVED: Dict[str, Any] = {}
 
 
 async def _world(name: str = "world") -> Any:
@@ -64,7 +65,34 @@ async def entity_remove(event: Any, data: Dict[str, Any]) -> Any:
     descriptor = await _describe(entity)
     entity.remove()
     await server.after(2)
+    _REMOVED[token] = entity
     return {"removed": descriptor}
+
+
+@case("entity_stale_validity")
+async def entity_stale_validity(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import EntityGoneException
+
+    entity = _REMOVED[str(data["token"])]
+    try:
+        return {"valid": entity.is_valid, "error": None}
+    except EntityGoneException as exc:
+        return {"valid": None, "error": {"type": type(exc).__name__, "message": str(exc)}}
+
+
+@case("entity_set_properties")
+async def entity_set_properties(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import server
+
+    entity = _ENTITIES[str(data["token"])]
+    entity.custom_name = str(data["name"])
+    entity.custom_name_visible = True
+    await server.after(2)
+    return {
+        "name": entity.custom_name,
+        "visible": entity.custom_name_visible,
+        "valid": entity.is_valid,
+    }
 
 
 @case("effect_add")

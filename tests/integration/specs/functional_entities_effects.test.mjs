@@ -48,6 +48,37 @@ describe('Entities (oracle: real bot entity view)', () => {
     const r = await runCase(server, bot, 'entity_remove', { token })
     assert.equal(r.removed.type, 'ZOMBIE')
     await waitUntil(() => nearestZombie(bot, 10.5, -59, 10.5) === null, { label: 'zombie despawned' })
+    const stale = await runCase(server, bot, 'entity_stale_validity', { token })
+    assert.equal(stale.valid, null)
+    assert.equal(stale.error.type, 'EntityGoneException')
+
+    const recoveryToken = `recovery-${Date.now()}`
+    const recovery = await runCase(server, bot, 'entity_spawn', {
+      token: recoveryToken, type: 'COW', x: 12.5, y: -59, z: 12.5,
+    })
+    assert.equal(recovery.type, 'COW')
+    await runCase(server, bot, 'entity_remove', { token: recoveryToken })
+  })
+  test('custom name and visibility mutate the real entity and removal invalidates it', async () => {
+    const token = `named-${Date.now()}`
+    const x = 7.5, y = -59, z = 7.5
+    await runCase(server, bot, 'entity_spawn', { token, type: 'COW', x, y, z })
+    const result = await runCase(server, bot, 'entity_set_properties', { token, name: 'PJB Property Cow' })
+    assert.equal(result.name, 'PJB Property Cow')
+    assert.equal(result.visible, true)
+    assert.equal(result.valid, true)
+
+    const cow = await waitUntil(() => Object.values(bot.entities).find(entity => {
+      if (entity === bot.entity || entity.name !== 'cow') return false
+      return entity.position.distanceTo(new Vec3(x, y, z)) < 4
+    }) ?? null, { label: 'named cow visible to Mineflayer' })
+    assert.ok(JSON.stringify(cow.metadata).includes('PJB Property Cow'), JSON.stringify({ name: cow.displayName?.toString?.(), metadata: cow.metadata }))
+
+    const removed = await runCase(server, bot, 'entity_remove', { token })
+    assert.equal(removed.removed.type, 'COW')
+    await waitUntil(() => !Object.values(bot.entities).some(entity =>
+      entity !== bot.entity && entity.name === 'cow' && entity.position.distanceTo(new Vec3(x, y, z)) < 4
+    ), { label: 'named cow removed from real client' })
   })
 })
 
