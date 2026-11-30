@@ -303,6 +303,9 @@ class BridgeConnection:
         request_id = self._next_id()
         future = self._loop.create_future()
         self._pending[request_id] = future
+        future.add_done_callback(
+            lambda done, rid=request_id: self._pending.pop(rid, None) if done.cancelled() else None
+        )
         message = self._build_call_message(request_id, method, args, handle, target, kwargs)
         with self._batch_lock:
             in_batch = bool(self._batch_stack)
@@ -393,6 +396,9 @@ class BridgeConnection:
         request_id = self._next_id()
         future = self._loop.create_future()
         self._pending[request_id] = future
+        future.add_done_callback(
+            lambda done, rid=request_id: self._pending.pop(rid, None) if done.cancelled() else None
+        )
         self.send({"type": "wait", "id": request_id, "ticks": int(ticks)})
         return BridgeCall(future)
 
@@ -630,7 +636,12 @@ class BridgeConnection:
             future = self._pending.pop(msg_id, None)
 
             if future is not None and not future.done():
-                future.set_result(self._deserialize(message.get("result")))
+                try:
+                    result = self._deserialize(message.get("result"))
+                except Exception as exc:
+                    future.set_exception(exc)
+                else:
+                    future.set_result(result)
 
         elif msg_type == "error":
             raw_id2 = message.get("id")
@@ -640,8 +651,9 @@ class BridgeConnection:
             future = self._pending.pop(msg_id2, None)
 
             if future is not None and not future.done():
-                if "code" in message:
-                    future.set_exception(_make_bridge_error(message))
+                # Every error terminates the pending request, even when Java
+                # omitted a protocol error code.
+                future.set_exception(_make_bridge_error(message))
 
         elif msg_type == "event":
             raw_event_name = message.get("event")
@@ -650,7 +662,14 @@ class BridgeConnection:
             event_name = raw_event_name
 
             print(f"[PyJavaBridge] Event received: {event_name}")
-            payload = self._deserialize(message.get("payload"))
+            try:
+                payload = self._deserialize(message.get("payload"))
+            except Exception as exc:
+                print(f"[PyJavaBridge] Failed to decode event payload for {event_name}: {exc}")
+                raw_payload = message.get("payload")
+                if isinstance(raw_payload, dict) and isinstance(raw_payload.get("id"), int):
+                    self.send({"type": "event_done", "event": event_name, "id": raw_payload.get("id")})
+                return
 
             if isinstance(payload, dict) and "event" in payload:
                 p = payload
@@ -878,10 +897,19 @@ class BridgeConnection:
                 self._loop.call_soon(self._loop.stop)
 
     def _handle_reader_error(self, exc: Exception) -> None:
-        """Fail all pending futures with the given exception."""
-        for future in self._pending.values():
+        """Fail every pending future and clear all pending state."""
+        pending = list(self._pending.values())
+        self._pending.clear()
+        for future in pending:
             if not future.done():
                 future.set_exception(exc)
+        with self._pending_sync_lock:
+            pending_waits = list(self._pending_sync.values())
+            self._pending_sync.clear()
+        for wait in pending_waits:
+            if not wait.event.is_set():
+                wait.error = exc
+                wait.event.set()
 
     def _next_id(self) -> int:
         """Return the next unique message ID."""

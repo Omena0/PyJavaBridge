@@ -75,6 +75,11 @@ def _bootstrap(script_path: str) -> None:
     except Exception:
         pass
 
+    # Route user ``print`` to stderr for every script and imported module, so
+    # stdout remains reserved for the JSON IPC protocol. (The original builtin
+    # is captured by decorators._print, so this cannot recurse.)
+    _builtins.print = print
+
     print(f"[PyJavaBridge] Bootstrapping script {script_path}")
     namespace = {
         "__file__": script_path,

@@ -166,7 +166,7 @@ class Guild:
             msg = f"§6[Guild] §f{message}"
             for p in online:
                 if str(p.uuid) in member_set:
-                    await p.send_message(msg)
+                    p.send_message(msg)
 
         asyncio.ensure_future(_send())
 

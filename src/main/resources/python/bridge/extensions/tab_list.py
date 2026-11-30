@@ -208,7 +208,7 @@ class TabList:
 
         tab_name = self._resolve_player_tab_name(player)
         if tab_name is not None:
-            await player.set_tab_list_name(tab_name)
+            player.tab_list_name = tab_name
 
     async def apply_all(self) -> None:
         """Apply tab list to all online players."""

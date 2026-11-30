@@ -39,6 +39,9 @@ class PlayerDataStore:
 
     def __init__(self, name: str = "default") -> None:
         """Initialise a new PlayerDataStore."""
+        if (not isinstance(name, str) or "/" in name or "\\" in name
+                or ".." in name or name in (".", "..")):
+            raise ValueError(f"Invalid player data store name: {name!r}")
         self.name = name
         self._data: Dict[str, Dict[str, Any]] = {}
         self._dir = os.path.join(self._DATA_DIR, name)
