@@ -57,7 +57,7 @@ Current billboard mode.
 display.teleport(location)
 ```
 
-Move the display entity. This is synchronous.
+Move the display entity. Fire-and-forget: the returned awaitable completes after the frame is queued.
 
 - **Parameters:**
   - `location` (`Location`) — New position.
@@ -68,7 +68,7 @@ Move the display entity. This is synchronous.
 display.remove()
 ```
 
-Despawn and destroy the display entity. This is synchronous.
+Despawn and destroy the display entity. Fire-and-forget: the returned awaitable completes after the frame is queued.
 
 ---
 

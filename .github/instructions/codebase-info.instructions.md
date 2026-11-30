@@ -137,7 +137,9 @@ Player.play_sound  (Sounds & UI)
 ## Work policy
 
 After you are done with something, you must update the documentation and type stub file(s).
-The documentation is built into html files by the build.py script. It is automatically ran via github actions when deploying to github pages, so you dont have to run it yourself.
+The documentation source lives in `docs/src/` and is rendered by the external
+`Omena0/fr-docs` GitHub Action configured from `docs/config.json`; there is no
+local `docs/build.py` in this repository.
 
 ## User API rules
 
@@ -153,3 +155,32 @@ Here are a few key points:
 - Properties should be synchronous: No awaiting to get attributes
 - Encourage efficient user code: Make it easy for users to optimize their code
 - Use defined wrapper classes: Users should see all the properties via autocompletions
+
+## Build and test commands
+
+Use the real commands below; do not assume scripts that are not present.
+
+```bash
+# Plugin + Java unit tests (works without the client_mod checkout)
+./gradlew build
+./gradlew test
+
+# Python runtime behaviour tests (no Paper/Fabric needed)
+PYTHONPATH=src/main/resources/python \
+  python3 -m unittest discover -s tests/python_runtime
+
+# Real Paper/Mineflayer integration specs (requires artifacts)
+cd tests/integration
+PJB_MC_VERSION=1.21.11 \
+PJB_SERVER_JAR=/path/to/paper.jar \
+node --test --test-isolation=none --test-concurrency=1 specs/
+
+# Unified Paper plugin + Fabric PJBClient suite
+./gradlew integrationTest verifyApiCoverage \
+  -PpaperJar=/path/to/paper.jar \
+  -PfabricLoaderJar=/path/to/fabric-loader.jar
+```
+
+The `client_mod/` directory is an independent Git repository and is gitignored.
+Ordinary plugin builds must not depend on it. The Java test probe command
+`/pjbtest` is only registered with `-Dpjb.testMode=true`.

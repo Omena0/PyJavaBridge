@@ -44,7 +44,7 @@ The server name as configured in `server.properties`.
 
 - **Type:** `str`
 
-The full server version string (e.g. `"git-Paper-123 (MC: 1.21.4)"`).
+The full server version string (e.g. `"git-Paper-123 (MC: 1.21.11)"`).
 
 ### motd
 

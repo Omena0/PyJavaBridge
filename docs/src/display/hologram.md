@@ -131,7 +131,7 @@ Add a new line to the bottom.
 holo.teleport(location)
 ```
 
-Move the hologram to a new location. This is synchronous.
+Move the hologram to a new location. Fire-and-forget: the returned awaitable completes after the frame is queued.
 
 - **Parameters:**
   - `location` (`Location`) — New position.
@@ -146,7 +146,7 @@ holo.teleport(Location(100, 75, 200, "world"))
 holo.remove()
 ```
 
-Despawn and destroy the hologram. This is synchronous.
+Despawn and destroy the hologram. Fire-and-forget: the returned awaitable completes after the frame is queued.
 
 ---
 

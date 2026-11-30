@@ -47,8 +47,8 @@ Client-mod API consolidation release — high-level Python interface, cleaner ex
 
 #### Docs, CI, and Packaging Follow-Through
 
-- Reworked docs keying in `docs/build.py` to avoid basename collisions in output names, source maps, and search URLs.
-- Pinned `.github/workflows/deploy-pages.yml` tool dependencies for reproducible docs deployments.
+- Reworked docs keying in the external docs generator configured by `docs/config.json` to avoid basename collisions in output names, source maps, and search URLs.
+- Pinned `.github/workflows/pages.yml` tool dependencies for reproducible docs deployments.
 - Added missing extension files to `src/main/resources/python/bridge/MANIFEST` (`loot_table.py`, `placeholder.py`, `scheduler.py`, `schematic.py`, `state_machine.py`, `tab_list.py`).
 - Updated stubs to reflect API/type reality in `bridge/__init__.pyi` and `bridge/extensions/__init__.pyi`.
 - Moved search index and git metadata from page files into seperate files. For faster loads and better SEO.

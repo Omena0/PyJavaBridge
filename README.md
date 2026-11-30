@@ -15,7 +15,20 @@ async def helloworld(event: Event):
 ```
 
 The entire API is, at core, asynchronous.
-Though you do not need to await any methods unless you want to wait for the call to complete.
+Methods return awaitables, so you may `await` any bridge call to observe when it
+completes. Fire-and-forget methods (`send_message`, `teleport`, setters, ...)
+complete as soon as the message is queued for the bridge writer; awaiting them
+does **not** mean the server has finished applying the change. Use the
+`*_sync` accessors when you need a synchronous read.
+
+## Supported versions
+
+- Paper 1.21.11 (compile and integration baseline)
+- Minecraft 1.21.11
+- Fabric Loader 0.17.3 (client mod)
+- Java 21
+- Python 3.10+ (`msgpack` and `orjson` are optional; the bridge negotiates JSON
+  or MessagePack at handshake time and works without either optional module)
 
 ## Documentation
 
@@ -40,14 +53,7 @@ Paper plugin + PJBClient Fabric client mod system together.
 
 ### Canonical test command
 
-```bash
-./gradlew integrationTest
-```
-
-This builds both the Paper plugin and PJBClient mod, starts a temporary Paper
-server and Fabric client, and runs the full cross-component integration suite.
-
-Requires a Paper server JAR and Fabric Loader JAR:
+The unified suite needs explicit Paper and Fabric Loader artifacts:
 
 ```bash
 ./gradlew integrationTest verifyApiCoverage \
@@ -55,10 +61,23 @@ Requires a Paper server JAR and Fabric Loader JAR:
   -PfabricLoaderJar=/path/to/fabric-loader.jar
 ```
 
+`./gradlew integrationTest` without those arguments fails fast with an
+actionable message. The suite also requires the independent `client_mod/`
+checkout; ordinary plugin builds (`./gradlew build`) do not.
+
 `verifyApiCoverage` fails the build if any registered client capability lacks
 passing deny + grant coverage (see `tests/integration/API_COVERAGE.md`).
 
-Fast feedback (no server/client, ~0.1s test): `./gradlew fastTest`.
+### Local checks (no Paper/Fabric needed)
+
+```bash
+./gradlew build          # plugin + Java unit tests; works without client_mod
+PYTHONPATH=src/main/resources/python \
+  python3 -m unittest discover -s tests/python_runtime
+```
+
+The Python runtime tests exercise the real bridge dispatch, serialization,
+configuration, `@preserve`, cooldowns, and menu state with a fake connection.
 
 ### What is tested
 
