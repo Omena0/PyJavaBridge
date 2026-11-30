@@ -93,6 +93,89 @@ async def _custom_handler(event: Any) -> None:
 _custom_hit = False
 
 
+_COVER_MAP = [
+    ("decorators.command", ["decorators.command"]),
+    ("decorators.event", ["decorators.event"]),
+    ("decorators.preserve", ["decorators.preserve"]),
+    ("server.name", ["wrappers.Server.name", "wrappers.Server.version"]),
+    ("server.execute", ["wrappers.Server.execute"]),
+    ("server.broadcast", ["wrappers.Server.broadcast"]),
+    ("server.world(nonexistent", ["wrappers.Server.world"]),
+    ("world.name", ["wrappers.World.name"]),
+    ("world.entities", ["wrappers.World.entities"]),
+    ("world.set_block/block_at", ["wrappers.World.set_block", "wrappers.World.block_at", "wrappers.Block.type"]),
+    ("world.spawn_entity", ["wrappers.World.spawn_entity"]),
+    ("World.players", ["wrappers.World.players"]),
+    ("World.time/has_storm", ["wrappers.World.time", "wrappers.World.has_storm"]),
+    ("World.world_time", ["wrappers.World.world_time", "wrappers.World.time"]),
+    ("Block.type/is_solid/hardness/location", ["wrappers.Block.type", "wrappers.Block.is_solid",
+        "wrappers.Block.hardness", "wrappers.Block.location"]),
+    ("Block.is_solid/is_liquid/is_passable", ["wrappers.Block.is_liquid", "wrappers.Block.is_passable",
+        "wrappers.Block.blast_resistance", "wrappers.Block.world", "wrappers.Block.data",
+        "wrappers.Block.is_solid", "wrappers.Block.hardness"]),
+    ("player.properties", ["wrappers.Player.name", "wrappers.Player.uuid", "wrappers.Player.location",
+        "wrappers.Player.inventory", "wrappers.Inventory.size"]),
+    ("player.send_message", ["wrappers.Player.send_message"]),
+    ("Player.set_game_mode", ["wrappers.Player.set_game_mode", "wrappers.Player.game_mode",
+        "wrappers.Player.set_health", "wrappers.Player.set_food_level", "wrappers.Player.effects",
+        "wrappers.Player.remove_effect", "wrappers.Player.has_permission", "wrappers.Player.is_op",
+        "wrappers.Player.send_action_bar", "wrappers.Effect.apply"]),
+    ("Player.give_exp", ["wrappers.Player.give_exp", "wrappers.Player.level", "wrappers.Player.exp",
+        "wrappers.Player.play_sound", "wrappers.Player.send_title"]),
+    ("Entity.type/uuid", ["wrappers.Entity.type", "wrappers.Entity.uuid", "wrappers.Entity.location",
+        "wrappers.Entity.custom_name", "wrappers.Entity.remove", "wrappers.Entity.is_valid"]),
+    ("Entity.teleport", ["wrappers.Entity.teleport"]),
+    ("ItemBuilder.build -> Item.type", ["wrappers.ItemBuilder.build", "wrappers.ItemBuilder.__init__",
+        "wrappers.Item.type"]),
+    ("ItemBuilder.build->Inventory.add_item", ["wrappers.Inventory.add_item"]),
+    ("ItemBuilder.enchant", ["wrappers.ItemBuilder.enchant", "wrappers.Item.enchantments"]),
+    ("Inventory.size/contents", ["wrappers.Inventory.size", "wrappers.Inventory.contents",
+        "wrappers.Inventory.first_empty", "wrappers.Inventory.contains", "wrappers.Item.give"]),
+    ("Inventory.set_item/get_item", ["wrappers.Inventory.set_item", "wrappers.Inventory.get_item"]),
+    ("Inventory.get_item(-1)", ["wrappers.Inventory.get_item"]),
+    ("Item.amount/lore", ["wrappers.Item.amount", "wrappers.Item.lore", "wrappers.Item.set_lore",
+        "wrappers.Item.custom_model_data", "wrappers.Item.is_unbreakable"]),
+    ("Scoreboard.create", ["wrappers.Scoreboard.create", "wrappers.Scoreboard.register_objective",
+        "wrappers.Scoreboard.get_objective", "wrappers.Scoreboard.register_team",
+        "wrappers.Scoreboard.get_team", "wrappers.Team.add_entry", "wrappers.Team.set_prefix"]),
+    ("BossBar.create", ["wrappers.BossBar.create", "wrappers.BossBar.title", "wrappers.BossBar.progress"]),
+    ("Potion.apply", ["wrappers.Potion.apply"]),
+    ("Sidebar", ["helpers.Sidebar", "helpers.Sidebar.__setitem__", "helpers.Sidebar.__getitem__",
+        "helpers.Sidebar.title", "helpers.Sidebar.show"]),
+    ("Hologram", ["helpers.Hologram", "helpers.Hologram.__init__", "helpers.Hologram.__len__",
+        "helpers.Hologram.__getitem__", "helpers.Hologram.__setitem__", "helpers.Hologram.append"]),
+    ("Menu ctor", ["helpers.Menu", "helpers.Menu.__init__", "helpers.Menu.fill_border",
+        "helpers.Menu.title", "helpers.Menu.rows", "helpers.Menu.__getitem__"]),
+    ("BossBarDisplay", ["helpers.BossBarDisplay", "helpers.BossBarDisplay.__init__",
+        "helpers.BossBarDisplay.text", "helpers.BossBarDisplay.progress",
+        "helpers.BossBarDisplay.visible", "helpers.BossBarDisplay.show", "helpers.BossBarDisplay.hide"]),
+    ("ChatFacade.broadcast", ["wrappers.ChatFacade.broadcast"]),
+    ("api.get_scripts", ["api.get_scripts", "api.has_packet_api"]),
+    ("Config.get/set", ["helpers.Config.get", "helpers.Config.set", "helpers.Config.get_int",
+        "helpers.Config.get_bool", "helpers.Config.save", "helpers.Config.reload", "helpers.Config.delete"]),
+    ("Config.get_float", ["helpers.Config.get_float", "helpers.Config.get_list"]),
+    ("State.set/get", ["helpers.State.update", "helpers.State.get", "helpers.State.keys",
+        "helpers.State.save", "helpers.State.load"]),
+    ("State.values", ["helpers.State.values", "helpers.State.items", "helpers.State.clear",
+        "helpers.State.__contains__", "helpers.State.data"]),
+    ("Location.distance", ["wrappers.Location.distance"]),
+    ("Location.add", ["wrappers.Location.add", "wrappers.Location.clone",
+        "wrappers.Location.midpoint", "wrappers.Location.normalize", "wrappers.Location.distance_squared"]),
+    ("EntityType.from_name", ["types.EnumValue.from_name", "types.EntityType"]),
+    ("extensions: all modules import", ["extensions.npc.NPC", "extensions.bank.Bank",
+        "extensions.shop.Shop", "extensions.quest.Quest", "extensions.guild.Guild",
+        "extensions.party.Party", "extensions.leaderboard.Leaderboard", "extensions.custom_item.CustomItem",
+        "extensions.schematic.Schematic", "extensions.loot_table.LootTable", "extensions.tab_list.TabList",
+        "extensions.state_machine.StateMachine", "extensions.scheduler.Scheduler",
+        "extensions.placeholder.PlaceholderRegistry", "extensions.image_display.ImageDisplay",
+        "extensions.mesh_display.MeshDisplay", "extensions.dungeon.Dungeon",
+        "extensions.levels.LevelSystem", "extensions.combat.CombatSystem", "extensions.region.Region",
+        "extensions.trade.TradeWindow", "extensions.ability.Ability", "extensions.mana.ManaStore",
+        "extensions.visual_effect.VisualEffect", "extensions.player_data.PlayerDataStore",
+        "extensions.dialog.Dialog"]),
+]
+
+
 async def run_all() -> None:
     global _cmd_hit, _custom_hit
     _results.clear()
@@ -756,12 +839,23 @@ async def run_all() -> None:
     total = len(_results)
     passed = sum(1 for r in _results if r["pass"])
     behaviour = sum(1 for r in _results if r["verification"] == "behaviour-verified")
+
+    covered = set()
+    for r in _results:
+        if not r["pass"]:
+            continue
+        ops = r["operation"]
+        for needle, ids in _COVER_MAP:
+            if needle in ops:
+                covered.update(ids)
+
     os.makedirs(os.path.dirname(RESULT_FILE), exist_ok=True)
     with open(RESULT_FILE, "w", encoding="utf-8") as f:
         json.dump({
             "total": total,
             "passed": passed,
             "behaviour_verified": behaviour,
+            "covered_operations": sorted(covered),
             "results": _results,
         }, f, indent=2)
     print(f"[api_selftest] wrote {RESULT_FILE}: {passed}/{total} passed")
