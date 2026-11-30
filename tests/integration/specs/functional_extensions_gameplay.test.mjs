@@ -5,10 +5,10 @@ import { Vec3 } from 'vec3'
 import { getServer } from '../lib/server.mjs'
 import { connectBot, runCase, closeBot, waitUntil, delay, inventoryItems } from '../lib/bot.mjs'
 
-function zombieNear (bot, x, y, z) {
+function entityNear (bot, entityName, x, y, z) {
   const target = new Vec3(x, y, z)
   return Object.values(bot.entities)
-    .filter(e => e !== bot.entity && e.name === 'zombie')
+    .filter(e => e !== bot.entity && e.name === entityName)
     .map(e => ({ e, d: e.position.distanceTo(target) }))
     .filter(v => v.d < 4)
     .sort((a, b) => a.d - b.d)[0]?.e ?? null
@@ -62,10 +62,10 @@ describe('Gameplay/UI extensions (oracle: bot state, chat, tab list)', () => {
   test('combat tracking reacts to a real player attack and expires', async () => {
     const x = 3.5, y = -60, z = 1.5
     await runCase(server, bot, 'player_teleport', { x: 2.5, y: -60, z: 2.5 })
-    await runCase(server, bot, 'ext_combat_start', { x, y, z, timeout: 0.6 })
+    await runCase(server, bot, 'ext_combat_start', { x, y, z, timeout: 0.6, entity_type: 'COW' })
     try {
-      const zombie = await waitUntil(() => zombieNear(bot, x, y, z), { label: 'combat zombie visible' })
-      await bot.attack(zombie)
+      const cow = await waitUntil(() => entityNear(bot, 'cow', x, y, z), { label: 'combat test cow visible' })
+      await bot.attack(cow)
       await delay(250)
       const active = await runCase(server, bot, 'ext_combat_status', {})
       assert.equal(active.in_combat, true)
