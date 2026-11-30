@@ -9,8 +9,9 @@ import runpy
 import sys
 
 # ── stderr print override ─────────────────────────────────────────────
-_print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
-def print(*args: Any) -> None:
+import builtins as _builtins
+_print = _builtins.print
+def print(*args: object) -> None:
     """Redirect print to stderr so stdout stays reserved for IPC."""
     _print(*args, file=sys.stderr)
 
@@ -26,11 +27,12 @@ from bridge.api import *
 from bridge.types import async_task
 
 # ── Module-level globals ──────────────────────────────────────────────
-_connection: BridgeConnection = None  # type: ignore[assignment]
+_connection: BridgeConnection | None = None
 _player_uuid_cache: Dict[str, str] = {}
 
 def fire_event(event_name: str, data: dict | None = None) -> None:
     """Fire a custom event that all scripts (including this one) can listen to."""
+    assert _connection is not None
     _connection.fire_event(event_name, data)
 
 # ── Bootstrap ─────────────────────────────────────────────────────────
@@ -54,7 +56,7 @@ def _bootstrap(script_path: str) -> None:
     import importlib
     _npc_mod = importlib.import_module("bridge.extensions.npc")
     _client_mod = importlib.import_module("bridge.extensions.client_mod")
-    _conn_mod._connection = _connection  # type: ignore[attr-defined]
+    setattr(_conn_mod, "_connection", _connection)
     _wrap_mod._connection = _connection
     _wrap_mod._player_uuid_cache = _player_uuid_cache
     _util_mod._connection = _connection
@@ -62,8 +64,8 @@ def _bootstrap(script_path: str) -> None:
     _help_mod._connection = _connection
     _dec_mod._connection = _connection
     _api_mod._connection = _connection
-    _npc_mod._connection = _connection
-    _client_mod._connection = _connection
+    setattr(_npc_mod, "_connection", _connection)
+    setattr(_client_mod, "_connection", _connection)
 
     # Prime player cache
     from bridge.utils import _prime_player_cache

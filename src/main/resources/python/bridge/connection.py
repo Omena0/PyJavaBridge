@@ -63,7 +63,8 @@ _JSON_SEPARATORS = (",", ":")
 # Frozenset for O(1) membership checks in _build_call_message
 _RESERVED_KWARGS = frozenset(("field", "value"))
 
-_print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
+import builtins as _builtins
+_print: Callable[..., None] = _builtins.print
 
 # Pre-allocated frozenset for the common {x,y,z} location/vector check in deserialization
 _XYZ_KEYS = frozenset(("x", "y", "z"))
@@ -72,12 +73,12 @@ _SYNC_CALL_TIMEOUT_SECONDS = 3.0
 # Late-bound imports — avoids circular import overhead on every call.
 # Populated once on first use via _ensure_lazy_imports().
 import uuid as _uuid_mod
-_ProxyBase: type = None # type: ignore[assignment]
-_Entity_cls: type = None # type: ignore[assignment]
-_Location_cls: type = None # type: ignore[assignment]
+_ProxyBase: type | None = None
+_Entity_cls: type | None = None
+_Location_cls: type | None = None
 _proxy_from_fn: Optional[Callable[..., Any]] = None
 _enum_from_fn: Optional[Callable[..., Any]] = None
-_State_cls: type = None # type: ignore[assignment]
+_State_cls: type | None = None
 
 def _ensure_lazy_imports() -> None:
     """Populate late-bound imports on first use to break circular dependencies."""
@@ -195,7 +196,7 @@ class BridgeConnection:
         self._pending: Dict[int, "asyncio.Future[Any]"] = {}
         self._pending_sync: Dict[int, _SyncWait] = {}
         self._pending_sync_lock = threading.Lock()
-        self._handlers: Dict[str, List[Callable[[Any], Awaitable[None]]]] = {}
+        self._handlers: Dict[str, List[Callable[..., object]]] = {}
         self._tab_complete_handlers: Dict[str, Callable[..., Any]] = {}
 
         self._id_counter = itertools.count(1)
@@ -256,11 +257,11 @@ class BridgeConnection:
 
         self.send(msg)
 
-    def on(self, event_name: str, handler: Callable[[Any], Awaitable[None]]) -> None:
+    def on(self, event_name: str, handler: Callable[..., object]) -> None:
         """Register a handler for the given event name."""
         self._handlers.setdefault(event_name, []).append(handler)
 
-    def off(self, event_name: str, handler: Callable[[Any], Awaitable[None]]) -> None:
+    def off(self, event_name: str, handler: Callable[..., object]) -> None:
         """Remove a previously registered event handler."""
         handlers = self._handlers.get(event_name)
         if handlers:
@@ -616,36 +617,46 @@ class BridgeConnection:
                 wait.event.set()
             self._loop.call_soon_threadsafe(self._handle_reader_error, disconnect_error)
 
-    def _handle_message(self, message: Dict[str, Any]) -> None:
+    def _handle_message(self, message: dict[str, object]) -> None:
         """Dispatch a decoded message to the appropriate handler on the event loop."""
         _ensure_lazy_imports()
         msg_type = message.get("type")
 
         if msg_type == "return":
-            msg_id: int = message.get("id") # pyright: ignore[reportAssignmentType]
+            raw_id = message.get("id")
+            if not isinstance(raw_id, int):
+                return
+            msg_id = raw_id
             future = self._pending.pop(msg_id, None)
 
             if future is not None and not future.done():
                 future.set_result(self._deserialize(message.get("result")))
 
         elif msg_type == "error":
-            msg_id: int = message.get("id") # pyright: ignore[reportAssignmentType]
-            future = self._pending.pop(msg_id, None)
+            raw_id2 = message.get("id")
+            if not isinstance(raw_id2, int):
+                return
+            msg_id2 = raw_id2
+            future = self._pending.pop(msg_id2, None)
 
             if future is not None and not future.done():
-                future.set_exception(_make_bridge_error(message))
+                if "code" in message:
+                    future.set_exception(_make_bridge_error(message))
 
         elif msg_type == "event":
-            event_name = message.get("event")
+            raw_event_name = message.get("event")
+            if not isinstance(raw_event_name, str):
+                raw_event_name = ""
+            event_name = raw_event_name
 
             print(f"[PyJavaBridge] Event received: {event_name}")
             payload = self._deserialize(message.get("payload"))
 
             if isinstance(payload, dict) and "event" in payload:
-                p = cast(Dict[str, Any], payload)
+                p = payload
                 event_obj = p.get("event")
 
-                if event_obj and isinstance(event_obj, _ProxyBase):
+                if event_obj and _ProxyBase is not None and isinstance(event_obj, _ProxyBase):
                     if "id" in p:
                         event_obj.fields["__event_id__"] = p.get("id")
 
@@ -655,19 +666,25 @@ class BridgeConnection:
 
                     payload = event_obj
 
-            if event_name is not None:
+            if event_name:
                 asyncio.create_task(self._dispatch_event(event_name, payload))
 
         elif msg_type == "event_batch":
-            event_name = message.get("event")
-            for raw_payload in message.get("payloads", []):
+            raw_event_name = message.get("event")
+            if not isinstance(raw_event_name, str):
+                raw_event_name = ""
+            event_name = raw_event_name
+            raw_payloads = message.get("payloads", [])
+            if not isinstance(raw_payloads, list):
+                raw_payloads = []
+            for raw_payload in raw_payloads:
                 payload = self._deserialize(raw_payload)
 
                 if isinstance(payload, dict) and "event" in payload:
                     p = cast(Dict[str, Any], payload)
                     event_obj = p.get("event")
 
-                    if event_obj and isinstance(event_obj, _ProxyBase):
+                    if event_obj and _ProxyBase is not None and isinstance(event_obj, _ProxyBase):
                         if "id" in p:
                             event_obj.fields["__event_id__"] = p.get("id")
 
@@ -720,7 +737,7 @@ class BridgeConnection:
         """Run all handlers for *event_name* and send back event results."""
         handlers = list(self._handlers.get(event_name, []))
         event_id = None
-        if isinstance(payload, _ProxyBase):
+        if _ProxyBase is not None and isinstance(payload, _ProxyBase):
             event_id = payload.fields.get("__event_id__")
 
         # Fast path: no handlers — immediately ack the event so Java doesn't block
@@ -791,16 +808,16 @@ class BridgeConnection:
                     override_respawn = None
                     override_target = None
 
-                    is_damage_event = isinstance(payload, _ProxyBase) and "damage" in payload.fields
+                    is_damage_event = _ProxyBase is not None and isinstance(payload, _ProxyBase) and "damage" in payload.fields
                     is_respawn_event = event_name in ("player_respawn",)
                     is_target_event = event_name in ("entity_target", "entity_target_living_entity")
 
                     for result in results:
-                        if isinstance(result, _Entity_cls):
+                        if _Entity_cls is not None and isinstance(result, _Entity_cls):
                             if is_target_event:
                                 override_target = result
 
-                        elif isinstance(result, _Location_cls):
+                        elif _Location_cls is not None and isinstance(result, _Location_cls):
                             if is_respawn_event:
                                 override_respawn = result
 
@@ -837,7 +854,8 @@ class BridgeConnection:
             pass
 
         try:
-            for ref in _State_cls._instances:
+            state_instances = _State_cls._instances if _State_cls is not None else []
+            for ref in state_instances:
                 try:
                     state = ref()
                     if state is not None:
@@ -871,7 +889,7 @@ class BridgeConnection:
 
     def _serialize(self, value: Any) -> Any:
         """Convert a Python value into its JSON-serializable bridge representation."""
-        if isinstance(value, _ProxyBase):
+        if _ProxyBase is not None and isinstance(value, _ProxyBase):
             if value._handle is not None:
                 return {"__handle__": value._handle}
 

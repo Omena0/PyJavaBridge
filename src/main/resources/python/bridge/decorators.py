@@ -8,7 +8,7 @@ import os
 import re
 import sys
 from functools import wraps
-from typing import Any, Callable, Dict, List, Optional, cast
+from typing import Any, Awaitable, Callable, Dict, List, Optional, ParamSpec, Protocol, TypeVar, cast
 
 __all__ = ["event", "task", "command", "preserve"]
 
@@ -16,15 +16,40 @@ from bridge.utils import _command_signature_params, _parse_command_tokens
 from bridge.connection import BridgeConnection
 from bridge.types import EventPriority
 
-# Injected by bridge.__init__ during _bootstrap()
-_connection:BridgeConnection = None  # type: ignore[assignment]
 
-_print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
-def print(*args: Any) -> None:
+class _Sendable(Protocol):
+    def send_message(self, message: object) -> Awaitable[object] | object: ...
+
+
+# Injected by bridge.__init__ during _bootstrap()
+_connection: BridgeConnection | None = None
+
+import builtins
+_print: Callable[..., None] = builtins.print
+
+
+def print(*args: object) -> None:
     """Redirect print to stderr so stdout stays reserved for IPC."""
     _print(*args, file=sys.stderr)
 
-def event(func: Optional[Callable] = None, *, once_per_tick: bool = False, priority: str | EventPriority = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False) -> Any:
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+def _require_connection() -> BridgeConnection:
+    """Return the injected connection, asserting it has been bootstrapped."""
+    assert _connection is not None, "Bridge not bootstrapped"
+    return _connection
+
+
+def event(
+    func: Callable[[object], R] | None = None,
+    *,
+    once_per_tick: bool = False,
+    priority: str | EventPriority = "NORMAL",
+    throttle_ms: int = 0,
+    non_blocking: bool = False,
+) -> Callable[[Callable[[object], R]], Callable[[object], R]] | Callable[[object], R]:
     """
     :decorator: event()
 
@@ -39,19 +64,21 @@ def event(func: Optional[Callable] = None, *, once_per_tick: bool = False, prior
     :param int throttle_ms: Throttle to only run every n milliseconds.
     :param bool non_blocking: Ignore the return value of the event. Server will not wait for event completion.
     """
-    def decorator(handler: Callable) -> Callable:
+
+    def decorator(handler: Callable[[object], R]) -> Callable[[object], R]:
         """Register *handler* for the event derived from its name."""
+        conn = _require_connection()
         event_name = handler.__name__
-        _connection.on(event_name, handler)
+        conn.on(event_name, cast(Callable[[object], Awaitable[None]], handler))
         # Preserve backwards-compatible subscribe signature while forwarding
         # the optional `non_blocking` flag which some scripts may declare.
-        _connection.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking)
+        conn.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking)
 
         def _unregister() -> None:
             """Remove this handler from the event bus."""
-            _connection.off(event_name, handler)
+            conn.off(event_name, cast(Callable[[object], Awaitable[None]], handler))
 
-        handler.unregister = _unregister  # type: ignore[attr-defined]
+        setattr(handler, "unregister", _unregister)
         return handler
 
     if func is None:
@@ -59,7 +86,10 @@ def event(func: Optional[Callable] = None, *, once_per_tick: bool = False, prior
 
     return decorator(func)
 
-def task(func: Optional[Callable] = None, *, interval: int = 20, delay: int = 0) -> Any:
+
+def task(
+    func: Callable[[], R] | None = None, *, interval: int = 20, delay: int = 0
+) -> Callable[[Callable[[], R]], Callable[[], R]] | Callable[[], R]:
     """
     Register a repeating async task.
 
@@ -67,9 +97,11 @@ def task(func: Optional[Callable] = None, *, interval: int = 20, delay: int = 0)
         interval: Ticks between each call (default 20 = 1 second).
         delay: Ticks to wait before the first call (default 0).
     """
-    def decorator(handler: Callable) -> Callable:
+
+    def decorator(handler: Callable[[], R]) -> Callable[[], R]:
         """Register *handler* as a repeating async task."""
         from bridge import server
+
         started = False
 
         async def _loop() -> None:
@@ -82,10 +114,11 @@ def task(func: Optional[Callable] = None, *, interval: int = 20, delay: int = 0)
                         # Fallback to local sleep if bridge wait is briefly unavailable.
                         await asyncio.sleep(max(delay / 20.0, 0.05))
 
-                while _connection is not None and _connection._thread.is_alive():
+                conn = _require_connection()
+                while conn is not None and getattr(conn, "_thread").is_alive():
                     try:
                         result = handler()
-                        if hasattr(result, "__await__"):
+                        if inspect.isawaitable(result):
                             await result
                     except Exception as e:
                         print(f"[PyJavaBridge] Task {handler.__name__} error: {e}")
@@ -99,7 +132,7 @@ def task(func: Optional[Callable] = None, *, interval: int = 20, delay: int = 0)
             except Exception:
                 pass
 
-        def _start_loop(_: Any = None) -> None:
+        def _start_loop(_: object = None) -> None:
             """Start the task loop once."""
             nonlocal started
             if started:
@@ -108,11 +141,12 @@ def task(func: Optional[Callable] = None, *, interval: int = 20, delay: int = 0)
             started = True
             asyncio.ensure_future(_loop())
 
-        async def _on_server_boot(_: Any) -> None:
+        async def _on_server_boot(_: object) -> None:
             """Async wrapper for server_boot registration type expectations."""
             _start_loop()
 
-        _connection.on("server_boot", _on_server_boot)
+        conn = _require_connection()
+        conn.on("server_boot", cast(Callable[[object], Awaitable[None]], _on_server_boot))
 
         async def _start_fallback_once() -> None:
             """Fallback starter if server_boot is missed during a reload race."""
@@ -127,7 +161,14 @@ def task(func: Optional[Callable] = None, *, interval: int = 20, delay: int = 0)
 
     return decorator(func)
 
-def command(description: Optional[str] = None, *, name: Optional[str] = None, permission: Optional[str] = None, tab_complete: Optional[dict] = None) -> Any:
+
+def command(
+    description: str | None = None,
+    *,
+    name: str | None = None,
+    permission: str | None = None,
+    tab_complete: dict | None = None,
+) -> Callable[[Callable[[object], object]], Callable[[object], object]] | Callable[[object], object]:
     """
     Register a command handler.
 
@@ -140,7 +181,8 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
         async def greet(event, name: str):
             event.player.send_message(f"Hello, {name}!")
     """
-    def decorator(handler: Any) -> Any:
+
+    def decorator(handler: Callable[[object], object]) -> Callable[[object], object]:
         """Register *handler* as a slash command."""
         from bridge.wrappers import ProxyBase, Player
         from bridge.helpers import ConsolePlayer
@@ -148,7 +190,7 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
         sig = inspect.signature(handler)
         positional_params, keyword_only_names, has_varargs, has_varkw = _command_signature_params(sig)
 
-        def _format_type(annotation: Any) -> str:
+        def _format_type(annotation: object) -> str:
             """Return a human-readable type name from a parameter annotation."""
             if annotation is inspect.Parameter.empty:
                 return "str"
@@ -168,7 +210,7 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
 
         def _usage_text(cmd_name: str) -> str:
             """Build a usage string from the command's parameters."""
-            parts: List[str] = []
+            parts: list[str] = []
             for param in positional_params:
                 type_name = _format_type(param.annotation)
                 token = f"<{param.name}: {type_name}>"
@@ -192,24 +234,24 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
         command_name = (name or func_name).lower()
 
         @wraps(handler)
-        async def wrapper(event_obj: Any) -> None:
+        async def wrapper(event_obj: object) -> object:
             """Parse raw args and dispatch to the decorated command handler."""
-            raw_args: List[str] = []
+            raw_args: list[str] = []
             if isinstance(event_obj, ProxyBase):
                 player = event_obj.fields.get("player")
                 sender_obj = event_obj.fields.get("sender")
                 if player is None and sender_obj is not None and not isinstance(sender_obj, Player):
                     event_obj.fields["player"] = ConsolePlayer(sender_obj)
 
-                raw_args = event_obj.fields.get("args", []) or []
+                raw_args = list(event_obj.fields.get("args", []) or [])
             elif isinstance(event_obj, dict):
-                evt = cast(Dict[str, Any], event_obj)
-                player_d: Any = evt.get("player")
-                sender_d: Any = evt.get("sender")
+                evt = cast(Dict[str, object], event_obj)
+                player_d: object = evt.get("player")
+                sender_d: object = evt.get("sender")
                 if player_d is None and sender_d is not None and not isinstance(sender_d, Player):
                     evt["player"] = ConsolePlayer(sender_d)
 
-                raw_args = list(evt.get("args", []) or [])
+                raw_args = list(cast(list[str], evt.get("args", []) or []))
 
             pos_args, var_args, kwargs, positional_tokens, allowed_kw_names = _parse_command_tokens(
                 raw_args,
@@ -222,22 +264,22 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
             if not has_varkw:
                 kwargs = {k: v for k, v in kwargs.items() if k in allowed_kw_names}
 
-            used_names = {p.name for p in positional_params[:len(pos_args)]}
+            used_names = {p.name for p in positional_params[: len(pos_args)]}
             kwargs = {k: v for k, v in kwargs.items() if k not in used_names}
 
             if positional_tokens and not positional_params and not has_varargs:
-                target: Any = None
+                target: _Sendable | None = None
                 if isinstance(event_obj, ProxyBase):
-                    target = event_obj.fields.get("player") or event_obj.fields.get("sender")
+                    target = cast(_Sendable | None, event_obj.fields.get("player") or event_obj.fields.get("sender"))
                 elif isinstance(event_obj, dict):
-                    evt2 = cast(Dict[str, Any], event_obj)
-                    target = evt2.get("player") or evt2.get("sender")
+                    evt2 = cast(Dict[str, object], event_obj)
+                    target = cast(_Sendable | None, evt2.get("player") or evt2.get("sender"))
 
                 usage = _usage_text(command_name)
                 if target is not None:
                     try:
                         result = target.send_message(usage)
-                        if hasattr(result, "__await__"):
+                        if inspect.isawaitable(result):
                             await result
                     except Exception:
                         pass
@@ -251,16 +293,16 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
             except TypeError:
                 target = None
                 if isinstance(event_obj, ProxyBase):
-                    target = event_obj.fields.get("player") or event_obj.fields.get("sender")
+                    target = cast(_Sendable | None, event_obj.fields.get("player") or event_obj.fields.get("sender"))
                 elif isinstance(event_obj, dict):
-                    evt3 = cast(Dict[str, Any], event_obj)
-                    target = evt3.get("player") or evt3.get("sender")
+                    evt3 = cast(Dict[str, object], event_obj)
+                    target = cast(_Sendable | None, evt3.get("player") or evt3.get("sender"))
 
                 usage = _usage_text(command_name)
                 if target is not None:
                     try:
                         result = target.send_message(usage)
-                        if hasattr(result, "__await__"):
+                        if inspect.isawaitable(result):
                             await result
                     except Exception:
                         pass
@@ -270,33 +312,36 @@ def command(description: Optional[str] = None, *, name: Optional[str] = None, pe
                 return None
 
             result = handler(event_obj, *pos_args, *var_args, **kwargs)
-            if hasattr(result, "__await__"):
+            if inspect.isawaitable(result):
                 return await result
 
             return result
 
+        conn = _require_connection()
         event_name = f"command_{command_name}"
-        _connection.on(event_name, wrapper)
-        _connection.register_command(command_name, permission=permission, completions=tab_complete)
+        conn.on(event_name, cast(Callable[[object], Awaitable[None]], wrapper))
+        conn.register_command(command_name, permission=permission, completions=tab_complete)
         setattr(wrapper, "__command_args__", [p.name for p in positional_params])
         setattr(wrapper, "__command_desc__", description)
 
-        def _tab_complete_decorator(tc_handler: Callable[..., Any]) -> Callable[..., Any]:
+        def _tab_complete_decorator(tc_handler: Callable[..., object]) -> Callable[..., object]:
             """Register *tc_handler* as the tab-completion provider for this command."""
-            _connection.register_tab_complete(command_name, tc_handler)
-            _connection.register_command(command_name, permission=permission, has_tab_complete=True)
+            conn.register_tab_complete(command_name, tc_handler)
+            conn.register_command(command_name, permission=permission, has_tab_complete=True)
             return tc_handler
 
-        wrapper.tab_complete = _tab_complete_decorator  # type: ignore[attr-defined]
+        setattr(wrapper, "tab_complete", _tab_complete_decorator)
         return wrapper
 
     return decorator
+
 
 # ---------------------------------------------------------------------------
 # @preserve — hot-reload state persistence
 # ---------------------------------------------------------------------------
 _PRESERVE_DIR: str | None = None
 _PRESERVE_FILE_KEY_RE = re.compile(r"[^A-Za-z0-9_.-]+")
+
 
 def _preserve_dir() -> str:
     """Return (and lazily create) the preserve data directory path."""
@@ -308,12 +353,14 @@ def _preserve_dir() -> str:
 
     return _PRESERVE_DIR
 
+
 def _preserve_file_key(key: str) -> str:
     """Return a filesystem-safe key for preserve storage files."""
     safe = _PRESERVE_FILE_KEY_RE.sub("_", key).strip("._")
     return safe or "preserved_value"
 
-def preserve(func: Callable[[], Any]) -> Any:
+
+def preserve(func: Callable[[], object]) -> object:
     """Persist a variable across hot reloads.
 
     Decorate a no-arg factory function.  On first load, the factory runs and
@@ -345,19 +392,20 @@ def preserve(func: Callable[[], Any]) -> Any:
             print(f"[PyJavaBridge] preserve save error for {key}: {e}")
 
     if _connection is not None:
-        async def _on_shutdown(_: Any) -> None:
+        conn = _connection
+        async def _on_shutdown(_: object) -> None:
             """Save preserved value on server shutdown."""
             _save()
 
-        async def _on_unload(_: Any) -> None:
+        async def _on_unload(_: object) -> None:
             """Save preserved value on script unload."""
             _save()
 
-        _connection.on("server_shutdown", _on_shutdown)
-        _connection.on("script_unload", _on_unload)
+        conn.on("server_shutdown", cast(Callable[[object], Awaitable[None]], _on_shutdown))
+        conn.on("script_unload", cast(Callable[[object], Awaitable[None]], _on_unload))
 
     # Make the value itself the return, but stash save for explicit use
     if isinstance(value, dict):
         value.setdefault("__preserve_save__", _save)
 
-    return value  # type: ignore[return-value]
+    return value

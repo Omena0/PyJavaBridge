@@ -1,5 +1,13 @@
 """Ban users for customizable amounts of time."""
-from humanfriendly import format_timespan
+def format_timespan(seconds: float) -> str:
+    """Format a duration in seconds into a human-readable string."""
+    total = int(seconds)
+    parts: list[str] = []
+    for name, size in (("day", 86400), ("hour", 3600), ("minute", 60), ("second", 1)):
+        if total >= size:
+            qty, total = divmod(total, size)
+            parts.append(f"{qty} {name}{'' if qty == 1 else 's'}")
+    return ", ".join(parts) if parts else "0 seconds"
 from time import time as time_now
 from bridge import *
 from typing import Optional
