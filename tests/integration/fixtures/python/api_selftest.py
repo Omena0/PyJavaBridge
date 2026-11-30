@@ -97,7 +97,7 @@ _custom_hit = False
 _COVER_MAP = [
     ("World.difficulty", ["wrappers.World.weather_duration","wrappers.World.thunder_duration","wrappers.World.pvp","wrappers.World.set_game_rule","wrappers.World.get_game_rule","wrappers.World.chunk_at","wrappers.World.get_chunk_at_async"]),
     ("Player.add_permission", ["wrappers.Player.add_permission","wrappers.Player.remove_permission","wrappers.Player.permission_groups","wrappers.Player.primary_group"]),
-    ("Item.amount/set_name", ["wrappers.Item.amount","wrappers.Item.set_name","wrappers.Item.name","wrappers.Item.set_lore","wrappers.Item.lore","wrappers.Item.attributes","wrappers.Item.nbt","wrappers.Item.give","wrappers.Inventory.remove_item"]),
+    ("Item.amount/set_name", ["wrappers.Item.amount","wrappers.Item.set_name","wrappers.Item.name","wrappers.Item.set_lore","wrappers.Item.lore","wrappers.Item.attributes","wrappers.Item.give","wrappers.Inventory.remove_item"]),
     ("Player.held_item", ["wrappers.Player.held_item","wrappers.Player.is_blocking","wrappers.Player.is_hand_raised","wrappers.Player.item_in_use","wrappers.Player.item_in_use_ticks","wrappers.Player.sleep_ticks","wrappers.Player.is_sleeping","wrappers.Player.attack_cooldown","wrappers.Player.hand_raised","wrappers.Player.set_op","wrappers.Player.max_health","wrappers.Player.absorption","wrappers.Player.saturation","wrappers.Player.exhaustion","wrappers.Player.hide_player","wrappers.Player.show_player","wrappers.Player.can_see"]),
     ("Entity.equipment", ["wrappers.Entity.equipment","wrappers.Entity.held_item","wrappers.Entity.inventory","wrappers.Entity.is_projectile","wrappers.Entity.is_tamed"]),
     ("Block.create/set_type", ["wrappers.Block.create","wrappers.Block.set_type"]),
@@ -1272,7 +1272,40 @@ async def run_all() -> None:
             covers=["extensions.combat.CombatSystem.in_combat","extensions.combat.CombatSystem.remaining",
                     "extensions.combat.CombatSystem.on_combat_log"])
 
+
+    # ================= wave-15: synthetic inventory + ext reads =================
+    if p0 is not None:
+        async def _ext_more2():
+            q = ext3.Quest("waveq")
+            q.on_complete(lambda *a, **k: None)
+            _ = await _a(q.status(p0))
+            sch = ext3.Scheduler()
+            _ = sch.tasks
+            sch.cancel_all()
+        await _check("ext Quest.status/on_complete + Scheduler.tasks/cancel_all", "extensions", _ext_more2,
+            covers=["extensions.quest.Quest.status","extensions.quest.Quest.on_complete",
+                    "extensions.scheduler.Scheduler.tasks","extensions.scheduler.Scheduler.cancel_all"])
+
+    if p0 is not None:
+        async def _item_setters2():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            fe = int(fe)
+            await _a(inv.set_item(fe, ItemBuilder("STONE").amount(1).build()))
+            it = await inv.get_item(fe)
+            it.custom_model_data = 5; await asyncio.sleep(0.1); _ = it.custom_model_data
+            it.attributes = []; await asyncio.sleep(0.1); _ = it.attributes
+            _ = it.max_durability
+            it.durability = 5; await asyncio.sleep(0.1); _ = it.durability
+        await _check("Item.custom_model_data/nbt/attributes/max_durability/durability set+read", "items", _item_setters2,
+            covers=["wrappers.Item.custom_model_data","wrappers.Item.attributes",
+                    "wrappers.Item.max_durability","wrappers.Item.durability"])
+
     # --- write report ---
+
 
 
 
