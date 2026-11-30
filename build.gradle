@@ -177,6 +177,7 @@ tasks.register('integrationTest') {
  */
 tasks.register('verifyApiCoverage', Exec) {
     dependsOn tasks.named('integrationTest')
+    dependsOn tasks.named('pythonUnitTest')
     group = 'verification'
     description = 'Validates that every discovered capability has passing deny+grant coverage'
     commandLine 'python3', 'tests/integration/validate_coverage.py', 'tests/integration'
@@ -186,7 +187,14 @@ tasks.register('verifyApiCoverage', Exec) {
  * Fast pure-Python API unit tier: no Paper, no Minecraft client, ~0.1s.
  * Covers connection-independent Python API (types, enums, helpers, builders).
  */
+tasks.register('genApiManifest', Exec) {
+    group = 'verification'
+    description = 'Generates the public Python API manifest from source'
+    commandLine 'python3', 'tests/integration/gen_manifest.py'
+}
+
 tasks.register('pythonUnitTest', Exec) {
+    dependsOn tasks.named('genApiManifest')
     group = 'verification'
     description = 'Runs fast pure-Python API unit tests (no server/client)'
     def pyPath = file('src/main/resources/python').absolutePath
