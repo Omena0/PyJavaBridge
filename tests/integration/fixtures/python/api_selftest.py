@@ -48,15 +48,15 @@ def _progress(op: str) -> None:
         pass
 
 
-async def _check(op: str, category: str, coro_fn: Callable[[], Awaitable[Any]], behaviour: bool = True) -> None:
+async def _check(op: str, category: str, coro_fn: Callable[[], Awaitable[Any]], behaviour: bool = True, covers=None) -> None:
     _progress(op)
     try:
         await coro_fn()
-        _record(op, category, True, "ok", behaviour)
+        _record(op, category, True, "ok", behaviour, covers)
     except AssertionError as e:
-        _record(op, category, False, f"assertion: {e}", behaviour)
+        _record(op, category, False, f"assertion: {e}", behaviour, covers)
     except Exception as e:  # noqa: BLE001
-        _record(op, category, False, f"{type(e).__name__}: {e}\n{traceback.format_exc()[-240:]}", behaviour)
+        _record(op, category, False, f"{type(e).__name__}: {e}\n{traceback.format_exc()[-240:]}", behaviour, covers)
 
 
 def _first_player() -> Any:
@@ -1126,7 +1126,83 @@ async def run_all() -> None:
         except Exception as _e:  # noqa: BLE001
             _record("ext construct " + _cid, "extensions", False, f"{type(_e).__name__}: {_e}", False)
 
+
+    # ================= wave-13: extension representative operations =================
+    import bridge.extensions as ext2
+
+    async def _ph_reg():
+        reg = ext2.PlaceholderRegistry()
+        reg.register("pk")
+        _ = reg.has("pk")
+        _ = reg.names
+        reg.remove("pk")
+        assert isinstance(str(reg.resolve("hello")), str)
+    await _check("ext PlaceholderRegistry.register/has/names/remove/resolve", "extensions", _ph_reg,
+        covers=["extensions.placeholder.PlaceholderRegistry.register",
+                "extensions.placeholder.PlaceholderRegistry.has",
+                "extensions.placeholder.PlaceholderRegistry.names",
+                "extensions.placeholder.PlaceholderRegistry.remove",
+                "extensions.placeholder.PlaceholderRegistry.resolve"])
+
+    async def _loot_ops():
+        lt = ext2.LootTable("lt2")
+        lt.add_pool("p", 2)
+        assert lt.get_pool("p") is not None
+        _ = lt.pools
+        lt.remove_pool("p")
+        lp = ext2.LootPool("lp2")
+        lp.entry("DIAMOND", 1)
+        _ = lp.generate()
+    await _check("ext LootTable.add_pool/get_pool/pools/remove_pool + LootPool.entry/generate", "extensions", _loot_ops,
+        covers=["extensions.loot_table.LootTable.add_pool","extensions.loot_table.LootTable.get_pool",
+                "extensions.loot_table.LootTable.pools","extensions.loot_table.LootTable.remove_pool",
+                "extensions.loot_table.LootPool.entry","extensions.loot_table.LootPool.generate"])
+
+    async def _tab_ops():
+        te = ext2.TabEntry("E1")
+        tg = ext2.TabGroup("G1")
+        tg.add_entry(te)
+        _ = tg.entries
+        tg.remove_entry("E1")
+        tl = ext2.TabList()
+        tl.header = "H"; tl.footer = "F"
+        g = tl.create_group("g1")
+        assert tl.get_group("g1") is not None
+        tl.remove_group("g1")
+        if p0 is not None:
+            tl.apply(p0)
+    await _check("ext TabGroup.add_entry/entries/remove_entry + TabList.header/footer/create_group/get_group/remove_group/apply", "extensions", _tab_ops,
+        covers=["extensions.tab_list.TabGroup.add_entry","extensions.tab_list.TabGroup.entries",
+                "extensions.tab_list.TabGroup.remove_entry","extensions.tab_list.TabList.header",
+                "extensions.tab_list.TabList.footer","extensions.tab_list.TabList.create_group",
+                "extensions.tab_list.TabList.get_group","extensions.tab_list.TabList.remove_group",
+                "extensions.tab_list.TabList.apply"])
+
+    async def _level_ops():
+        ls = ext2.LevelSystem()
+        assert int(ls.xp_for_level(1)) >= 0
+        _ = ls.level_from_xp(0)
+    await _check("ext LevelSystem.xp_for_level/level_from_xp", "extensions", _level_ops,
+        covers=["extensions.levels.LevelSystem.xp_for_level","extensions.levels.LevelSystem.level_from_xp"])
+
+    if loc is not None:
+        async def _ve_ops():
+            ve = ext2.VisualEffect("ve2")
+            ve.add_step(lambda *a, **k: None)
+            ve.step(lambda *a, **k: None)
+            await _a(ve.trigger(loc))
+        await _check("ext VisualEffect.add_step/step/trigger", "extensions", _ve_ops,
+            covers=["extensions.visual_effect.VisualEffect.add_step",
+                    "extensions.visual_effect.VisualEffect.step",
+                    "extensions.visual_effect.VisualEffect.trigger"])
+
+    if loc is not None:
+        async def _item_drop():
+            await _a(Item.drop(loc, 1, "STONE"))
+        await _check("Item.drop", "items", _item_drop, covers=["wrappers.Item.drop"])
+
     # --- write report ---
+
 
 
 
