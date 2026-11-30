@@ -46,7 +46,11 @@ public class RaycastFacade {
             result = world.rayTraceEntities(start, direction, maxDistance, raySize, entity -> true);
         }
 
-        Vector hitPosition = result != null ? result.getHitPosition() : null;
+        if (result == null) {
+            return null;
+        }
+
+        Vector hitPosition = result.getHitPosition();
         if (hitPosition == null) {
             hitPosition = start.toVector().add(direction.clone().multiply(maxDistance));
         }
