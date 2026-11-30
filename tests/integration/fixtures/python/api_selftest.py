@@ -94,6 +94,8 @@ _custom_hit = False
 
 
 _COVER_MAP = [
+    ("World.difficulty", ["wrappers.World.weather_duration","wrappers.World.thunder_duration","wrappers.World.pvp","wrappers.World.set_game_rule","wrappers.World.get_game_rule","wrappers.World.chunk_at","wrappers.World.get_chunk_at_async"]),
+    ("Player.add_permission", ["wrappers.Player.add_permission","wrappers.Player.remove_permission","wrappers.Player.permission_groups","wrappers.Player.primary_group"]),
     ("Item.amount/set_name", ["wrappers.Item.amount","wrappers.Item.set_name","wrappers.Item.name","wrappers.Item.set_lore","wrappers.Item.lore","wrappers.Item.attributes","wrappers.Item.nbt","wrappers.Item.give","wrappers.Inventory.remove_item"]),
     ("Player.held_item", ["wrappers.Player.held_item","wrappers.Player.is_blocking","wrappers.Player.is_hand_raised","wrappers.Player.item_in_use","wrappers.Player.item_in_use_ticks","wrappers.Player.sleep_ticks","wrappers.Player.is_sleeping","wrappers.Player.attack_cooldown","wrappers.Player.hand_raised","wrappers.Player.set_op","wrappers.Player.max_health","wrappers.Player.absorption","wrappers.Player.saturation","wrappers.Player.exhaustion","wrappers.Player.hide_player","wrappers.Player.show_player","wrappers.Player.can_see"]),
     ("Entity.equipment", ["wrappers.Entity.equipment","wrappers.Entity.held_item","wrappers.Entity.inventory","wrappers.Entity.is_projectile","wrappers.Entity.is_tamed"]),
@@ -1067,7 +1069,32 @@ async def run_all() -> None:
             await w.set_block(ex, ey, ez, "AIR")
         await _check("Block.create/set_type", "block", _block_more)
 
+
+    # ================= wave-11 =================
+    if loc is not None:
+        async def _world_setters():
+            w = await server.world("world")
+            w.weather_duration = 600
+            w.thunder_duration = 0
+            w.pvp = True
+            await _a(w.set_game_rule("doDaylightCycle", True))
+            _ = await _a(w.get_game_rule("doDaylightCycle"))
+            c = await _a(w.chunk_at(int(loc.x) // 16, int(loc.z) // 16)); assert c is not None
+            c2 = await _a(w.get_chunk_at_async(int(loc.x) // 16, int(loc.z) // 16)); assert c2 is not None
+        await _check("World.difficulty/weather_duration/thunder_duration/pvp/set_game_rule/get_game_rule/chunk_at/get_chunk_at_async", "world", _world_setters)
+
+    if p0 is not None:
+        async def _player_perms():
+            p = list(server.players)[0]
+            await _a(p.add_permission("pjb.selftest"))
+            _ = await _a(p.has_permission("pjb.selftest"))
+            await _a(p.remove_permission("pjb.selftest"))
+            _ = p.permission_groups
+            _ = p.primary_group
+        await _check("Player.add_permission/remove_permission/permission_groups/primary_group", "player", _player_perms)
+
     # --- write report ---
+
 
 
 
