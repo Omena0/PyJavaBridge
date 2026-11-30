@@ -94,6 +94,10 @@ _custom_hit = False
 
 
 _COVER_MAP = [
+    ("Item.amount/set_name", ["wrappers.Item.amount","wrappers.Item.set_name","wrappers.Item.name","wrappers.Item.set_lore","wrappers.Item.lore","wrappers.Item.attributes","wrappers.Item.nbt","wrappers.Item.give","wrappers.Inventory.remove_item"]),
+    ("Player.held_item", ["wrappers.Player.held_item","wrappers.Player.is_blocking","wrappers.Player.is_hand_raised","wrappers.Player.item_in_use","wrappers.Player.item_in_use_ticks","wrappers.Player.sleep_ticks","wrappers.Player.is_sleeping","wrappers.Player.attack_cooldown","wrappers.Player.hand_raised","wrappers.Player.set_op","wrappers.Player.max_health","wrappers.Player.absorption","wrappers.Player.saturation","wrappers.Player.exhaustion","wrappers.Player.hide_player","wrappers.Player.show_player","wrappers.Player.can_see"]),
+    ("Entity.equipment", ["wrappers.Entity.equipment","wrappers.Entity.held_item","wrappers.Entity.inventory","wrappers.Entity.is_projectile","wrappers.Entity.is_tamed"]),
+    ("Block.create/set_type", ["wrappers.Block.create","wrappers.Block.set_type"]),
     ("extensions constructors", ["extensions.placeholder.PlaceholderRegistry",
         "extensions.placeholder.PlaceholderRegistry.__init__",
         "extensions.scheduler.Scheduler", "extensions.scheduler.Scheduler.__init__",
@@ -241,11 +245,12 @@ async def run_all() -> None:
     world = await server.world("world")
 
     async def _world_name():
-        assert world.name == "world", f"world.name={world.name!r}"
+        w = await server.world("world")
+        assert w.name == "world", f"world.name={w.name!r}"
 
     async def _world_entities():
-        ents = world.entities
-        assert isinstance(list(ents), list)
+        w = await server.world("world")
+        assert isinstance(list(w.entities), list)
 
     await _check("world.name", "world", _world_name)
     await _check("world.entities", "world", _world_entities)
@@ -1004,7 +1009,66 @@ async def run_all() -> None:
         assert ext.TabList() is not None
     await _check("extensions constructors (PlaceholderRegistry/Scheduler/TabList)", "extensions", _ext_ctors)
 
+
+    # ================= wave-10: more wrappers =================
+    if p0 is not None:
+        async def _item_more():
+            p = list(server.players)[0]
+            inv = p.inventory
+            fe = inv.first_empty
+            if hasattr(fe, "__await__"):
+                fe = await fe
+            fe = int(fe)
+            await inv.set_item(fe, ItemBuilder("STONE").amount(2).build())
+            it = await inv.get_item(fe)
+            it.amount = 3; await asyncio.sleep(0.1); assert int(it.amount) == 3
+            it.set_name("W10"); await asyncio.sleep(0.1); assert "W10" in str(it.name)
+            it.set_lore(["l1"]); await asyncio.sleep(0.1); _ = it.lore
+            _ = it.attributes; _ = it.nbt
+            await _a(Item.give(p, "EMERALD", 1))
+            await _a(inv.remove_item(await _a(inv.get_item(fe))))
+        await _check("Item.amount/set_name/name/set_lore/lore/attributes/nbt + Item.give + Inventory.remove_item", "items", _item_more)
+
+    if p0 is not None:
+        async def _player_more():
+            p = list(server.players)[0]
+            _ = p.held_item; _ = bool(p.is_blocking); _ = bool(p.is_hand_raised)
+            _ = p.item_in_use; _ = int(p.item_in_use_ticks); _ = int(p.sleep_ticks)
+            _ = bool(p.is_sleeping); _ = float(p.attack_cooldown); _ = bool(p.hand_raised)
+            p.set_op(False); p.max_health = 20.0; p.absorption = 0.0
+            p.saturation = 5.0; p.exhaustion = 0.0
+            await _a(p.hide_player(p)); await _a(p.show_player(p))
+            _ = await _a(p.can_see(p))
+        await _check("Player.held_item/is_blocking/is_hand_raised/item_in_use/item_in_use_ticks/sleep_ticks/is_sleeping/attack_cooldown/hand_raised/set_op/max_health/absorption/saturation/exhaustion/hide_player/show_player/can_see", "player", _player_more)
+
+    if loc is not None:
+        async def _entity_more():
+            w = await server.world("world")
+            e = await w.spawn_entity(loc, "ARMOR_STAND")
+            try:
+                _ = e.equipment; _ = e.held_item; _ = e.inventory
+                _ = bool(e.is_projectile); _ = bool(e.is_tamed)
+            finally:
+                _r = e.remove()
+                if _r is not None and hasattr(_r, "__await__"):
+                    await _r
+        await _check("Entity.equipment/held_item/inventory/is_projectile/is_tamed", "entity", _entity_more)
+
+    if loc is not None:
+        async def _block_more():
+            w = await server.world("world")
+            ex, ey, ez = bx, by + 7, bz
+            b = await _a(Block.create(loc, "STONE")); assert b is not None
+            await w.set_block(ex, ey, ez, "STONE")
+            blk = await w.block_at(ex, ey, ez)
+            await _a(blk.set_type("DIRT")); await asyncio.sleep(0.15)
+            b2 = await w.block_at(ex, ey, ez)
+            assert "dirt" in str(b2.type).lower(), b2.type
+            await w.set_block(ex, ey, ez, "AIR")
+        await _check("Block.create/set_type", "block", _block_more)
+
     # --- write report ---
+
 
 
 
