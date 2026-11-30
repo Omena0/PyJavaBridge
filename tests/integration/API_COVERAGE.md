@@ -7,6 +7,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, and `world.replace`; verifies preconditions, exact target blocks, unchanged nonmatching blocks, corners, and interior via Mineflayer's world view.
 - `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, and health/food updates; independently checks Mineflayer inventory, received chat, position, and health.
 - `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
+- `functional_scoreboard.test.mjs`: sidebar objective title, exact score packets and updates, team membership/prefix, and objective/team cleanup; checks Mineflayer's received scoreboard and team packets.
 - `functional_raycast.test.mjs`: exact ray hit block/coordinates/distance and no-hit `None`; verifies target block independently through Mineflayer and ensures the ray operation leaves world state unchanged.
 - `functional_containers.test.mjs`: chest inventory insert, Mineflayer withdrawal, Python inventory readback, and API clear; verifies the resulting container window and item counts.
 - `functional_signs.test.mjs`: front/back sign lines including Unicode; verifies Mineflayer's actual block-entity NBT.
@@ -24,7 +25,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 - `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
 - `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
 
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **69 tests passed** in approximately 81 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **70 tests passed** in approximately 93 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
 ## Client-side permission checks
 
@@ -39,7 +40,7 @@ These deterministic tests exercise implementation behavior but do not replace Pa
 
 ## Important unverified areas
 
-Most public server APIs are not yet covered: broader block data/snapshots/chunks, container-full/stacking boundaries, entity subtypes/properties beyond custom names/stale handles, offline-player semantics, server metadata/permissions/game modes/effects beyond the tested calls, entity/fluid raycasts, scoreboard/objectives/teams/boss bars/action bars, books/advancements/recipes/fireworks/reflection/datapacks, and many error/cleanup boundaries.
+Most public server APIs are not yet covered: broader block data/snapshots/chunks, container-full/stacking boundaries, entity subtypes/properties beyond custom names/stale handles, offline-player semantics, server permissions/game modes/effects beyond the tested calls, entity/fluid raycasts, boss bars/action bars, books/advancements/recipes/fireworks/reflection/datapacks, and many error/cleanup boundaries.
 
 The extension inventory also remains incomplete: trade settlement/refund paths are not behavior-tested, and only a subset of each tested extension is exercised. The remaining client extension has no Paper-side functional coverage. Client-side framebuffer pixel/color verification is also unimplemented.
 
