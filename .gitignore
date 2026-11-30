@@ -8,8 +8,15 @@ bin
 # MC Server
 server
 
-# Client mod repo
+# Client mod (separate git repo, see ./client_mod)
 client_mod
+
+# Runtime config/state from tests and server
+/config/
+/state/
+
+# Generated test reports
+tests/integration/reports/
 
 # Cache
 __pycache__/
