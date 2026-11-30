@@ -43,7 +43,15 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libxi6 libgl1-mesa-glx libgl1-mesa-dri libxrandr libxinerama libxcursor libxfixes libxi
+          sudo apt-get install -y \
+            xvfb \
+            libxi6 \
+            libgl1 \
+            libgl1-mesa-dri \
+            libxrandr2 \
+            libxinerama1 \
+            libxcursor1 \
+            libxfixes3
 
       - name: Download Paper server JAR (1.21.11)
         id: paper
