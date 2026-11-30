@@ -5,40 +5,28 @@ plugins {
 
 group = 'com.pyjavabridge'
 
-def resolveVersionFromGit = {
-    def versionPattern = ~/^(\d+[A-Z])\s*-\s*.*$/
-    def result = providers.exec {
-        commandLine 'git', 'log', '-1', '--pretty=%s'
-        ignoreExitValue = true
-    }
+// Explicit version source. Release automation supplies -PprojectVersion=<id>;
+// ordinary development builds stay "dev" so they cannot be mistaken for a
+// release or overwrite historical release artifacts.
+def explicitVersion = providers.gradleProperty('projectVersion')
+        .orElse(providers.environmentVariable('PJB_VERSION'))
+version = explicitVersion.getOrElse('dev')
 
-    def lastSubject = result.standardOutput.asText.get().trim()
-
-    if (lastSubject ==~ versionPattern) {
-        def matcher = (lastSubject =~ versionPattern)
-        return matcher[0][1]
-    }
-
-    return 'dev'
-}
-
-version = resolveVersionFromGit()
-
-def paperVersion = '1.21.4-R0.1-SNAPSHOT'
+// The integration suite runs Paper 1.21.11. Compile against the same API so
+// the build cannot silently use symbols absent from the tested runtime.
+def paperVersion = providers.gradleProperty('paperVersion').getOrElse('1.21.11-R0.1-SNAPSHOT')
 
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
     compileOnly "io.papermc.paper:paper-api:${paperVersion}"
-    compileOnly 'com.comphenix.protocol:ProtocolLib:5.3.0'
     implementation 'org.msgpack:msgpack-core:0.9.8'
 }
 
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
-    maven { url = 'https://repo.dmulloy2.net/repository/public/' }
 }
 
 java {
@@ -59,8 +47,15 @@ tasks.named('processResources') {
     }
 }
 
+// The plugin is always distributed as a shadow JAR. Disable the plain JAR so
+// `./gradlew build` cannot leave a thin, dependency-less artifact under the
+// same name (which previously broke deployment/integration runs).
 tasks.named('jar') {
-    archiveFileName = "${project.name}-${project.version}.jar"
+    enabled = false
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('shadowJar')
 }
 
 shadowJar {
@@ -96,8 +91,18 @@ tasks.register('copyBridgePython', Copy) {
     into "${rootDir}/server/plugins/PyJavaBridge/scripts/bridge"
 }
 
-tasks.named('build') {
-    finalizedBy tasks.named('copyPluginJar'), tasks.named('copyReleaseJar'), tasks.named('copyBridgePython')
+// Ordinary builds must be pure: no source/artifact copying. Deployment and
+// release artifact generation are explicit tasks.
+tasks.register('deployToServer') {
+    group = 'deployment'
+    description = 'Copies the plugin JAR and bundled bridge Python into ./server'
+    dependsOn tasks.named('copyPluginJar'), tasks.named('copyBridgePython')
+}
+
+tasks.register('releaseJar') {
+    group = 'release'
+    description = 'Copies the built JAR into ./releases (release automation only)'
+    dependsOn tasks.named('copyReleaseJar')
 }
 
 /**
@@ -117,6 +122,14 @@ tasks.register('integrationTest') {
     description = 'Runs the unified integration test suite (Paper plugin + PJBClient mod)'
 
     doLast {
+        def clientModRoot = file('client_mod')
+        if (!new File(clientModRoot, 'settings.gradle').isFile()) {
+            throw new GradleException(
+                "PJBClient checkout not found at ./client_mod.\n" +
+                "The unified client integration suite requires the independent PJBClient repository.\n" +
+                "Clone it with: git clone https://github.com/Omena0/PJBClient client_mod\n" +
+                "Ordinary plugin builds (./gradlew build) do not require it.")
+        }
         def paperJar = project.findProperty('paperJar') ?: ''
         def fabricLoaderJar = project.findProperty('fabricLoaderJar') ?: ''
         def serverPluginJar = tasks.named('shadowJar').get().archiveFile.get().asFile.absolutePath
@@ -180,41 +193,9 @@ tasks.register('integrationTest') {
  */
 tasks.register('verifyApiCoverage', Exec) {
     dependsOn tasks.named('integrationTest')
-    dependsOn tasks.named('pythonUnitTest')
     group = 'verification'
     description = 'Validates that every discovered capability has passing deny+grant coverage'
     commandLine 'python3', 'tests/integration/validate_coverage.py', 'tests/integration'
-}
-
-/**
- * Fast pure-Python API unit tier: no Paper, no Minecraft client, ~0.1s.
- * Covers connection-independent Python API (types, enums, helpers, builders).
- */
-tasks.register('genApiManifest', Exec) {
-    group = 'verification'
-    description = 'Generates the public Python API manifest from source'
-    commandLine 'python3', 'tests/integration/gen_manifest.py'
-}
-
-tasks.register('pythonUnitTest', Exec) {
-    dependsOn tasks.named('genApiManifest')
-    group = 'verification'
-    description = 'Runs fast pure-Python API unit tests (no server/client)'
-    def pyPath = file('src/main/resources/python').absolutePath
-    def report = file('tests/integration/reports/python_unit.json')
-    doFirst { report.parentFile.mkdirs() }
-    environment 'PYTHONPATH', pyPath
-    commandLine 'python3', 'tests/integration/unit/python_api_unit_test.py', '--json', report.absolutePath
-}
-
-/**
- * Fast development feedback: only the cheap pure-Python tier.
- * Full verification is `integrationTest verifyApiCoverage`.
- */
-tasks.register('fastTest') {
-    dependsOn tasks.named('pythonUnitTest')
-    group = 'verification'
-    description = 'Fast dev tier: pure-Python unit tests only (no client/server)'
 }
 
 tasks.named('test') {

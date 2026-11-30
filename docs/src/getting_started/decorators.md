@@ -377,7 +377,7 @@ async def entity_death(e):
 
 - Only works with JSON-serializable return values.
 - Data is stored in `plugins/PyJavaBridge/preserve/<function_qualname>.json`.
-- The value is loaded once at script start and saved on changes.
+- The value is loaded once at script start and saved on script unload, server shutdown, and normal process exit.
 
 ---
 

@@ -12,4 +12,10 @@ plugins {
 
 rootProject.name = 'pyjavabridge'
 
-includeBuild('client_mod')
+// PJBClient lives in an independent repository. Ordinary plugin builds must
+// work without it, so the composite build is included only when the checkout
+// is present.
+def clientModDir = file('client_mod')
+if (clientModDir.isDirectory() && new File(clientModDir, 'settings.gradle').isFile()) {
+    includeBuild('client_mod')
+}
