@@ -82,3 +82,54 @@ async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     await inventory.clear()
     after = await _snapshot(event.player)
     return {"before": before, "after": after}
+
+
+@case("player_add_stack")
+async def player_add_stack(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import ItemBuilder
+
+    item = ItemBuilder(material(str(data["material"]))).amount(int(data["amount"])).build()
+    leftover = await event.player.inventory.add_item(item)
+    leftover_amount = 0
+    if isinstance(leftover, dict):
+        for value in leftover.values():
+            leftover_amount += int(getattr(value, "amount", 0))
+    return {"leftover": leftover_amount, "snapshot": await _snapshot(event.player)}
+
+
+@case("player_fill_storage")
+async def player_fill_storage(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import ItemBuilder
+
+    inventory = event.player.inventory
+    stone = ItemBuilder("STONE").amount(64).build()
+    for slot in range(36):
+        await inventory.set_item(slot, stone)
+    leftover = await inventory.add_item(ItemBuilder("DIAMOND").build())
+    leftover_amount = 0
+    if isinstance(leftover, dict):
+        for value in leftover.values():
+            leftover_amount += int(getattr(value, "amount", 0))
+    return {"leftover": leftover_amount, "snapshot": await _snapshot(event.player)}
+
+
+@case("player_give_metadata_item")
+async def player_give_metadata_item(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import ItemBuilder
+
+    item = ItemBuilder("DIAMOND_SWORD").amount(1).name("PJB Test Blade")
+    item.lore("Line one", "Line two").enchant("sharpness", 3).unbreakable()
+    await event.player.inventory.add_item(item.build())
+    return {"snapshot": await _snapshot(event.player)}
+
+
+@case("player_invalid_slot")
+async def player_invalid_slot(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import BridgeError, ItemBuilder
+
+    error = None
+    try:
+        await event.player.inventory.set_item(-1, ItemBuilder("DIAMOND").build())
+    except BridgeError as exc:
+        error = {"type": type(exc).__name__, "message": str(exc)}
+    return {"error": error, "snapshot": await _snapshot(event.player)}
