@@ -28,7 +28,6 @@ jobs:
         with:
           repository: Omena0/PJBClient
           path: pyjavabridge/client_mod
-          token: ${{ secrets.PJB_CLIENT_PAT || github.token }}
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -54,16 +53,16 @@ jobs:
             -H "User-Agent: PyJavaBridge-CI/1.0" \
             "https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds")
           BUILD_ID=$(echo "$BUILD_JSON" | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-stable = [b for b in data if b.get('channel') == 'STABLE']
-print(stable[0]['id'])
-          ")
-          DOWNLOAD_URL=$(echo "$BUILD_JSON" | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-stable = [b for b in data if b.get('channel') == 'STABLE']
-print(stable[0]['downloads']['server:default']['url'])
+          import json, sys
+          data = json.load(sys.stdin)
+          stable = [b for b in data if b.get('channel') == 'STABLE']
+          print(stable[0]['id'])
+                    ")
+                    DOWNLOAD_URL=$(echo "$BUILD_JSON" | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)
+          stable = [b for b in data if b.get('channel') == 'STABLE']
+          print(stable[0]['downloads']['server:default']['url'])
           ")
           mkdir -p /tmp/kilo/artifacts
           curl -fsSL -H "User-Agent: PyJavaBridge-CI/1.0" -o /tmp/kilo/artifacts/paper.jar "$DOWNLOAD_URL"
