@@ -1502,7 +1502,53 @@ async def run_all() -> None:
         await _check("Player.set_statistic/get_statistic", "player", _stats,
             covers=["wrappers.Player.set_statistic","wrappers.Player.get_statistic"])
 
+
+    # ================= wave-21 =================
+    import bridge.extensions as ext6
+    if p0 is not None:
+        async def _guild2():
+            g = ext6.Guild("waveguild2", p0)
+            g.on_join(lambda *a, **k: None); g.on_leave(lambda *a, **k: None); g.on_disband(lambda *a, **k: None)
+            _ = await _a(ext6.Guild.get("waveguild2")); _ = await _a(ext6.Guild.load("waveguild2"))
+            _ = await _a(ext6.Guild.of(p0)); _ = await _a(g.rank(p0))
+            await _a(g.disband())
+        await _check("ext Guild.on_join/on_leave/on_disband/get/load/of/rank", "extensions", _guild2,
+            covers=["extensions.guild.Guild.on_join","extensions.guild.Guild.on_leave",
+                    "extensions.guild.Guild.on_disband","extensions.guild.Guild.get",
+                    "extensions.guild.Guild.load","extensions.guild.Guild.of",
+                    "extensions.guild.Guild.rank"])
+
+        async def _quest2():
+            q = ext6.Quest("waveq4")
+            await _a(q.accept(p0)); await _a(q.start(p0))
+            await _a(q.show_bar(p0)); await _a(q.hide_bar(p0))
+            _ = await _a(q.end_time(p0))
+            await _a(q.complete(p0)); await _a(q.end(p0))
+        await _check("ext Quest.show_bar/hide_bar/end_time/complete/end", "extensions", _quest2,
+            covers=["extensions.quest.Quest.show_bar","extensions.quest.Quest.hide_bar",
+                    "extensions.quest.Quest.end_time","extensions.quest.Quest.complete",
+                    "extensions.quest.Quest.end"])
+
+    if loc is not None:
+        async def _leaderboard():
+            lb = ext6.Leaderboard(loc, title="WaveLB", get_metric=lambda *a, **k: 0)
+            lb.metric(lambda *a, **k: 0)
+            lb.stop()
+        await _check("ext Leaderboard ctor/metric/stop", "extensions", _leaderboard,
+            covers=["extensions.leaderboard.Leaderboard.metric","extensions.leaderboard.Leaderboard.stop"])
+
+    if p0 is not None:
+        async def _groups():
+            p = list(server.players)[0]
+            _ = await _a(p.has_group("waveg"))
+            await _a(p.add_group("waveg"))
+            _ = await _a(p.has_group("waveg"))
+            await _a(p.remove_group("waveg"))
+        await _check("Player.has_group/add_group/remove_group", "player", _groups,
+            covers=["wrappers.Player.has_group","wrappers.Player.add_group","wrappers.Player.remove_group"])
+
     # --- write report ---
+
 
 
 
