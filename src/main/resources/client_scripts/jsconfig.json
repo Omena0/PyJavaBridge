@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "target": "ES2020",
+    "module": "ES2020",
+    "lib": ["ES2020"]
+  },
+  "include": ["**/*.js", "**/*.ts", "pjb.d.ts"],
+  "exclude": ["node_modules"]
+}

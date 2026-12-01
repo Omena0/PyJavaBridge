@@ -124,6 +124,9 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         try {
             Files.createDirectories(scriptsDir);
             Files.createDirectories(runtimeDir);
+            Path clientScriptsDir = scriptsDir.resolve("client");
+            Files.createDirectories(clientScriptsDir);
+            copyDefaultClientScriptTooling(clientScriptsDir);
 
             copyRuntimeResource("python/runner.py", runtimeDir.resolve("runner.py"));
             copyBridgePackage(scriptsDir);
@@ -786,6 +789,16 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
             Files.copy(input, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    private void copyDefaultClientScriptTooling(Path clientScriptsDir) throws IOException {
+        copyIfMissing("client_scripts/jsconfig.json", clientScriptsDir.resolve("jsconfig.json"));
+        copyIfMissing("client_scripts/pjb.d.ts", clientScriptsDir.resolve("pjb.d.ts"));
+    }
+
+    private void copyIfMissing(String resourcePath, Path destination) throws IOException {
+        if (Files.exists(destination)) return;
+        copyRuntimeResource(resourcePath, destination);
     }
 
     private void copyBridgePackage(Path scriptsDir) throws IOException {

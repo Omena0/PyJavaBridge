@@ -79,6 +79,17 @@ the server/client permission flow must also grant the names. A call whose
 capability is missing throws an error with `code: "PERMISSION_DENIED"` (or the
 capability registry's error code).
 
+## IDE completions
+
+The server creates `plugins/PyJavaBridge/scripts/client/` on first start with:
+
+- `pjb.d.ts` — declarations for the full client `pjb` API
+- `jsconfig.json` — JavaScript checking and inclusion of `pjb.d.ts`
+
+Put client scripts in that directory and add `// @ts-check` at the top. VS Code
+will provide member/signature completions without any extension. Existing files
+are never overwritten.
+
 ## Developer mode and logging
 
 The client uses two diagnostic channels:
