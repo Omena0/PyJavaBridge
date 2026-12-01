@@ -14,10 +14,10 @@ A `Team` groups players on a `Scoreboard` for shared prefixes, suffixes, colors,
 ### create
 
 ```python
-team = Team.create(name, scoreboard=None)
+team = await Team.create(name, scoreboard=None)
 ```
 
-Create a new team. This is synchronous.
+Create a new team.
 
 - **Parameters:**
   - `name` (`str`) — Internal team name.
@@ -25,7 +25,7 @@ Create a new team. This is synchronous.
 - **Returns:** `Team`
 
 ```python
-red = Team.create("red")
+red = await Team.create("red")
 await red.set_prefix("§c[RED] ")
 await red.set_color("RED")
 ```

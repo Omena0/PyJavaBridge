@@ -51,6 +51,8 @@ With:
 - **stdin/stdout:** Piped (bridge protocol)
 - **stderr:** Inherited (goes to server console)
 
+`print()` output from user scripts and imported modules is redirected to stderr; stdout is reserved for the length-prefixed bridge protocol and must not be written directly.
+
 ### 5. Python bootstrap (`runner.py`)
 
 The runner script:
@@ -166,6 +168,8 @@ When a file change is detected:
 3. If no further changes, trigger reload
 
 This prevents rapid-fire restarts when saving files (editors sometimes write multiple times).
+
+Deleting a script file stops its `BridgeInstance` and removes its commands, listeners, and permission attachments. Other scripts continue running.
 
 ### Restart flow
 

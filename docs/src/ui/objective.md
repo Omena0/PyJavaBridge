@@ -14,10 +14,10 @@ An `Objective` tracks a score for each player on a `Scoreboard`. Objectives can 
 ### create
 
 ```python
-obj = Objective.create(name, criteria, display_name="", scoreboard=None)
+obj = await Objective.create(name, criteria, display_name="", scoreboard=None)
 ```
 
-Create a new objective. This is synchronous.
+Create a new objective.
 
 - **Parameters:**
   - `name` (`str`) — Internal objective name (unique per scoreboard).
@@ -89,10 +89,10 @@ await obj.set_display_slot("PLAYER_LIST") # In tab list
 ### get_score
 
 ```python
-score = obj.get_score(entry)
+score = await obj.get_score(entry)
 ```
 
-Get the score tracker for a player. This is synchronous and returns a score object.
+Get the score tracker for a player. The score object exposes awaitable `getScore()` / `setScore(value)` methods; the `score` attribute can also be assigned.
 
 - **Parameters:**
   - `entry` (`str`) — Player name.
@@ -126,15 +126,15 @@ score = obj.get_score(player.name)
 from bridge import *
 
 board = Scoreboard.create()
-sidebar = board.register_objective("display", "dummy", "§6§lMy Server")
+sidebar = await board.register_objective("display", "dummy", "§6§lMy Server")
 await sidebar.set_display_slot("SIDEBAR")
 
 # Set lines (higher score = higher position)
-sidebar.get_score("§7───────────").score = 10
-sidebar.get_score("§fKills: §a0").score = 9
-sidebar.get_score("§fDeaths: §c0").score = 8
-sidebar.get_score("§fCoins: §e0").score = 7
-sidebar.get_score("§7───────────").score = 6
+await (await sidebar.get_score("§7───────────")).setScore(10)
+await (await sidebar.get_score("§fKills: §a0")).setScore(9)
+await (await sidebar.get_score("§fDeaths: §c0")).setScore(8)
+await (await sidebar.get_score("§fCoins: §e0")).setScore(7)
+await (await sidebar.get_score("§7───────────")).setScore(6)
 
 @event
 async def player_join(e: Event):
