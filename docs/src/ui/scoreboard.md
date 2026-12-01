@@ -67,7 +67,7 @@ obj = await board.register_objective("kills", "dummy", "§c§lKill Count")
 ### get_objective
 
 ```python
-objective = await board.get_objective(name)
+objective = board.get_objective(name)
 ```
 
 Get an existing objective by name.
@@ -97,7 +97,7 @@ red_team.color = "RED"
 ### get_team
 
 ```python
-team = await board.get_team(name)
+team = board.get_team(name)
 ```
 
 Get an existing team by name.
@@ -109,7 +109,7 @@ Get an existing team by name.
 ### clear_slot
 
 ```python
-await board.clear_slot(slot)
+board.clear_slot(slot)
 ```
 
 Clear the display in a specific slot.

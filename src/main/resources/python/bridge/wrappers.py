@@ -3944,9 +3944,9 @@ class Scoreboard(ProxyBase):
         """The teams value."""
         return self._call_sync("getTeams")
 
-    def clear_slot(self, slot: Any) -> Any:
+    def clear_slot(self, slot: Any) -> None:
         """Clear the slot."""
-        return self._call("clearSlot", slot)
+        self._call_sync("clearSlot", slot)
 
 class Team(ProxyBase):
     """Team API."""
