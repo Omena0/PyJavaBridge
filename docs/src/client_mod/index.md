@@ -47,7 +47,7 @@ Python script
 - A Fabric client with the matching PJBClient build installed.
 - The server-side Python extension `bridge.extensions.client_mod`.
 - Client script sources supplied by the server (not loaded from the player's
-  filesystem).
+  filesystem). Scripts and accepted permissions persist locally per server.
 - TCP `server-port + 1` exposed by the server firewall/NAT (or an explicit
   `client-mod.tcp.port` override).
 
@@ -58,27 +58,14 @@ missing clients are simply unavailable.
 
 ## Quick start
 
-Server-side Python:
+Register client scripts once from server script initialization; the server syncs
+them automatically on every join:
 
 ```python
-from bridge import server
 from bridge.extensions.client_mod import client as client_mod
 
-player = await server.get_player("Alice")
-session = client_mod.session(player)
-
-if not await session.is_available():
-    await player.send_message("Install PJBClient to use this feature.")
-    return
-```
-
-Then register a client script and request its permissions. Capability metadata is
-needed before a script can auto-start:
-
-```python
-source = """
+SOURCE = """
 pjb.capabilities(["draw.2d.text", "draw.2d.update"]);
-
 const label = pjb.draw_2d.text({
   text: "Hello from the client",
   pos: [0.5, 0.1],
@@ -87,17 +74,23 @@ const label = pjb.draw_2d.text({
 });
 """
 
-await session.set_permissions(
-    ["draw.2d.text", "draw.2d.update"],
-    reason="Show a client HUD",
-)
-await session.register_script(
+await client_mod.register_script(
     "hello-hud",
-    source,
+    SOURCE,
     auto_start=True,
     metadata={"format": "js", "capabilities": ["draw.2d.text", "draw.2d.update"]},
 )
 ```
+
+On join the server sends a manifest with content hashes. The client reuses its
+persistent cached copy when the hash matches; it requests source only when the
+script is missing or changed. Capabilities are requested automatically from script
+metadata and shown in the custom consent screen. Accepted grants are persisted per
+server when “Remember” is enabled.
+
+Per-player status is still available through
+`client_mod.session(player).is_available()`; the session check is a direct
+connection check.
 
 See [Scripting](scripting.md) for the full JavaScript API, [Capabilities](capabilities.md)
 for permission names, and [Server API](python_api.md) for the Python session API.
@@ -125,17 +118,18 @@ they never authorize capability traffic.
 Permission is managed per client session, not globally:
 
 1. The server requests/sets the active capability set.
-2. The client applies that set for the session and displays a consent prompt with
-   the requested names and optional reason.
-3. The player accepts or denies with the prompt controls or `/pjbperm <id> accept|deny`.
-4. The decision and the active granted list are returned to the server.
+2. The client opens a full-screen consent UI with the requested names and optional
+   reason. A “Remember” toggle persists accepted grants for that server.
+3. The player accepts or denies. `/pjbperm <id> accept|deny` remains a fallback.
+4. The decision and active granted list are returned to the server.
 5. The server can query the active list with `session.get_permissions()`.
 
 The server is trusted to request only the capabilities it needs and to honor the
 player's decision. Revoking a capability removes it from the active set for
 subsequent calls; the server must not continue invoking a revoked capability.
 
-`/pjbperm` and the permission prompt are client features. In automated test mode
+The consent screen and `/pjbperm` are client features. Remembered grants bypass
+the screen on later joins and can be revoked by requesting a different set. In automated test mode
 (`-Dpjb.testMode` / `PJB_TEST_MODE=1`) the client auto-accepts permission requests;
 normal gameplay never does.
 

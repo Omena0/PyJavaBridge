@@ -25,9 +25,8 @@ if not await session.is_available():
     return
 ```
 
-`is_available()` returns true when the player has a connected/bound client-mod
-session. It retries briefly during join because TCP binding happens just after the
-Minecraft JOIN event. Do not send capabilities before this succeeds.
+`is_available()` returns true when the player's client-mod TCP session is bound.
+It is a direct check and does not poll.
 
 ## Capability calls
 
@@ -87,18 +86,20 @@ granted = await session.get_permissions()
 ```
 
 `set_permissions` requests the exact list shown to the player; `get_permissions`
-returns the currently granted list. The permission prompt is client UI and may
-time out. In test mode the client auto-accepts, but production always prompts.
+returns the currently granted list. The custom consent screen may time out; in
+test mode the client auto-accepts, but production always prompts unless the grant
+was persisted with Remember.
 
 Scripts additionally declare required capabilities in metadata. See
 [Capabilities](capabilities.md).
 
 ## Script registration
 
-```python
-source = "...javascript..."
+Register scripts once from server initialization. The server owns the registry and
+synchronizes manifests to the client on every join:
 
-await session.register_script(
+```python
+await client_mod.register_script(
     "hud",
     source,
     auto_start=True,
@@ -106,9 +107,13 @@ await session.register_script(
         "format": "js",
         "capabilities": ["draw.2d.text", "draw.2d.update"],
     },
-    timeout_ms=2000,
 )
 ```
+
+The client caches script source and metadata by hash; matching hashes do not send
+source again. `session.register_script(...)` is retained as a compatibility helper
+and delegates to the same server registry. Force a sync with
+`client_mod.sync_scripts(player)`.
 
 For WASM:
 
@@ -169,6 +174,23 @@ metrics = await session.metrics_get()
 
 Fields include FPS, ping, JVM memory used/total/max (bytes and MB), memory
 percentage, entity/player counts, and a client timestamp.
+
+## Runtime capability requests
+
+Request additional capabilities after initialization:
+
+```python
+await client_mod.request_permissions(
+    player,
+    ["audio.play"],
+    reason="Play the notification sound",
+    remember_prompt=True,
+)
+```
+
+The client opens the custom consent screen; accepted capabilities can be
+remembered per server. Scripts only call this when they need new access—normal
+script metadata is requested automatically on join.
 
 ## Client preferences
 

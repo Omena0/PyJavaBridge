@@ -1,5 +1,8 @@
+import asyncio
 import unittest
 
+import importlib
+client_mod_module = importlib.import_module("bridge.extensions.client_mod")
 from bridge.extensions.client_mod import (
     CapabilityError,
     ClientEvent,
@@ -44,6 +47,33 @@ class ClientApiContractTest(unittest.TestCase):
         event = ClientEvent("chat", {"x": 1}, {"raw": True})
         self.assertEqual("chat", event.channel)
         self.assertEqual({"x": 1}, event.data)
+
+
+class _FakeConnection:
+    def __init__(self):
+        self.calls = []
+
+    async def call(self, **kwargs):
+        self.calls.append(kwargs)
+        return {"status": "ok", "result": True}
+
+
+class ClientGlobalApiTest(unittest.TestCase):
+    def test_global_script_registration_sends_validated_capabilities(self):
+        fake = _FakeConnection()
+        old = client_mod_module._connection
+        client_mod_module._connection = fake
+        try:
+            async def register():
+                return await client_mod_module.ClientMod().register_script(
+                    "hud", "pjb.log('x')", True, {"capabilities": ["logger.info"]})
+
+            result = asyncio.run(register())
+            self.assertEqual("ok", result["status"])
+            self.assertEqual("registerGlobalScript", fake.calls[0]["method"])
+            self.assertEqual(["logger.info"], fake.calls[0]["args"][3]["capabilities"])
+        finally:
+            client_mod_module._connection = old
 
 
 if __name__ == "__main__":

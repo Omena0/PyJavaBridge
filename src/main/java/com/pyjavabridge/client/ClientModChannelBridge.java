@@ -27,6 +27,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
     private final Map<UUID, Socket> tcpSockets = new ConcurrentHashMap<>();
     private final Map<String, Map<String, Object>> statusScripts = new ConcurrentHashMap<>();
     private final Set<String> statusPermissions = ConcurrentHashMap.newKeySet();
+    private final Map<String, Map<String, Object>> registeredScripts = new ConcurrentHashMap<>();
 
     /** A bound play-session TCP connection for one player. */
     public record TcpBinding(Socket socket, OutputStream out) { }
@@ -117,6 +118,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
             session.setConnected(true);
             session.setProtocolVersion(ClientModProtocol.TCP_PROTOCOL_VERSION);
             plugin.getLogger().info("Client mod TCP session bound for " + online.getName());
+            syncScripts(online);
         } catch (IOException ex) {
             throw new IllegalStateException("Could not open TCP session output: " + ex.getMessage(), ex);
         }
@@ -132,6 +134,64 @@ public class ClientModChannelBridge implements PluginMessageListener {
             int malformed = session.recordMalformedFrame();
             plugin.getLogger().warning("Client mod TCP frame rejected from " + player.getName()
                     + " reason=" + sanitize(ex.getMessage()) + " malformed_count=" + malformed);
+        }
+    }
+
+    public void registerGlobalScript(String name, String source, boolean autoStart,
+            Map<String, Object> metadata, List<String> capabilities) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Script name is required");
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("name", name);
+        entry.put("source", source == null ? "" : source);
+        entry.put("auto_start", autoStart);
+        entry.put("metadata", metadata == null ? Map.of() : metadata);
+        entry.put("capabilities", capabilities == null ? List.of() : capabilities);
+        entry.put("hash", sha256(source == null ? "" : source));
+        registeredScripts.put(name, entry);
+        plugin.getLogger().info("Client mod global script registered: " + name);
+    }
+
+    public Map<String, Object> globalScript(String name) {
+        return name == null ? null : registeredScripts.get(name);
+    }
+
+    public List<String> registeredScriptCapabilities() {
+        Set<String> caps = ConcurrentHashMap.newKeySet();
+        for (Map<String, Object> script : registeredScripts.values()) {
+            Object value = script.get("capabilities");
+            if (value instanceof List<?> list) for (Object cap : list) caps.add(String.valueOf(cap));
+        }
+        return new ArrayList<>(caps);
+    }
+
+    public void syncScripts(Player player) {
+        if (!isClientAvailable(player)) return;
+        List<Map<String, Object>> manifest = new ArrayList<>();
+        for (Map<String, Object> script : registeredScripts.values()) {
+            Map<String, Object> summary = new LinkedHashMap<>(script);
+            summary.remove("source");
+            manifest.add(summary);
+        }
+        if (!manifest.isEmpty()) {
+            try {
+                sendPacket(player, ClientModProtocol.SCRIPT_MANIFEST, 0, Map.of("scripts", manifest));
+            } catch (IOException ex) {
+                plugin.getLogger().warning("Failed to send script manifest: " + ex.getMessage());
+            }
+            List<String> caps = registeredScriptCapabilities();
+            if (!caps.isEmpty()) {
+                setPermissions(player, caps, "Client scripts", true, 60_000L);
+            }
+        }
+    }
+
+    private static String sha256(String value) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (Exception ex) {
+            throw new IllegalStateException(ex);
         }
     }
 
@@ -413,6 +473,23 @@ public class ClientModChannelBridge implements PluginMessageListener {
                     }
                 }
             case ClientModProtocol.ERROR -> completePending(session, requestId, body);
+            case ClientModProtocol.SCRIPT_SOURCE_REQUEST -> {
+                Object names = body.get("names");
+                if (names instanceof List<?> list) {
+                    for (Object value : list) {
+                        Map<String, Object> script = registeredScripts.get(String.valueOf(value));
+                        if (script != null) {
+                            Map<String, Object> payload = new LinkedHashMap<>(script);
+                            payload.remove("hash");
+                            try {
+                                sendPacket(player, ClientModProtocol.SCRIPT_REGISTER, 0, payload);
+                            } catch (IOException ex) {
+                                plugin.getLogger().warning("Failed to send script source: " + ex.getMessage());
+                            }
+                        }
+                    }
+                }
+            }
             default -> {
                 // ignore unknown packet types for forward compatibility
             }

@@ -205,19 +205,9 @@ class ClientModSession:
 
     @_async_task
     async def is_available(self) -> bool:
-        """Whether the client mod is connected.
-
-        TCP binding happens just after join, so a script triggered on join can
-        observe a transient false. Retry briefly instead of making callers add
-        their own race-prone sleep.
-        """
-        for attempt in range(20):
-            value = await _connection.call(target="client_mod", method="isAvailable", args=[self.player])
-            if bool(value):
-                return True
-            if attempt < 19:
-                await _asyncio.sleep(0.05)
-        return False
+        """Whether the client mod session is connected and bound."""
+        value = await _connection.call(target="client_mod", method="isAvailable", args=[self.player])
+        return bool(value)
 
     @_async_task
     async def command(self, capability: str, args: dict[str, _Any] | None = None,
@@ -266,16 +256,13 @@ class ClientModSession:
             checked_metadata["capabilities"] = _validate_capabilities(checked_metadata["capabilities"])
         result = await _connection.call(
             target="client_mod",
-            method="registerScript",
-            args=[
-                self.player,
-                name,
-                source,
-                auto_start,
-                checked_metadata,
-                timeout_ms,
-            ],
+            method="registerGlobalScript",
+            args=[name, source, auto_start, checked_metadata, checked_metadata.get("capabilities", [])],
         )
+        try:
+            await _connection.call(target="client_mod", method="syncScripts", args=[self.player])
+        except Exception:
+            pass
         return result if isinstance(result, dict) else {"status": "ok", "result": result}
 
     @_async_task
@@ -677,6 +664,40 @@ class ClientMod:
         _ensure_status_subscription()
         _connection.on("client_mod_status_request", handler)
         return handler
+
+    @_async_task
+    async def register_script(self, name: str, source: str, auto_start: bool = True,
+            metadata: dict[str, _Any] | None = None) -> dict[str, _Any]:
+        """Register a client script on the server for all future joins.
+
+        The server sends a hash manifest on join; the client only requests source
+        when its cached copy is missing or changed.
+        """
+        name = _validate_text("name", name)
+        if not isinstance(source, str):
+            raise TypeError("source must be a string")
+        if metadata is not None and not isinstance(metadata, dict):
+            raise ValueError("metadata must be a dict or None")
+        checked = dict(metadata or {})
+        caps = _validate_capabilities(checked.get("capabilities", []) or [])
+        checked["capabilities"] = caps
+        result = await _connection.call(target="client_mod", method="registerGlobalScript",
+                args=[name, source, bool(auto_start), checked, caps])
+        return result if isinstance(result, dict) else {"status": "ok", "result": result}
+
+    @_async_task
+    async def sync_scripts(self, player: _Any) -> bool:
+        """Send the current server script manifest to an online client."""
+        return bool(await _connection.call(target="client_mod", method="syncScripts", args=[player]))
+
+    @_async_task
+    async def request_permissions(self, player: _Any, capabilities: list[str],
+            reason: str | None = None, remember_prompt: bool = True,
+            timeout_ms: int = 60_000) -> dict[str, _Any]:
+        """Request additional capabilities at runtime (opens the consent UI)."""
+        capabilities = _validate_capabilities(capabilities)
+        return await ClientModSession(player).set_permissions(capabilities, reason,
+                remember_prompt, timeout_ms)
 
     @_async_task
     async def register_request_data(self, key: str, value: _Any) -> bool:

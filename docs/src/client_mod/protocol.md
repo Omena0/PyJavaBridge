@@ -119,8 +119,8 @@ the operation failed or succeeded.
 
 1. Server sends `PERMISSION_REQUEST` with `capabilities`, optional `reason`, and
    `remember_prompt`.
-2. The client applies the requested set as the session's active set and presents
-   the list in chat with accept/reject actions and `/pjbperm <req> accept|deny`.
+2. The client opens the full-screen consent UI (capabilities, reason, Remember,
+   Accept/Deny). Remembered grants bypass the UI.
 3. The decision is returned in `PERMISSION_DECISION` with `allowed`, `remember`,
    and `granted_capabilities` (empty when denied).
 4. The server reads the active list with `session.get_permissions()` and must stop
@@ -135,19 +135,21 @@ gameplay must not.
 
 ## Script flow
 
-`SCRIPT_REGISTER` carries:
+The server owns a global script registry. On join it sends `SCRIPT_MANIFEST` with
+`scripts[]` entries (`name`, `hash`, `auto_start`, `metadata`, `capabilities`), but
+not source.
 
-| Field | Meaning |
-| --- | --- |
-| `name` | Script identifier |
-| `source` | JavaScript source or base64 WASM |
-| `auto_start` | Start immediately if permitted |
-| `metadata` | Map with `format`/`kind`/`language` and `capabilities` |
-| `wasm` | Optional binary WASM payload |
+- Client cache hash matches: the client loads the persisted script locally.
+- Missing/changed hash: client sends `SCRIPT_SOURCE_REQUEST {names}`; server
+  replies with `SCRIPT_REGISTER` for those names.
+- Client persists source/metadata/hash per normalized server address.
+- Capability requests are issued automatically from the manifest’s script
+  capabilities; the consent UI can remember grants per server.
+- `auto_start` starts scripts after their declared capabilities are granted.
 
-The client responds with `SCRIPT_RESULT` including `status`, `name`,
-`registered`, `started`, and `kind`. Registration can succeed while start is
-deferred for missing capabilities.
+`SCRIPT_REGISTER` carries source/metadata and is retained for source responses
+and compatibility. Registration can succeed while start is deferred for missing
+capabilities.
 
 ## Custom data
 
