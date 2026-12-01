@@ -76,7 +76,7 @@ class CapabilityError(RuntimeError):
 class StatusResponse:
     """Custom server-list status fields returned by on_status_request."""
     motd: str | None = None
-    motd_lines: list[str] | None = None
+    motd_lines: list[str] | list[dict[str, _Any]] | None = None
     favicon: str | None = None
     server_name: str | None = None
     online_players: int | None = None

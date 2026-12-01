@@ -80,7 +80,6 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     private int clientModMaxFramesPerSecond = 200;
     private int clientModMaxBytesPerSecond = 4 * 1024 * 1024;
     private int clientModMaxPendingRequests = 256;
-    private String clientModTransport = "tcp";
     private boolean clientModTcpEnabled = true;
     private String clientModTcpPort = "auto";
     private String clientModTcpBindAddress = "0.0.0.0";
@@ -88,7 +87,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     private long clientModTcpIdleTimeoutMs = 120_000L;
     private String clientStatusIcon = "";
     private String clientStatusMotd = "";
-    private List<String> clientStatusMotdLines = List.of();
+    private List<?> clientStatusMotdLines = List.of();
 
     /**
      * Test probes are enabled only by an explicit server-side JVM flag.
@@ -150,16 +149,14 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             drainMainThreadQueue();
         }, 1L, 1L);
 
-        boolean useTcp = "tcp".equalsIgnoreCase(clientModTransport);
         try {
             clientModBridge = new ClientModChannelBridge(this);
-            if (useTcp && clientModTcpEnabled) {
+            if (clientModTcpEnabled) {
                 clientModTcpServer = new ClientModTcpServer(this);
                 clientModTcpServer.start(clientModTcpBindAddress, clientModTcpPort);
                 getLogger().info("Client mod transport: tcp (port " + clientModTcpServer.boundPort() + ")");
             } else {
-                clientModBridge.registerChannels();
-                getLogger().info("Client mod transport: plugin messages on " + com.pyjavabridge.client.ClientModProtocol.CHANNEL);
+                getLogger().info("Client mod TCP transport disabled");
             }
             Bukkit.getPluginManager().registerEvents(new Listener() {
                 @EventHandler
@@ -171,7 +168,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             }, this);
         } catch (Exception e) {
             getLogger().severe("Client mod transport could not start: " + e.getMessage());
-            if (useTcp && clientModTcpEnabled) {
+            if (clientModTcpEnabled) {
                 getLogger().severe("Free port " + (Bukkit.getServer().getPort() + 1)
                         + " or set client-mod.tcp.port to an explicit free port. Client mod is disabled; the Python bridge continues.");
             }
@@ -625,7 +622,6 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         clientModMaxFramesPerSecond = getConfig().getInt("client-mod.max-frames-per-second", 200);
         clientModMaxBytesPerSecond = getConfig().getInt("client-mod.max-bytes-per-second", 4 * 1024 * 1024);
         clientModMaxPendingRequests = getConfig().getInt("client-mod.max-pending-requests", 256);
-        clientModTransport = getConfig().getString("client-mod.transport", "tcp");
         clientModTcpEnabled = getConfig().getBoolean("client-mod.tcp.enabled", true);
         clientModTcpPort = getConfig().getString("client-mod.tcp.port", "auto");
         clientModTcpBindAddress = getConfig().getString("client-mod.tcp.bind-address", "0.0.0.0");
@@ -633,7 +629,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         clientModTcpIdleTimeoutMs = getConfig().getLong("client-mod.tcp.idle-timeout-ms", 120_000L);
         clientStatusIcon = getConfig().getString("client-mod.server-list.icon", "");
         clientStatusMotd = getConfig().getString("client-mod.server-list.motd", "");
-        clientStatusMotdLines = getConfig().getStringList("client-mod.server-list.motd-lines");
+        clientStatusMotdLines = getConfig().getList("client-mod.server-list.motd-lines", List.of());
 
         // Validate config values
         if (maxMessageSize < 1024) {

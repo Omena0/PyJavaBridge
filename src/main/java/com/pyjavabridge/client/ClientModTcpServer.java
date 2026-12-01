@@ -269,6 +269,7 @@ public final class ClientModTcpServer {
             response.put("protocol", ClientModProtocol.TCP_PROTOCOL_VERSION);
             response.put("features", List.of("proto-v2", "tcp-status", "custom-status"));
             response.put("client_reported", request.get("client") == null ? Map.of() : request.get("client"));
+            response.put("username", request.get("username") == null ? "" : request.get("username"));
             return response;
         }
 

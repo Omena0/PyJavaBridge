@@ -26,8 +26,6 @@ python-executable: auto
 # proto-v2 uses a dedicated TCP port: the Paper server port + 1 by default.
 # Admins must allow this TCP port through their firewall/NAT as well.
 client-mod:
-  # "tcp" (proto-v2) or "plugin_message" (v1 fallback).
-  transport: tcp
   tcp:
     enabled: true
     # auto = server-port + 1. Set an explicit port if +1 is occupied.
@@ -36,7 +34,7 @@ client-mod:
     max-connections: 128
     idle-timeout-ms: 120000
   server-list:
-    # Base64 PNG. Empty = vanilla favicon only.
+    # Base64 PNG up to 512x512. Empty = vanilla favicon only.
     icon: ""
     # Optional override of the MOTD. Empty = use server.properties.
     motd: ""

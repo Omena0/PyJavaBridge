@@ -535,14 +535,14 @@ class CapabilityError(RuntimeError):
 
 class StatusResponse:
     motd: str | None
-    motd_lines: List[str] | None
+    motd_lines: List[str] | List[Dict[str, Any]] | None
     favicon: str | None
     server_name: str | None
     online_players: int | None
     max_players: int | None
     features: List[str] | None
     extra: Dict[str, Any] | None
-    def __init__(self, motd: str | None = None, motd_lines: List[str] | None = None,
+    def __init__(self, motd: str | None = None, motd_lines: List[str] | List[Dict[str, Any]] | None = None,
         favicon: str | None = None, server_name: str | None = None,
         online_players: int | None = None, max_players: int | None = None,
         features: List[str] | None = None, extra: Dict[str, Any] | None = None) -> None: ...

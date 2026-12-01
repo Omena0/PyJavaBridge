@@ -207,26 +207,32 @@ This is the highest-risk design item. Decide before implementation.
       ```
 - [x] Ensure status probing never blocks the render thread; use async I/O/futures.
 - [x] Handle IPv6 addresses, SRV/host names, proxies, and server-port changes.
-- [ ] Remove the client plugin-channel receiver/sender after cutover; no dual
-      transport in the final branch state unless a temporary compatibility flag is
-      explicitly approved.
+- [x] Remove the client plugin-channel receiver/sender after cutover.
 
 ## Server-list UI / advanced formatting
 
-- [ ] Define the exact rich-text schema before implementation:
-      - Standard Minecraft JSON components for `description`
-      - `motd_lines` array of components (max 4)
-      - optional gradients/shadow styles supported by the client renderer
-      - hover/click actions only where the server-list screen can safely handle
-        them
-- [ ] Custom icon:
+- [x] Define the exact rich-text schema before implementation:
+      - `motd_lines` entries may be strings or maps with `text`, `runs`, `color`,
+        `format`, `gradient: {from,to,angle}`, and optional `font`
+      - per-character RGB and gradient colors; vanilla bold/italic/underline/
+        strikethrough/obfuscated flags
+      - resource-font identifiers with default-font fallback; system TTF fonts
+        are not supported by the vanilla text renderer
+- [x] Custom icon:
       - base64 PNG, max 512x512, max encoded size limit
       - client validates dimensions/format; fall back to vanilla on invalid data
       - preserve 64×64 vanilla favicon for servers without proto-v2
-- [ ] Rendering must not break narrow GUI scales; truncate/wrap long lines.
-- [ ] Define unavailable/empty fields behavior (missing icon, no players, no MOTD).
-- [ ] Document that this is a client-mod feature; vanilla clients see vanilla
+- [x] Rendering must not break narrow GUI scales; truncate/wrap long lines.
+- [x] Define unavailable/empty fields behavior (missing icon, no players, no MOTD).
+- [x] Document that this is a client-mod feature; vanilla clients see vanilla
       status only.
+
+## Rich-text remaining
+
+- [x] Vanilla formatting flags, RGB colors, and per-character angle gradients.
+- [ ] Custom system-font rendering (vanilla text only supports resource fonts; default-font fallback is implemented).
+- [ ] Full-item custom background image rendering; the status field and cache can carry it, but the vanilla entry renderer needs a dedicated overlay widget.
+- [ ] Per-character background spans/layout if backgrounds become span-based rather than item-wide.
 
 ## Configuration and deployment
 

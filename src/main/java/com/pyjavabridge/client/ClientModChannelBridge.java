@@ -5,7 +5,6 @@ import com.pyjavabridge.PyJavaBridgePlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.messaging.PluginMessageListener;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -20,7 +19,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class ClientModChannelBridge implements PluginMessageListener {
+public class ClientModChannelBridge {
     private final PyJavaBridgePlugin plugin;
     private final ClientModSessionManager sessions = new ClientModSessionManager();
     private final Map<String, Object> requestDataRegistry = new ConcurrentHashMap<>();
@@ -38,23 +37,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
         this.plugin = plugin;
     }
 
-    public void registerChannels() {
-        var messenger = plugin.getServer().getMessenger();
-        messenger.registerIncomingPluginChannel(plugin, ClientModProtocol.CHANNEL, this);
-        messenger.registerOutgoingPluginChannel(plugin, ClientModProtocol.CHANNEL);
-        // No fallback login negotiation — all negotiation occurs over the
-        // client_mod plugin channel once the client handshake is complete.
-    }
-
     public void shutdown() {
-        var messenger = plugin.getServer().getMessenger();
-        try {
-            messenger.unregisterIncomingPluginChannel(plugin, ClientModProtocol.CHANNEL);
-            messenger.unregisterOutgoingPluginChannel(plugin, ClientModProtocol.CHANNEL);
-        } catch (IllegalArgumentException ignored) {
-            // TCP transport never registered plugin channels.
-        }
-
         for (Player player : Bukkit.getOnlinePlayers()) {
             sessions.remove(player.getUniqueId());
         }
@@ -436,48 +419,6 @@ public class ClientModChannelBridge implements PluginMessageListener {
         if (boundSocket != null) socketClose(boundSocket);
         sessions.remove(uuid);
         plugin.getLogger().fine("Client mod session cleared for " + player.getName());
-    }
-
-    @Override
-    public void onPluginMessageReceived(String channel, Player player, byte[] message) {
-        if (!ClientModProtocol.CHANNEL.equals(channel) || player == null) {
-            return;
-        }
-
-        ClientModSessionManager.SessionState session = sessions.getOrCreate(player.getUniqueId());
-        int length = message == null ? 0 : message.length;
-        if (length > plugin.getClientModMaxFrameBytes()) {
-            logThrottled(session, "oversized frame from " + player.getName() + " (" + length + " bytes)");
-            return;
-        }
-        if (!session.rateLimiter().allow(length, plugin.getClientModMaxFramesPerSecond(),
-                plugin.getClientModMaxBytesPerSecond(), System.nanoTime())) {
-            logThrottled(session, "rate limit exceeded for " + player.getName());
-            return;
-        }
-
-        try {
-            ClientModFrameCodec.Frame frame;
-            try {
-                frame = ClientModFrameCodec.decodeFrame(message);
-            } catch (Exception rawDecodeEx) {
-                byte[] stripped = stripVarIntPrefix(message);
-                if (stripped == null) {
-                    throw rawDecodeEx;
-                }
-                frame = ClientModFrameCodec.decodeFrame(stripped);
-            }
-            handleIncomingFrame(player, frame.packetType(), frame.requestId(), frame.body());
-        } catch (Exception ex) {
-            int malformed = session.recordMalformedFrame();
-            // Do not log attacker-controlled payload bytes at normal levels.
-            plugin.getLogger().warning("Client mod frame rejected from " + player.getName()
-                    + " len=" + length + " reason=" + sanitize(ex.getMessage())
-                    + " malformed_count=" + malformed);
-            if (plugin.isDebugEnabled()) {
-                plugin.getLogger().fine("Client mod payload preview: " + hexPreview(message, 32));
-            }
-        }
     }
 
     private void logThrottled(ClientModSessionManager.SessionState session, String message) {
