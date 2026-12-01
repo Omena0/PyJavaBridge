@@ -188,6 +188,12 @@ public final class ClientModTcpServer {
                         // The bridge reader owns the socket from here. Do not let
                         // serve()'s finally close the just-bound play session.
                         handedOff = true;
+                        // Sync only after SESSION_BIND has been written; otherwise
+                        // the script manifest is read as the bind response.
+                        Player bound = Bukkit.getPlayerExact(String.valueOf(decoded.body().get("name")));
+                        if (bound != null && plugin.getClientModBridge() != null) {
+                            plugin.getClientModBridge().syncScripts(bound);
+                        }
                     }
                     return false;
                 }

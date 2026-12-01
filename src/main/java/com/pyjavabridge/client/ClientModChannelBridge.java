@@ -118,7 +118,6 @@ public class ClientModChannelBridge implements PluginMessageListener {
             session.setConnected(true);
             session.setProtocolVersion(ClientModProtocol.TCP_PROTOCOL_VERSION);
             plugin.getLogger().info("Client mod TCP session bound for " + online.getName());
-            syncScripts(online);
         } catch (IOException ex) {
             throw new IllegalStateException("Could not open TCP session output: " + ex.getMessage(), ex);
         }
