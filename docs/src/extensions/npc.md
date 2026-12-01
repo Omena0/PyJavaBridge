@@ -131,7 +131,7 @@ Move the NPC to a location using pathfinding. Temporarily enables AI.
 ### follow_path
 
 ```python
-await npc.follow_path(waypoints, loop=False, speed=1.0, delay=0.5)
+npc.follow_path(waypoints, loop=False, speed=1.0, delay=0.5)
 ```
 
 Make the NPC walk through a list of waypoints.
@@ -152,7 +152,7 @@ Stop the current movement and disable AI.
 
 ```python
 path = [Location(0, 64, 0, "world"), Location(10, 64, 0, "world"), Location(10, 64, 10, "world")]
-await npc.follow_path(path, loop=True, speed=0.8)
+npc.follow_path(path, loop=True, speed=0.8)
 
 # Later...
 npc.stop_path()

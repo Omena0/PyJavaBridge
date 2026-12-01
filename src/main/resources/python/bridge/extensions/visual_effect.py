@@ -20,7 +20,7 @@ class VisualEffect:
             server.after(5)
             await server.play_sound(loc, "ENTITY_GENERIC_EXPLODE")
 
-        await vfx.trigger(some_location)
+        vfx.trigger(some_location)
     """
     __slots__ = ("name", "_steps")
 

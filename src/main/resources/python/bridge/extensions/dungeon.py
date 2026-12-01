@@ -1597,7 +1597,7 @@ class Dungeon:
         instance = DungeonInstance(self, players, self._next_id, rooms, world_name)
         self._instances.append(instance)
 
-        await instance.paste_all()
+        instance.paste_all()
 
         _log("create_instance: paste_all done, spawning entities...")
 

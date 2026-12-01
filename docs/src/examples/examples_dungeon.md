@@ -137,7 +137,7 @@ async def on_complete(instance):
     # 600 ticks = 30 seconds at 20 TPS.
     await server.after(600)
     # destroy() removes all placed blocks and restores the original terrain.
-    await instance.destroy()
+    instance.destroy()
 
 
 @crypt.on_room_enter

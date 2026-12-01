@@ -53,5 +53,5 @@ async def sound(loc):
 Then trigger it:
 
 ```python
-await vfx.trigger(some_location)
+vfx.trigger(some_location)
 ```
