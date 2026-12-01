@@ -2495,13 +2495,10 @@ class World(ProxyBase):
         """Generate a tree at the given location."""
         return self._call_sync("generateTree", location, tree_type)
 
-    def get_nearby_entities(self, location: Location, dx: float, dy: float, dz: float) -> list:
+    def entities_in_box(self, location: Location, dx: float, dy: float, dz: float) -> list:
         """Return entities within a radius of a location."""
         return self._call_sync("getNearbyEntities", location, dx, dy, dz)
 
-    def get_chunk_at_async(self, x: int, z: int) -> Any:
-        """Asynchronously load the chunk at the given coordinates."""
-        return self._call("getChunkAtAsync", x, z)
 
     def batch_spawn(self, specs: list) -> list:
         """Spawn multiple entities in a single call. Each spec is a dict with 'location' and 'type'."""
@@ -2524,7 +2521,7 @@ class World(ProxyBase):
         return entities
 
     # --- Async World Edit ---
-    async def async_fill(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, material: str, blocks_per_tick: int = 256) -> None:
+    async def fill_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, material: str, blocks_per_tick: int = 256) -> None:
         """Fill a region with a material, spread across ticks to avoid lag."""
         from bridge import server
         coords = []
@@ -2542,7 +2539,7 @@ class World(ProxyBase):
             if i + blocks_per_tick < len(coords):
                 await server.after(1)
 
-    async def async_replace(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, from_material: str, to_material: str, blocks_per_tick: int = 256) -> None:
+    async def replace_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, from_material: str, to_material: str, blocks_per_tick: int = 256) -> None:
         """Replace blocks of one material with another, spread across ticks."""
         from bridge import server
         from_upper = from_material.upper()

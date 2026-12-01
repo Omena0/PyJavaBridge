@@ -433,10 +433,10 @@ Asynchronously load a chunk at chunk coordinates.
 
 ## Advanced Entity Queries
 
-### get_nearby_entities
+### entities_in_box
 
 ```python
-entities = await world.get_nearby_entities(location, dx, dy, dz)
+entities = await world.entities_in_box(location, dx, dy, dz)
 ```
 
 Get entities within a bounding box centered on a location.
@@ -493,10 +493,10 @@ Perform a ray trace from a start location in a direction.
 
 ## Async Bulk Operations
 
-### async_fill
+### fill_over_ticks
 
 ```python
-await world.async_fill(x1, y1, z1, x2, y2, z2, material, blocks_per_tick=256)
+await world.fill_over_ticks(x1, y1, z1, x2, y2, z2, material, blocks_per_tick=256)
 ```
 
 Fill a region asynchronously over multiple ticks to avoid lag spikes.
@@ -508,10 +508,10 @@ Fill a region asynchronously over multiple ticks to avoid lag spikes.
   - `blocks_per_tick` (`int`) — Blocks to process per tick. Default `256`.
 - **Returns:** `Awaitable[None]`
 
-### async_replace
+### replace_over_ticks
 
 ```python
-await world.async_replace(x1, y1, z1, x2, y2, z2, from_material, to_material, blocks_per_tick=256)
+await world.replace_over_ticks(x1, y1, z1, x2, y2, z2, from_material, to_material, blocks_per_tick=256)
 ```
 
 Replace blocks asynchronously over multiple ticks.
