@@ -743,7 +743,26 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         status.put("favicon", clientStatusIcon);
         if (!clientStatusMotd.isBlank()) status.put("motd", clientStatusMotd);
         status.put("motd_lines", clientStatusMotdLines);
+        if (clientModBridge != null) {
+            status.put("scripts", clientModBridge.statusScripts());
+            status.put("permissions", clientModBridge.statusPermissions());
+        } else {
+            status.put("scripts", Map.of());
+            status.put("permissions", List.of());
+        }
         return status;
+    }
+
+    /** Notify Python scripts that a custom server-list ping was received. */
+    public void emitClientModStatusEvent(String remote, Map<String, Object> client) {
+        JsonObject payload = new JsonObject();
+        payload.addProperty("remote", remote == null ? "" : remote);
+        payload.add("client", gson.toJsonTree(client == null ? Map.of() : client));
+        for (BridgeInstance instance : instances.values()) {
+            if (instance.isRunning()) {
+                instance.sendEvent("client_mod_status_request", payload);
+            }
+        }
     }
 
     /** Returns the configured python executable path, or "auto" for auto-detection. */

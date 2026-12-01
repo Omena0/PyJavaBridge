@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,6 +25,8 @@ public class ClientModChannelBridge implements PluginMessageListener {
     private final Map<String, Object> requestDataRegistry = new ConcurrentHashMap<>();
     private final Map<UUID, TcpBinding> tcpBindings = new ConcurrentHashMap<>();
     private final Map<UUID, Socket> tcpSockets = new ConcurrentHashMap<>();
+    private final Map<String, Map<String, Object>> statusScripts = new ConcurrentHashMap<>();
+    private final Set<String> statusPermissions = ConcurrentHashMap.newKeySet();
 
     /** A bound play-session TCP connection for one player. */
     public record TcpBinding(Socket socket, OutputStream out) { }
@@ -130,6 +133,44 @@ public class ClientModChannelBridge implements PluginMessageListener {
             plugin.getLogger().warning("Client mod TCP frame rejected from " + player.getName()
                     + " reason=" + sanitize(ex.getMessage()) + " malformed_count=" + malformed);
         }
+    }
+
+    public void registerStatusScript(String name, String source, Map<String, Object> metadata,
+            List<String> capabilities) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Status script name is required");
+        }
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("name", name);
+        entry.put("source", source == null ? "" : source);
+        entry.put("metadata", metadata == null ? Map.of() : metadata);
+        entry.put("capabilities", capabilities == null ? List.of() : capabilities);
+        statusScripts.put(name, entry);
+        plugin.getLogger().info("Client mod status script registered: " + name);
+    }
+
+    public void unregisterStatusScript(String name) {
+        if (name != null) statusScripts.remove(name);
+    }
+
+    public void registerStatusPermissions(List<String> capabilities) {
+        if (capabilities == null) return;
+        for (String capability : capabilities) {
+            if (capability != null && !capability.isBlank()) statusPermissions.add(capability);
+        }
+    }
+
+    public void unregisterStatusPermissions(List<String> capabilities) {
+        if (capabilities == null) return;
+        for (String capability : capabilities) statusPermissions.remove(capability);
+    }
+
+    public Map<String, Map<String, Object>> statusScripts() {
+        return new LinkedHashMap<>(statusScripts);
+    }
+
+    public List<String> statusPermissions() {
+        return new ArrayList<>(statusPermissions);
     }
 
     public boolean isClientAvailable(Player player) {

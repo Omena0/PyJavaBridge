@@ -121,6 +121,7 @@ public final class ClientModTcpServer {
         private final Socket socket;
         private final AtomicBoolean closed = new AtomicBoolean(false);
         private final String remote;
+        private volatile boolean handedOff;
 
         private ClientModConnection(Socket socket) {
             this.socket = socket;
@@ -152,7 +153,9 @@ public final class ClientModTcpServer {
             } catch (Exception ex) {
                 if (running.get()) plugin.getLogger().info("client-mod TCP connection error remote=" + remote + ": " + ex.getMessage());
             } finally {
-                close();
+                if (!handedOff) {
+                    close();
+                }
             }
         }
 
@@ -165,8 +168,11 @@ public final class ClientModTcpServer {
                 case ClientModProtocol.SESSION_HELLO -> {
                     Map<String, Object> bind = bindSession(decoded.body());
                     reply(out, ClientModProtocol.SESSION_BIND, decoded.requestId(), bind);
-                    // A bound session becomes a play-session connection; the
-                    // bridge reader owns the socket from here.
+                    if ("ok".equals(String.valueOf(bind.get("status")))) {
+                        // The bridge reader owns the socket from here. Do not let
+                        // serve()'s finally close the just-bound play session.
+                        handedOff = true;
+                    }
                     return false;
                 }
                 case ClientModProtocol.HEARTBEAT -> {
@@ -234,6 +240,7 @@ public final class ClientModTcpServer {
         }
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
+            plugin.emitClientModStatusEvent(remote, request == null ? Map.of() : request);
             if (statusRateLimited()) {
                 return Map.of("status", "fail", "code", "RATE_LIMITED",
                         "message", "Too many status requests from this address; retry later");

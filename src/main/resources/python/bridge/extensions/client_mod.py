@@ -15,6 +15,7 @@ _connection: _BridgeConnection = None  # type: ignore[assignment]
 
 _client_data_subscribed = False
 _client_permission_subscribed = False
+_client_status_subscribed = False
 
 def _ensure_data_subscription() -> None:
     """Ensure data subscription."""
@@ -31,6 +32,15 @@ def _ensure_permission_subscription() -> None:
         return
     _connection.subscribe("client_mod_permission", False)
     _client_permission_subscribed = True
+
+
+def _ensure_status_subscription() -> None:
+    """Ensure status-request subscription."""
+    global _client_status_subscribed
+    if _client_status_subscribed or _connection is None:
+        return
+    _connection.subscribe("client_mod_status_request", False)
+    _client_status_subscribed = True
 
 def _has_msgpack() -> bool:
     """Has msgpack."""
@@ -618,6 +628,55 @@ class ClientMod:
     def player(self, player: _Any) -> ClientModSession:
         """Player."""
         return ClientModSession(player)
+
+    @_async_task
+    async def register_status_script(self, name: str, source: str,
+            capabilities: list[str] | None = None,
+            metadata: dict[str, _Any] | None = None) -> bool:
+        """Advertise a client script in the custom server-list ping."""
+        name = _validate_text("name", name)
+        if not isinstance(source, str):
+            raise TypeError("source must be a string")
+        checked_caps = _validate_capabilities(capabilities or [])
+        if metadata is not None and not isinstance(metadata, dict):
+            raise ValueError("metadata must be a dict or None")
+        result = await _connection.call(target="client_mod", method="registerStatusScript",
+                args=[name, source, metadata or {}, checked_caps])
+        return bool(result)
+
+    @_async_task
+    async def unregister_status_script(self, name: str) -> bool:
+        """Remove a script advertised in the custom ping."""
+        result = await _connection.call(target="client_mod", method="unregisterStatusScript",
+                args=[_validate_text("name", name)])
+        return bool(result)
+
+    @_async_task
+    async def register_status_permissions(self, capabilities: list[str]) -> bool:
+        """Advertise permissions in the custom server-list ping."""
+        checked = _validate_capabilities(capabilities)
+        result = await _connection.call(target="client_mod", method="registerStatusPermissions",
+                args=[checked])
+        return bool(result)
+
+    @_async_task
+    async def unregister_status_permissions(self, capabilities: list[str]) -> bool:
+        """Remove advertised permissions from the custom ping."""
+        checked = _validate_capabilities(capabilities)
+        result = await _connection.call(target="client_mod", method="unregisterStatusPermissions",
+                args=[checked])
+        return bool(result)
+
+    def on_status_request(self, handler: _Callable[[_Any], _Any]) -> _Callable[[_Any], _Any]:
+        """Receive a notification when a custom server-list ping arrives.
+
+        Register advertised entries with ``register_status_script`` and
+        ``register_status_permissions`` at startup; this event is a notification
+        and does not replace the current ping response synchronously.
+        """
+        _ensure_status_subscription()
+        _connection.on("client_mod_status_request", handler)
+        return handler
 
     @_async_task
     async def register_request_data(self, key: str, value: _Any) -> bool:

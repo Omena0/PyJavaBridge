@@ -19,6 +19,28 @@ public class ClientModFacade {
         this.plugin = plugin;
     }
 
+    public void registerStatusScript(String name, String source, Map<String, Object> metadata, List<String> capabilities) {
+        ClientModChannelBridge bridge = plugin.getClientModBridge();
+        if (bridge == null) throw new IllegalStateException("Client mod bridge is unavailable");
+        bridge.registerStatusScript(name, source, metadata, capabilities);
+    }
+
+    public void unregisterStatusScript(String name) {
+        ClientModChannelBridge bridge = plugin.getClientModBridge();
+        if (bridge != null) bridge.unregisterStatusScript(name);
+    }
+
+    public void registerStatusPermissions(List<String> capabilities) {
+        ClientModChannelBridge bridge = plugin.getClientModBridge();
+        if (bridge == null) throw new IllegalStateException("Client mod bridge is unavailable");
+        bridge.registerStatusPermissions(capabilities);
+    }
+
+    public void unregisterStatusPermissions(List<String> capabilities) {
+        ClientModChannelBridge bridge = plugin.getClientModBridge();
+        if (bridge != null) bridge.unregisterStatusPermissions(capabilities);
+    }
+
     public boolean isAvailable(Player player) {
         ClientModChannelBridge bridge = plugin.getClientModBridge();
         if (bridge == null) return false;
