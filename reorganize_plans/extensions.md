@@ -7,6 +7,12 @@ Covers the 27 modules in `bridge/extensions/` and docs `docs/src/extensions/*.md
 - `dungeon.py`, `schematic.py`: called the private `_connection` with the `region` target for `pasteOperations` / `restoreBlocks`. Fixed: `World.paste_blocks(operations)` and `World.restore_blocks(originals)` are public (`a0e8639`).
 - `npc.py`: subscribed to raw bridge events through the private `_connection` and imported `bridge.connection`. Fixed: public `bridge.subscribe_event(name, handler)` (`acfb876`).
 
+## async_task migration (public methods)
+
+- Result-returning, now plain `async def` awaited by callers: `NPC.spawn`, `NPC.move_to`.
+- Fire-and-forget, now a synchronous method that calls `bridge.spawn(coro)`: `NPC.follow_path`, `NPC.remove`, `Dungeon.paste`, `Dungeon.paste_all`, `Dungeon.complete`, `Dungeon.destroy`, `Schematic.paste`, `Schematic.restore`, `VisualEffect.trigger`.
+- Still on `@async_task` (private helper, deferred): `Dungeon._fill_loot`. Its first parameter is not `self`, so it needs its own migration.
+
 ## Remaining violation
 
 - `@async_task` (from `bridge.types`) is used in `npc.py`, `dungeon.py`, `schematic.py`, `visual_effect.py`. It is an internal decorator, and its contract ("callers can await the result or ignore it") is the ambiguous pattern the await rule replaces. Migration: a method that is fire-and-forget becomes a plain synchronous method that schedules its own work and returns `None`; a method whose result matters becomes an `async def` that is awaited. Each `@async_task` method needs that decision before it is changed.

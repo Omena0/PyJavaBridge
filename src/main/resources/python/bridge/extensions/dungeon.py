@@ -100,6 +100,7 @@ from bridge.extensions.schematic import (
     _expand_rle, _compute_ops, _parse_ops, _ops_to_text,
     Marker, Schematic,
 )
+from bridge import spawn
 from bridge.types import async_task
 
 _print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
@@ -624,8 +625,10 @@ class PlacedRoom:
         """Mark this room as cleared and fire handlers."""
         asyncio.ensure_future(self._fire_clear())
 
-    @async_task
-    async def paste(self, world: Any) -> None:
+    def paste(self, world: Any) -> None:
+        spawn(self._paste_task(world))
+
+    async def _paste_task(self, world: Any) -> None:
         """Paste the room blocks into the world and save originals.
 
         Sends all operations to Java in a single bulk call via
@@ -673,8 +676,10 @@ class PlacedRoom:
 
         return bulk
 
-    @async_task
-    async def restore(self, world: Any) -> None:
+    def restore(self, world: Any) -> None:
+        spawn(self._restore_task(world))
+
+    async def _restore_task(self, world: Any) -> None:
         """Restore original blocks (cleanup) in a single bulk call."""
         if not self.original_blocks:
             return
@@ -1285,8 +1290,10 @@ class DungeonInstance:
         """The is complete value."""
         return self._completed or all(r.cleared for r in self.rooms)
 
-    @async_task
-    async def paste_all(self) -> None:
+    def paste_all(self) -> None:
+        spawn(self._paste_all_task())
+
+    async def _paste_all_task(self) -> None:
         """Paste all rooms into the world in a single bulk call."""
         _log(f"paste_all: {len(self.rooms)} rooms")
         t0 = time.perf_counter()
@@ -1321,8 +1328,10 @@ class DungeonInstance:
 
         _log(f"paste_all: done in {time.perf_counter()-t0:.3f}s")
 
-    @async_task
-    async def complete(self) -> None:
+    def complete(self) -> None:
+        spawn(self._complete_task())
+
+    async def _complete_task(self) -> None:
         """Mark the dungeon complete and fire completion handlers."""
         self._completed = True
         for h in self.dungeon._complete_handlers:
@@ -1334,8 +1343,10 @@ class DungeonInstance:
             except Exception:
                 pass
 
-    @async_task
-    async def destroy(self) -> None:
+    def destroy(self) -> None:
+        spawn(self._destroy_task())
+
+    async def _destroy_task(self) -> None:
         """Restore all original blocks and remove the instance."""
         if self._tracker_task and not self._tracker_task.done():
             self._tracker_task.cancel()

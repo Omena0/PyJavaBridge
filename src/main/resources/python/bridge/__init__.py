@@ -30,6 +30,29 @@ from bridge.types import async_task
 _connection: BridgeConnection | None = None
 _player_uuid_cache: Dict[str, str] = {}
 
+_background_tasks: set = set()
+
+
+def spawn(coro: Any) -> None:
+    """Run a coroutine in the background and return immediately.
+
+    Use it for fire-and-forget work inside a synchronous method. The coroutine runs on
+    the bridge event loop; its result is discarded and its exceptions are logged.
+    """
+    import asyncio
+    import logging
+
+    task = asyncio.ensure_future(coro)
+    _background_tasks.add(task)
+
+    def _done(finished: Any) -> None:
+        _background_tasks.discard(finished)
+        if not finished.cancelled() and finished.exception() is not None:
+            logging.getLogger("bridge").error("background task failed", exc_info=finished.exception())
+
+    task.add_done_callback(_done)
+
+
 def subscribe_event(event_name: str, handler: Callable[[Any], Any]) -> None:
     """Call ``handler`` for every bridge event named ``event_name``.
 

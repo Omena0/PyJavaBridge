@@ -73,7 +73,7 @@ import os
 import sys
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
-from bridge.types import async_task
+from bridge import spawn
 
 _print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
 def _log(msg: str) -> None:
@@ -895,8 +895,10 @@ class PlacedSchematic:
 
         return bulk
 
-    @async_task
-    async def paste(self, world: Any) -> None:
+    def paste(self, world: Any) -> None:
+        spawn(self._paste_task(world))
+
+    async def _paste_task(self, world: Any) -> None:
         """Paste the schematic blocks into the world and save originals.
 
         Sends all operations to Java in a single bulk call via
@@ -916,8 +918,10 @@ class PlacedSchematic:
 
         _log(f"paste: {self.schematic.name!r} done in {time.perf_counter()-t0:.3f}s")
 
-    @async_task
-    async def restore(self, world: Any) -> None:
+    def restore(self, world: Any) -> None:
+        spawn(self._restore_task(world))
+
+    async def _restore_task(self, world: Any) -> None:
         """Restore original blocks (cleanup) in a single bulk call."""
         if not self.original_blocks:
             return
