@@ -168,6 +168,18 @@ Audio chunks are capped at 1,000,000 bytes. Invalid/missing stream IDs are
 dropped. Unknown custom channels are available to subscribed scripts; they do not
 cross into Java/Minecraft objects.
 
+## Migration and offline mode
+
+`client-mod.transport: plugin_message` is the legacy v1 path; proto-v2 is the
+default. Old clients without proto-v2 fall back to the vanilla server-list ping
+and have no client-mod features. The extra TCP port must be exposed through the
+server firewall/NAT.
+
+In offline mode, the TCP/nonce/source-address checks are best-effort identity
+binding, not Mojang account authentication. Use online mode for strong identity;
+offline servers should treat client capabilities as belonging to the connecting
+network address and player name.
+
 ## Security model
 
 - **Server trust boundary:** the server chooses script sources and requested

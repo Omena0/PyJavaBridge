@@ -71,7 +71,7 @@ protocol/security decisions are approved.
 - [x] Per-connection state machine: STATUS, AUTHENTICATING, PLAY_SESSION, CLOSED.
 - [x] Status connections are read-only, short-lived, unauthenticated, and only
       return public status data. They must not authorize capabilities.
-- [ ] Rate-limit status requests per IP; expire/cap status connection counts.
+- [x] Rate-limit status requests per IP; expire/cap status connection counts.
 - [x] On shutdown, stop accepting, send a final ERROR/disconnect if possible,
       close all sockets, and fail pending futures with `CLIENT_DISCONNECTED`.
 - [x] Remove the `pyjavabridge:client_mod` plugin-channel registration from the
@@ -97,7 +97,7 @@ This is the highest-risk design item. Decide before implementation.
       - the session nonce was issued by this server and not already used, and
       - the TCP source address matches the player connection address (best effort),
       - and, in online mode, optional Minecraft session-server verification.
-- [ ] Do not send Minecraft access tokens over TCP.
+- [x] Do not send Minecraft access tokens over TCP.
 - [x] Reject commands/scripts/data before SESSION_BIND succeeds with
       `NOT_AUTHENTICATED`.
 - [ ] Define offline-mode limitations explicitly. IP + nonce is not a strong
@@ -135,7 +135,7 @@ This is the highest-risk design item. Decide before implementation.
 - [x] The status connection announces `client_mod_installed`/client version to the
       server. Server records the observation (IP + version + timestamp) for
       diagnostics; do not treat it as authentication.
-- [ ] Custom status must display without a vanilla ping: custom icon, MOTD, ping
+- [x] Custom status displays without a vanilla ping: custom icon, MOTD, ping
       latency measured from the TCP exchange, player counts/sample from the TCP
       response.
 - [x] Preserve vanilla list behavior for servers not running PJB or with TCP
@@ -161,7 +161,7 @@ This is the highest-risk design item. Decide before implementation.
 - [x] Rate-limit per IP; do not leak player IPs, permissions, script names, or
       other sensitive state in status.
 - [x] Status must remain available when no players are online.
-- [ ] Document how to use a custom icon/MOTD and what falls back to vanilla.
+- [x] Document how to use a custom icon/MOTD and what falls back to vanilla.
 
 ### List-ping acceptance criteria
 
@@ -180,7 +180,7 @@ This is the highest-risk design item. Decide before implementation.
 
 - [x] Add a TCP client connection manager using the same framed MessagePack codec.
 - [x] Connect after Minecraft `JOIN` for the play session; close on disconnect.
-- [ ] Retry with bounded exponential backoff while the player remains online;
+- [x] Retry with bounded exponential backoff while the player remains online;
       stop retrying on quit or after the configured attempt cap.
 - [x] Reuse the current `ClientPacketRouter` and sandbox dispatch after the
       transport delivers a decoded message; keep capability/permission logic
@@ -220,7 +220,7 @@ This is the highest-risk design item. Decide before implementation.
       - hover/click actions only where the server-list screen can safely handle
         them
 - [ ] Custom icon:
-      - base64 PNG, max 256×256, max encoded size limit
+      - base64 PNG, max 512x512, max encoded size limit
       - client validates dimensions/format; fall back to vanilla on invalid data
       - preserve 64×64 vanilla favicon for servers without proto-v2
 - [ ] Rendering must not break narrow GUI scales; truncate/wrap long lines.
@@ -230,15 +230,15 @@ This is the highest-risk design item. Decide before implementation.
 
 ## Configuration and deployment
 
-- [ ] Add server config defaults and comments for TCP/status.
-- [ ] Add startup log line with intended bind address/port, and a warning when the
+- [x] Add server config defaults and comments for TCP/status.
+- [x] Add startup log line with intended bind address/port, and a warning when the
       port is not publicly reachable only if the admin opts into a check.
-- [ ] Document firewall/NAT: expose `server-port + 1` TCP as well as the game port.
-- [ ] Document `port: auto` and the explicit override.
+- [x] Document firewall/NAT: expose `server-port + 1` TCP as well as the game port.
+- [x] Document `port: auto` and the explicit override.
 - [ ] Update Docker/compose examples and integration test server setup to open the
       extra port.
-- [ ] Ensure plugin shutdown/restart releases the port and active connections.
-- [ ] Update `docs/src/client_mod/*` and root README for the transport change,
+- [x] Ensure plugin shutdown/restart releases the port and active connections.
+- [x] Update `docs/src/client_mod/*` and root README for the transport change,
       status cache, port exposure, and security model.
 - [ ] Add a migration note for v1: plugin messages are removed on proto-v2; old
       clients are unsupported or fall back to vanilla with a clear message.
