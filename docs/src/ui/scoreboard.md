@@ -67,7 +67,7 @@ obj = await board.register_objective("kills", "dummy", "§c§lKill Count")
 ### get_objective
 
 ```python
-objective = board.get_objective(name)
+objective = await board.get_objective(name)
 ```
 
 Get an existing objective by name.
@@ -97,7 +97,7 @@ await red_team.set_color("RED")
 ### get_team
 
 ```python
-team = board.get_team(name)
+team = await board.get_team(name)
 ```
 
 Get an existing team by name.
