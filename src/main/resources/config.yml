@@ -33,6 +33,10 @@ client-mod:
     bind-address: 0.0.0.0
     max-connections: 128
     idle-timeout-ms: 120000
+    # Offline-mode servers are not supported. Enable only behind a proxy that
+    # forwards valid player UUIDs and names (for example BungeeCord or Velocity
+    # legacy forwarding). Never enable on a directly exposed offline-mode server.
+    allow-offline-mode: false
   server-list:
     # Base64 PNG up to 512x512. Empty = vanilla favicon only.
     icon: ""

@@ -178,19 +178,24 @@ the PJBClient mod together, and open `server-port + 1` (or the configured
 
 ## Identity and offline mode
 
-The TCP session is bound to a player by these checks:
+Client-mod sessions require an online-mode server (`online-mode=true`). An
+offline-mode server refuses `SESSION_HELLO` with `OFFLINE_MODE_UNSUPPORTED`.
+
+The only exception is a proxy that requires offline-mode backends and forwards
+valid player identities (for example BungeeCord or Velocity legacy forwarding).
+Enable it explicitly with `client-mod.tcp.allow-offline-mode: true`. The proxy
+must supply valid UUIDs, and usernames must match the connecting user. Do not
+enable it on a directly exposed offline-mode server.
+
+A TCP session is bound to a player only when:
 
 - the status nonce was issued by this server and has not been used,
-- the session source address matches the player's connection address (best effort),
-- the session UUID matches an online player.
+- the player is online with the given name and UUID,
+- the session source address matches the player's connection address (best effort).
 
-Mojang session-server verification is **not implemented**. That means the binding
-is the same in online and offline mode. The nonce and source address are not
-account credentials, so a network attacker who can observe or spoof the source
-address may be able to claim a player's client-mod session. Treat client-mod
-capabilities as belonging to the connecting network address and player name, and
-do not grant sensitive capabilities on servers where that is unacceptable. A
-shared-secret option is not implemented.
+Mojang session-server verification is not implemented. Online-mode binding relies
+on the server's authenticated UUID; the nonce and source address are additional
+checks, not account credentials.
 
 ## Security model
 

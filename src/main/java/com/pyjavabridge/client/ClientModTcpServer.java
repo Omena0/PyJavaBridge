@@ -217,6 +217,10 @@ public final class ClientModTcpServer {
 
         private Map<String, Object> bindSession(Map<String, Object> body) {
             plugin.getLogger().fine("client-mod SESSION_HELLO remote=" + remote + " body=" + body);
+            if (!Bukkit.getOnlineMode() && !plugin.getConfig().getBoolean("client-mod.tcp.allow-offline-mode", false)) {
+                return Map.of("status", "fail", "code", "OFFLINE_MODE_UNSUPPORTED",
+                        "message", "Client mod sessions are not supported on offline-mode servers");
+            }
             Object nonceValue = body.get("nonce");
             if (!(nonceValue instanceof String nonce) || !issuedNonces.remove(nonce)) {
                 return Map.of("status", "fail", "code", "INVALID_NONCE",
