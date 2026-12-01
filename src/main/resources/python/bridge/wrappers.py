@@ -298,7 +298,7 @@ class Event(ProxyBase):
         if entity is not None:
             return entity.world
 
-        return BridgeMethod(self, "world")
+        return self._call_sync("world")
 
     @property
     def location(self) -> Any:
@@ -310,7 +310,7 @@ class Event(ProxyBase):
         if entity is not None:
             return entity.location
 
-        return BridgeMethod(self, "location")
+        return self._call_sync("location")
 
 class WorldTime:
     """Represents a Minecraft world time of day (0-24000 ticks).
