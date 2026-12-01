@@ -307,14 +307,19 @@ registration/permission flow on join.
 ### `@client_mod.on_status_request`
 
 ```python
-from bridge.extensions.client_mod import StatusResponse
+from bridge.extensions.client_mod import RichMotdText, RichLine, RichSpan, RichGradient, StatusResponse
 
 @client_mod.on_status_request
 def status_ping(event):
     return StatusResponse(
         server_name="My Server",
-        motd="A per-ping MOTD",
-        motd_lines=["Line one", "Line two"],
+        motd=RichMotdText(
+            lines=[
+                RichLine(spans=[RichSpan("Welcome", color="gold", bold=True)]),
+                RichLine(text="Rich text line", gradient=RichGradient("#55ffff", "#ff55ff")),
+            ],
+            background=base64_png,
+        ),
         favicon=base64_png,
     )
 ```

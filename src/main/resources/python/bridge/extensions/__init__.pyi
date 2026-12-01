@@ -533,16 +533,54 @@ class CapabilityError(RuntimeError):
     def __init__(self, capability: str, code: str, message: str,
         detail: dict[str, Any] | None = None) -> None: ...
 
+class RichGradient:
+    start: str | int
+    end: str | int
+    angle: float
+    def __init__(self, start: str | int, end: str | int, angle: float = 0.0) -> None: ...
+    def to_dict(self) -> Dict[str, Any]: ...
+
+class RichSpan:
+    text: str
+    color: str | int | None
+    gradient: RichGradient | None
+    bold: bool
+    italic: bool
+    underlined: bool
+    strikethrough: bool
+    obfuscated: bool
+    def __init__(self, text: str, color: str | int | None = None,
+        gradient: RichGradient | None = None, bold: bool = False,
+        italic: bool = False, underlined: bool = False,
+        strikethrough: bool = False, obfuscated: bool = False) -> None: ...
+    def to_dict(self) -> Dict[str, Any]: ...
+
+class RichLine:
+    spans: List[RichSpan] | None
+    text: str | None
+    color: str | int | None
+    gradient: RichGradient | None
+    def __init__(self, spans: List[RichSpan] | None = None, text: str | None = None,
+        color: str | int | None = None, gradient: RichGradient | None = None) -> None: ...
+    def to_dict(self) -> Dict[str, Any]: ...
+
+class RichMotdText:
+    lines: List[RichLine | str]
+    background: str | None
+    font: str | None
+    def __init__(self, lines: List[RichLine | str], background: str | None = None,
+        font: str | None = None) -> None: ...
+    def to_dict(self) -> Dict[str, Any]: ...
+
 class StatusResponse:
-    motd: str | None
-    motd_lines: List[str] | List[Dict[str, Any]] | None
+    motd: RichMotdText | str | None
     favicon: str | None
     server_name: str | None
     online_players: int | None
     max_players: int | None
     features: List[str] | None
     extra: Dict[str, Any] | None
-    def __init__(self, motd: str | None = None, motd_lines: List[str] | List[Dict[str, Any]] | None = None,
+    def __init__(self, motd: RichMotdText | str | None = None,
         favicon: str | None = None, server_name: str | None = None,
         online_players: int | None = None, max_players: int | None = None,
         features: List[str] | None = None, extra: Dict[str, Any] | None = None) -> None: ...

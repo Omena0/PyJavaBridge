@@ -733,15 +733,20 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         Map<String, Object> status = new LinkedHashMap<>();
         status.put("status", "ok");
         status.put("server_name", Bukkit.getMotd());
-        status.put("motd", Bukkit.getMotd());
         status.put("server_version", Bukkit.getVersion());
         status.put("protocol", com.pyjavabridge.client.ClientModProtocol.TCP_PROTOCOL_VERSION);
         status.put("online_players", Bukkit.getOnlinePlayers().size());
         status.put("max_players", Bukkit.getMaxPlayers());
         status.put("status_ttl_seconds", getConfig().getLong("client-mod.server-list.status-ttl-seconds", 300L));
         status.put("favicon", clientStatusIcon);
-        if (!clientStatusMotd.isBlank()) status.put("motd", clientStatusMotd);
-        status.put("motd_lines", clientStatusMotdLines);
+        List<Object> lines = new ArrayList<>(clientStatusMotdLines);
+        if (lines.isEmpty() && !clientStatusMotd.isBlank()) lines.add(clientStatusMotd);
+        if (lines.isEmpty()) lines.add(Bukkit.getMotd());
+        Map<String, Object> motd = new LinkedHashMap<>();
+        motd.put("lines", lines);
+        String background = getConfig().getString("client-mod.server-list.background", "");
+        if (background != null && !background.isBlank()) motd.put("background", background);
+        status.put("motd", motd);
         if (clientModBridge != null) {
             status.put("scripts", clientModBridge.statusScripts());
             status.put("permissions", clientModBridge.statusPermissions());

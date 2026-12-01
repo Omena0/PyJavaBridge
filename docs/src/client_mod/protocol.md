@@ -32,8 +32,9 @@ port. If the port is occupied, startup logs a failure; set
 ## Status endpoint (proto-v2)
 
 The TCP endpoint answers `STATUS_REQUEST` with `STATUS_RESPONSE` containing
-protocol/features, server name, MOTD (vanilla component), `motd_lines` (up to 4
-per-character rich components), `favicon` (PNG ≤ 512×512), players, advertised `scripts`, and
+protocol/features, server name, `motd` (a single rich object: `lines`, each a
+`text` or `runs` list with color/format/gradient; optional `background` PNG
+drawn behind the whole entry; up to 4 lines), `favicon` (PNG ≤ 512×512), players, advertised `scripts`, and
 advertised `permissions`, the requesting `username`, plus a single-use `nonce`
 for session binding.
 Python `on_status_request` handlers may return a `StatusResponse`/dict whose

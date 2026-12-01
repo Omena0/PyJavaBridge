@@ -38,8 +38,12 @@ client-mod:
     icon: ""
     # Optional override of the MOTD. Empty = use server.properties.
     motd: ""
-    # Rich multi-line MOTD for proto-v2 clients (standard JSON text components).
+    # Rich MOTD lines. Each entry is text or a map with text/runs/color/format/
+    # gradient: {from, to, angle}. The old separate motd/motd-lines fields are
+    # emitted as one rich `motd` object.
     motd-lines: []
+    # Optional base64 PNG drawn behind the whole server-list item.
+    background: ""
     status-ttl-seconds: 300
     # Bounded wait for client_mod_status_request handlers to register entries.
     status-event-wait-ms: 50

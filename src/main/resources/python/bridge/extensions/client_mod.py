@@ -73,10 +73,92 @@ class CapabilityError(RuntimeError):
 
 
 @dataclass
+class RichGradient:
+    """Per-character RGB gradient."""
+    start: str | int
+    end: str | int
+    angle: float = 0.0
+
+    def to_dict(self) -> dict[str, _Any]:
+        return {"from": self.start, "to": self.end, "angle": self.angle}
+
+
+@dataclass
+class RichSpan:
+    """A run of text with optional style changes."""
+    text: str
+    color: str | int | None = None
+    gradient: RichGradient | None = None
+    bold: bool = False
+    italic: bool = False
+    underlined: bool = False
+    strikethrough: bool = False
+    obfuscated: bool = False
+
+    def to_dict(self) -> dict[str, _Any]:
+        out: dict[str, _Any] = {"text": self.text}
+        if self.color is not None:
+            out["color"] = self.color
+        if self.gradient is not None:
+            out["gradient"] = self.gradient.to_dict()
+        formats = {
+            "bold": self.bold,
+            "italic": self.italic,
+            "underlined": self.underlined,
+            "strikethrough": self.strikethrough,
+            "obfuscated": self.obfuscated,
+        }
+        if any(formats.values()):
+            out["format"] = formats
+        return out
+
+
+@dataclass
+class RichLine:
+    """One MOTD line. Spans are expanded per character by the client."""
+    spans: list[RichSpan] | None = None
+    text: str | None = None
+    color: str | int | None = None
+    gradient: RichGradient | None = None
+
+    def to_dict(self) -> dict[str, _Any]:
+        out: dict[str, _Any] = {}
+        if self.spans is not None:
+            out["runs"] = [span.to_dict() for span in self.spans]
+        else:
+            out["text"] = self.text or ""
+        if self.color is not None:
+            out["color"] = self.color
+        if self.gradient is not None:
+            out["gradient"] = self.gradient.to_dict()
+        return out
+
+
+@dataclass
+class RichMotdText:
+    """High-level MOTD used by the custom status response.
+
+    ``background`` is a base64 PNG rendered behind the whole server-list item
+    where supported by the client entry renderer.
+    """
+    lines: list[RichLine | str]
+    background: str | None = None
+    font: str | None = None
+
+    def to_dict(self) -> dict[str, _Any]:
+        lines = [line.to_dict() if isinstance(line, RichLine) else {"text": str(line)} for line in self.lines]
+        out: dict[str, _Any] = {"lines": lines}
+        if self.background is not None:
+            out["background"] = self.background
+        if self.font is not None:
+            out["font"] = self.font
+        return out
+
+
+@dataclass
 class StatusResponse:
     """Custom server-list status fields returned by on_status_request."""
-    motd: str | None = None
-    motd_lines: list[str] | list[dict[str, _Any]] | None = None
+    motd: RichMotdText | str | None = None
     favicon: str | None = None
     server_name: str | None = None
     online_players: int | None = None
@@ -85,9 +167,10 @@ class StatusResponse:
     extra: dict[str, _Any] | None = None
 
     def to_dict(self) -> dict[str, _Any]:
+        motd = self.motd.to_dict() if isinstance(self.motd, RichMotdText) else (
+            {"lines": [{"text": self.motd}]} if isinstance(self.motd, str) else None)
         out = {key: value for key, value in {
-            "motd": self.motd,
-            "motd_lines": self.motd_lines,
+            "motd": motd,
             "favicon": self.favicon,
             "server_name": self.server_name,
             "online_players": self.online_players,
@@ -828,6 +911,10 @@ __all__ = [
     "ClientEvent",
     "ClientMod",
     "ClientModSession",
+    "RichGradient",
+    "RichLine",
+    "RichMotdText",
+    "RichSpan",
     "StatusResponse",
     "client",
 ]
