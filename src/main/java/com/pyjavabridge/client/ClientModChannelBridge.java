@@ -12,6 +12,7 @@ import java.io.OutputStream;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -28,6 +29,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
     private final Set<String> statusPermissions = ConcurrentHashMap.newKeySet();
     private final Map<String, Map<String, Object>> registeredScripts = new ConcurrentHashMap<>();
     private final Map<String, Map<String, Object>> registeredResources = new ConcurrentHashMap<>();
+    private final Map<UUID, PermissionBatch> permissionBatches = new ConcurrentHashMap<>();
 
     /** A bound play-session TCP connection for one player. */
     public record TcpBinding(Socket socket, OutputStream out) { }
@@ -64,6 +66,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
         }
         tcpBindings.clear();
         tcpSockets.clear();
+        permissionBatches.clear();
     }
 
     /** Start the server->client read loop for a bound TCP play session. */
@@ -311,15 +314,70 @@ public class ClientModChannelBridge implements PluginMessageListener {
         return sendRequest(player, ClientModProtocol.SCRIPT_REGISTER, body, timeoutMs);
     }
 
+    private static final class PermissionBatch {
+        final int requestId;
+        final CompletableFuture<Map<String, Object>> future;
+        final Set<String> capabilities = new LinkedHashSet<>();
+        String reason = "";
+        boolean remember;
+
+        PermissionBatch(int requestId, CompletableFuture<Map<String, Object>> future) {
+            this.requestId = requestId;
+            this.future = future;
+        }
+    }
+
     public CompletableFuture<Map<String, Object>> setPermissions(Player player, List<String> capabilities, String reason,
             boolean rememberPrompt, long timeoutMs) {
+        if (player == null) {
+            return CompletableFuture.completedFuture(Map.of("status", "fail", "code", "INVALID_PLAYER"));
+        }
+        UUID uuid = player.getUniqueId();
+        PermissionBatch batch = permissionBatches.get(uuid);
+        if (batch != null && !batch.future.isDone()) {
+            if (capabilities != null) batch.capabilities.addAll(capabilities);
+            if (reason != null && !reason.isBlank()) batch.reason = reason;
+            batch.remember |= rememberPrompt;
+            Map<String, Object> merged = new LinkedHashMap<>();
+            merged.put("capabilities", new ArrayList<>(batch.capabilities));
+            merged.put("reason", batch.reason);
+            merged.put("remember_prompt", batch.remember);
+            try {
+                sendPacket(player, ClientModProtocol.PERMISSION_REQUEST, batch.requestId, merged);
+            } catch (IOException ex) {
+                batch.future.complete(Map.of("status", "fail", "code", "CLIENT_SEND_FAILED", "message", String.valueOf(ex.getMessage())));
+            }
+            return batch.future;
+        }
+
+        ClientModSessionManager.SessionState session = sessions.getOrCreate(uuid);
+        if (!session.connected() || (!tcpBindings.isEmpty() && !tcpBindings.containsKey(uuid))) {
+            return CompletableFuture.completedFuture(Map.of(
+                    "status", "fail", "code", "CLIENT_MOD_UNAVAILABLE", "message", "Client mod is not connected"));
+        }
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("capabilities", capabilities == null ? List.of() : capabilities);
+        List<String> caps = capabilities == null ? List.of() : capabilities;
+        body.put("capabilities", caps);
         body.put("reason", reason == null ? "" : reason);
         body.put("remember_prompt", rememberPrompt);
 
-        CompletableFuture<Map<String, Object>> future = sendRequest(player, ClientModProtocol.PERMISSION_REQUEST, body, timeoutMs);
-
+        int requestId = session.nextRequestId();
+        CompletableFuture<Map<String, Object>> future = new CompletableFuture<>();
+        session.pending().put(requestId, future);
+        session.storeRequestBody(requestId, body);
+        try {
+            sendPacket(player, ClientModProtocol.PERMISSION_REQUEST, requestId, body);
+        } catch (IOException ex) {
+            session.pending().remove(requestId);
+            session.takeRequestBody(requestId);
+            future.complete(Map.of("status", "fail", "code", "CLIENT_SEND_FAILED", "message", String.valueOf(ex.getMessage())));
+            return future;
+        }
+        PermissionBatch created = new PermissionBatch(requestId, future);
+        if (capabilities != null) created.capabilities.addAll(capabilities);
+        created.reason = reason == null ? "" : reason;
+        created.remember = rememberPrompt;
+        permissionBatches.put(uuid, created);
         return future;
     }
 
@@ -499,6 +557,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
                 Map<String, Object> decision = withRequestedCapabilities(session, requestId, body);
                 updateGrantedCapabilities(session, decision);
                 completePending(session, requestId, decision);
+                permissionBatches.remove(uuid);
                 plugin.emitClientModPermissionEvent(player, decision);
             }
             case ClientModProtocol.COMMAND_RESPONSE, ClientModProtocol.SCRIPT_RESULT ->
