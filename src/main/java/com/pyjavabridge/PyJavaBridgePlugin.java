@@ -3,6 +3,7 @@ package com.pyjavabridge;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.pyjavabridge.client.ClientModChannelBridge;
+import com.pyjavabridge.client.ClientModTcpServer;
 import com.pyjavabridge.util.CallableTask;
 import com.pyjavabridge.util.DebugManager;
 import com.pyjavabridge.util.PlayerUuidResolver;
@@ -66,6 +67,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
     private final AtomicInteger eventCounter = new AtomicInteger(1);
     private ClientModChannelBridge clientModBridge;
+    private ClientModTcpServer clientModTcpServer;
 
     // Config values (loaded from config.yml)
     private int maxMessageSize = 16_777_216;
@@ -78,6 +80,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     private int clientModMaxFramesPerSecond = 200;
     private int clientModMaxBytesPerSecond = 4 * 1024 * 1024;
     private int clientModMaxPendingRequests = 256;
+    private String clientModTransport = "tcp";
+    private boolean clientModTcpEnabled = true;
+    private String clientModTcpPort = "auto";
+    private String clientModTcpBindAddress = "0.0.0.0";
+    private int clientModMaxConnections = 128;
+    private long clientModTcpIdleTimeoutMs = 120_000L;
+    private String clientStatusIcon = "";
+    private String clientStatusMotd = "";
+    private List<String> clientStatusMotdLines = List.of();
 
     /**
      * Test probes are enabled only by an explicit server-side JVM flag.
@@ -136,10 +147,17 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             drainMainThreadQueue();
         }, 1L, 1L);
 
+        boolean useTcp = "tcp".equalsIgnoreCase(clientModTransport);
         try {
             clientModBridge = new ClientModChannelBridge(this);
-            clientModBridge.registerChannels();
-            getLogger().info("Client mod packet bridge enabled on channel " + com.pyjavabridge.client.ClientModProtocol.CHANNEL);
+            if (useTcp && clientModTcpEnabled) {
+                clientModTcpServer = new ClientModTcpServer(this);
+                clientModTcpServer.start(clientModTcpBindAddress, clientModTcpPort);
+                getLogger().info("Client mod transport: tcp (port " + clientModTcpServer.boundPort() + ")");
+            } else {
+                clientModBridge.registerChannels();
+                getLogger().info("Client mod transport: plugin messages on " + com.pyjavabridge.client.ClientModProtocol.CHANNEL);
+            }
             Bukkit.getPluginManager().registerEvents(new Listener() {
                 @EventHandler
                 public void onPlayerQuit(PlayerQuitEvent event) {
@@ -149,7 +167,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                 }
             }, this);
         } catch (Exception e) {
-            getLogger().warning("Client mod bridge could not be initialized: " + e.getMessage());
+            getLogger().severe("Client mod transport could not start: " + e.getMessage());
+            if (useTcp && clientModTcpEnabled) {
+                getLogger().severe("Free port " + (Bukkit.getServer().getPort() + 1)
+                        + " or set client-mod.tcp.port to an explicit free port. Client mod is disabled; the Python bridge continues.");
+            }
+            if (clientModTcpServer != null) {
+                try { clientModTcpServer.shutdown(); } catch (Exception ignored) {}
+                clientModTcpServer = null;
+            }
             clientModBridge = null;
         }
 
@@ -306,6 +332,10 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         fullReloadInProgress.set(true);
         stopFileWatcher();
 
+        if (clientModTcpServer != null) {
+            clientModTcpServer.shutdown();
+            clientModTcpServer = null;
+        }
         if (clientModBridge != null) {
             clientModBridge.shutdown();
             clientModBridge = null;
@@ -592,6 +622,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         clientModMaxFramesPerSecond = getConfig().getInt("client-mod.max-frames-per-second", 200);
         clientModMaxBytesPerSecond = getConfig().getInt("client-mod.max-bytes-per-second", 4 * 1024 * 1024);
         clientModMaxPendingRequests = getConfig().getInt("client-mod.max-pending-requests", 256);
+        clientModTransport = getConfig().getString("client-mod.transport", "tcp");
+        clientModTcpEnabled = getConfig().getBoolean("client-mod.tcp.enabled", true);
+        clientModTcpPort = getConfig().getString("client-mod.tcp.port", "auto");
+        clientModTcpBindAddress = getConfig().getString("client-mod.tcp.bind-address", "0.0.0.0");
+        clientModMaxConnections = getConfig().getInt("client-mod.tcp.max-connections", 128);
+        clientModTcpIdleTimeoutMs = getConfig().getLong("client-mod.tcp.idle-timeout-ms", 120_000L);
+        clientStatusIcon = getConfig().getString("client-mod.server-list.icon", "");
+        clientStatusMotd = getConfig().getString("client-mod.server-list.motd", "");
+        clientStatusMotdLines = getConfig().getStringList("client-mod.server-list.motd-lines");
 
         // Validate config values
         if (maxMessageSize < 1024) {
@@ -673,6 +712,38 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
     public int getClientModMaxPendingRequests() {
         return clientModMaxPendingRequests;
+    }
+
+    public int getClientModMaxConnections() {
+        return clientModMaxConnections;
+    }
+
+    public long getClientModTcpIdleTimeoutMs() {
+        return clientModTcpIdleTimeoutMs;
+    }
+
+    public ClientModTcpServer getClientModTcpServer() {
+        return clientModTcpServer;
+    }
+
+    /**
+     * Public custom server-list payload. Never includes player IPs, permissions,
+     * script names, or other session-private state.
+     */
+    public Map<String, Object> clientStatusSnapshot() {
+        Map<String, Object> status = new LinkedHashMap<>();
+        status.put("status", "ok");
+        status.put("server_name", Bukkit.getMotd());
+        status.put("motd", Bukkit.getMotd());
+        status.put("server_version", Bukkit.getVersion());
+        status.put("protocol", com.pyjavabridge.client.ClientModProtocol.TCP_PROTOCOL_VERSION);
+        status.put("online_players", Bukkit.getOnlinePlayers().size());
+        status.put("max_players", Bukkit.getMaxPlayers());
+        status.put("status_ttl_seconds", getConfig().getLong("client-mod.server-list.status-ttl-seconds", 300L));
+        status.put("favicon", clientStatusIcon);
+        if (!clientStatusMotd.isBlank()) status.put("motd", clientStatusMotd);
+        status.put("motd_lines", clientStatusMotdLines);
+        return status;
     }
 
     /** Returns the configured python executable path, or "auto" for auto-detection. */

@@ -10,18 +10,50 @@ messaging channel and uses a versioned binary frame with a MessagePack body.
 
 ## Transport
 
+proto-v2 uses a dedicated TCP listener instead of the Minecraft plugin channel.
+
 | Property | Value |
 | --- | --- |
-| Channel | `pyjavabridge:client_mod` |
-| Direction | S2C and C2S |
+| Transport | TCP (`server-port + 1` by default) |
+| Socket timeout | idle default 120 s |
 | Frame magic | `0x504A` |
-| Protocol version | `1` |
+| TCP protocol version | `2` |
 | Body | MessagePack map |
 | Maximum body | 16,777,216 bytes |
+| Config | `client-mod.transport`, `client-mod.tcp.*` |
+
+`client-mod.transport: plugin_message` keeps the legacy v1 channel for
+migration. The logical packet types and bodies are unchanged by the transport.
+Admins must allow the TCP port through their firewall/NAT as well as the game
+port. If the port is occupied, startup logs a failure; set
+`client-mod.tcp.port` explicitly.
+
+## Server-list status (proto-v2)
+
+The client probes `server-port + 1` once per normalized address and caches the
+result:
+
+| State | Behavior |
+| --- | --- |
+| `SUPPORTED` | Suppress vanilla status, show the custom status |
+| `CLOSED` | Fall back to vanilla ping; no reprobe until negative TTL |
+| `INCOMPATIBLE` | Show incompatibility; fall back to vanilla ping until TTL |
+| `UNKNOWN` | Probe now |
+
+`STATUS_REQUEST` → `STATUS_RESPONSE` includes protocol, features, server name,
+MOTD (vanilla component), `motd_lines` (up to 4 rich components), `favicon`
+(PNG ≤ 256×256), players, TTL, and a single-use `nonce` for later session
+binding. The custom icon/MOTD are configured under `client-mod.server-list`.
+
+`SESSION_HELLO` must present a status nonce plus the online player name/UUID;
+the server also checks that the TCP source address matches the Minecraft
+connection. Until bind succeeds, capability packets are rejected with
+`NOT_AUTHENTICATED`/`SESSION_NOT_BOUND`.
 
 ## Frame layout
 
-All integers are big-endian.
+All integers are big-endian. The same header is used on TCP; the stream carries
+back-to-back frames.
 
 | Offset | Size | Field |
 | --- | --- | --- |

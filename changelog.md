@@ -5,6 +5,24 @@
 
 Runtime correctness and functional test foundation.
 
+### proto-v2 Client Transport (branch `proto-v2`)
+
+- Client mod traffic moves from the Minecraft plugin channel to a dedicated TCP
+  transport on `server-port + 1` (configurable), using length-prefixed MessagePack
+  frames. Python ↔ Java is unchanged.
+- Server-list probing: the client probes `server-port + 1`; CLOSED/INCOMPATIBLE
+  results are cached per address with a negative TTL so a closed port is not
+  probed repeatedly.
+- Custom status: open proto-v2 servers return a custom status (up to 256×256
+  favicon, rich multi-line MOTD, players, protocol, status nonce) instead of the
+  vanilla status ping.
+- Session binding: status nonces, online UUID, and source-address checks are
+  required before capability traffic is accepted.
+- Python client-mod API: failed capability calls raise `CapabilityError` by
+  default; `ClientEvent` is exported, `command()` validates every argument, and
+  the public import surface is unchanged. Pass `raise_on_error=False` to inspect
+  raw result dicts.
+
 ### Scripting and API Behavior
 
 - Client-mod Python calls now validate capability names, permission lists, script

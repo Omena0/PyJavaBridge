@@ -22,33 +22,33 @@ protocol/security decisions are approved.
 
 ## Protocol and framing
 
-- [ ] Define protocol v2 framing: 4-byte unsigned big-endian body length followed
+- [x] Define protocol v2 framing: 4-byte unsigned big-endian body length followed
       by a MessagePack map. Reuse the existing packet body fields where possible
       (`type`, `request_id`, `flags`, payload).
-- [ ] Keep the existing logical packet IDs and semantics: HELLO, HELLO_ACK,
+- [x] Keep the existing logical packet IDs and semantics: HELLO, HELLO_ACK,
       COMMAND_REQUEST/RESPONSE, PERMISSION_REQUEST/DECISION, SCRIPT_REGISTER/RESULT,
       CUSTOM_DATA, ERROR, HEARTBEAT. Add STATUS_REQUEST/STATUS_RESPONSE and
       SESSION_BIND/SESSION_BIND_ACK.
-- [ ] Enforce max body size (default 16 MiB), minimum/maximum frame sizes,
+- [x] Enforce max body size (default 16 MiB), minimum/maximum frame sizes,
       malformed-frame counters, per-connection request limits, and idle timeouts.
-- [ ] Use TCP stream framing correctly: partial reads, multiple frames per read,
+- [x] Use TCP stream framing correctly: partial reads, multiple frames per read,
       slowloris protection, and write backpressure.
-- [ ] Add protocol version negotiation. Reject incompatible versions with a clear
+- [x] Add protocol version negotiation. Reject incompatible versions with a clear
       ERROR message; do not silently drop.
-- [ ] Add request IDs and response timeouts equivalent to current
+- [x] Add request IDs and response timeouts equivalent to current
       `ClientModChannelBridge` behavior.
-- [ ] Keep MessagePack as the only body codec. No JSON fallback on this transport.
-- [ ] Add loopback/unit tests for framing, fragmentation, oversized bodies,
+- [x] Keep MessagePack as the only body codec. No JSON fallback on this transport.
+- [x] Add loopback/unit tests for framing, fragmentation, oversized bodies,
       malformed MessagePack, unknown packet types, duplicate request IDs, and
       timeout cleanup.
 
 ## TCP listener (Paper plugin)
 
-- [ ] Add `ClientModTcpServer` owned by `PyJavaBridgePlugin`, started on server
+- [x] Add `ClientModTcpServer` owned by `PyJavaBridgePlugin`, started on server
       enable and stopped on disable.
-- [ ] Default port: the actual Minecraft server port (`Bukkit.getServer().getPort()`)
+- [x] Default port: the actual Minecraft server port (`Bukkit.getServer().getPort()`)
       + 1. Never assume 25565.
-- [ ] Config:
+- [x] Config:
       ```yaml
       client-mod:
         transport: tcp
@@ -62,21 +62,21 @@ protocol/security decisions are approved.
           auth-timeout-ms: 15000
           status-cache-ttl-seconds: 300
       ```
-- [ ] Fail startup clearly if the port is already bound; include the configured
+- [x] Fail startup clearly if the port is already bound; include the configured
       port and a hint to change `client-mod.tcp.port`. Do not silently disable.
-- [ ] Support explicit `port` override for servers where `server-port + 1` is
+- [x] Support explicit `port` override for servers where `server-port + 1` is
       occupied or for proxies.
-- [ ] Bind IPv4 and IPv6 according to `bind-address`; document firewall exposure.
-- [ ] Use non-blocking I/O/worker threads; never block the Paper main thread.
-- [ ] Per-connection state machine: STATUS, AUTHENTICATING, PLAY_SESSION, CLOSED.
-- [ ] Status connections are read-only, short-lived, unauthenticated, and only
+- [x] Bind IPv4 and IPv6 according to `bind-address`; document firewall exposure.
+- [x] Use non-blocking I/O/worker threads; never block the Paper main thread.
+- [x] Per-connection state machine: STATUS, AUTHENTICATING, PLAY_SESSION, CLOSED.
+- [x] Status connections are read-only, short-lived, unauthenticated, and only
       return public status data. They must not authorize capabilities.
 - [ ] Rate-limit status requests per IP; expire/cap status connection counts.
-- [ ] On shutdown, stop accepting, send a final ERROR/disconnect if possible,
+- [x] On shutdown, stop accepting, send a final ERROR/disconnect if possible,
       close all sockets, and fail pending futures with `CLIENT_DISCONNECTED`.
-- [ ] Remove the `pyjavabridge:client_mod` plugin-channel registration from the
+- [x] Remove the `pyjavabridge:client_mod` plugin-channel registration from the
       normal path after cutover; remove dead plugin-message classes/listeners.
-- [ ] Keep Python-facing `ClientModChannelBridge` method signatures so
+- [x] Keep Python-facing `ClientModChannelBridge` method signatures so
       `bridge.extensions.client_mod` does not change.
 
 ## Session authentication / player binding

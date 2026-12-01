@@ -8,6 +8,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +22,11 @@ public class ClientModChannelBridge implements PluginMessageListener {
     private final PyJavaBridgePlugin plugin;
     private final ClientModSessionManager sessions = new ClientModSessionManager();
     private final Map<String, Object> requestDataRegistry = new ConcurrentHashMap<>();
+    private final Map<UUID, TcpBinding> tcpBindings = new ConcurrentHashMap<>();
+    private final Map<UUID, Socket> tcpSockets = new ConcurrentHashMap<>();
+
+    /** A bound play-session TCP connection for one player. */
+    public record TcpBinding(Socket socket, OutputStream out) { }
 
     public ClientModChannelBridge(PyJavaBridgePlugin plugin) {
         this.plugin = plugin;
@@ -35,11 +42,93 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
     public void shutdown() {
         var messenger = plugin.getServer().getMessenger();
-        messenger.unregisterIncomingPluginChannel(plugin, ClientModProtocol.CHANNEL);
-        messenger.unregisterOutgoingPluginChannel(plugin, ClientModProtocol.CHANNEL);
+        try {
+            messenger.unregisterIncomingPluginChannel(plugin, ClientModProtocol.CHANNEL);
+            messenger.unregisterOutgoingPluginChannel(plugin, ClientModProtocol.CHANNEL);
+        } catch (IllegalArgumentException ignored) {
+            // TCP transport never registered plugin channels.
+        }
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             sessions.remove(player.getUniqueId());
+        }
+        for (TcpBinding binding : tcpBindings.values()) {
+            try {
+                binding.socket().close();
+            } catch (IOException ignored) {
+            }
+        }
+        tcpBindings.clear();
+        tcpSockets.clear();
+    }
+
+    /** Start the server->client read loop for a bound TCP play session. */
+    public void startTcpReader(Player player, Socket socket) {
+        UUID uuid = player.getUniqueId();
+        Thread thread = new Thread(() -> {
+            try {
+                socket.setSoTimeout(120_000);
+                java.io.InputStream in = socket.getInputStream();
+                while (!socket.isClosed()) {
+                    byte[] frame = ClientModTcpCodec.readFrame(in);
+                    if (frame == null) break;
+                    Player online = Bukkit.getPlayer(uuid);
+                    if (online == null) break;
+                    onTcpFrame(online, frame);
+                }
+            } catch (java.net.SocketTimeoutException timeout) {
+                plugin.getLogger().info("Client mod TCP session idle timeout for " + player.getName());
+            } catch (IOException ex) {
+                if (!socket.isClosed()) plugin.getLogger().info("Client mod TCP session closed for " + player.getName() + ": " + ex.getMessage());
+            } finally {
+                tcpSockets.remove(uuid);
+                tcpBindings.remove(uuid);
+                socketClose(socket);
+                ClientModSessionManager.SessionState session = sessions.get(uuid);
+                if (session != null) session.setConnected(false);
+            }
+        }, "PyJavaBridge-ClientModRead-" + player.getName());
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    public boolean hasTcpSession(Player player) {
+        return player != null && tcpSockets.containsKey(player.getUniqueId());
+    }
+
+    /** Attach an authenticated TCP play session to an online player. */
+    public void bindTcpSession(Player player, Object owner, Socket socket) {
+        Player online = Bukkit.getPlayer(player.getUniqueId());
+        if (online == null) {
+            throw new IllegalStateException("Player is not online");
+        }
+        try {
+            OutputStream out = socket.getOutputStream();
+            TcpBinding previous = tcpBindings.put(online.getUniqueId(), new TcpBinding(socket, out));
+            tcpSockets.put(online.getUniqueId(), socket);
+            if (previous != null && previous.socket() != socket) {
+                try { previous.socket().close(); } catch (IOException ignored) { }
+            }
+            ClientModSessionManager.SessionState session = sessions.getOrCreate(online.getUniqueId());
+            session.grantedCapabilities().clear();
+            session.setConnected(true);
+            session.setProtocolVersion(ClientModProtocol.TCP_PROTOCOL_VERSION);
+            plugin.getLogger().info("Client mod TCP session bound for " + online.getName());
+        } catch (IOException ex) {
+            throw new IllegalStateException("Could not open TCP session output: " + ex.getMessage(), ex);
+        }
+    }
+
+    /** Decode and dispatch a frame that arrived over an already-bound TCP session. */
+    public void onTcpFrame(Player player, byte[] frameBytes) {
+        ClientModSessionManager.SessionState session = sessions.getOrCreate(player.getUniqueId());
+        try {
+            ClientModTcpCodec.Decoded decoded = ClientModTcpCodec.decode(frameBytes);
+            handleIncomingFrame(player, decoded.packetType(), decoded.requestId(), decoded.body());
+        } catch (Exception ex) {
+            int malformed = session.recordMalformedFrame();
+            plugin.getLogger().warning("Client mod TCP frame rejected from " + player.getName()
+                    + " reason=" + sanitize(ex.getMessage()) + " malformed_count=" + malformed);
         }
     }
 
@@ -142,6 +231,10 @@ public class ClientModChannelBridge implements PluginMessageListener {
     public void onPlayerQuit(org.bukkit.entity.Player player) {
         if (player == null) return;
         java.util.UUID uuid = player.getUniqueId();
+        TcpBinding binding = tcpBindings.remove(uuid);
+        Socket boundSocket = tcpSockets.remove(uuid);
+        if (binding != null) socketClose(binding.socket());
+        if (boundSocket != null) socketClose(boundSocket);
         sessions.remove(uuid);
         plugin.getLogger().info("Client mod session cleared for " + player.getName());
     }
@@ -175,7 +268,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
                 }
                 frame = ClientModFrameCodec.decodeFrame(stripped);
             }
-            handleIncomingFrame(player, frame);
+            handleIncomingFrame(player, frame.packetType(), frame.requestId(), frame.body());
         } catch (Exception ex) {
             int malformed = session.recordMalformedFrame();
             // Do not log attacker-controlled payload bytes at normal levels.
@@ -193,6 +286,10 @@ public class ClientModChannelBridge implements PluginMessageListener {
         if (count <= 3 || (count & 0xFF) == 0) {
             plugin.getLogger().warning("Client mod: " + message + " (count=" + count + ")");
         }
+    }
+
+    private static void socketClose(Socket socket) {
+        try { socket.close(); } catch (IOException ignored) { }
     }
 
     private static String sanitize(String value) {
@@ -236,45 +333,45 @@ public class ClientModChannelBridge implements PluginMessageListener {
         return stripped;
     }
 
-    private void handleIncomingFrame(Player player, ClientModFrameCodec.Frame frame) {
+    private void handleIncomingFrame(Player player, int packetType, int requestId, Map<String, Object> body) {
         UUID uuid = player.getUniqueId();
         ClientModSessionManager.SessionState session = sessions.getOrCreate(uuid);
 
-        switch (frame.packetType()) {
+        switch (packetType) {
             case ClientModProtocol.HELLO_ACK -> {
                 // A new client handshake starts a new consent scope. Without
                 // this, a restarted/reloaded client can start with no grants
                 // while the server still reports the previous session's list.
                 session.grantedCapabilities().clear();
                 session.setConnected(true);
-                session.setProtocolVersion(frame.protocolVersion());
+                session.setProtocolVersion(ClientModProtocol.PROTOCOL_VERSION);
                 plugin.getLogger().info("Client mod handshake reset permissions for " + player.getName());
             }
             case ClientModProtocol.PERMISSION_DECISION -> {
                 // Consent decisions are advisory client state, but they must at
                 // least correspond to a request this server actually issued.
-                if (!session.pending().containsKey(frame.requestId())) {
+                if (!session.pending().containsKey(requestId)) {
                     plugin.getLogger().fine("Ignoring stale/unknown PERMISSION_DECISION req="
-                            + frame.requestId() + " from " + player.getName());
+                            + requestId + " from " + player.getName());
                     return;
                 }
-                Map<String, Object> decision = withRequestedCapabilities(session, frame.requestId(), frame.body());
+                Map<String, Object> decision = withRequestedCapabilities(session, requestId, body);
                 updateGrantedCapabilities(session, decision);
-                completePending(session, frame.requestId(), decision);
+                completePending(session, requestId, decision);
                 plugin.emitClientModPermissionEvent(player, decision);
             }
             case ClientModProtocol.COMMAND_RESPONSE, ClientModProtocol.SCRIPT_RESULT ->
-                    completePending(session, frame.requestId(), frame.body());
+                    completePending(session, requestId, body);
                 case ClientModProtocol.CUSTOM_DATA -> {
-                    if (frame.requestId() > 0) {
+                    if (requestId > 0) {
                         // Treat as a response to a previous request only.
-                        completePending(session, frame.requestId(), frame.body());
+                        completePending(session, requestId, body);
                     } else {
                         // Unsolicited push from client: deliver to scripts.
-                        handleCustomData(player, frame.body());
+                        handleCustomData(player, body);
                     }
                 }
-            case ClientModProtocol.ERROR -> completePending(session, frame.requestId(), frame.body());
+            case ClientModProtocol.ERROR -> completePending(session, requestId, body);
             default -> {
                 // ignore unknown packet types for forward compatibility
             }
@@ -325,6 +422,13 @@ public class ClientModChannelBridge implements PluginMessageListener {
                     "message", "Client mod is not connected"
             ));
         }
+        if (!tcpBindings.isEmpty() && !tcpBindings.containsKey(player.getUniqueId())) {
+            return CompletableFuture.completedFuture(Map.of(
+                    "status", "fail",
+                    "code", "CLIENT_MOD_UNAVAILABLE",
+                    "message", "Client mod TCP session is not bound"
+            ));
+        }
         if (session.pending().size() >= plugin.getClientModMaxPendingRequests()) {
             return CompletableFuture.completedFuture(Map.of(
                     "status", "fail",
@@ -373,6 +477,15 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
     private void sendPacket(Player player, int packetType, int requestId, Map<String, Object> body) throws IOException {
         byte[] payload = ClientModFrameCodec.encodeFrame(packetType, 0, requestId, body);
+        TcpBinding binding = tcpBindings.get(player.getUniqueId());
+        if (binding != null) {
+            ClientModTcpCodec.writeFrame(binding.out(), ClientModTcpCodec.encode(packetType, 0, requestId, body));
+            if (plugin.isDebugEnabled()) {
+                plugin.getLogger().fine("Sent client_mod TCP packet to " + player.getName()
+                        + " type=" + packetType + " req=" + requestId);
+            }
+            return;
+        }
         // Detailed payload diagnostics are debug-only; normal logs carry shape only.
         if (plugin.isDebugEnabled()) {
             try {

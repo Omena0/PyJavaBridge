@@ -5,7 +5,11 @@ public final class ClientModProtocol {
 
     public static final String CHANNEL = "pyjavabridge:client_mod";
     public static final int MAGIC = 0x504A;
+    /** Logical packet protocol version (bodies), shared by v1 and v2 transports. */
     public static final int PROTOCOL_VERSION = 1;
+    /** TCP transport protocol version. */
+    public static final int TCP_PROTOCOL_VERSION = 2;
+    public static final int TCP_DEFAULT_PORT_OFFSET = 1;
 
     public static final int HELLO = 0x01;
     public static final int HELLO_ACK = 0x02;
@@ -18,6 +22,10 @@ public final class ClientModProtocol {
     public static final int CUSTOM_DATA = 0x09;
     public static final int ERROR = 0x0A;
     public static final int HEARTBEAT = 0x0B;
+    public static final int STATUS_REQUEST = 0x0C;
+    public static final int STATUS_RESPONSE = 0x0D;
+    public static final int SESSION_HELLO = 0x0E;
+    public static final int SESSION_BIND = 0x0F;
 
     public static final int MAX_BODY_BYTES = 16_777_216;
 }

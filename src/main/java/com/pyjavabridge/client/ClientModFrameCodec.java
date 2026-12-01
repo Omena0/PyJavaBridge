@@ -73,7 +73,7 @@ public final class ClientModFrameCodec {
         return new Frame(protocolVersion, packetType, flags, requestId, body);
     }
 
-    private static byte[] encodeBody(Map<String, Object> body) throws IOException {
+    static byte[] encodeBody(Map<String, Object> body) throws IOException {
         try (ArrayBufferOutput out = new ArrayBufferOutput(); MessagePacker packer = MessagePack.newDefaultPacker(out)) {
             packAny(packer, body);
             packer.flush();
@@ -81,7 +81,7 @@ public final class ClientModFrameCodec {
         }
     }
 
-    private static Map<String, Object> decodeBody(byte[] bodyBytes) throws IOException {
+    static Map<String, Object> decodeBody(byte[] bodyBytes) throws IOException {
         try (MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(bodyBytes)) {
             Object value = unpackAny(unpacker);
             if (value instanceof Map<?, ?> rawMap) {

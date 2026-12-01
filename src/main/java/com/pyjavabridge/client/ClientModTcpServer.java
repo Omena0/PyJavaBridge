@@ -1,0 +1,246 @@
+package com.pyjavabridge.client;
+
+import com.pyjavabridge.PyJavaBridgePlugin;
+
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * proto-v2 TCP endpoint. Carries the unchanged logical client_mod packets and
+ * also answers authenticated custom server-list status requests.
+ */
+public final class ClientModTcpServer {
+    private final PyJavaBridgePlugin plugin;
+    private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
+    private final Set<String> issuedNonces = ConcurrentHashMap.newKeySet();
+    private final SecureRandom random = new SecureRandom();
+    private final AtomicBoolean running = new AtomicBoolean(false);
+    private final AtomicInteger activeBindings = new AtomicInteger();
+    private ExecutorService acceptThread;
+    private ServerSocket serverSocket;
+    private volatile int boundPort;
+
+    public ClientModTcpServer(PyJavaBridgePlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    public void start(String bindAddress, String configuredPort) throws IOException {
+        int port = resolvePort(configuredPort);
+        ServerSocket socket = new ServerSocket();
+        socket.setReuseAddress(true);
+        socket.bind(new InetSocketAddress(bindAddress == null || bindAddress.isBlank() ? "0.0.0.0" : bindAddress, port), 64);
+        this.serverSocket = socket;
+        this.boundPort = socket.getLocalPort();
+        running.set(true);
+        acceptThread = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "PyJavaBridge-ClientModTCP");
+            thread.setDaemon(true);
+            return thread;
+        });
+        acceptThread.submit(this::acceptLoop);
+        plugin.getLogger().info("Client mod TCP transport listening on "
+                + socket.getInetAddress().getHostAddress() + ":" + boundPort);
+    }
+
+    private int resolvePort(String configured) {
+        String value = configured == null ? "auto" : configured.trim();
+        if (value.isEmpty() || value.equalsIgnoreCase("auto")) {
+            return Bukkit.getServer().getPort() + ClientModProtocol.TCP_DEFAULT_PORT_OFFSET;
+        }
+        int parsed = Integer.parseInt(value);
+        if (parsed < 1 || parsed > 65535) {
+            throw new IllegalArgumentException("client-mod.tcp.port must be 1..65535 or auto, got " + parsed);
+        }
+        return parsed;
+    }
+
+    public int boundPort() {
+        return boundPort;
+    }
+
+    private void acceptLoop() {
+        while (running.get()) {
+            try {
+                Socket socket = serverSocket.accept();
+                if (connections.size() >= plugin.getClientModMaxConnections()) {
+                    socket.close();
+                    continue;
+                }
+                ClientModConnection connection = new ClientModConnection(socket);
+                connections.add(connection);
+                Thread thread = new Thread(connection::serve, "PyJavaBridge-ClientModConn");
+                thread.setDaemon(true);
+                thread.start();
+            } catch (SocketException closed) {
+                return;
+            } catch (IOException ex) {
+                if (running.get()) plugin.getLogger().warning("Client mod TCP accept failed: " + ex.getMessage());
+            }
+        }
+    }
+
+    public void shutdown() {
+        running.set(false);
+        try {
+            if (serverSocket != null) serverSocket.close();
+        } catch (IOException ignored) {
+        }
+        for (ClientModConnection connection : connections) {
+            connection.close();
+        }
+        connections.clear();
+        if (acceptThread != null) acceptThread.shutdownNow();
+        issuedNonces.clear();
+        plugin.getLogger().info("Client mod TCP transport stopped");
+    }
+
+    private final class ClientModConnection {
+        private final Socket socket;
+        private final AtomicBoolean closed = new AtomicBoolean(false);
+        private final String remote;
+
+        private ClientModConnection(Socket socket) {
+            this.socket = socket;
+            this.remote = socket.getRemoteSocketAddress() == null ? "unknown" : socket.getRemoteSocketAddress().toString();
+        }
+
+        private void serve() {
+            try {
+                socket.setSoTimeout((int) Math.min(Integer.MAX_VALUE, plugin.getClientModTcpIdleTimeoutMs()));
+                InputStream in = socket.getInputStream();
+                OutputStream out = socket.getOutputStream();
+                boolean first = true;
+                while (running.get() && !socket.isClosed()) {
+                    byte[] frame = ClientModTcpCodec.readFrame(in);
+                    if (frame == null) return;
+                    ClientModTcpCodec.Decoded decoded = ClientModTcpCodec.decode(frame);
+                    if (first && decoded.packetType() != ClientModProtocol.STATUS_REQUEST
+                            && decoded.packetType() != ClientModProtocol.SESSION_HELLO) {
+                        reply(out, ClientModProtocol.ERROR, decoded.requestId(), Map.of(
+                                "status", "fail", "code", "TRANSPORT_HANDSHAKE_REQUIRED",
+                                "message", "First frame must be STATUS_REQUEST or SESSION_HELLO"));
+                        return;
+                    }
+                    first = false;
+                    if (!handle(decoded, out)) return;
+                }
+            } catch (SocketTimeoutException timeout) {
+                plugin.getLogger().info("client-mod TCP idle timeout remote=" + remote);
+            } catch (Exception ex) {
+                if (running.get()) plugin.getLogger().info("client-mod TCP connection error remote=" + remote + ": " + ex.getMessage());
+            } finally {
+                close();
+            }
+        }
+
+        private boolean handle(ClientModTcpCodec.Decoded decoded, OutputStream out) throws IOException {
+            switch (decoded.packetType()) {
+                case ClientModProtocol.STATUS_REQUEST -> {
+                    reply(out, ClientModProtocol.STATUS_RESPONSE, decoded.requestId(), statusBody(decoded.body()));
+                    return false;
+                }
+                case ClientModProtocol.SESSION_HELLO -> {
+                    Map<String, Object> bind = bindSession(decoded.body());
+                    reply(out, ClientModProtocol.SESSION_BIND, decoded.requestId(), bind);
+                    // A bound session becomes a play-session connection; the
+                    // bridge reader owns the socket from here.
+                    return false;
+                }
+                case ClientModProtocol.HEARTBEAT -> {
+                    Map<String, Object> echo = new LinkedHashMap<>();
+                    echo.put("status", "ok");
+                    echo.put("server_time", System.currentTimeMillis());
+                    reply(out, ClientModProtocol.HEARTBEAT, decoded.requestId(), echo);
+                    return true;
+                }
+                default -> {
+                    // Play-session packets keep their v1 bodies; bridge integration
+                    // arrives in the next phase of this branch.
+                    reply(out, ClientModProtocol.ERROR, decoded.requestId(), Map.of(
+                            "status", "fail", "code", "SESSION_NOT_BOUND",
+                            "message", "Bind a play session before sending client_mod packets"));
+                    return false;
+                }
+            }
+        }
+
+        private Map<String, Object> bindSession(Map<String, Object> body) {
+            plugin.getLogger().info("client-mod SESSION_HELLO remote=" + remote + " body=" + body);
+            Object nonceValue = body.get("nonce");
+            if (!(nonceValue instanceof String nonce) || !issuedNonces.remove(nonce)) {
+                return Map.of("status", "fail", "code", "INVALID_NONCE",
+                        "message", "Status nonce missing, unknown, or already used");
+            }
+            Object nameValue = body.get("name");
+            Object uuidValue = body.get("uuid");
+            if (!(nameValue instanceof String name) || !(uuidValue instanceof String uuidText)) {
+                return Map.of("status", "fail", "code", "INVALID_SESSION",
+                        "message", "SESSION_HELLO requires name and uuid");
+            }
+            Player player = Bukkit.getPlayerExact(name);
+            if (player == null || !player.getUniqueId().toString().equalsIgnoreCase(uuidText)) {
+                return Map.of("status", "fail", "code", "PLAYER_NOT_ONLINE",
+                        "message", "No matching online player for this session");
+            }
+            String expectedHost = player.getAddress() == null ? "" : player.getAddress().getAddress().getHostAddress();
+            String actualHost = socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress();
+            if (!expectedHost.isEmpty() && !actualHost.isEmpty() && !expectedHost.equals(actualHost)) {
+                return Map.of("status", "fail", "code", "SOURCE_ADDRESS_MISMATCH",
+                        "message", "TCP source address does not match the Minecraft connection");
+            }
+            ClientModChannelBridge bridge = plugin.getClientModBridge();
+            if (bridge == null) {
+                return Map.of("status", "fail", "code", "CLIENT_MOD_DISABLED", "message", "Client mod is disabled");
+            }
+            bridge.bindTcpSession(player, this, socket);
+            bridge.startTcpReader(player, socket);
+            activeBindings.incrementAndGet();
+            return Map.of("status", "ok", "player", name, "bound", true);
+        }
+
+        private Map<String, Object> statusBody(Map<String, Object> request) {
+            String nonce = HexFormat.of().formatHex(random.generateSeed(16));
+            issuedNonces.add(nonce);
+            Map<String, Object> response = plugin.clientStatusSnapshot();
+            response.put("nonce", nonce);
+            response.put("protocol", ClientModProtocol.TCP_PROTOCOL_VERSION);
+            response.put("features", List.of("proto-v2", "tcp-status", "custom-status"));
+            response.put("client_reported", request.get("client") == null ? Map.of() : request.get("client"));
+            return response;
+        }
+
+        private void reply(OutputStream out, int packetType, int requestId, Map<String, Object> body) throws IOException {
+            ClientModTcpCodec.writeFrame(out, ClientModTcpCodec.encode(packetType, 0, requestId, body));
+        }
+
+        private void close() {
+            if (!closed.compareAndSet(false, true)) return;
+            connections.remove(this);
+            try {
+                socket.close();
+            } catch (IOException ignored) {
+            }
+        }
+    }
+}
