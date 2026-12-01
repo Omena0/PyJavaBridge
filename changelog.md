@@ -1,34 +1,66 @@
 
 # Changelog
 
-## Unreleased
+## 4C
 
-Runtime correctness and functional test foundation.
+Proto-v2 release: a TCP client transport with custom server-list status, hardened client-mod permissions and identity, a rich-MOTD Python API, and a much larger integration test suite. Client mod release: `1A`.
 
-### proto-v2 Client Transport (branch `proto-v2`)
+### Breaking Changes
 
-- Client mod traffic moves from the Minecraft plugin channel to a dedicated TCP
-  transport on `server-port + 1` (configurable), using length-prefixed MessagePack
-  frames. Python ↔ Java is unchanged.
-- Server-list probing: the client probes `server-port + 1`; CLOSED/INCOMPATIBLE
-  results are cached per address with a negative TTL so a closed port is not
-  probed repeatedly.
-- Custom status: open proto-v2 servers return a custom status (up to 256×256
-  favicon, rich multi-line MOTD, players, protocol, status nonce) instead of the
-  vanilla status ping.
-- Session binding: status nonces, online UUID, and source-address checks are
-  required before capability traffic is accepted. Status requests are rate
-  limited per address. A bound TCP socket is treated as available immediately;
-  the Python is_available() check retries through the join/bind race.
-- Fixed TCP socket ownership: the status/session acceptor no longer closes the
-  socket after handing it to the bridge reader, so bound sessions stay alive.
-- Python status API: register/unregister advertised status scripts and
-  permissions, and receive on_status_request notifications for custom pings.
-  The status response includes scripts and permissions.
-- Python client-mod API: failed capability calls raise `CapabilityError` by
-  default; `ClientEvent` is exported, `command()` validates every argument, and
-  the public import surface is unchanged. Pass `raise_on_error=False` to inspect
-  raw result dicts.
+- The client-mod v1 plugin-message channel (`pyjavabridge:client_mod`) and the `client-mod.transport` setting are removed. Client mod traffic is TCP only. Clients built for v1 get the vanilla server list and no client-mod features. Upgrade the server plugin and the `1A` client together.
+- Client-mod sessions are refused on offline-mode servers (`OFFLINE_MODE_UNSUPPORTED`). The only exception is `client-mod.tcp.allow-offline-mode: true`, for a proxy that forwards valid UUIDs and usernames.
+- `StatusResponse.motd_lines` and the separate `motd` string are replaced by one `motd` value, a `RichMotdText`. A `RichMotdText` takes at most 2 lines; more raises `ValueError`.
+- Rich gradient `angle` is removed. It was never implemented. Gradients run horizontally across each line.
+- The client-mod permission gate throws before the capability runs. Denied calls return `PERMISSION_DENIED` on the wire and never reach the implementation.
+
+### Client Transport
+
+- Client-mod traffic runs over a dedicated TCP connection on `server-port + 1` (`client-mod.tcp.port`, default `auto`). Frames are length-prefixed with MessagePack bodies. Connection limits are `client-mod.tcp.max-connections` and `idle-timeout-ms`.
+- Session binding is a pure policy (`SessionBindPolicy`). A status nonce is single use and must have been issued by the server. The Minecraft player must be online with the given UUID and name. The TCP source address must match the player's connection address, when both are known. Reconnects need a fresh nonce. Refusals report `INVALID_NONCE`, `PLAYER_NOT_ONLINE`, `SOURCE_ADDRESS_MISMATCH`, or `OFFLINE_MODE_UNSUPPORTED`.
+- Status requests are rate limited per address (120 per minute on the client side). Status and session acceptors are bounded by `max-connections`.
+- The status/session acceptor no longer closes sockets handed to the bridge reader, so bound sessions stay alive.
+- Packets sent to a player without a bound TCP session are dropped. The v1 send path is removed.
+- Permission requests from several scripts are coalesced into one prompt. Permissions and scripts persist across joins, and are reset on a new handshake.
+- Script and permission registries are unified. Scripts can request resources and a separate script permission.
+
+### Server List Status
+
+- Open proto-v2 servers answer the vanilla list with a custom status: a rich MOTD (at most 2 lines), an optional banner, an icon, player counts, feature flags, and extra keys. Vanilla's own ping is replaced only when a supported status is cached for the address.
+- Status probes run asynchronously. The server-list refresh never blocks on a probe. A supported answer updates the entry when it arrives.
+- Status cache: supported results live for 30 s, closed or incompatible results for 5 s. Expiry is checked against the current config, so changes apply to entries already cached. Settings are `cache_ttl_seconds` and `negative_cache_ttl_seconds` in `config/pjb_client.json`.
+- Rich MOTD: per-character RGB gradients (`from`/`to`), hex and named colors, bold, italic, underlined, strikethrough, and obfuscated runs, in line or run form.
+- Banner: a PNG up to 2048×512 (4 MB) drawn behind the whole entry.
+- Icon: a PNG up to 512×512, drawn by the client in the entry icon slot at 32×32. Vanilla's 64×64 favicon path is no longer used, and the default icon is hidden when a custom icon is present.
+- Texture draws use the GUI pipeline. Replaced or unchanged images no longer tear down textures that the GUI may still reference.
+
+### Python Client-Mod API
+
+- New rich MOTD types: `RichMotdText`, `RichLine`, `RichSpan`, and `RichGradient`, exported from `bridge.extensions.client_mod`.
+- `StatusResponse` carries one `motd`, plus `favicon`, `server_name`, `online_players`, `max_players`, `features`, and `extra`.
+- Status registration: `register_status_*` aliases and `on_status_request` notifications for custom pings.
+- Failed capability calls raise `CapabilityError` by default. Pass `raise_on_error=False` to inspect raw result dicts.
+- `ClientEvent` is exported, and `command()` validates every argument.
+- Type stubs are updated for all of the above, and checked with pyright.
+
+### Client Mod Fixes (1A)
+
+- Fixed a server-list crash: the entry mixin used inherited `@Shadow` members that do not resolve in this mapping set. The mixin now uses the public entry API.
+- Fixed a render-pass crash: textures were drawn with the translucent pipeline, which expects a different vertex format. GUI textures now use the GUI pipeline, including in-game image draws.
+- Fixed `client.pref.get` throwing an NPE for unset keys. `client.pref.set` with a null value now removes the key.
+- Fixed the permission-denied path: a denied call throws `CapabilityPermissionException`, which the script runner converts to `PERMISSION_DENIED`.
+
+### Configuration
+
+- `client-mod.tcp.*`: `enabled`, `port` (default `auto`, `server-port + 1`), `bind-address`, `max-connections`, `idle-timeout-ms`, `allow-offline-mode` (default `false`).
+- `client-mod.server-list.*`: `icon`, `motd`, `motd-lines` (at most 2 lines), and `background` (at most 2048×512).
+- `config/pjb_client.json`: `developer_mode`, `probe_timeout_ms`, `cache_ttl_seconds`, `negative_cache_ttl_seconds`, and the TCP retry settings.
+
+### Known Limitations
+
+- Mojang session-server verification is not implemented. Client-mod identity is the server's own nonce, UUID, and source-address checks.
+- Resource-font identifiers on rich MOTD are not implemented. System fonts are not supported.
+- Background spans (a background per text run) are not implemented. Only the whole-entry banner is.
+- Offline-mode servers are not supported, except behind a proxy with `allow-offline-mode`.
 
 ### Scripting and API Behavior
 
@@ -68,6 +100,11 @@ Runtime correctness and functional test foundation.
 - Added cross-script handler isolation, real GUI shop/trade settlement, dungeon room generation, display entities, dialog branching, and persisted-config checks.
 - Added deterministic Python tests for `Location`/`Vector` arithmetic, enum canonicalization, protocol cleanup, and runtime helpers.
 - Removed the rejected signature/type-based Python `api_selftest` coverage harness.
+- Added a client-mod integration suite (39 checks) that launches Paper and a Fabric client headless. It covers the TCP handshake, permissions and their revocation, capability matrices, server-list status and auto-join, chat side effects, and lifecycle.
+- Added a denied-permission check: a capability invoked without its permission must return only `PERMISSION_DENIED`, and must produce no client log output of its own.
+- Added Java unit tests for the session bind policy (nonce reuse, spoofed username, offline player, wrong source address, offline refusal), the rich MOTD renderer (gradients, runs, line limits), icon and banner validation, and the TCP codec.
+- Added Python tests for the rich MOTD API (serialization, two-line limit, plain-string motd).
+- Integration output streams live from nested Gradle runs.
 
 ## 4B
 

@@ -38,15 +38,14 @@ client-mod:
     # legacy forwarding). Never enable on a directly exposed offline-mode server.
     allow-offline-mode: false
   server-list:
-    # Base64 PNG up to 512x512. Empty = vanilla favicon only.
+    # Base64 PNG up to 512x512, drawn by PJB in the entry icon slot. Empty = none.
     icon: ""
     # Optional override of the MOTD. Empty = use server.properties.
     motd: ""
-    # Rich MOTD lines. Each entry is text or a map with text/runs/color/format/
-    # gradient: {from, to, angle}. The old separate motd/motd-lines fields are
-    # emitted as one rich `motd` object.
+    # Rich MOTD lines (at most 2). Each entry is text or a map with text/runs/
+    # color/format/gradient: {from, to}. Emitted as one rich `motd` object.
     motd-lines: []
-    # Optional base64 PNG drawn behind the whole server-list item.
+    # Optional base64 PNG, at most 2048x512, drawn behind the whole server-list item.
     background: ""
     status-ttl-seconds: 300
     # Bounded wait for client_mod_status_request handlers to register entries.
