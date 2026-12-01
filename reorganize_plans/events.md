@@ -13,7 +13,7 @@ Covers: the `Event` proxy (`wrappers.py`), the `@event` decorator and event bus 
 
 ## Open items
 
-- `Event.world` and `Event.location` fall back to `BridgeMethod(self, "world")` / `BridgeMethod(self, "location")` when the event carries neither the field nor an entity. This makes the property return a proxy instead of a value. Replace with a sync fetch once the Java getter name for each event type is confirmed; until then the property returns `None`.
+- Resolved: `Event.world` and `Event.location` fall back to a synchronous `_call_sync("world")` / `_call_sync("location")` and return the value. The Java side already accepts these names (the same names the old `BridgeMethod` used).
 - The event type mapping table in `docs/src/core/event.md` (Event Type Mapping) must be checked against the Java event names.
 
 ## Work items
