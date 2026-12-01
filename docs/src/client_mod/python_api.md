@@ -95,8 +95,10 @@ Scripts additionally declare required capabilities in metadata. See
 
 ## Script registration
 
-Register scripts once from server initialization. The server owns the registry and
-synchronizes manifests to the client on every join:
+Register scripts once from server initialization. This automatically advertises
+the script in the status response and adds its capabilities to the join
+permission request. The server owns the registry and synchronizes manifests to
+the client on every join:
 
 ```python
 await client_mod.register_script(
@@ -275,8 +277,8 @@ These operate on the client mod service rather than a single player session.
 
 ## Server-list status registration
 
-Register scripts and permissions that should be advertised in the proto-v2 custom
-server-list ping:
+`register_status_script` and `register_status_permissions` are aliases into the
+same unified registry used for join synchronization and the status response:
 
 ```python
 await client_mod.register_status_script(

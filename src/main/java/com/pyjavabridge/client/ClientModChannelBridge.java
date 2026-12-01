@@ -25,7 +25,6 @@ public class ClientModChannelBridge implements PluginMessageListener {
     private final Map<String, Object> requestDataRegistry = new ConcurrentHashMap<>();
     private final Map<UUID, TcpBinding> tcpBindings = new ConcurrentHashMap<>();
     private final Map<UUID, Socket> tcpSockets = new ConcurrentHashMap<>();
-    private final Map<String, Map<String, Object>> statusScripts = new ConcurrentHashMap<>();
     private final Set<String> statusPermissions = ConcurrentHashMap.newKeySet();
     private final Map<String, Map<String, Object>> registeredScripts = new ConcurrentHashMap<>();
 
@@ -148,6 +147,11 @@ public class ClientModChannelBridge implements PluginMessageListener {
         entry.put("capabilities", capabilities == null ? List.of() : capabilities);
         entry.put("hash", sha256(source == null ? "" : source));
         registeredScripts.put(name, entry);
+        if (capabilities != null) {
+            for (String capability : capabilities) {
+                if (capability != null && !capability.isBlank()) statusPermissions.add(capability);
+            }
+        }
         plugin.getLogger().info("Client mod global script registered: " + name);
     }
 
@@ -157,6 +161,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
     public List<String> registeredScriptCapabilities() {
         Set<String> caps = ConcurrentHashMap.newKeySet();
+        caps.addAll(statusPermissions);
         for (Map<String, Object> script : registeredScripts.values()) {
             Object value = script.get("capabilities");
             if (value instanceof List<?> list) for (Object cap : list) caps.add(String.valueOf(cap));
@@ -200,17 +205,12 @@ public class ClientModChannelBridge implements PluginMessageListener {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Status script name is required");
         }
-        Map<String, Object> entry = new LinkedHashMap<>();
-        entry.put("name", name);
-        entry.put("source", source == null ? "" : source);
-        entry.put("metadata", metadata == null ? Map.of() : metadata);
-        entry.put("capabilities", capabilities == null ? List.of() : capabilities);
-        statusScripts.put(name, entry);
+        registerGlobalScript(name, source, true, metadata, capabilities);
         plugin.getLogger().info("Client mod status script registered: " + name);
     }
 
     public void unregisterStatusScript(String name) {
-        if (name != null) statusScripts.remove(name);
+        if (name != null) registeredScripts.remove(name);
     }
 
     public void registerStatusPermissions(List<String> capabilities) {
@@ -226,7 +226,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
     }
 
     public Map<String, Map<String, Object>> statusScripts() {
-        return new LinkedHashMap<>(statusScripts);
+        return new LinkedHashMap<>(registeredScripts);
     }
 
     public List<String> statusPermissions() {
