@@ -445,7 +445,7 @@ Set operator status.
 ### set_flying
 
 ```python
-await player.is_flying = value
+player.is_flying = value
 ```
 
 Set flying state. The player must be allowed to fly (creative mode or flight allowed).
@@ -457,7 +457,7 @@ Set flying state. The player must be allowed to fly (creative mode or flight all
 ### set_sneaking
 
 ```python
-await player.is_sneaking = value
+player.is_sneaking = value
 ```
 
 Force the sneaking state.
@@ -469,7 +469,7 @@ Force the sneaking state.
 ### set_sprinting
 
 ```python
-await player.is_sprinting = value
+player.is_sprinting = value
 ```
 
 Force the sprinting state.

@@ -401,8 +401,8 @@ Set the entity on fire for a duration.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await entity.fire_ticks = 100  # 5 seconds of fire
-await entity.fire_ticks = 0    # Extinguish
+entity.fire_ticks = 100  # 5 seconds of fire
+entity.fire_ticks = 0    # Extinguish
 ```
 
 ### add_passenger
@@ -527,7 +527,7 @@ Check if the mob has AI awareness (responds to environment, pathfinds, etc).
 ### set_aware
 
 ```python
-await entity.is_aware = aware
+entity.is_aware = aware
 ```
 
 Enable or disable AI awareness. When disabled, the mob won't move or react. You can also use property syntax: `entity.is_aware = False`.
@@ -537,7 +537,7 @@ Enable or disable AI awareness. When disabled, the mob won't move or react. You 
 - **Returns:** `Awaitable[None]`
 
 ```python
-await zombie.is_aware = False  # freeze the mob
+zombie.is_aware = False  # freeze the mob
 ```
 
 ### pathfind_to
@@ -641,7 +641,7 @@ Remove all AI goals from the mob.
 ```python
 # Create a "dummy" mob that won't do anything
 zombie.remove_all_goals()
-await zombie.is_aware = False
+zombie.is_aware = False
 ```
 
 ---
