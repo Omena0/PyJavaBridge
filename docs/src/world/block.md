@@ -155,20 +155,19 @@ Break the block as if a player mined it (drops items).
 
 - **Returns:** `Awaitable[None]`
 
-### set_type
+### type
 
 ```python
-await block.set_type(material)
+block.type = material
 ```
 
-Change the block's material.
+Change the block's material. The setter is synchronous: the value is applied before the next line runs.
 
 - **Parameters:**
   - `material` (`Material`) — The new material.
-- **Returns:** `Awaitable[None]`
 
 ```python
-await block.set_type(Material.AIR)  # Delete the block
+block.type = Material.AIR  # Delete the block
 ```
 
 ### set_data

@@ -2928,10 +2928,6 @@ class Block(ProxyBase):
         """Break the block as if mined by a player."""
         return self._call("breakNaturally")
 
-    def set_type(self, material: Material | str) -> Any:
-        """Set the type."""
-        return self._call("setType", material)
-
     @property
     def is_solid(self) -> Any:
         """The is solid value."""
@@ -3064,6 +3060,11 @@ class Block(ProxyBase):
     def type(self) -> Any:
         """The type value."""
         return self._call_sync("getType")
+
+    @type.setter
+    def type(self, material: Material | str) -> None:
+        """Set the block's material synchronously; the value is applied before the next line runs."""
+        self._call_sync("setType", material)
 
     @property
     def world(self) -> Any:

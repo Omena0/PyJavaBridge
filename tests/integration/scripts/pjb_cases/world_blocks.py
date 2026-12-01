@@ -39,13 +39,13 @@ async def world_set_block(event: Any, data: Dict[str, Any]) -> Any:
 
 @case("world_block_set_type")
 async def world_block_set_type(event: Any, data: Dict[str, Any]) -> Any:
-    """Resolve a Block, call Block.set_type, and read the resulting type."""
+    """Resolve a Block, set Block.type, and read the resulting type."""
     x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
     mat = str(data["material"])
     w = await world(data)
     block = await w.block_at(x, y, z)
     before = str(block.type)
-    await block.set_type(material(mat))
+    block.type = material(mat)
     after = await _block_type(w, x, y, z)
     return {"x": x, "y": y, "z": z, "material": mat, "before": before, "after": after}
 
