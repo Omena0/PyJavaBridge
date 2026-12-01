@@ -11,22 +11,19 @@ Per the layering rule, helpers are part of the core module and may use internals
 - `Paginator.set_page_item` takes arguments and is an action, not a property assignment. Keep.
 - `Hologram`, `BossBarDisplay`, `BlockDisplay`, `ItemDisplay` have property-plus-setter pairs (`billboard`, `text`, `color`, ...). Intended.
 
-## Duplicates across modules (main decision)
+## Duplicates across modules (resolved by inspection)
 
-`helpers.py` and `wrappers.py` define overlapping concepts:
+Checked method sets against the source:
 
-| Concept | helpers.py | wrappers.py |
-|---|---|---|
-| Sidebar | `Sidebar` | `Sidebar` (scoreboard sidebar) |
-| Menu | `Menu`, `MenuItem` | `Menu` |
-| Boss bar | `BossBarDisplay` | `BossBar` |
-| Action bar | `ActionBarDisplay` | `ActionBarDisplay` |
+- `Sidebar`, `Menu`, `ActionBarDisplay` exist only in `helpers.py`. `wrappers.py` has no such classes. Not duplicates.
+- `BossBar` (`wrappers.py`) is the raw Bukkit boss-bar proxy: `create`, `title`, `add_player`, `remove_player`, plus shared `color`, `progress`, `style`, `visible`.
+- `BossBarDisplay` (`helpers.py`) is the helper layer over that proxy: it creates a `BossBar` and adds `show`, `hide`, `text`, `value`, `max`, and cooldown-linked updates. It uses `BossBar.create` internally.
 
-Decision: one class per concept. Rule: the helper versions are the public API; the `wrappers.py` classes that the helper versions wrap become internal (`_`-prefixed) or are re-exported from the helper. Before removing either side, compare method sets and confirm the helper version covers the wrapper's public methods.
+Decision: this is layering, not duplication. `BossBar` is the low-level proxy and `BossBarDisplay` is the public helper. Keep both. Name the helper's public methods consistently with the proxy where they overlap (`color`, `progress`, `style`, `visible` already match).
 
 ## Work items
 
-1. Compare the duplicate pairs' public methods; list which methods exist on one side only.
-2. Choose the canonical class per concept and make the other internal.
+1. Done: duplicate pairs compared; the only overlap is the intended proxy/helper layering of `BossBar` and `BossBarDisplay`.
+2. No class needs to become internal.
 3. Update `docs/src/helpers/*.md` and `docs/src/ui/*.md` to the canonical names.
 4. Add tests for the canonical classes.
