@@ -3376,9 +3376,9 @@ class Inventory(ProxyBase):
         """Get an item by key or index."""
         return self._call_sync("getItem", slot)
 
-    def __setitem__(self, slot: int, item: Any) -> Any:
-        """Set an item by key or index."""
-        return _connection.call("setItem", [slot, item], handle=self._handle)
+    def __setitem__(self, slot: int, item: Any) -> None:
+        """Set the item in a slot. Acknowledged: the slot holds the new item when this returns."""
+        self._call_sync("setItem", slot, item)
 
     def __iter__(self) -> Any:
         """Iterate over items."""
