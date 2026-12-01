@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from asyncio import gather, as_completed, timeout
-from typing import Dict
+from typing import Any, Callable, Dict
 import asyncio
 import os
 import runpy
@@ -29,6 +29,15 @@ from bridge.types import async_task
 # ── Module-level globals ──────────────────────────────────────────────
 _connection: BridgeConnection | None = None
 _player_uuid_cache: Dict[str, str] = {}
+
+def subscribe_event(event_name: str, handler: Callable[[Any], Any]) -> None:
+    """Call ``handler`` for every bridge event named ``event_name``.
+
+    Use this for server events that have no typed ``@event`` decorator. The handler receives the raw event payload.
+    """
+    assert _connection is not None
+    _connection.on(event_name, handler)
+    _connection.subscribe(event_name, False)
 
 def fire_event(event_name: str, data: dict | None = None) -> None:
     """Fire a custom event that all scripts (including this one) can listen to."""

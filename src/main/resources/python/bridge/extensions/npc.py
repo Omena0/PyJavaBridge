@@ -5,11 +5,10 @@ import asyncio
 import inspect
 import sys
 from typing import Any, Callable, Dict, List, Optional
-from bridge.connection import BridgeConnection
+from bridge import subscribe_event
 from bridge.types import async_task
 
 # Injected by bridge.__init__ during _bootstrap()
-_connection:BridgeConnection = None  # type: ignore[assignment]
 
 _print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
 def print(*args: Any) -> None:
@@ -275,5 +274,4 @@ def _ensure_npc_listener() -> None:
 
         await npc._handle_interact(p, is_right)
 
-    _connection.on("player_interact_entity", _on_npc_interact)
-    _connection.subscribe("player_interact_entity", False)
+    subscribe_event("player_interact_entity", _on_npc_interact)
