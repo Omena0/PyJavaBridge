@@ -9,7 +9,7 @@ bin
 server
 
 # Client mod (separate git repo, see ./client_mod)
-client_mod
+/client_mod
 
 # Runtime config/state from tests and server
 /config/
