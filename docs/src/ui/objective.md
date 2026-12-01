@@ -59,7 +59,7 @@ Current display slot, or `None` if not displayed.
 ### set_display_name
 
 ```python
-await obj.set_display_name(name)
+obj.display_name = name
 ```
 
 Change the display name.

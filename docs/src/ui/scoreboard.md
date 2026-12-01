@@ -90,7 +90,7 @@ Register a new team.
 
 ```python
 red_team = board.register_team("red")
-await red_team.set_prefix("§c[RED] ")
+red_team.prefix = "§c[RED] "
 red_team.color = "RED"
 ```
 

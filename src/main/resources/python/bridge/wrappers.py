@@ -3966,13 +3966,25 @@ class Team(ProxyBase):
         """Remove a entry."""
         return self._call("removeEntry", entry)
 
-    def set_prefix(self, prefix: str) -> Any:
-        """Set the prefix."""
-        return self._call("setPrefix", prefix)
+    @property
+    def prefix(self) -> Any:
+        """The team prefix."""
+        return self._call_sync("getPrefix")
 
-    def set_suffix(self, suffix: str) -> Any:
-        """Set the suffix."""
-        return self._call("setSuffix", suffix)
+    @prefix.setter
+    def prefix(self, value: str) -> None:
+        """Set the the team prefix. Acknowledged: applied when the assignment returns."""
+        self._call_sync("setPrefix", value)
+
+    @property
+    def suffix(self) -> Any:
+        """The team suffix."""
+        return self._call_sync("getSuffix")
+
+    @suffix.setter
+    def suffix(self, value: str) -> None:
+        """Set the the team suffix. Acknowledged: applied when the assignment returns."""
+        self._call_sync("setSuffix", value)
 
     @property
     def color(self) -> Any:
@@ -3999,9 +4011,15 @@ class Objective(ProxyBase):
 
         return scoreboard.register_objective(name, criteria, display_name)  # type: ignore[union-attr]
 
-    def set_display_name(self, name: str) -> Any:
-        """Set the display name."""
-        return self._call("setDisplayName", name)
+    @property
+    def display_name(self) -> Any:
+        """The objective display name."""
+        return self._call_sync("getDisplayName")
+
+    @display_name.setter
+    def display_name(self, value: str) -> None:
+        """Set the the objective display name. Acknowledged: applied when the assignment returns."""
+        self._call_sync("setDisplayName", value)
 
     def get_score(self, entry: str) -> Any:
         """Return the score."""
