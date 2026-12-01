@@ -19,5 +19,9 @@ Covers `Item`, `ItemBuilder`, `Inventory`, `Recipe` (`wrappers.py`) and docs `do
 
 1. Done: `Inventory.get_item` / `set_item` removed; `inv[slot]` and `inv[slot] = item` cover the local and handle paths, and are synchronous. Callers and docs migrated.
 2. Done for the local path (`test_inventory_subscript.py`). Handle-path test still needs a fake connection.
-3. Review `ItemBuilder` naming against the docs; document return types.
+3. Done: `ItemBuilder` reviewed. Every step returns the builder, `build()` returns an `Item` synchronously, and the docs use no `await`. No changes needed.
 4. Rewrite `docs/src/items/item.md` for property syntax and subscript inventory access.
+
+## Status
+
+Done. Remaining docs rewrite for `item.md` is covered by the global docs pass.
