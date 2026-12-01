@@ -1,6 +1,8 @@
 """Client mod extension — high-level client capability bridge. [ext]"""
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import asyncio as _asyncio
 from dataclasses import dataclass
 import base64 as _base64
@@ -141,7 +143,7 @@ class RichMotdText:
     ``background`` is a base64 PNG rendered behind the whole server-list item
     where supported by the client entry renderer.
     """
-    lines: list[RichLine | str]
+    lines: Sequence[RichLine | str]
     background: str | None = None
 
     def to_dict(self) -> dict[str, _Any]:

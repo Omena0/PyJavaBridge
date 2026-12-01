@@ -1,4 +1,4 @@
-from typing import Any, AsyncIterable, Awaitable, Callable, Iterable, Optional
+from typing import Any, AsyncIterable, Awaitable, Callable, Dict, Iterable, List, Optional, Sequence
 from enum import Enum
 from bridge import ItemBuilder, BridgeCall, Item
 import asyncio
@@ -565,9 +565,9 @@ class RichLine:
     def to_dict(self) -> Dict[str, Any]: ...
 
 class RichMotdText:
-    lines: List[RichLine | str]
+    lines: Sequence[RichLine | str]
     background: str | None
-    def __init__(self, lines: List[RichLine | str], background: str | None = None) -> None: ...
+    def __init__(self, lines: Sequence[RichLine | str], background: str | None = None) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
 class StatusResponse:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, AsyncIterable, Callable, Dict, Iterable, List, Optional
+from typing import Any, AsyncIterable, Callable, Dict, Iterable, List, Optional, Sequence
 from bridge.types import BridgeCall
 
 _connection = None
@@ -45,9 +45,9 @@ class RichLine:
     def to_dict(self) -> Dict[str, Any]: ...
 
 class RichMotdText:
-    lines: List[RichLine | str]
+    lines: Sequence[RichLine | str]
     background: str | None
-    def __init__(self, lines: List[RichLine | str], background: str | None = None) -> None: ...
+    def __init__(self, lines: Sequence[RichLine | str], background: str | None = None) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
 class StatusResponse:
