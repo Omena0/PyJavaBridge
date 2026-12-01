@@ -71,6 +71,33 @@ class CapabilityError(RuntimeError):
         return f"CapabilityError(capability={self.capability!r}, code={self.code!r})"
 
 
+@dataclass
+class StatusResponse:
+    """Custom server-list status fields returned by on_status_request."""
+    motd: str | None = None
+    motd_lines: list[str] | None = None
+    favicon: str | None = None
+    server_name: str | None = None
+    online_players: int | None = None
+    max_players: int | None = None
+    features: list[str] | None = None
+    extra: dict[str, _Any] | None = None
+
+    def to_dict(self) -> dict[str, _Any]:
+        out = {key: value for key, value in {
+            "motd": self.motd,
+            "motd_lines": self.motd_lines,
+            "favicon": self.favicon,
+            "server_name": self.server_name,
+            "online_players": self.online_players,
+            "max_players": self.max_players,
+            "features": self.features,
+        }.items() if value is not None}
+        if self.extra:
+            out.update(self.extra)
+        return out
+
+
 class ClientEvent:
     """Payload delivered to ``on_client_data`` handlers."""
 
@@ -773,5 +800,6 @@ __all__ = [
     "ClientEvent",
     "ClientMod",
     "ClientModSession",
+    "StatusResponse",
     "client",
 ]

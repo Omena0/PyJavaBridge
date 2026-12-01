@@ -240,15 +240,7 @@ public final class ClientModTcpServer {
         }
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
-            plugin.emitClientModStatusEvent(remote, request == null ? Map.of() : request);
-            // Give Python status handlers a bounded window to register/update
-            // advertised scripts and permissions before this ping is answered.
-            try {
-                Thread.sleep(Math.max(0L, Math.min(250L,
-                        plugin.getConfig().getLong("client-mod.server-list.status-event-wait-ms", 50L))));
-            } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt();
-            }
+            Map<String, Object> custom = plugin.requestClientModStatus(remote, request == null ? Map.of() : request);
             if (statusRateLimited()) {
                 return Map.of("status", "fail", "code", "RATE_LIMITED",
                         "message", "Too many status requests from this address; retry later");
@@ -256,6 +248,7 @@ public final class ClientModTcpServer {
             String nonce = HexFormat.of().formatHex(random.generateSeed(16));
             issuedNonces.add(nonce);
             Map<String, Object> response = plugin.clientStatusSnapshot();
+            response.putAll(custom);
             response.put("nonce", nonce);
             response.put("protocol", ClientModProtocol.TCP_PROTOCOL_VERSION);
             response.put("features", List.of("proto-v2", "tcp-status", "custom-status"));

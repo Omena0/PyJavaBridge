@@ -773,6 +773,8 @@ class BridgeConnection:
         event_id = None
         if _ProxyBase is not None and isinstance(payload, _ProxyBase):
             event_id = payload.fields.get("__event_id__")
+        if event_id is None and isinstance(payload, dict):
+            event_id = payload.get("id")
 
         # Fast path: no handlers — immediately ack the event so Java doesn't block
         if not handlers:
@@ -841,6 +843,7 @@ class BridgeConnection:
                     override_damage = None
                     override_respawn = None
                     override_target = None
+                    override_status = None
 
                     is_damage_event = _ProxyBase is not None and isinstance(payload, _ProxyBase) and "damage" in payload.fields
                     is_respawn_event = event_name in ("player_respawn",)
@@ -861,6 +864,13 @@ class BridgeConnection:
                         elif is_damage_event and isinstance(result, (int, float)) and not isinstance(result, bool):
                             override_damage = float(result)
 
+                        elif event_name == "client_mod_status_request":
+                            to_dict = getattr(result, "to_dict", None)
+                            if callable(to_dict):
+                                override_status = to_dict()
+                            elif isinstance(result, dict):
+                                override_status = result
+
                     if override_text is not None:
                         self.send({"type": "event_result", "id": event_id, "result": override_text, "result_type": "chat"})
 
@@ -872,6 +882,9 @@ class BridgeConnection:
 
                     if override_target is not None:
                         self.send({"type": "event_result", "id": event_id, "result": self._serialize(override_target), "result_type": "target"})
+
+                    if override_status is not None:
+                        self.send({"type": "event_result", "id": event_id, "result": self._serialize(override_status), "result_type": "status"})
 
                 self.send({"type": "event_done", "event": event_name, "id": event_id})
 

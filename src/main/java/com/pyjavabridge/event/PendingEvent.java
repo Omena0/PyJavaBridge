@@ -20,4 +20,5 @@ public class PendingEvent {
     public org.bukkit.Location respawnOverride;
     public org.bukkit.entity.Entity targetOverride;
     public boolean targetOverrideSet;
+    public com.google.gson.JsonObject statusOverride;
 }

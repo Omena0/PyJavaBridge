@@ -1016,6 +1016,13 @@ public class BridgeInstance {
             return;
         }
 
+        if ("status".equalsIgnoreCase(resultType)) {
+            if (message.get("result").isJsonObject()) {
+                pending.statusOverride = message.getAsJsonObject("result");
+            }
+            return;
+        }
+
         if (resultType == null || "chat".equalsIgnoreCase(resultType)) {
             pending.chatOverride = message.get("result").getAsString();
         }
@@ -3191,6 +3198,24 @@ public class BridgeInstance {
             return;
         }
         eventDispatcher.sendEvent(eventName, payload);
+    }
+
+    /** Request a status response from script handlers and wait, off the main thread. */
+    public JsonObject requestStatusEvent(JsonObject payload, long timeoutMs) {
+        int eventId = plugin.nextEventId();
+        payload.addProperty("id", eventId);
+        com.pyjavabridge.event.PendingEvent pending = new com.pyjavabridge.event.PendingEvent();
+        pending.id = eventId;
+        pendingEvents.put(eventId, pending);
+        eventDispatcher.sendEvent("client_mod_status_request", payload);
+        try {
+            pending.latch.await(Math.max(1L, timeoutMs), java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } finally {
+            pendingEvents.remove(eventId);
+        }
+        return pending.statusOverride;
     }
 
     public void sendEventNonBlocking(String eventName, JsonObject payload) {

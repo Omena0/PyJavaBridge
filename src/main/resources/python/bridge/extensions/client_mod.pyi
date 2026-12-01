@@ -13,6 +13,21 @@ class CapabilityError(RuntimeError):
     def __init__(self, capability: str, code: str, message: str,
         detail: Dict[str, Any] | None = None) -> None: ...
 
+class StatusResponse:
+    motd: str | None
+    motd_lines: List[str] | None
+    favicon: str | None
+    server_name: str | None
+    online_players: int | None
+    max_players: int | None
+    features: List[str] | None
+    extra: Dict[str, Any] | None
+    def __init__(self, motd: str | None = None, motd_lines: List[str] | None = None,
+        favicon: str | None = None, server_name: str | None = None,
+        online_players: int | None = None, max_players: int | None = None,
+        features: List[str] | None = None, extra: Dict[str, Any] | None = None) -> None: ...
+    def to_dict(self) -> Dict[str, Any]: ...
+
 class ClientEvent:
     channel: str | None
     data: Any
@@ -96,7 +111,7 @@ class ClientMod:
     def unregister_request_data(self, key: str) -> BridgeCall: ...
     def on_client_data(self, handler: Callable[[ClientEvent], Any]) -> Callable[[ClientEvent], Any]: ...
     def on_permission_change(self, handler: Callable[[Any], Any]) -> Callable[[Any], Any]: ...
-    def on_status_request(self, handler: Callable[[ClientEvent], Any]) -> Callable[[ClientEvent], Any]: ...
+    def on_status_request(self, handler: Callable[[ClientEvent], StatusResponse | Dict[str, Any] | None]) -> Callable[[ClientEvent], Any]: ...
 
 
 client_mod: ClientMod

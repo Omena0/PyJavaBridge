@@ -299,16 +299,26 @@ registration/permission flow on join.
 ### `@client_mod.on_status_request`
 
 ```python
+from bridge.extensions.client_mod import StatusResponse
+
 @client_mod.on_status_request
 def status_ping(event):
-    # event.data["remote"], event.data["client"], event.raw
-    ...
+    return StatusResponse(
+        server_name="My Server",
+        motd="A per-ping MOTD",
+        motd_lines=["Line one", "Line two"],
+        favicon=base64_png,
+    )
 ```
 
-Fired when a proto-v2 client sends a custom status request, before the response is
-built. Handlers have a short bounded window (default 50 ms,
-`client-mod.server-list.status-event-wait-ms`) to call the registration methods
-above. The event is a notification; returning a value does not change the ping
+The handler return value is sent back as the custom status response. Fields
+override the configured defaults for that request; `extra` can supply additional
+status keys. Returning a dict is also accepted. `event.data["remote"]` and
+`event.data["client"]` identify the requester.
+
+Handlers have a short bounded window (default 50 ms,
+`client-mod.server-list.status-event-wait-ms`) to respond. Register advertised
+scripts/permissions with the methods above if they should also appear in the
 response.
 
 ## Client data events

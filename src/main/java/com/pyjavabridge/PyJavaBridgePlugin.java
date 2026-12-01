@@ -753,16 +753,23 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         return status;
     }
 
-    /** Notify Python scripts that a custom server-list ping was received. */
-    public void emitClientModStatusEvent(String remote, Map<String, Object> client) {
+    /** Ask Python status handlers for a custom status response. */
+    public Map<String, Object> requestClientModStatus(String remote, Map<String, Object> client) {
         JsonObject payload = new JsonObject();
         payload.addProperty("remote", remote == null ? "" : remote);
         payload.add("client", gson.toJsonTree(client == null ? Map.of() : client));
+        Map<String, Object> merged = new LinkedHashMap<>();
+        long timeout = getConfig().getLong("client-mod.server-list.status-event-wait-ms", 50L);
         for (BridgeInstance instance : instances.values()) {
-            if (instance.isRunning()) {
-                instance.sendEvent("client_mod_status_request", payload);
+            if (!instance.isRunning()) continue;
+            JsonObject response = instance.requestStatusEvent(payload.deepCopy(), Math.max(20L, timeout));
+            if (response != null) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> map = gson.fromJson(response, Map.class);
+                if (map != null) merged.putAll(map);
             }
         }
+        return merged;
     }
 
     /** Returns the configured python executable path, or "auto" for auto-detection. */

@@ -35,6 +35,8 @@ The TCP endpoint answers `STATUS_REQUEST` with `STATUS_RESPONSE` containing
 protocol/features, server name, MOTD (vanilla component), `motd_lines` (up to 4
 rich components), `favicon` (PNG ≤ 256×256), players, advertised `scripts`, and
 advertised `permissions`, plus a single-use `nonce` for session binding.
+Python `on_status_request` handlers may return a `StatusResponse`/dict whose
+fields override the configured status for that response.
 
 The status connection is unauthenticated, short-lived, and rate-limited per
 address. It never grants capabilities or receives script data.
