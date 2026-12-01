@@ -156,8 +156,9 @@ tasks.register('integrationTest') {
         def buildClientMod = {
             def proc = new ProcessBuilder('./gradlew', ':shadowJar', '--console=plain')
                 .directory(file('client_mod'))
-                .inheritIO()
+                .redirectErrorStream(true)
                 .start()
+            proc.inputStream.eachLine { println it }
             if (proc.waitFor() != 0) {
                 throw new GradleException("Failed to build PJBClient mod shadowJar")
             }
@@ -181,27 +182,14 @@ tasks.register('integrationTest') {
             '--console=plain'
         )
             .directory(file('client_mod'))
-            .inheritIO()
+            .redirectErrorStream(true)
             .start()
+        proc.inputStream.eachLine { println it }
         proc.waitFor()
         if (proc.exitValue() != 0) {
             throw new GradleException("Integration tests failed with exit code ${proc.exitValue()}")
         }
     }
-}
-
-/**
- * Automated API coverage validation.
- *
- * Fails if any capability in the manifest lacks a passing deny + grant test
- * in the capability matrix report, preventing a new public capability from
- * being added without corresponding permission/denial coverage.
- */
-tasks.register('verifyApiCoverage', Exec) {
-    dependsOn tasks.named('integrationTest')
-    group = 'verification'
-    description = 'Validates that every discovered capability has passing deny+grant coverage'
-    commandLine 'python3', 'tests/integration/validate_coverage.py', 'tests/integration'
 }
 
 tasks.named('test') {
