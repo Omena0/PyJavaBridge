@@ -74,7 +74,7 @@ needed before a script can auto-start:
 
 ```python
 source = """
-pjb.capabilities(["draw.2d.text", "draw.2d.update", "event.tick"]);
+pjb.capabilities(["draw.2d.text", "draw.2d.update"]);
 
 const label = pjb.draw_2d.text({
   text: "Hello from the client",
