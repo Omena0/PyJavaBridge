@@ -11,7 +11,8 @@ subtitle: Player API — extends Entity
 
 ## Constructor
 
-```text
+```python
+# pseudo-code
 Player(uuid: str | None = None, name: str | None = None)
 ```
 

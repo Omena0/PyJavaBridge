@@ -118,7 +118,8 @@ All saved structure names.
 
 ### broadcast
 
-```text
+```python
+# pseudo-code
 await server.broadcast(message: str)
 ```
 
@@ -134,7 +135,8 @@ await server.broadcast("§a[Server]§r Restarting in 10 seconds!")
 
 ### execute
 
-```text
+```python
+# pseudo-code
 result = await server.execute(command: str)
 ```
 
@@ -151,7 +153,8 @@ await server.execute("give Steve diamond 64")
 
 ### world
 
-```text
+```python
+# pseudo-code
 w = await server.world(name: str)
 ```
 
@@ -167,7 +170,8 @@ nether = await server.world("world_nether")
 
 ### create_boss_bar
 
-```text
+```python
+# pseudo-code
 bar = await server.create_boss_bar(title: str, color: BarColor, style: BarStyle)
 ```
 
@@ -185,7 +189,8 @@ bar = await server.create_boss_bar("Event Timer", BarColor.RED, BarStyle.SEGMENT
 
 ### get_advancement
 
-```text
+```python
+# pseudo-code
 adv = await server.get_advancement(key: str)
 ```
 
@@ -197,7 +202,8 @@ Get an advancement by its namespaced key.
 
 ### after
 
-```text
+```python
+# pseudo-code
 await server.after(ticks: int = 1, after: callable | None = None)
 ```
 
@@ -309,7 +315,8 @@ Delete a saved structure.
 
 ### create_world
 
-```text
+```python
+# pseudo-code
 world = await server.create_world(name, *, environment="NORMAL", world_type="NORMAL", seed=None, generate_structures=True)
 ```
 

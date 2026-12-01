@@ -1,4 +1,7 @@
-"""Every ``python`` block in docs/src must compile. Signatures and pseudo-code use ``text`` fences."""
+"""Every ``python`` block in docs/src must compile, unless it starts with ``# pseudo-code``.
+
+Pseudo-code keeps a ``python`` fence for syntax highlighting and is marked explicitly.
+"""
 import ast
 import pathlib
 import re
@@ -14,6 +17,8 @@ class DocsPythonBlocksTest(unittest.TestCase):
         failures = []
         for page in sorted(DOCS.rglob("*.md")):
             for index, match in enumerate(FENCE.finditer(page.read_text(encoding="utf-8")), start=1):
+                if match.group(1).startswith("# pseudo-code"):
+                    continue
                 try:
                     compile(match.group(1), f"{page}#{index}", "exec", flags=FLAGS, dont_inherit=True)
                 except SyntaxError as exc:

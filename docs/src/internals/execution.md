@@ -124,7 +124,8 @@ The spin-wait catches follow-up calls within **1–3ms** each.
 
 ### Example timing scenario
 
-```text
+```python
+# pseudo-code
 name = await server.name           # Thread-safe → ~0.5ms
 health = await player.get_health() # Main thread → 1-10ms (first call)
 player.health = 20)        # Fire-and-forget → ~0ms (no response wait

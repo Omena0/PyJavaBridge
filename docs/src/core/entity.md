@@ -11,7 +11,8 @@ subtitle: Base entity proxy
 
 ## Constructor
 
-```text
+```python
+# pseudo-code
 Entity(uuid: str | None = None)
 ```
 

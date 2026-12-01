@@ -11,7 +11,8 @@ The bridge defines a small exception hierarchy for errors that originate from th
 
 ## BridgeError
 
-```text
+```python
+# pseudo-code
 class BridgeError(Exception)
 ```
 
@@ -28,7 +29,8 @@ except BridgeError as e:
 
 ## EntityGoneException
 
-```text
+```python
+# pseudo-code
 class EntityGoneException(BridgeError)
 ```
 
@@ -63,7 +65,8 @@ Any awaitable method on `Entity` or `Player` can raise `EntityGoneException` if 
 
 ## ConnectionError
 
-```text
+```python
+# pseudo-code
 class ConnectionError(BridgeError)
 ```
 
@@ -73,7 +76,8 @@ Raised when the bridge connection is lost or unavailable. This happens during sh
 
 ## TimeoutError
 
-```text
+```python
+# pseudo-code
 class TimeoutError(BridgeError)
 ```
 
@@ -83,7 +87,8 @@ Raised when a call to Java doesn't respond within the timeout period. Usually in
 
 ## AtomicAbortError
 
-```text
+```python
+# pseudo-code
 class AtomicAbortError(BridgeError)
 ```
 
@@ -93,7 +98,8 @@ Raised when an `atomic()` batch is aborted because one of its operations failed.
 
 ## PlayerOfflineException
 
-```text
+```python
+# pseudo-code
 class PlayerOfflineException(BridgeError)
 ```
 
@@ -103,7 +109,8 @@ Raised when targeting a player who has disconnected.
 
 ## WorldNotLoadedException
 
-```text
+```python
+# pseudo-code
 class WorldNotLoadedException(BridgeError)
 ```
 
@@ -113,7 +120,8 @@ Raised when accessing a world that isn't loaded.
 
 ## ChunkNotLoadedException
 
-```text
+```python
+# pseudo-code
 class ChunkNotLoadedException(BridgeError)
 ```
 
@@ -123,7 +131,8 @@ Raised when accessing a chunk that isn't loaded.
 
 ## InvalidLocationError
 
-```text
+```python
+# pseudo-code
 class InvalidLocationError(BridgeError)
 ```
 
@@ -133,7 +142,8 @@ Raised when a location is invalid or missing required fields (e.g. no world).
 
 ## InvalidMaterialError
 
-```text
+```python
+# pseudo-code
 class InvalidMaterialError(BridgeError)
 ```
 
@@ -143,7 +153,8 @@ Raised when a material name doesn't match any known Minecraft material.
 
 ## InvalidItemError
 
-```text
+```python
+# pseudo-code
 class InvalidItemError(BridgeError)
 ```
 
@@ -153,7 +164,8 @@ Raised when an item operation is invalid.
 
 ## MethodNotFoundError
 
-```text
+```python
+# pseudo-code
 class MethodNotFoundError(BridgeError)
 ```
 
@@ -163,7 +175,8 @@ Raised when calling a method that doesn't exist on the target Java object.
 
 ## ClassNotFoundError
 
-```text
+```python
+# pseudo-code
 class ClassNotFoundError(BridgeError)
 ```
 
@@ -173,7 +186,8 @@ Raised when a Java class cannot be found (e.g. in `reflect.clazz()`).
 
 ## AccessDeniedError
 
-```text
+```python
+# pseudo-code
 class AccessDeniedError(BridgeError)
 ```
 
@@ -183,7 +197,8 @@ Raised when the bridge cannot access a method or field due to Java access contro
 
 ## InvalidEventError
 
-```text
+```python
+# pseudo-code
 class InvalidEventError(BridgeError)
 ```
 
@@ -193,7 +208,8 @@ Raised when subscribing to an event name that doesn't correspond to a valid Bukk
 
 ## CommandRegistrationError
 
-```text
+```python
+# pseudo-code
 class CommandRegistrationError(BridgeError)
 ```
 
@@ -203,7 +219,8 @@ Raised when command registration fails.
 
 ## ConfigError
 
-```text
+```python
+# pseudo-code
 class ConfigError(BridgeError)
 ```
 
@@ -213,7 +230,8 @@ Raised when a config read/write operation fails.
 
 ## UnsupportedFormatError
 
-```text
+```python
+# pseudo-code
 class UnsupportedFormatError(BridgeError)
 ```
 
@@ -223,7 +241,8 @@ Raised when a file format is not supported (e.g. unknown config file extension).
 
 ## InvalidEnumError
 
-```text
+```python
+# pseudo-code
 class InvalidEnumError(BridgeError)
 ```
 
@@ -233,7 +252,8 @@ Raised when an enum value doesn't match any known constant.
 
 ## SlotOutOfRangeError
 
-```text
+```python
+# pseudo-code
 class SlotOutOfRangeError(BridgeError)
 ```
 
@@ -243,7 +263,8 @@ Raised when an inventory slot index is out of range.
 
 ## PermissionError
 
-```text
+```python
+# pseudo-code
 class PermissionError(BridgeError)
 ```
 

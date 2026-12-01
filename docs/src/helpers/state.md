@@ -85,7 +85,8 @@ Remove all keys.
 
 ### update
 
-```text
+```python
+# pseudo-code
 state.update({"key": "value", ...})
 ```
 
