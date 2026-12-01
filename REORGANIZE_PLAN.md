@@ -117,4 +117,5 @@ draw, textures, menus, keybinds, input. Blocked on confirming Java argument/resu
 
 - Step 0 (done): `client_mod` moved into core as `bridge/client_mod`. Old `bridge.extensions` re-exports removed. 62 Python tests pass.
 - Step 1 (done): `reorganize_plans/inventory.md` generated from source: 180 classes, 978 methods (56 async), 51 modules.
-- Step 2 (next): per-section keep / rename / remove decisions, starting with core-server (`server`, `event`, `entity`, `player`).
+- Step 2 (done): `reorganize_plans/core-server.md` records keep / rename / remove decisions for `Server`, `Event`, `Entity`, `Player`.
+- Step 3 (next): apply the core-server decisions (remove the listed `set_*` methods, replace them with property setters, update callers and docs).
