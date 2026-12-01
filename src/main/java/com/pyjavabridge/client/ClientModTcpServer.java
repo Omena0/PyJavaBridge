@@ -165,9 +165,9 @@ public final class ClientModTcpServer {
                     if (!handle(decoded, out)) return;
                 }
             } catch (SocketTimeoutException timeout) {
-                plugin.getLogger().info("client-mod TCP idle timeout remote=" + remote);
+                plugin.getLogger().fine("client-mod TCP idle timeout remote=" + remote);
             } catch (Exception ex) {
-                if (running.get()) plugin.getLogger().info("client-mod TCP connection error remote=" + remote + ": " + ex.getMessage());
+                if (running.get()) plugin.getLogger().fine("client-mod TCP connection error remote=" + remote + ": " + ex.getMessage());
             } finally {
                 if (!handedOff) {
                     close();
@@ -216,7 +216,7 @@ public final class ClientModTcpServer {
         }
 
         private Map<String, Object> bindSession(Map<String, Object> body) {
-            plugin.getLogger().info("client-mod SESSION_HELLO remote=" + remote + " body=" + body);
+            plugin.getLogger().fine("client-mod SESSION_HELLO remote=" + remote + " body=" + body);
             Object nonceValue = body.get("nonce");
             if (!(nonceValue instanceof String nonce) || !issuedNonces.remove(nonce)) {
                 return Map.of("status", "fail", "code", "INVALID_NONCE",

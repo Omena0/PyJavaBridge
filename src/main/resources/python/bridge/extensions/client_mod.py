@@ -648,8 +648,7 @@ class ClientMod:
         """Player."""
         return ClientModSession(player)
 
-    @_async_task
-    async def register_status_script(self, name: str, source: str,
+    def register_status_script(self, name: str, source: str,
             capabilities: list[str] | None = None,
             metadata: dict[str, _Any] | None = None) -> bool:
         """Advertise a client script in the custom server-list ping."""
@@ -659,43 +658,39 @@ class ClientMod:
         checked_caps = _validate_capabilities(capabilities or [])
         if metadata is not None and not isinstance(metadata, dict):
             raise ValueError("metadata must be a dict or None")
-        result = await _connection.call(target="client_mod", method="registerStatusScript",
+        result = _connection.call_sync(target="client_mod", method="registerStatusScript",
                 args=[name, source, metadata or {}, checked_caps])
         return bool(result)
 
-    @_async_task
-    async def unregister_status_script(self, name: str) -> bool:
+    def unregister_status_script(self, name: str) -> bool:
         """Remove a script advertised in the custom ping."""
-        result = await _connection.call(target="client_mod", method="unregisterStatusScript",
+        result = _connection.call_sync(target="client_mod", method="unregisterStatusScript",
                 args=[_validate_text("name", name)])
         return bool(result)
 
-    @_async_task
-    async def register_permissions(self, capabilities: list[str]) -> bool:
+    def register_permissions(self, capabilities: list[str]) -> bool:
         """Register permissions for status and join capability requests."""
         checked = _validate_capabilities(capabilities)
-        result = await _connection.call(target="client_mod", method="registerStatusPermissions",
+        result = _connection.call_sync(target="client_mod", method="registerStatusPermissions",
                 args=[checked])
         return bool(result)
 
-    async def register_status_permissions(self, capabilities: list[str]) -> bool:
+    def register_status_permissions(self, capabilities: list[str]) -> bool:
         """Deprecated alias for register_permissions."""
-        return await self.register_permissions(capabilities)
+        return self.register_permissions(capabilities)
 
-    @_async_task
-    async def unregister_permissions(self, capabilities: list[str]) -> bool:
+    def unregister_permissions(self, capabilities: list[str]) -> bool:
         """Remove registered permissions."""
         checked = _validate_capabilities(capabilities)
-        result = await _connection.call(target="client_mod", method="unregisterStatusPermissions",
+        result = _connection.call_sync(target="client_mod", method="unregisterStatusPermissions",
                 args=[checked])
         return bool(result)
 
-    async def unregister_status_permissions(self, capabilities: list[str]) -> bool:
+    def unregister_status_permissions(self, capabilities: list[str]) -> bool:
         """Deprecated alias for unregister_permissions."""
-        return await self.unregister_permissions(capabilities)
+        return self.unregister_permissions(capabilities)
 
-    @_async_task
-    async def register_resource(self, name: str, data: str | bytes,
+    def register_resource(self, name: str, data: str | bytes,
             content_type: str | None = None) -> bool:
         """Register a client-fetchable resource."""
         name = _validate_text("name", name)
@@ -705,14 +700,13 @@ class ClientMod:
             encoded = data
         else:
             raise TypeError("resource data must be str or bytes")
-        result = await _connection.call(target="client_mod", method="registerResource",
+        result = _connection.call_sync(target="client_mod", method="registerResource",
                 args=[name, encoded, content_type or "application/octet-stream"])
         return bool(result)
 
-    @_async_task
-    async def unregister_resource(self, name: str) -> bool:
+    def unregister_resource(self, name: str) -> bool:
         """Remove a registered resource."""
-        result = await _connection.call(target="client_mod", method="unregisterResource",
+        result = _connection.call_sync(target="client_mod", method="unregisterResource",
                 args=[_validate_text("name", name)])
         return bool(result)
 

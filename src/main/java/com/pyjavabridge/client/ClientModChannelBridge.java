@@ -84,9 +84,9 @@ public class ClientModChannelBridge implements PluginMessageListener {
                     onTcpFrame(online, frame);
                 }
             } catch (java.net.SocketTimeoutException timeout) {
-                plugin.getLogger().info("Client mod TCP session idle timeout for " + player.getName());
+                plugin.getLogger().fine("Client mod TCP session idle timeout for " + player.getName());
             } catch (IOException ex) {
-                if (!socket.isClosed()) plugin.getLogger().info("Client mod TCP session closed for " + player.getName() + ": " + ex.getMessage());
+                if (!socket.isClosed()) plugin.getLogger().fine("Client mod TCP session closed for " + player.getName() + ": " + ex.getMessage());
             } finally {
                 tcpSockets.remove(uuid);
                 tcpBindings.remove(uuid);
@@ -120,7 +120,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
             session.grantedCapabilities().clear();
             session.setConnected(true);
             session.setProtocolVersion(ClientModProtocol.TCP_PROTOCOL_VERSION);
-            plugin.getLogger().info("Client mod TCP session bound for " + online.getName());
+            plugin.getLogger().fine("Client mod TCP session bound for " + online.getName());
         } catch (IOException ex) {
             throw new IllegalStateException("Could not open TCP session output: " + ex.getMessage(), ex);
         }
@@ -155,7 +155,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
                 if (capability != null && !capability.isBlank()) statusPermissions.add(capability);
             }
         }
-        plugin.getLogger().info("Client mod global script registered: " + name);
+        plugin.getLogger().fine("Client mod global script registered: " + name);
     }
 
     public Map<String, Object> globalScript(String name) {
@@ -182,7 +182,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
         entry.put("hash", sha256(dataBase64 == null ? "" : dataBase64));
         registeredResources.put(name, entry);
         statusPermissions.add("resources.fetch");
-        plugin.getLogger().info("Client mod resource registered: " + name);
+        plugin.getLogger().fine("Client mod resource registered: " + name);
     }
 
     public void unregisterResource(String name) {
@@ -249,7 +249,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
             throw new IllegalArgumentException("Status script name is required");
         }
         registerGlobalScript(name, source, true, metadata, capabilities);
-        plugin.getLogger().info("Client mod status script registered: " + name);
+        plugin.getLogger().fine("Client mod status script registered: " + name);
     }
 
     public void unregisterStatusScript(String name) {
@@ -388,12 +388,12 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
         ClientModSessionManager.SessionState session = sessions.get(player.getUniqueId());
         if (session == null) {
-            plugin.getLogger().info("Client mod permissions for " + player.getName() + ": no session");
+            plugin.getLogger().fine("Client mod permissions for " + player.getName() + ": no session");
             return List.of();
         }
 
         List<String> granted = new ArrayList<>(session.grantedCapabilities());
-        plugin.getLogger().info("Client mod permissions for " + player.getName()
+        plugin.getLogger().fine("Client mod permissions for " + player.getName()
                 + ": connected=" + session.connected() + " granted=" + granted);
         return granted;
     }
@@ -435,7 +435,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
         if (binding != null) socketClose(binding.socket());
         if (boundSocket != null) socketClose(boundSocket);
         sessions.remove(uuid);
-        plugin.getLogger().info("Client mod session cleared for " + player.getName());
+        plugin.getLogger().fine("Client mod session cleared for " + player.getName());
     }
 
     @Override
@@ -544,7 +544,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
                 session.grantedCapabilities().clear();
                 session.setConnected(true);
                 session.setProtocolVersion(ClientModProtocol.PROTOCOL_VERSION);
-                plugin.getLogger().info("Client mod handshake reset permissions for " + player.getName());
+                plugin.getLogger().fine("Client mod handshake reset permissions for " + player.getName());
             }
             case ClientModProtocol.PERMISSION_DECISION -> {
                 // Consent decisions are advisory client state, but they must at

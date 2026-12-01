@@ -233,7 +233,8 @@ class BridgeConnection:
         to the Java plugin to influence dispatch behaviour.
         """
         priority_name = priority.name if isinstance(priority, EnumValue) else str(priority)
-        print(f"[PyJavaBridge] Subscribing to {event_name} once_per_tick={once_per_tick} priority={priority_name} throttle_ms={throttle_ms} non_blocking={non_blocking}")
+        if os.environ.get("PJB_DEBUG"):
+            print(f"[PyJavaBridge] Subscribing to {event_name} once_per_tick={once_per_tick} priority={priority_name} throttle_ms={throttle_ms} non_blocking={non_blocking}")
         self.send({
             "type": "subscribe",
             "event": event_name,
