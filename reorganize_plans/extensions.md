@@ -23,3 +23,9 @@ Covers the 27 modules in `bridge/extensions/` and docs `docs/src/extensions/*.md
 2. After migration, remove the `async_task` import from extensions. Keep the decorator internal in `bridge.types`.
 3. Classify all 27 extension modules' public classes with the same classifier used for core sections; fix setters that are awaitable and state-style `set_*` methods.
 4. Decide package vs single file for each extension by size (dungeon, schematic, npc are the largest).
+
+## Classifier pass (done)
+
+- Awaitable setters in extensions: none remaining.
+- `NPC.set_range` converted to a `range` property with an acknowledged setter (`8e6bab3`).
+- Remaining `set_*` methods are keyed store operations that take a player or key (`Bank.set_balance`, `ManaStore.set_max_mana` / `set_regen_rate` / `set_mana_store`, `Levels.set_xp` / `set_level`). A property cannot take the key, so they stay methods.
