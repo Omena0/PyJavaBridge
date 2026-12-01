@@ -26,6 +26,13 @@ class ClientModMotdTests(unittest.TestCase):
         self.assertEqual(motd["lines"][1]["text"], "grad")
         self.assertEqual(motd["lines"][1]["gradient"], {"from": "#55ffff", "to": "#ff55ff", "angle": 0.0})
 
+    def test_more_than_two_motd_lines_is_rejected(self):
+        with self.assertRaises(ValueError):
+            RichMotdText(lines=["one", "two", "three"])
+
+    def test_two_motd_lines_are_allowed(self):
+        self.assertEqual(len(RichMotdText(lines=["one", "two"]).to_dict()["lines"]), 2)
+
     def test_plain_string_motd_is_wrapped_as_single_line(self):
         data = StatusResponse(motd="Plain").to_dict()
         self.assertEqual(data["motd"], {"lines": [{"text": "Plain"}]})

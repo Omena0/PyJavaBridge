@@ -136,6 +136,9 @@ class RichLine:
         return out
 
 
+MAX_MOTD_LINES = 2
+
+
 @dataclass
 class RichMotdText:
     """High-level MOTD used by the custom status response.
@@ -145,6 +148,10 @@ class RichMotdText:
     """
     lines: Sequence[RichLine | str]
     background: str | None = None
+
+    def __post_init__(self) -> None:
+        if len(self.lines) > MAX_MOTD_LINES:
+            raise ValueError(f"RichMotdText supports at most {MAX_MOTD_LINES} lines, got {len(self.lines)}")
 
     def to_dict(self) -> dict[str, _Any]:
         lines = [line.to_dict() if isinstance(line, RichLine) else {"text": str(line)} for line in self.lines]
