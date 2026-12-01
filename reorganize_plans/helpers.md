@@ -27,3 +27,7 @@ Decision: this is layering, not duplication. `BossBar` is the low-level proxy an
 2. No class needs to become internal.
 3. Update `docs/src/helpers/*.md` and `docs/src/ui/*.md` to the canonical names.
 4. Add tests for the canonical classes.
+
+## Layering violation found
+
+- `extensions/trade.py` imports `_register_menu_events` and `_open_menus` from `bridge.helpers`. Extensions may use only the public API. Either expose a public menu-event hook (for example `Menu.on_event` / `Menu.open`) or keep the menu wiring inside `helpers.py` and call it from the public `Menu` API. Work item for the next helpers pass.
