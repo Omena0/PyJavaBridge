@@ -54,8 +54,7 @@ Python script
   `pjb.resources.fetch(name)`.
 
 The client uses proto-v2 TCP by default and probes the custom status endpoint on
-server-list refresh/join. Set `client-mod.transport: plugin_message` only for
-legacy fallback. Match the client build to the Minecraft version used by the server. The client
+server-list refresh/join. There is no legacy plugin-message fallback. Match the client build to the Minecraft version used by the server. The client
 and server exchange a protocol version during the hello handshake; mismatched or
 missing clients are simply unavailable.
 

@@ -3,7 +3,6 @@ package com.pyjavabridge.client;
 public final class ClientModProtocol {
     private ClientModProtocol() { }
 
-    public static final String CHANNEL = "pyjavabridge:client_mod";
     public static final int MAGIC = 0x504A;
     /** Logical packet protocol version (bodies), shared by v1 and v2 transports. */
     public static final int PROTOCOL_VERSION = 1;

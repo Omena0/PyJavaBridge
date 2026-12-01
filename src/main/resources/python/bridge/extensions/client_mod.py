@@ -143,15 +143,12 @@ class RichMotdText:
     """
     lines: list[RichLine | str]
     background: str | None = None
-    font: str | None = None
 
     def to_dict(self) -> dict[str, _Any]:
         lines = [line.to_dict() if isinstance(line, RichLine) else {"text": str(line)} for line in self.lines]
         out: dict[str, _Any] = {"lines": lines}
         if self.background is not None:
             out["background"] = self.background
-        if self.font is not None:
-            out["font"] = self.font
         return out
 
 

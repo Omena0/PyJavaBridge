@@ -649,84 +649,19 @@ public class ClientModChannelBridge {
     }
 
     private void sendPacket(Player player, int packetType, int requestId, Map<String, Object> body) throws IOException {
-        byte[] payload = ClientModFrameCodec.encodeFrame(packetType, 0, requestId, body);
         TcpBinding binding = tcpBindings.get(player.getUniqueId());
-        if (binding != null) {
-            ClientModTcpCodec.writeFrame(binding.out(), ClientModTcpCodec.encode(packetType, 0, requestId, body));
+        if (binding == null) {
             if (plugin.isDebugEnabled()) {
-                plugin.getLogger().fine("Sent client_mod TCP packet to " + player.getName()
-                        + " type=" + packetType + " req=" + requestId);
+                plugin.getLogger().fine("Dropped client_mod packet type=" + packetType + " for " + player.getName()
+                        + ": no TCP session bound");
             }
             return;
         }
-        // Detailed payload diagnostics are debug-only; normal logs carry shape only.
+        ClientModTcpCodec.writeFrame(binding.out(), ClientModTcpCodec.encode(packetType, 0, requestId, body));
         if (plugin.isDebugEnabled()) {
-            try {
-                plugin.getLogger().fine(
-                        "Sending client_mod packet to " + player.getName()
-                                + " type=" + packetType
-                                + " req=" + requestId
-                                + " len=" + payload.length
-                                + " payload_hex=" + hexPreview(payload, 16)
-                );
-            } catch (Throwable t) {
-                plugin.getLogger().fine(
-                        "Sending client_mod packet to " + player.getName()
-                                + " type=" + packetType
-                                + " req=" + requestId
-                                + " len=" + payload.length
-                );
-            }
+            plugin.getLogger().fine("Sent client_mod TCP packet to " + player.getName()
+                    + " type=" + packetType + " req=" + requestId);
         }
-
-        byte[] wrapped = encodeWithVarIntPrefix(payload);
-        player.sendPluginMessage(plugin, ClientModProtocol.CHANNEL, wrapped);
-    }
-
-    private static byte[] encodeWithVarIntPrefix(byte[] payload) {
-        int len = payload == null ? 0 : payload.length;
-        int value = len;
-
-        // compute varint length
-        int varIntLen = 0;
-        do {
-            value >>>= 7;
-            varIntLen++;
-        } while (value != 0);
-
-        byte[] out = new byte[varIntLen + len];
-
-        // write varint
-        value = len;
-        int idx = 0;
-        do {
-            int temp = value & 0x7F;
-            value >>>= 7;
-            if (value != 0) temp |= 0x80;
-            out[idx++] = (byte) temp;
-        } while (value != 0);
-
-        if (len > 0) System.arraycopy(payload, 0, out, idx, len);
-        return out;
-    }
-
-    private static String hexPreview(byte[] payload, int maxBytes) {
-        if (payload == null || payload.length == 0) {
-            return "";
-        }
-
-        int max = Math.max(0, Math.min(maxBytes, payload.length));
-        StringBuilder sb = new StringBuilder(max * 3 + 3);
-        for (int i = 0; i < max; i++) {
-            sb.append(String.format("%02X", payload[i] & 0xFF));
-            if (i < max - 1) {
-                sb.append(' ');
-            }
-        }
-        if (payload.length > max) {
-            sb.append("...");
-        }
-        return sb.toString();
     }
 
     private void completePending(ClientModSessionManager.SessionState session, int requestId, Map<String, Object> body) {

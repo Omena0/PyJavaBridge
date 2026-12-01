@@ -6,8 +6,7 @@ subtitle: Frames, handshake, permissions, and limits
 # Client Protocol & Security
 
 proto-v2 uses a dedicated TCP connection with a versioned binary frame and a
-MessagePack body. The legacy plugin-message transport remains available only via
-the migration setting `client-mod.transport: plugin_message`.
+MessagePack body. The v1 plugin-message transport has been removed.
 
 ## Transport
 
@@ -21,11 +20,9 @@ proto-v2 uses a dedicated TCP listener instead of the Minecraft plugin channel.
 | TCP protocol version | `2` |
 | Body | MessagePack map |
 | Maximum body | 16,777,216 bytes |
-| Config | `client-mod.transport`, `client-mod.tcp.*` |
+| Config | `client-mod.tcp.*` |
 
-`client-mod.transport: plugin_message` keeps the legacy v1 channel for
-migration. The logical packet types and bodies are unchanged by the transport.
-Admins must allow the TCP port through their firewall/NAT as well as the game
+The logical packet types and bodies are unchanged from v1. Admins must allow the TCP port through their firewall/NAT as well as the game
 port. If the port is occupied, startup logs a failure; set
 `client-mod.tcp.port` explicitly.
 
@@ -104,9 +101,9 @@ the nonce, online player, and source address, then answers `SESSION_BIND`. Once
 bound, the bridge reader owns the socket and normal capability packets flow over
 the same connection.
 
-The legacy plugin-message path uses `HELLO_ACK` and is only active when selected
-by configuration. A missing/incompatible client means the session is unavailable;
-calls should not be buffered indefinitely.
+A missing or incompatible client means the session is unavailable; calls should
+not be buffered indefinitely. Packets sent to a player without a bound TCP
+session are dropped.
 
 ## Command flow
 
@@ -170,17 +167,30 @@ Audio chunks are capped at 1,000,000 bytes. Invalid/missing stream IDs are
 dropped. Unknown custom channels are available to subscribed scripts; they do not
 cross into Java/Minecraft objects.
 
-## Migration and offline mode
+## Migration from v1 (plugin messages)
 
-`client-mod.transport: plugin_message` is the legacy v1 path; proto-v2 is the
-default. Old clients without proto-v2 fall back to the vanilla server-list ping
-and have no client-mod features. The extra TCP port must be exposed through the
-server firewall/NAT.
+proto-v2 is a hard cutover. The `pyjavabridge:client_mod` plugin-message channel
+is no longer sent or registered, and there is no `client-mod.transport` option.
+Clients built for v1 do not speak the TCP protocol: they get the vanilla
+server-list ping and no client-mod features. Upgrade both the server plugin and
+the PJBClient mod together, and open `server-port + 1` (or the configured
+`client-mod.tcp.port`) on the server firewall/NAT.
 
-In offline mode, the TCP/nonce/source-address checks are best-effort identity
-binding, not Mojang account authentication. Use online mode for strong identity;
-offline servers should treat client capabilities as belonging to the connecting
-network address and player name.
+## Identity and offline mode
+
+The TCP session is bound to a player by these checks:
+
+- the status nonce was issued by this server and has not been used,
+- the session source address matches the player's connection address (best effort),
+- the session UUID matches an online player.
+
+Mojang session-server verification is **not implemented**. That means the binding
+is the same in online and offline mode. The nonce and source address are not
+account credentials, so a network attacker who can observe or spoof the source
+address may be able to claim a player's client-mod session. Treat client-mod
+capabilities as belonging to the connecting network address and player name, and
+do not grant sensitive capabilities on servers where that is unacceptable. A
+shared-secret option is not implemented.
 
 ## Security model
 

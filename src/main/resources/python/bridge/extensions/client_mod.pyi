@@ -47,9 +47,7 @@ class RichLine:
 class RichMotdText:
     lines: List[RichLine | str]
     background: str | None
-    font: str | None
-    def __init__(self, lines: List[RichLine | str], background: str | None = None,
-        font: str | None = None) -> None: ...
+    def __init__(self, lines: List[RichLine | str], background: str | None = None) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
 class StatusResponse:
