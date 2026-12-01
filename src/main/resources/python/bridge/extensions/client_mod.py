@@ -662,8 +662,19 @@ class ClientMod:
         and does not replace the current ping response synchronously.
         """
         _ensure_status_subscription()
-        _connection.on("client_mod_status_request", handler)
-        return handler
+
+        def _wrapper(payload: _Any) -> _Any:
+            parsed = getattr(payload, "fields", payload)
+            if isinstance(parsed, dict):
+                data = {
+                    "remote": parsed.get("remote"),
+                    "client": parsed.get("client"),
+                }
+                return handler(ClientEvent("status", data, payload))
+            return handler(payload)
+
+        _connection.on("client_mod_status_request", _wrapper)
+        return _wrapper
 
     @_async_task
     async def register_script(self, name: str, source: str, auto_start: bool = True,

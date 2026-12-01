@@ -301,7 +301,7 @@ registration/permission flow on join.
 ```python
 @client_mod.on_status_request
 def status_ping(event):
-    # event.remote, event.client, event.raw
+    # event.data["remote"], event.data["client"], event.raw
     ...
 ```
 
