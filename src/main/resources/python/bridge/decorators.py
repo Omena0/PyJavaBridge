@@ -10,7 +10,7 @@ import sys
 from functools import wraps
 from typing import Any, Awaitable, Callable, Dict, List, Optional, ParamSpec, Protocol, TypeVar, cast
 
-__all__ = ["event", "task", "on_tick", "command", "preserve"]
+__all__ = ["event", "task", "on_tick", "TickEvent", "command", "preserve"]
 
 from bridge.utils import _command_signature_params, _parse_command_tokens
 from bridge.connection import BridgeConnection
