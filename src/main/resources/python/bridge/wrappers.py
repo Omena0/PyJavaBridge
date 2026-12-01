@@ -3924,7 +3924,7 @@ class Scoreboard(ProxyBase):
 
     def get_team(self, name: str) -> Any:
         """Look up a team by name."""
-        return self._call("getTeam", name)
+        return self._call_sync("getTeam", name)
 
     def register_team(self, name: str) -> Any:
         """Register a new scoreboard team."""
@@ -3932,7 +3932,7 @@ class Scoreboard(ProxyBase):
 
     def get_objective(self, name: str) -> Any:
         """Look up an objective by name."""
-        return self._call("getObjective", name)
+        return self._call_sync("getObjective", name)
 
     @property
     def objectives(self) -> Any:
