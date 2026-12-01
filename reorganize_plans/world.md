@@ -33,4 +33,4 @@ Covers the `World` class (`wrappers.py`) and its docs (`docs/src/world/world.md`
 - Renamed `get_nearby_entities` (box query) to `entities_in_box`. `entities_near` (radius) and `find_entities` (filtered radius) remain.
 - Renamed `async_fill` / `async_replace` to `fill_over_ticks` / `replace_over_ticks`. The plain `fill` / `replace` remain awaitable single-call actions.
 - Callers, stubs, and docs updated.
-- Still open: `world_time` (returns `WorldTime`) vs `time` property. Compare the two types before merging.
+- Resolved: `world_time` removed. `time` returns `WorldTime`, which compares equal to its tick count and converts with `int()`. Docs renamed to `time`.

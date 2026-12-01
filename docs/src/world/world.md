@@ -62,7 +62,7 @@ All players currently in this world.
 
 Current world time (0–24000). 0 = dawn, 6000 = noon, 12000 = dusk, 18000 = midnight.
 
-### world_time
+### time
 
 - **Type:** [`WorldTime`](#worldtime-class)
 
@@ -910,7 +910,7 @@ from bridge import WorldTime, World, server
 world = World(name="world")
 
 # Check time of day
-t = world.world_time
+t = world.time
 if t.is_night:
     await server.broadcast("It's dark outside!")
 

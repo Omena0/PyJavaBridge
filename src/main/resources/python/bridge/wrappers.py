@@ -2106,19 +2106,15 @@ class World(ProxyBase):
         return self._call("spawn", location, entity_cls, **kwargs)
 
     @property
-    def time(self) -> Any:
-        """The time value."""
-        return self._call_sync("getTime")
+    def time(self) -> WorldTime:
+        """The time of day as a WorldTime (compares equal to its tick count)."""
+        return WorldTime(self._call_sync("getTime"))
 
     @time.setter
     def time(self, time: int) -> None:
         """Set the time value."""
         self._call_sync("setTime", time)
 
-    @property
-    def world_time(self) -> WorldTime:
-        """The world time value."""
-        return WorldTime(self._call_sync("getTime"))
 
     def at_time(self, time: WorldTime | int) -> Any:
         """Schedule a callback at a specific world time."""
