@@ -26,3 +26,11 @@ Covers the `World` class (`wrappers.py`) and its docs (`docs/src/world/world.md`
 - Verify each "remove" against the Java side (is the Java handler used by any other name?).
 - Confirm `at_time` semantics before deciding (possibly a context manager, not an action).
 - Docs: rewrite `docs/src/world/world.md` for the final names; add a table of properties vs actions.
+
+## Applied
+
+- Removed `get_chunk_at_async`; `chunk_at` is the awaitable loader.
+- Renamed `get_nearby_entities` (box query) to `entities_in_box`. `entities_near` (radius) and `find_entities` (filtered radius) remain.
+- Renamed `async_fill` / `async_replace` to `fill_over_ticks` / `replace_over_ticks`. The plain `fill` / `replace` remain awaitable single-call actions.
+- Callers, stubs, and docs updated.
+- Still open: `world_time` (returns `WorldTime`) vs `time` property. Compare the two types before merging.
