@@ -217,40 +217,34 @@ public final class ClientModTcpServer {
 
         private Map<String, Object> bindSession(Map<String, Object> body) {
             plugin.getLogger().fine("client-mod SESSION_HELLO remote=" + remote + " body=" + body);
-            if (!Bukkit.getOnlineMode() && !plugin.getConfig().getBoolean("client-mod.tcp.allow-offline-mode", false)) {
-                return Map.of("status", "fail", "code", "OFFLINE_MODE_UNSUPPORTED",
-                        "message", "Client mod sessions are not supported on offline-mode servers");
-            }
-            Object nonceValue = body.get("nonce");
-            if (!(nonceValue instanceof String nonce) || !issuedNonces.remove(nonce)) {
-                return Map.of("status", "fail", "code", "INVALID_NONCE",
-                        "message", "Status nonce missing, unknown, or already used");
-            }
-            Object nameValue = body.get("name");
-            Object uuidValue = body.get("uuid");
-            if (!(nameValue instanceof String name) || !(uuidValue instanceof String uuidText)) {
-                return Map.of("status", "fail", "code", "INVALID_SESSION",
-                        "message", "SESSION_HELLO requires name and uuid");
-            }
-            Player player = Bukkit.getPlayerExact(name);
-            if (player == null || !player.getUniqueId().toString().equalsIgnoreCase(uuidText)) {
-                return Map.of("status", "fail", "code", "PLAYER_NOT_ONLINE",
-                        "message", "No matching online player for this session");
-            }
-            String expectedHost = player.getAddress() == null ? "" : player.getAddress().getAddress().getHostAddress();
-            String actualHost = socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress();
-            if (!expectedHost.isEmpty() && !actualHost.isEmpty() && !expectedHost.equals(actualHost)) {
-                return Map.of("status", "fail", "code", "SOURCE_ADDRESS_MISMATCH",
-                        "message", "TCP source address does not match the Minecraft connection");
-            }
             ClientModChannelBridge bridge = plugin.getClientModBridge();
             if (bridge == null) {
                 return Map.of("status", "fail", "code", "CLIENT_MOD_DISABLED", "message", "Client mod is disabled");
             }
+            Object nameValue = body.get("name");
+            SessionBindPolicy.Outcome outcome = SessionBindPolicy.evaluate(
+                    Bukkit.getOnlineMode(),
+                    plugin.getConfig().getBoolean("client-mod.tcp.allow-offline-mode", false),
+                    body.get("nonce"),
+                    issuedNonces::remove,
+                    nameValue,
+                    body.get("uuid"),
+                    name -> {
+                        Player online = Bukkit.getPlayerExact(name);
+                        if (online == null) return null;
+                        String address = online.getAddress() == null ? null
+                                : online.getAddress().getAddress().getHostAddress();
+                        return new SessionBindPolicy.OnlinePlayer(online.getUniqueId(), address);
+                    },
+                    socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress());
+            if (!outcome.bound()) {
+                return outcome.toBody(String.valueOf(nameValue));
+            }
+            Player player = Bukkit.getPlayerExact(String.valueOf(nameValue));
             bridge.bindTcpSession(player, this, socket);
             bridge.startTcpReader(player, socket);
             activeBindings.incrementAndGet();
-            return Map.of("status", "ok", "player", name, "bound", true);
+            return outcome.toBody(String.valueOf(nameValue));
         }
 
         private boolean statusRateLimited() {
