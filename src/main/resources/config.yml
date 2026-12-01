@@ -43,6 +43,8 @@ client-mod:
     # Rich multi-line MOTD for proto-v2 clients (standard JSON text components).
     motd-lines: []
     status-ttl-seconds: 300
+    # Bounded wait for client_mod_status_request handlers to register entries.
+    status-event-wait-ms: 50
   max-frame-bytes: 16777216
   max-frames-per-second: 200
   max-bytes-per-second: 4194304

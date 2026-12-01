@@ -250,6 +250,44 @@ await client_mod.unregister_request_data("server_name")
 
 These operate on the client mod service rather than a single player session.
 
+## Server-list status registration
+
+Register scripts and permissions that should be advertised in the proto-v2 custom
+server-list ping:
+
+```python
+await client_mod.register_status_script(
+    "hud",
+    source,
+    capabilities=["draw.2d.text", "draw.2d.update"],
+    metadata={"format": "js"},
+)
+
+await client_mod.register_status_permissions(["chat.send.client"])
+```
+
+Remove entries with `unregister_status_script(name)` and
+`unregister_status_permissions(capabilities)`.
+
+The status response includes `scripts` (name/source/metadata/capabilities) and
+`permissions`. These are advertisements; the scripts still follow the normal
+registration/permission flow on join.
+
+### `@client_mod.on_status_request`
+
+```python
+@client_mod.on_status_request
+def status_ping(event):
+    # event.remote, event.client, event.raw
+    ...
+```
+
+Fired when a proto-v2 client sends a custom status request, before the response is
+built. Handlers have a short bounded window (default 50 ms,
+`client-mod.server-list.status-event-wait-ms`) to call the registration methods
+above. The event is a notification; returning a value does not change the ping
+response.
+
 ## Client data events
 
 ```python
