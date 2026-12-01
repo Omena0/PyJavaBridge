@@ -22,7 +22,7 @@ await session.register_script(
     auto_start=True,
     metadata={
         "format": "js",
-        "capabilities": ["draw.2d.text", "draw.2d.update", "event.tick"],
+        "capabilities": ["draw.2d.text", "draw.2d.update"],
     },
 )
 ```
@@ -70,7 +70,6 @@ Declare every capability the script uses:
 pjb.capabilities([
   "draw.2d.text",
   "draw.2d.update",
-  "event.tick",
   "logger.info",
 ]);
 ```
@@ -287,7 +286,7 @@ than trying to import arbitrary native modules.
 ## Minimal complete example
 
 ```js
-pjb.capabilities(["draw.2d.text", "draw.2d.update", "event.tick", "logger.info"]);
+pjb.capabilities(["draw.2d.text", "draw.2d.update", "logger.info"]);
 
 const log = pjb.logger("HUD");
 const text = pjb.draw_2d.text({
