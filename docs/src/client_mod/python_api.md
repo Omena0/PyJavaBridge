@@ -153,7 +153,22 @@ await session.microphone.stop(stream_id)
 
 Level reports and voice-activity events arrive as data messages on the
 `microphone.level` and `microphone_vad` channels; register a handler with `client.events.on_data`.
-Voice playback from other players is not available yet.
+
+## Voice
+
+A player hears another player's microphone with `session.voice.listen`. The speaker's client
+sends mic chunks to the server, which relays them to every listener. Each listener's client plays
+them on the stream `voice:<speaker>`.
+
+```python
+from bridge.extensions.client_mod import client
+
+listener = client.session(player)
+await listener.voice.listen("Alice", sample_rate=16000, channels=1)
+await listener.voice.stop_listening("Alice")
+```
+
+The sample rate and channel count must match the speaker's `microphone.start`.
 
 ## Preferences
 

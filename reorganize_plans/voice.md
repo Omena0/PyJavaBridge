@@ -1,8 +1,8 @@
 # Section: voice
 
-Status: Excluded from the Python API. Java returns `NOT_IMPLEMENTED`.
+Status: Done.
 
-- Microphone capture is done (see `microphone.md`).
-- Voice playback from other players needs a server-side relay: the server must receive `microphone` audio from a speaker and forward it to subscribers. That relay does not exist on the Paper side.
-- `voice.subscribe` / `voice.unsubscribe` in Java fail with `NOT_IMPLEMENTED` instead of pretending success.
-- Next: design the relay (per-player routing, subscriber list, back-pressure), then expose `session.voice`.
+- Transport: the speaker's client sends mic chunks on `microphone_chunk` (base64). The server's `VoiceRelay` (in `voice.py`) forwards each chunk to every listener as `audio_stream_chunk` on stream `voice:<speaker>`.
+- Listener: `session.voice.listen(speaker)` starts a local audio stream via the Java `voice.subscribe` capability and registers the server route. `stop_listening` reverses both.
+- Java: `voice.java` opens/closes the local stream. `network.java` now accepts `audio_stream_*` channels without a custom_recv subscription. Script dispatch stays gated.
+- Not verified: real microphone capture and playback (no input device in the test environment).

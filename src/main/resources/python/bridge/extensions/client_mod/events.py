@@ -28,11 +28,13 @@ class Event(Generic[T]):
         channel: The data channel for data events, ``"status"`` for status requests, or ``None``.
         data: The decoded payload.
         raw: The payload as the bridge delivered it, for debugging.
+        sender: Name of the player whose client sent a data event, when known.
     """
 
     channel: str | None
     data: T
     raw: object
+    sender: str | None = None
 
 
 def ensure_subscribed(event_name: str) -> None:
@@ -61,6 +63,7 @@ def _data_event(payload: object) -> Event[JsonObject]:
     parsed = as_mapping(_parsed(payload))
     if parsed is None:
         return Event(channel=None, data={}, raw=payload)
+    sender = _channel_name(parsed.get("player_name"))
     inner = parsed.get("data", parsed)
     inner_map = as_mapping(inner)
     if inner_map is not None:
@@ -69,6 +72,7 @@ def _data_event(payload: object) -> Event[JsonObject]:
                 channel=_channel_name(inner_map.get("channel")),
                 data=as_object(inner_map.get("payload")),
                 raw=payload,
+                sender=sender,
             )
         nested = as_mapping(inner_map.get("data"))
         if "event" in inner_map and nested is not None:
@@ -76,8 +80,9 @@ def _data_event(payload: object) -> Event[JsonObject]:
                 channel=_channel_name(nested.get("channel")),
                 data=as_object(nested.get("payload")),
                 raw=payload,
+                sender=sender,
             )
-    return Event(channel=None, data=as_object(inner), raw=payload)
+    return Event(channel=None, data=as_object(inner), raw=payload, sender=sender)
 
 
 def _channel_name(value: object) -> str | None:

@@ -48,6 +48,7 @@ extensions/client_mod/errors.py
 extensions/client_mod/events.py
 extensions/client_mod/manager.py
 extensions/client_mod/microphone.py
+extensions/client_mod/voice.py
 extensions/client_mod/motd.py
 extensions/client_mod/permissions.py
 extensions/client_mod/prefs.py

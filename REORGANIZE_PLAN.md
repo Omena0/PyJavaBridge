@@ -41,7 +41,7 @@ Full design: this file. Per-section plans: `reorganize_plans/<section>.md`.
 | keybinds | Deferred | Java has `keybinds.*`; no typed API |
 | input | Deferred | Event forwarding needs Java-side design |
 | microphone | Done | Java: `microphone.*` now drives `MicManager` (capture, mute, levels, VAD). Python: `session.microphone` |
-| voice | Excluded | Java: `voice.*` returns `NOT_IMPLEMENTED` (needs a Paper relay). Python: not exposed |
+| voice | Done | Server relays `microphone_chunk` to listeners as `audio_stream_chunk`; `session.voice.listen(speaker)`. Real capture/playback not verified (no input device) |
 | docs-examples | Done | `python_api.md` rewritten. Every python example runs in `tests/python_runtime/test_client_mod_docs_examples.py` |
 | tests-tooling | Done | 56 Python tests pass (fake connection, doc examples). Integration suite 39/39 |
 | packaging | Done | `MANIFEST`, `pyrightconfig.json`, stubs removed. `copyBridgePython` copies the package |

@@ -283,8 +283,60 @@ class MicrophoneTest(_Base):
             self.run_async(main())
         self.assertEqual("MIC_START_FAILED", caught.exception.code)
 
-    def test_voice_is_not_exposed_until_implemented(self) -> None:
-        self.assertFalse(hasattr(client.session(self.player), "voice"))
+
+class VoiceTest(_Base):
+    def setUp(self) -> None:
+        super().setUp()
+        from bridge.extensions.client_mod import voice as voice_module
+
+        self._voice = voice_module
+        voice_module._RELAY._listeners.clear()
+        voice_module._RELAY._hooked = False
+
+    def tearDown(self) -> None:
+        self._voice._RELAY._listeners.clear()
+        self._voice._RELAY._hooked = False
+        super().tearDown()
+
+    def test_listen_starts_playback_and_routes_the_speaker(self) -> None:
+        fake = self.install(lambda method, args: _ok({"subscribed": True}))
+
+        async def main() -> object:
+            return await client.session(self.player).voice.listen("Alice")
+
+        self.assertEqual("voice:Alice", self.run_async(main()))
+        send = [args for method, args in fake.calls if method == "sendCommand"][0]
+        self.assertEqual("voice.subscribe", send[1])
+        self.assertEqual("Alice", send[2]["source_player"])
+        self.assertEqual(1, len(self._voice._RELAY.listeners("Alice")))
+
+    def test_speaker_chunks_are_relayed_to_listeners(self) -> None:
+        fake = self.install(lambda method, args: _ok({"subscribed": True}))
+
+        async def main() -> None:
+            await client.session(self.player).voice.listen("Alice")
+            fake.handlers["client_mod_data"]({
+                "player_name": "Alice",
+                "data": {"channel": "microphone_chunk", "payload": {"data_b64": "AAEC"}},
+            })
+            await asyncio.sleep(0)
+
+        self.run_async(main())
+        relayed = [args for method, args in fake.calls
+                   if method == "sendData" and args[1] == "audio_stream_chunk"]
+        self.assertEqual(1, len(relayed))
+        self.assertEqual({"stream_id": "voice:Alice", "data_b64": "AAEC"}, relayed[0][2])
+
+    def test_stop_listening_removes_the_route(self) -> None:
+        self.install(lambda method, args: _ok({"unsubscribed": True}))
+
+        async def main() -> None:
+            session = client.session(self.player)
+            await session.voice.listen("Alice")
+            await session.voice.stop_listening("Alice")
+
+        self.run_async(main())
+        self.assertEqual([], self._voice._RELAY.listeners("Alice"))
 
 
 if __name__ == "__main__":
