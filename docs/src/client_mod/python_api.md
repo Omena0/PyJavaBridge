@@ -25,8 +25,9 @@ if not await session.is_available():
     return
 ```
 
-`is_available()` is true only when the player has a connected client mod session
-with a completed handshake. Do not call capabilities before this succeeds.
+`is_available()` returns true when the player has a connected/bound client-mod
+session. It retries briefly during join because TCP binding happens just after the
+Minecraft JOIN event. Do not send capabilities before this succeeds.
 
 ## Capability calls
 

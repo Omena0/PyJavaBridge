@@ -18,7 +18,13 @@ Runtime correctness and functional test foundation.
   vanilla status ping.
 - Session binding: status nonces, online UUID, and source-address checks are
   required before capability traffic is accepted. Status requests are rate
-  limited per address.
+  limited per address. A bound TCP socket is treated as available immediately;
+  the Python is_available() check retries through the join/bind race.
+- Fixed TCP socket ownership: the status/session acceptor no longer closes the
+  socket after handing it to the bridge reader, so bound sessions stay alive.
+- Python status API: register/unregister advertised status scripts and
+  permissions, and receive on_status_request notifications for custom pings.
+  The status response includes scripts and permissions.
 - Python client-mod API: failed capability calls raise `CapabilityError` by
   default; `ClientEvent` is exported, `command()` validates every argument, and
   the public import surface is unchanged. Pass `raise_on_error=False` to inspect

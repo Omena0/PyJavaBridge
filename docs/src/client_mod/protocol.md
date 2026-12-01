@@ -5,8 +5,9 @@ subtitle: Frames, handshake, permissions, and limits
 
 # Client Protocol & Security
 
-The client mod communicates with the Paper plugin over one Minecraft plugin
-messaging channel and uses a versioned binary frame with a MessagePack body.
+proto-v2 uses a dedicated TCP connection with a versioned binary frame and a
+MessagePack body. The legacy plugin-message transport remains available only via
+the migration setting `client-mod.transport: plugin_message`.
 
 ## Transport
 
@@ -28,22 +29,21 @@ Admins must allow the TCP port through their firewall/NAT as well as the game
 port. If the port is occupied, startup logs a failure; set
 `client-mod.tcp.port` explicitly.
 
-## Server-list status (proto-v2)
+## Status endpoint (proto-v2)
 
-The client probes `server-port + 1` once per normalized address and caches the
-result:
+The TCP endpoint answers `STATUS_REQUEST` with `STATUS_RESPONSE` containing
+protocol/features, server name, MOTD (vanilla component), `motd_lines` (up to 4
+rich components), `favicon` (PNG ≤ 256×256), players, advertised `scripts`, and
+advertised `permissions`, plus a single-use `nonce` for session binding.
 
-| State | Behavior |
-| --- | --- |
-| `SUPPORTED` | Suppress vanilla status, show the custom status |
-| `CLOSED` | Fall back to vanilla ping; no reprobe until negative TTL |
-| `INCOMPATIBLE` | Show incompatibility; fall back to vanilla ping until TTL |
-| `UNKNOWN` | Probe now |
+The status connection is unauthenticated, short-lived, and rate-limited per
+address. It never grants capabilities or receives script data.
 
-`STATUS_REQUEST` → `STATUS_RESPONSE` includes protocol, features, server name,
-MOTD (vanilla component), `motd_lines` (up to 4 rich components), `favicon`
-(PNG ≤ 256×256), players, TTL, and a single-use `nonce` for later session
-binding. The custom icon/MOTD are configured under `client-mod.server-list`.
+The client currently probes this endpoint when joining (and caches the result per
+normalized address). The multiplayer-screen mixin that would replace the vanilla
+server-list ping is not active; therefore this page does not claim custom
+server-list UI rendering. The status cache/probe and Python registration APIs are
+available for the join-time and future UI path.
 
 `SESSION_HELLO` must present a status nonce plus the online player name/UUID;
 the server also checks that the TCP source address matches the Minecraft
@@ -84,18 +84,24 @@ other top-level values are treated as an empty map.
 | `0x09` | `CUSTOM_DATA` | Custom payloads and audio stream chunks |
 | `0x0A` | `ERROR` | Protocol/operation error |
 | `0x0B` | `HEARTBEAT` | Connection liveness |
+| `0x0C` | `STATUS_REQUEST` | Custom server-list/status request |
+| `0x0D` | `STATUS_RESPONSE` | Custom status/icon/scripts/permissions |
+| `0x0E` | `SESSION_HELLO` | TCP play-session hello |
+| `0x0F` | `SESSION_BIND` | Bind TCP session to an online player |
 
 Unknown packet types receive an `ERROR`/`UNKNOWN_PACKET` response.
 
 ## Handshake
 
-On join, the client sends `HELLO_ACK` with `{status: "ok", protocol: 1}` and
-re-announces until the server observes the session. The server treats the client
-as available only after the handshake completes; do not send capability calls to
-a player whose session is not ready.
+On join, the client opens the TCP endpoint and sends `SESSION_HELLO` with its
+username, UUID, client version, protocol, and a status nonce. The server verifies
+the nonce, online player, and source address, then answers `SESSION_BIND`. Once
+bound, the bridge reader owns the socket and normal capability packets flow over
+the same connection.
 
-A protocol mismatch or missing client means the session is unavailable, not that
-calls should be buffered indefinitely.
+The legacy plugin-message path uses `HELLO_ACK` and is only active when selected
+by configuration. A missing/incompatible client means the session is unavailable;
+calls should not be buffered indefinitely.
 
 ## Command flow
 

@@ -81,6 +81,11 @@ protocol/security decisions are approved.
 
 ## Session authentication / player binding
 
+- [x] Keep the accepted socket alive after handing it to the bridge reader.
+- [x] Treat a bound TCP socket as available during join, with a Python retry.
+- [x] Expose advertised status scripts and permissions from Python.
+- [x] Emit a status-request notification and include registered entries in the response.
+
 This is the highest-risk design item. Decide before implementation.
 
 - [x] Status connections must never grant capabilities or receive script data.

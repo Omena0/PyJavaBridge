@@ -26,7 +26,7 @@ as an extension of the server API, not as a trusted environment.
 Python script
     └── bridge.extensions.client_mod (server-side session)
             └── Paper plugin client_mod service
-                    └── Minecraft plugin messaging channel
+                    └── TCP transport (server-port + 1, MessagePack)
                             └── Fabric client mod
                                     └── JavaScript/WASM sandbox process
 ```
@@ -48,8 +48,11 @@ Python script
 - The server-side Python extension `bridge.extensions.client_mod`.
 - Client script sources supplied by the server (not loaded from the player's
   filesystem).
+- TCP `server-port + 1` exposed by the server firewall/NAT (or an explicit
+  `client-mod.tcp.port` override).
 
-Match the client build to the Minecraft version used by the server. The client
+The client uses proto-v2 TCP by default; set `client-mod.transport:
+plugin_message` only for legacy fallback. Match the client build to the Minecraft version used by the server. The client
 and server exchange a protocol version during the hello handshake; mismatched or
 missing clients are simply unavailable.
 
@@ -98,6 +101,24 @@ await session.register_script(
 
 See [Scripting](scripting.md) for the full JavaScript API, [Capabilities](capabilities.md)
 for permission names, and [Server API](python_api.md) for the Python session API.
+
+## Custom status and advertised scripts
+
+The TCP endpoint also serves a proto-v2 status response. Python can advertise
+scripts/permissions and react to status requests:
+
+```python
+@client_mod.on_status_request
+def status(event):
+    ...
+
+await client_mod.register_status_script(name, source, capabilities, metadata)
+await client_mod.register_status_permissions(["chat.send.client"])
+```
+
+The response includes the configured icon/MOTD, protocol/features, advertised
+`scripts`, and `permissions`. Status requests are unauthenticated and rate-limited;
+they never authorize capability traffic.
 
 ## Permissions
 
