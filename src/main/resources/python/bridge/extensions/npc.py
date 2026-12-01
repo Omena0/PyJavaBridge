@@ -137,8 +137,14 @@ class NPC:
         """Link a Player. Used for range check."""
         self._linked_player = player
 
-    def set_range(self, distance: float) -> None:
-        """Set a range check distance. Use on_range_enter/on_range_exit for callbacks."""
+    @property
+    def range(self) -> float:
+        """Range-check distance. Use on_range_enter/on_range_exit for callbacks."""
+        return self._range
+
+    @range.setter
+    def range(self, distance: float) -> None:
+        """Set the range-check distance; the range task starts on first use."""
         self._range = distance
         if not self._range_task_started:
             self._range_task_started = True
