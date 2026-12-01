@@ -1,0 +1,289 @@
+PJB PUBLIC API — MISSING / INCOMPLETE
+Target: High-level coverage of Bukkit, Spigot and Paper APIs.
+Reflection is an escape hatch, NOT feature coverage.
+
+[PLUGIN MANAGEMENT AND LIFECYCLE]
+- Typed PluginManager API:
+  - Get plugins, query enabled state, plugin information.
+  - Enable/disable plugins.
+  - Register/unregister listeners.
+- ServicesManager:
+  - Register, load and unregister services.
+  - Service priorities and provider lookup.
+- Plugin messaging:
+  - Register incoming/outgoing channels.
+  - Receive PluginMessageListener callbacks.
+  - Send plugin messages through players/worlds.
+- Plugin metadata and configuration:
+  - Plugin description and data folder.
+  - Bukkit FileConfiguration / YAML configuration.
+  - Plugin-owned configuration and resource management.
+- Paper lifecycle API:
+  - Bootstrap and lifecycle registration.
+  - COMMANDS, TAGS and DATAPACK_DISCOVERY.
+  - RegistryEvent integration.
+- Plugin lifecycle hooks and initialization stages.
+
+[COMMANDS]
+- Full Brigadier API:
+  - Literal and argument nodes.
+  - Nested command trees.
+  - Argument types and custom arguments.
+  - Requirements and permission predicates.
+  - Suggestion providers.
+  - Redirects and forks.
+  - Rich command execution context.
+- Command aliases.
+- Full command metadata and descriptions.
+- Native Paper Commands / BasicCommand integration.
+- Better command argument parsers and typed argument objects.
+
+Existing @command is considerably more limited than Brigadier.
+Also: @command(description="...") currently accepts descriptions
+but does not actually register them with the Java command.
+
+[EVENTS]
+- Complete Bukkit, Spigot and Paper event discovery.
+- Subscription directly by event class, not only function-name mapping.
+- Third-party plugin and custom event registration.
+- ignoreCancelled option.
+- Better event-specific payloads and typed event wrappers.
+- Generalized event modification mechanism.
+- More event return-value overrides.
+- Typed event-specific mutation APIs.
+
+Current resolver does not cover all event packages:
+- org.spigotmc.event.player.*
+- com.destroystokyo.paper.event.*
+- io.papermc.paper.event.connection.*
+- io.papermc.paper.event.inventory.*
+- io.papermc.paper.event.packet.*
+- io.papermc.paper.event.server.*
+
+[PLAYER AND PLAYER IDENTITY]
+- OfflinePlayer API:
+  - Offline player lookup.
+  - Last played, first played, playtime and online state.
+  - Offline player statistics.
+  - Offline player PDC.
+  - Operator state and profile information.
+- PlayerProfile:
+  - Profile creation and lookup.
+  - Skin textures and profile properties.
+  - Profile modification.
+- Ban management:
+  - ProfileBanList, IPBanList and ban entries.
+  - Temporary bans and expiration.
+  - Ban removal and queries.
+- Whitelist management.
+- Complete Paper Player API:
+  - Client options and current input.
+  - Client view distance and simulation distance.
+  - Player-specific time and weather.
+  - Spectator target.
+  - Health scaling.
+  - Idle duration.
+  - Resource-pack status and multiple resource packs.
+  - Cookies.
+  - Custom chat completions.
+  - Player-list ordering.
+  - Additional player controls and state.
+
+[ENTITY API]
+- Full typed Bukkit entity hierarchy:
+  - LivingEntity, Mob, Creature, Animals, Ageable, Tameable.
+  - Damageable, Projectile, ProjectileSource.
+  - Vehicle, Minecart, Boat and their subtypes.
+  - Hanging, Explosive, Firework, LightningStrike, etc.
+- Complete subtype-specific wrappers.
+- LivingEntity:
+  - Health, maximum health and absorption.
+  - Damage sources and damage handling.
+  - Potion effects.
+  - Equipment and armor.
+  - Invulnerability and no-damage ticks.
+  - Leashes and breeding.
+- Mob:
+  - Complete AI and target management.
+  - Entity goals and behaviors.
+  - Memory API.
+  - Mob-specific configuration.
+- More complete projectile and vehicle APIs.
+- Complete entity attributes and modifier management.
+
+Current dedicated subtype wrappers are limited to Player,
+ArmorStand, Villager, ItemFrame, FallingBlock and AreaEffectCloud.
+
+[WORLD AND CHUNK API]
+- Complete Chunk API:
+  - ChunkSnapshot.
+  - Persistent chunk data.
+  - Force-loaded chunks.
+  - Plugin chunk tickets.
+  - Chunk entities and block entities.
+  - Inhabited time and chunk state.
+- Complete biome API:
+  - Biome queries and modification.
+  - Biome-specific settings and data.
+- Complete WorldBorder wrapper.
+- WorldInfo and world configuration.
+- More structure and structure-template functionality.
+- Complete world and block ray-tracing options.
+- Advanced entity targeting and nearby-entity query options.
+- Complete world-level plugin messaging and PDC.
+
+[BLOCK AND BLOCK STATE API]
+- Generic BlockState wrapper.
+- TileState wrapper.
+- Complete BlockData API and typed block-data subtypes.
+- Complete block-state implementations:
+  - Chest, Barrel, Hopper, Furnace, BrewingStand.
+  - Dispenser, Dropper, Spawner, Sign.
+  - Banner, Lectern, Beehive, CommandBlock.
+  - StructureBlock and other specialized states.
+- Container and inventory state manipulation.
+- Complete block PDC support.
+- Block metadata.
+- More comprehensive block interaction and state manipulation.
+
+Current Block wrapper has specialized sign/furnace support,
+but is not a complete BlockState API.
+
+[ITEM AND ITEM META API]
+- Complete ItemMeta hierarchy:
+  - SkullMeta, BookMeta, PotionMeta.
+  - BannerMeta, FireworkMeta, MapMeta.
+  - LeatherArmorMeta, CompassMeta, BundleMeta.
+  - CrossbowMeta and other specialized metadata.
+- Modern Paper DataComponent API:
+  - DataComponentTypes.
+  - Typed component getters/setters.
+  - Component removal and defaults.
+  - Item-specific component values.
+- Complete modern item customization.
+- Attribute modifier management.
+- Complete enchantment and item flag APIs.
+- Item model, tooltip, consumable and equippable components.
+- ItemStack serialization/deserialization improvements.
+
+Current Item wrapper covers basic properties, NBT,
+enchantments, attributes and several common metadata fields.
+That is not equivalent to the modern ItemStack API.
+
+[INVENTORY AND GUI API]
+- InventoryView wrapper.
+- Complete HumanEntity inventory API.
+- Complete inventory type support.
+- Custom InventoryHolder implementations.
+- Native Paper Menu Type API.
+- Anvil, Smithing, Merchant and other specialized views.
+- Advanced inventory click/context information.
+- Complete inventory interaction and transaction handling.
+- Native Paper Dialog API.
+
+Existing Menu, MenuItem, Inventory and TradeWindow extensions
+cover part of this functionality.
+
+[RECIPE AND LOOT API]
+- Full Bukkit recipe API:
+  - Blasting, Smoking and Campfire.
+  - Stonecutting.
+  - Smithing and trimming.
+  - Custom recipe choices and ingredients.
+- Recipe discovery and lookup.
+- Recipe iteration and management.
+- Native Bukkit/Paper LootTable API.
+- LootContext and native loot generation.
+- Loot-table registration and modification.
+
+Current Recipe supports shaped, shapeless and furnace only.
+The LootTable extension is a custom Python implementation,
+not a complete wrapper around Bukkit's native LootTable API.
+
+[PERSISTENCE AND METADATA]
+- Full PersistentDataContainer API.
+- All PersistentDataTypes:
+  - BYTE, INTEGER, LONG, DOUBLE.
+  - STRING, byte/int/long arrays.
+  - TAG_CONTAINER and TAG_CONTAINER_ARRAY.
+  - Custom data types.
+- PDC for all applicable holders:
+  - Entities, chunks, worlds, items, block states,
+    offline players and players.
+- Bukkit Metadatable API.
+- MetadataValue and plugin-owned metadata.
+- NamespacedKey as a first-class Python type.
+
+Current Player/Block persistence helpers are primarily
+string-based and are not a complete PDC wrapper.
+
+[TEXT, CHAT AND CLIENT-FACING UI]
+- Native Adventure Component API.
+- Component serializers and MiniMessage parsing.
+- Complete Audience interface.
+- Rich message sending without stringification.
+- Component-based titles, action bars and tab-list messages.
+- Native Paper Dialog API.
+- MapView, MapRenderer and MapCanvas API.
+- Map cursor and decoration management.
+- Complete boss-bar viewer functionality.
+- Full player-list entry management.
+
+TextComponent currently builds MiniMessage strings.
+It is useful, but not a replacement for the Adventure API.
+
+[REGISTRIES AND DATA-DRIVEN CONTENT]
+- Full Paper Registry API.
+- Registry lookup and typed registry keys.
+- RegistryEvent registration.
+- Full datapack discovery integration.
+- Tags and registry-backed values.
+- More complete advancement and predicate management.
+- Native runtime data-driven content management.
+
+Existing Datapack API defects:
+- register_worldgen() has no Java implementation.
+- register_tag() has no Java implementation.
+- apply_all() does not apply either category.
+
+[SERVER ADMINISTRATION AND UTILITIES]
+- Full Permission API:
+  - Permission definitions.
+  - PermissionAttachment lifecycle.
+  - Permission defaults and recalculation.
+  - Effective permission information.
+- HelpMap and help-topic API.
+- Conversation API.
+- Map API.
+- Native Bukkit scheduler task handles.
+- Complete Bukkit configuration APIs.
+- Complete native structure APIs.
+- More comprehensive server settings and management.
+- Plugin-owned metadata and resource management.
+
+[BEYOND BUKKIT / SPIGOT / PAPER]
+- Generic inbound/outbound Minecraft packet interception.
+- Packet modification and cancellation.
+- Raw packet injection and per-player packet listeners.
+- Netty pipeline hooks.
+- ProtocolLib-like packet API.
+- NMS instrumentation and managed hooks.
+- Native custom entity registration.
+- Custom vanilla behavior hooks.
+- Per-player virtual world/entity state beyond existing
+  packet-based conveniences.
+- Server-side hooks into otherwise inaccessible vanilla logic.
+
+These require dedicated Java-side integration, Netty hooks,
+ProtocolLib-like infrastructure or server modifications.
+
+[NOT A PYTHON CALLBACK TARGET]
+- Python ChunkGenerator implementations.
+- Python BiomeProvider implementations.
+- Python BlockPopulator implementations.
+- Per-block/per-column generation callbacks.
+- Other extremely high-frequency server hot-path callbacks.
+
+Python execution plus bridge communication overhead makes these
+unreasonable. A declarative generator or Java-side implementation
+would be a more appropriate solution.

@@ -1,0 +1,94 @@
+UNDOCUMENTED / INCOMPLETELY DOCUMENTED FEATURES
+
+[INTER-SCRIPT COMMUNICATION]
+Module: bridge.api
+
+- script_send(target, data=None)
+  Sends messages between scripts.
+  Supports "*" as a broadcast target.
+
+- on_script_message(handler)
+  Registers a handler for inter-script messages.
+
+- get_scripts()
+  Returns the running script names.
+
+These are publicly exported but lack a dedicated documentation
+section.
+
+[EVENT DECORATOR]
+Module: bridge.decorators
+
+- @event(non_blocking=True)
+
+This parameter exists in the implementation and is sent to Java.
+It prevents the bridge from waiting for the Python handler to finish.
+
+The documentation signature currently omits this parameter.
+
+[EVENT RESULT OVERRIDES]
+Module: bridge.connection
+
+- entity_target event handler can return a LivingEntity
+  to replace the target.
+
+The implementation supports this through:
+  result_type="target"
+
+The Event documentation covers chat, damage and respawn
+overrides but omits target replacement.
+
+[DATAPACK]
+Class: bridge.Datapack
+
+Public methods:
+- register_model()
+- register_advancement()
+- register_predicate()
+- register_worldgen()
+- register_tag()
+- register_registry_entry()
+- register_damage_type()
+- register_chat_type()
+- apply_all()
+
+No dedicated Datapack documentation page exists.
+
+IMPORTANT:
+register_worldgen() and register_tag() are currently broken.
+Documentation must distinguish implemented methods from
+methods that are only exposed by the Python wrapper.
+
+[CONSOLE COMMAND SENDER]
+Class: bridge.ConsolePlayer
+
+- Represents console command senders using a player-like API.
+- name and uuid.
+- is_op().
+- has_permission().
+- send_message().
+- play_sound() and kick() are no-ops.
+
+The @command implementation automatically wraps non-player
+command senders with ConsolePlayer.
+
+This behavior deserves documentation, especially because
+command handlers should not assume event.player is a real Player.
+
+[COMMAND METADATA]
+Decorator: @command(description=...)
+
+The parameter is accepted but currently does not reach
+the Java command registration implementation.
+
+This is an implementation defect rather than an undocumented
+working feature. It should be fixed before documenting it
+as functional.
+
+[DOCUMENTATION CLEANUP]
+- Add Datapack to the API documentation navigation.
+- Add an inter-script communication section.
+- Add non_blocking to the @event signature and description.
+- Add entity_target to event result overrides.
+- Document ConsolePlayer and console command handling.
+- Document actual implemented versus unimplemented Datapack methods.
