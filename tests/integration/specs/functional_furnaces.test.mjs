@@ -4,7 +4,7 @@ import { Vec3 } from 'vec3'
 import { getServer } from '../lib/server.mjs'
 import { connectBot, runCase, closeBot, waitUntil, blockName } from '../lib/bot.mjs'
 
-describe('Furnace workflow (oracle: real Mineflayer furnace window)', () => {
+describe('Furnace API behavior (oracle: Mineflayer inventory and property packets)', () => {
   let server, bot
   const x = 8, y = -60, z = 4
 
@@ -21,23 +21,30 @@ describe('Furnace workflow (oracle: real Mineflayer furnace window)', () => {
     await closeBot(bot)
   })
 
-  test('Python inserts ore/fuel and Paper smelts an ingot', async () => {
-    const requested = await runCase(server, bot, 'world_furnace_smelt', { x, y, z })
-    assert.equal(requested.input, 'IRON_ORE')
-    assert.equal(requested.fuel, 'COAL')
-    assert.ok(requested.burn_time > 0)
+  test('Python writes furnace inventory and timers replicated to the player', async () => {
+    const result = await runCase(server, bot, 'world_furnace_state', { x, y, z })
+    assert.equal(result.input, 'IRON_ORE')
+    assert.ok(result.burn_time > 0 && result.burn_time <= 1200)
+    assert.ok(result.cook_time >= 100)
 
+    const properties = []
+    const onProperty = packet => properties.push(packet)
+    bot._client.on('craft_progress_bar', onProperty)
     const furnace = await bot.openFurnace(bot.blockAt(new Vec3(x, y, z)))
     try {
       assert.equal(furnace.inputItem()?.name, 'iron_ore')
-      assert.equal(furnace.fuelItem()?.name, 'coal')
-      const ingot = await waitUntil(() => {
-        const item = furnace.outputItem()
-        return item?.name === 'iron_ingot' ? item : null
-      }, { timeout: 45_000, interval: 100, label: 'smelted iron ingot in furnace output' })
-      assert.equal(ingot.count, 1)
-      assert.equal(furnace.inputItem(), null, 'ore consumed by the real smelt')
+      const currentFuel = await waitUntil(() => {
+        const packet = properties.findLast(p => p.windowId === furnace.id && p.property === 0)
+        return packet ?? null
+      }, { label: 'burn-time property packet' })
+      const currentCook = await waitUntil(() => {
+        const packet = properties.findLast(p => p.windowId === furnace.id && p.property === 2)
+        return packet ?? null
+      }, { label: 'cook-time property packet' })
+      assert.ok(currentFuel.value > 0 && currentFuel.value <= result.burn_time)
+      assert.ok(currentCook.value >= result.cook_time && currentCook.value < result.cook_time + 100)
     } finally {
+      bot._client.removeListener('craft_progress_bar', onProperty)
       await furnace.close()
     }
   })

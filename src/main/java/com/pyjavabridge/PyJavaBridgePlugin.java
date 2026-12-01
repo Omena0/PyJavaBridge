@@ -44,6 +44,8 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     private final ConcurrentLinkedQueue<Runnable> mainThreadQueue = new ConcurrentLinkedQueue<>();
     private final Map<String, BridgeInstance> instances = new ConcurrentHashMap<>();
     private final java.util.Set<String> reloadingScripts = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final java.util.concurrent.atomic.AtomicBoolean fullReloadInProgress =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
     private final DebugManager debugManager = new DebugManager();
     private final PlayerUuidResolver uuidResolver = new PlayerUuidResolver();
     private final Gson gson = new Gson();
@@ -301,6 +303,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         testPollerRunning = false;
+        fullReloadInProgress.set(true);
         stopFileWatcher();
 
         if (clientModBridge != null) {
@@ -423,21 +426,26 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         return candidate;
     }
 
-    private void restartScript(String scriptName) {
+    private boolean restartScript(String scriptName) {
         Path scriptPath = resolveScriptPath(scriptName);
         if (scriptPath == null) {
             getLogger().warning("Refusing to reload invalid script name: " + scriptName);
-            return;
+            return false;
+        }
+        if (fullReloadInProgress.get()) {
+            getLogger().info("Reload-all already in progress; skipping reload of " + scriptName);
+            return false;
         }
         if (!reloadingScripts.add(scriptName)) {
-            return;
+            getLogger().info("Reload already in progress for " + scriptName);
+            return false;
         }
 
         Path scriptsDir = scriptPath.getParent();
         Path runtimeDir = getDataFolder().toPath().resolve("runtime");
         BridgeInstance existing = instances.remove(scriptName);
 
-        runBridgeTask(() -> {
+        boolean scheduled = runBridgeTask(() -> {
             try {
                 if (existing != null) {
                     existing.shutdownBlocking(1500L);
@@ -461,9 +469,17 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                 reloadingScripts.remove(scriptName);
             }
         });
+        if (!scheduled) {
+            reloadingScripts.remove(scriptName);
+        }
+        return scheduled;
     }
 
-    private void restartAllScripts() {
+    private boolean restartAllScripts() {
+        if (!fullReloadInProgress.compareAndSet(false, true)) {
+            getLogger().info("Reload-all already in progress");
+            return false;
+        }
         List<String> names = new ArrayList<>(instances.keySet());
         Map<String, BridgeInstance> removed = new HashMap<>();
         for (String name : names) {
@@ -476,25 +492,36 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             reloadingScripts.addAll(removed.keySet());
         }
 
-        runBridgeTask(() -> {
-            for (BridgeInstance instance : removed.values()) {
-                try {
-                    instance.shutdownBlocking(1500L);
-                } catch (Throwable t) {
-                    getLogger().fine("Reload cleanup failed for " + instance.getName() + ": " + t.getMessage());
+        boolean scheduled = runBridgeTask(() -> {
+            try {
+                for (BridgeInstance instance : removed.values()) {
+                    try {
+                        instance.shutdownBlocking(1500L);
+                    } catch (Throwable t) {
+                        getLogger().fine("Reload cleanup failed for " + instance.getName() + ": " + t.getMessage());
+                    }
                 }
+                Bukkit.getScheduler().runTask(PyJavaBridgePlugin.this, () -> {
+                    try {
+                        ScriptCommand.unregisterAllScriptCommands(getLogger());
+                        startScripts(getDataFolder().toPath().resolve("scripts"),
+                                getDataFolder().toPath().resolve("runtime"));
+                    } finally {
+                        reloadingScripts.clear();
+                        fullReloadInProgress.set(false);
+                    }
+                });
+            } catch (Throwable t) {
+                getLogger().warning("Reload-all failed: " + t.getMessage());
+                reloadingScripts.clear();
+                fullReloadInProgress.set(false);
             }
-            Bukkit.getScheduler().runTask(PyJavaBridgePlugin.this, () -> {
-                try {
-                    ScriptCommand.unregisterAllScriptCommands(getLogger());
-                    reloadingScripts.clear();
-                    startScripts(getDataFolder().toPath().resolve("scripts"),
-                            getDataFolder().toPath().resolve("runtime"));
-                } finally {
-                    reloadingScripts.clear();
-                }
-            });
         });
+        if (!scheduled) {
+            reloadingScripts.clear();
+            fullReloadInProgress.set(false);
+        }
+        return scheduled;
     }
 
     public void registerScriptCommand(String name, BridgeInstance instance) {
@@ -707,11 +734,13 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     }
 
     /** Run non-main-thread bridge work on a small bounded daemon pool. */
-    void runBridgeTask(Runnable task) {
+    boolean runBridgeTask(Runnable task) {
         try {
             bridgeWorkers.execute(task);
+            return true;
         } catch (java.util.concurrent.RejectedExecutionException e) {
             getLogger().fine("Bridge worker rejected task (plugin shutting down): " + e.getMessage());
+            return false;
         }
     }
 
@@ -977,12 +1006,18 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
         if (args[0].equalsIgnoreCase("reload")) {
             if (args.length >= 2) {
-                restartScript(args[1]);
-                sender.sendMessage("\u00a7aReloaded script: " + args[1]);
+                if (restartScript(args[1])) {
+                    sender.sendMessage("\u00a7aReload scheduled: " + args[1]);
+                } else {
+                    sender.sendMessage("\u00a7eReload not started for " + args[1] + " (invalid name, already reloading, or server stopping).");
+                }
 
             } else {
-                restartAllScripts();
-                sender.sendMessage("\u00a7aReloaded all scripts.");
+                if (restartAllScripts()) {
+                    sender.sendMessage("\u00a7aReload-all scheduled.");
+                } else {
+                    sender.sendMessage("\u00a7eReload-all already in progress.");
+                }
             }
             return true;
         }

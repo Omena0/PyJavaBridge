@@ -34,7 +34,11 @@ All `ItemBuilder` methods are available, plus:
 
 ### give(player, amount=1)
 
-Build and give copies to a player.
+Build and give copies to a player. Returns an awaitable `BridgeCall`; await it when the caller must know the insertion has been sent.
+
+```python
+await sword.give(event.player, 2)
+```
 
 ---
 
@@ -63,5 +67,5 @@ sword = (CustomItem("fire_sword", "DIAMOND_SWORD")
 
 @command("Give fire sword")
 async def give_sword(event):
-    sword.give(event.player)
+    await sword.give(event.player)
 ```

@@ -1,0 +1,47 @@
+import { test, describe } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { getServer, TEST_BOT_2_NAME } from '../lib/server.mjs'
+import { connectBot, runCase, closeBot, waitForChat } from '../lib/bot.mjs'
+
+function parseProperties (text) {
+  return Object.fromEntries(text.split(/\r?\n/).filter(line => line && !line.startsWith('#')).map(line => {
+    const index = line.indexOf('=')
+    return [line.slice(0, index), line.slice(index + 1)]
+  }))
+}
+
+describe('Server/player listing and broadcast (oracle: connected bots + config)', () => {
+  let server, bot, bot2
+
+  test.before(async () => {
+    server = await getServer()
+    bot = await connectBot(server)
+    bot2 = await connectBot(server, { username: TEST_BOT_2_NAME })
+    await bot.waitForChunksToLoad()
+    await bot2.waitForChunksToLoad()
+  })
+
+  test.after(async () => {
+    await closeBot(bot2)
+    await closeBot(bot)
+  })
+
+  test('server metadata and player list match the real server and broadcast reaches both players', async () => {
+    const token = `PJB-SERVER-BROADCAST-${Date.now()}`
+    const firstReceipt = waitForChat(bot, token, { label: 'broadcast received by first player' })
+    const secondReceipt = waitForChat(bot2, token, { label: 'broadcast received by second player' })
+    const result = await runCase(server, bot, 'server_metadata_broadcast', { token })
+    const props = parseProperties(await fs.readFile(path.join(server.dir, 'server.properties'), 'utf8'))
+
+    assert.match(result.version, /1\.21\.11/)
+    assert.equal(result.motd, props.motd)
+    assert.equal(result.max_players, Number(props['max-players']))
+    assert.deepEqual(result.players, [bot.username, bot2.username].sort())
+    assert.ok(result.worlds.includes(props['level-name']))
+    assert.equal(result.broadcast, token)
+
+    await Promise.all([firstReceipt, secondReceipt])
+  })
+})

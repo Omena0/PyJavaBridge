@@ -80,7 +80,7 @@ Generate loot and insert directly into an inventory.
   - `luck` *(float)* — Luck factor for bonus rolls.
 - **Returns:** `list[Item]` — Inserted items.
 
-Items are spread across random slots (vanilla-style chest distribution).
+Items are spread across random slots (vanilla-style chest distribution). For player inventories, insertion is limited to the 36 storage slots (0–35); loot never occupies armor or offhand slots. If matching items can stack, storage capacity is calculated after stacking.
 
 #### .generate_stacked(context=None, luck=0.0)
 
@@ -140,7 +140,7 @@ Generate pool loot and insert into an inventory.
   - `luck` *(float)* — Luck factor for bonus rolls.
 - **Returns:** `list[Item]`
 
-Items are spread across random slots (vanilla-style chest distribution).
+Items are spread across random slots (vanilla-style chest distribution). Player inventories use their 36 storage slots only.
 
 ---
 

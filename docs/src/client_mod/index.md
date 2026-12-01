@@ -1,0 +1,168 @@
+---
+title: Client Mod Overview
+subtitle: Fabric client capability bridge
+---
+
+# Client Mod
+
+PJBClient is an independent Fabric client mod that lets a PyJavaBridge server
+run limited, permission-checked scripts on a connected player's real Minecraft
+client. Use it only when server-side Python cannot provide the behavior: input,
+client HUD/rendering, client audio and voice, client preferences, textures, and
+true client-visible UI.
+
+The client mod source and releases live in the separate
+[PJBClient](https://github.com/Omena0/PJBClient) repository. The nested checkout
+in this repository is `client_mod/` and is not a Git submodule.
+
+## Status
+
+**Early alpha.** Behavior and capability names may change. Treat the client side
+as an extension of the server API, not as a trusted environment.
+
+## Architecture
+
+```text
+Python script
+    └── bridge.extensions.client_mod (server-side session)
+            └── Paper plugin client_mod service
+                    └── Minecraft plugin messaging channel
+                            └── Fabric client mod
+                                    └── JavaScript/WASM sandbox process
+```
+
+- The server identifies a player's client session and sends capability commands,
+  script registrations, permission requests, and custom data.
+- The Fabric mod validates every capability call against the permissions granted
+  for that server/player.
+- JavaScript scripts run in a separate sandbox host process using Javet/V8 and a
+  SES-hardened compartment.
+- WASM scripts run with only the imports the host exposes.
+- The sandbox talks to the client over length-delimited JSON on stdio; scripts
+  never receive filesystem, Node.js, or arbitrary network access.
+
+## Requirements
+
+- A Paper server running PyJavaBridge.
+- A Fabric client with the matching PJBClient build installed.
+- The server-side Python extension `bridge.extensions.client_mod`.
+- Client script sources supplied by the server (not loaded from the player's
+  filesystem).
+
+Match the client build to the Minecraft version used by the server. The client
+and server exchange a protocol version during the hello handshake; mismatched or
+missing clients are simply unavailable.
+
+## Quick start
+
+Server-side Python:
+
+```python
+from bridge import server
+from bridge.extensions.client_mod import client as client_mod
+
+player = await server.get_player("Alice")
+session = client_mod.session(player)
+
+if not await session.is_available():
+    await player.send_message("Install PJBClient to use this feature.")
+    return
+```
+
+Then register a client script and request its permissions. Capability metadata is
+needed before a script can auto-start:
+
+```python
+source = """
+pjb.capabilities(["draw.2d.text", "draw.2d.update"]);
+
+const label = pjb.draw_2d.text({
+  text: "Hello from the client",
+  pos: [0.5, 0.1],
+  font_size: 24,
+  color: 0xffffffff
+});
+"""
+
+await session.set_permissions(
+    ["draw.2d.text", "draw.2d.update"],
+    reason="Show a client HUD",
+)
+await session.register_script(
+    "hello-hud",
+    source,
+    auto_start=True,
+    metadata={"format": "js", "capabilities": ["draw.2d.text", "draw.2d.update"]},
+)
+```
+
+See [Scripting](scripting.md) for the full JavaScript API, [Capabilities](capabilities.md)
+for permission names, and [Server API](python_api.md) for the Python session API.
+
+## Permissions
+
+Permission is managed per client session, not globally:
+
+1. The server requests/sets the active capability set.
+2. The client applies that set for the session and displays a consent prompt with
+   the requested names and optional reason.
+3. The player accepts or denies with the prompt controls or `/pjbperm <id> accept|deny`.
+4. The decision and the active granted list are returned to the server.
+5. The server can query the active list with `session.get_permissions()`.
+
+The server is trusted to request only the capabilities it needs and to honor the
+player's decision. Revoking a capability removes it from the active set for
+subsequent calls; the server must not continue invoking a revoked capability.
+
+`/pjbperm` and the permission prompt are client features. In automated test mode
+(`-Dpjb.testMode` / `PJB_TEST_MODE=1`) the client auto-accepts permission requests;
+normal gameplay never does.
+
+A script's `metadata.capabilities` gates auto-start. `pjb.capabilities([...])`
+declares capabilities from inside the script. Both must be satisfied by the
+currently granted set.
+
+## Developer mode
+
+Client diagnostics always go to the Minecraft console/log. Additional diagnostic
+chat messages are shown only when developer mode is enabled in the client config
+file:
+
+`config/pjb_client.json`
+
+```json
+{
+  "developer_mode": true
+}
+```
+
+The client creates this file with `developer_mode: false` on first launch; restart
+the client after changing it. Permission-request prompts are functional UI and are
+not gated by developer mode.
+
+Developer logging includes packet types, capability invocations and results,
+permission requests, script registration/startup, sandbox calls, and connection
+lifecycle. Keep it disabled during normal play to avoid chat noise.
+
+## Safety boundaries
+
+- Scripts cannot call arbitrary Java or Minecraft classes.
+- Scripts cannot read the player's files or access the network directly.
+- Capability calls are checked against the active granted set; a call outside it
+  fails instead of silently succeeding.
+- Disconnecting destroys all client sandboxes, scripts, menus, draw state, and
+  pending requests for that session.
+- Server-supplied custom data is size-limited. Audio stream chunks are limited to
+  1,000,000 bytes per chunk.
+
+## Pages
+
+| Page | Contents |
+| ---- | -------- |
+| [Scripting](scripting.md) | JavaScript runtime, `pjb` core API, lifecycle, WASM |
+| [Capabilities](capabilities.md) | All registered capability names and permission model |
+| [UI & Rendering](ui.md) | 2D/3D drawing, menus, textures, animation, HUD |
+| [Events](events.md) | Tick/frame/chat/command/input/network events and payloads |
+| [Audio & Voice](audio.md) | Sounds, audio streaming, microphone, voice, manual checks |
+| [Server API](python_api.md) | Python `ClientModSession` methods and data flow |
+| [Protocol & Security](protocol.md) | Frames, packets, handshake, permission and limits |

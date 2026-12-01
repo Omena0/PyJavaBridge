@@ -5,10 +5,10 @@ import { Vec3 } from 'vec3'
 import { getServer } from '../lib/server.mjs'
 import { connectBot, runCase, closeBot, waitUntil, delay, inventoryItems } from '../lib/bot.mjs'
 
-function zombieNear (bot, x, y, z) {
+function entityNear (bot, entityName, x, y, z) {
   const target = new Vec3(x, y, z)
   return Object.values(bot.entities)
-    .filter(e => e !== bot.entity && e.name === 'zombie')
+    .filter(e => e !== bot.entity && e.name === entityName)
     .map(e => ({ e, d: e.position.distanceTo(target) }))
     .filter(v => v.d < 4)
     .sort((a, b) => a.d - b.d)[0]?.e ?? null
@@ -16,6 +16,10 @@ function zombieNear (bot, x, y, z) {
 
 function saw (bot, text, timeout = 10_000) {
   return waitUntil(() => bot.__chatHistory.some(l => l.includes(text)), { timeout, label: `chat ${text}` })
+}
+
+function customName (item) {
+  return item?.components?.find(component => component.type === 'custom_name')?.data?.value ?? ''
 }
 
 describe('Gameplay/UI extensions (oracle: bot state, chat, tab list)', () => {
@@ -62,10 +66,10 @@ describe('Gameplay/UI extensions (oracle: bot state, chat, tab list)', () => {
   test('combat tracking reacts to a real player attack and expires', async () => {
     const x = 3.5, y = -60, z = 1.5
     await runCase(server, bot, 'player_teleport', { x: 2.5, y: -60, z: 2.5 })
-    await runCase(server, bot, 'ext_combat_start', { x, y, z, timeout: 0.6 })
+    await runCase(server, bot, 'ext_combat_start', { x, y, z, timeout: 0.6, entity_type: 'COW' })
     try {
-      const zombie = await waitUntil(() => zombieNear(bot, x, y, z), { label: 'combat zombie visible' })
-      await bot.attack(zombie)
+      const cow = await waitUntil(() => entityNear(bot, 'cow', x, y, z), { label: 'combat test cow visible' })
+      await bot.attack(cow)
       await delay(250)
       const active = await runCase(server, bot, 'ext_combat_status', {})
       assert.equal(active.in_combat, true)
@@ -140,8 +144,28 @@ describe('Gameplay/UI extensions (oracle: bot state, chat, tab list)', () => {
     assert.equal(bot2.currentWindow.type, 'minecraft:generic_9x6')
 
     await waitUntil(() => bot.currentWindow?.slots?.[53] ?? null, { label: 'cancel button present' })
-    await bot.clickWindow(53, 0, 0)
+    assert.equal(bot.currentWindow.slots[38]?.name, 'emerald_block')
+    assert.equal(bot2.currentWindow.slots[45]?.name, 'emerald')
 
+    const firstP1Window = bot.currentWindow
+    const firstP2Window = bot2.currentWindow
+    await bot.clickWindow(38, 0, 0)
+    await waitUntil(() => bot.currentWindow !== firstP1Window && bot2.currentWindow !== firstP2Window &&
+      customName(bot.currentWindow?.slots?.[36]).includes('10') &&
+      customName(bot2.currentWindow?.slots?.[36]).includes('10'), {
+      label: 'P1 +10 offer visible in both trade windows',
+    })
+
+    const secondP1Window = bot.currentWindow
+    const secondP2Window = bot2.currentWindow
+    await bot2.clickWindow(45, 0, 0)
+    await waitUntil(() => bot.currentWindow !== secondP1Window && bot2.currentWindow !== secondP2Window &&
+      customName(bot.currentWindow?.slots?.[44]).includes('1') &&
+      customName(bot2.currentWindow?.slots?.[44]).includes('1'), {
+      label: 'P2 +1 offer visible in both trade windows',
+    })
+
+    await bot.clickWindow(53, 0, 0)
     await waitUntil(() => !bot.currentWindow && !bot2.currentWindow, { label: 'both windows closed' })
     assert.ok(!bot.__chatHistory.some(l => l.includes('Trade complete!')))
     assert.ok(!bot2.__chatHistory.some(l => l.includes('Trade complete!')))
@@ -151,7 +175,55 @@ describe('Gameplay/UI extensions (oracle: bot state, chat, tab list)', () => {
     assert.equal(after.p2, 100)
   })
 
+  test('two real players must confirm before offered currency moves', async () => {
+    const bank = `ext_trade_settle_${Date.now()}`
+    const setup = await runCase(server, bot, 'ext_trade_open', {
+      bank, balance1: 100, balance2: 100, delay: 0.2,
+    })
+    assert.equal(setup.p1, bot.username)
+    assert.equal(setup.p2, bot2.username)
+
+    await waitUntil(() => bot.currentWindow && bot2.currentWindow, { label: 'both settlement windows open' })
+    await waitUntil(() => bot.currentWindow?.slots?.[38] && bot2.currentWindow?.slots?.[45], {
+      label: 'offer buttons populated',
+    })
+
+    let oldP1 = bot.currentWindow
+    let oldP2 = bot2.currentWindow
+    await bot.clickWindow(38, 0, 0)
+    await waitUntil(() => bot.currentWindow !== oldP1 && bot2.currentWindow !== oldP2 &&
+      customName(bot.currentWindow?.slots?.[36]).includes('10') &&
+      customName(bot2.currentWindow?.slots?.[36]).includes('10'), { label: 'P1 offers 10 coins' })
+
+    oldP1 = bot.currentWindow
+    oldP2 = bot2.currentWindow
+    await bot2.clickWindow(45, 0, 0)
+    await waitUntil(() => bot.currentWindow !== oldP1 && bot2.currentWindow !== oldP2 &&
+      customName(bot.currentWindow?.slots?.[44]).includes('1') &&
+      customName(bot2.currentWindow?.slots?.[44]).includes('1'), { label: 'P2 offers 1 coin' })
+
+    oldP1 = bot.currentWindow
+    oldP2 = bot2.currentWindow
+    await bot.clickWindow(40, 0, 0)
+    await waitUntil(() => bot.currentWindow !== oldP1 && bot2.currentWindow !== oldP2,
+      { label: 'first confirmation acknowledged' })
+    assert.ok(customName(bot.currentWindow?.slots?.[40]).includes('confirmed'))
+
+    await bot2.clickWindow(40, 0, 0)
+    await saw(bot, 'Trade complete!', 15_000)
+    await saw(bot2, 'Trade complete!', 15_000)
+    await waitUntil(() => bot.__chatHistory.some(line => line.includes('TRADE-DONE:10:1')),
+      { label: 'trade callback reports accepted offers' })
+
+    const result = await runCase(server, bot, 'ext_trade_balances', { bank })
+    assert.equal(result.p1, 91)
+    assert.equal(result.p2, 109)
+    const balances = JSON.parse(await fs.readFile(setup.path, 'utf8'))
+    assert.deepEqual(Object.values(balances).map(Number).sort((a, b) => a - b), [91, 109])
+  })
+
   test('visual effect runs steps in order with real delays', async () => {
+
     const r = await runCase(server, bot, 'ext_visual_effect', { x: 2.5, y: -60, z: 2.5 })
     assert.deepEqual(r.order, [1, 2])
     await saw(bot, 'VFX-1')

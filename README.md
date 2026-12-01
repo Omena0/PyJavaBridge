@@ -46,56 +46,6 @@ If possible you should always use `server.frame()` to batch requests.
 
 See [changelog.md](changelog.md)
 
-## Integration Testing
-
-PyJavaBridge includes a unified integration test suite that tests the complete
-Paper plugin + PJBClient Fabric client mod system together.
-
-### Canonical test command
-
-The unified suite needs explicit Paper and Fabric Loader artifacts:
-
-```bash
-./gradlew integrationTest verifyApiCoverage \
-  -PpaperJar=/path/to/paper.jar \
-  -PfabricLoaderJar=/path/to/fabric-loader.jar
-```
-
-`./gradlew integrationTest` without those arguments fails fast with an
-actionable message. The suite also requires the independent `client_mod/`
-checkout; ordinary plugin builds (`./gradlew build`) do not.
-
-`verifyApiCoverage` fails the build if any registered client capability lacks
-passing deny + grant coverage (see `tests/integration/API_COVERAGE.md`).
-
-### Local checks (no Paper/Fabric needed)
-
-```bash
-./gradlew build          # plugin + Java unit tests; works without client_mod
-PYTHONPATH=src/main/resources/python \
-  python3 -m unittest discover -s tests/python_runtime
-```
-
-The Python runtime tests exercise the real bridge dispatch, serialization,
-configuration, `@preserve`, cooldowns, and menu state with a fake connection.
-
-### What is tested
-
-- Every registered client capability (63/63), denied (permission gate) and granted (execution)
-- Permission revocation lifecycle (grant → invoke → revoke → denied)
-- Client-server connection and handshake over the `pyjavabridge:client_mod` channel
-- All `pjb.*` JavaScript API operations (network, chat, commands, keybinds, audio, draw_2d, draw_3d, raycast, entities, particles, metrics, UI, texture, animate, voice, client preferences, player, inventory, storage, logger, script control, HUD)
-- JavaScript and WASM execution through the Javet/V8 sandbox
-- Custom data round-trips in both directions
-- Permission grant/deny/revoke and isolation
-- Protocol robustness (invalid frames, unknown packet types, timeouts, concurrent requests)
-- Lifecycle (connect, handshake, disconnect, reconnect, cleanup)
-
-### Test reports
-
-- API coverage inventory: `tests/integration/API_COVERAGE.md`
-- Test documentation: `tests/integration/README.md`
-
 ## Client Mod (PJBClient)
 
 The PJBClient Fabric mod lives in the `client_mod/` directory (separate git repository at [PJBClient](https://github.com/Omena0/PJBClient)).
@@ -105,6 +55,17 @@ Unit tests for the client mod can be run independently:
 ```bash
 ./gradlew :client_mod:test
 ```
+
+## Local build deployment
+
+For the `omena0` local user only:
+
+- `./gradlew build` replaces the plugin JAR in `server/plugins`.
+- A `client_mod` build replaces the client JAR in `~/QuickMC/.minecraft/mods`
+  when that instance directory exists.
+
+Other users are skipped; client deployment leaves the instance untouched when
+`~/QuickMC/.minecraft` is absent.
 
 ## See also
 

@@ -90,6 +90,8 @@ describe('World/item/quest extensions (oracle: bot state, chat, inventories)', (
     for (const amount of r.amounts) assert.ok(amount >= 2 && amount <= 4, `amount=${amount}`)
     for (const amount of r.inserted_amounts) assert.ok(amount >= 2 && amount <= 4, `inserted amount=${amount}`)
     const expected = r.inserted_amounts.reduce((a, b) => a + b, 0)
+    assert.ok(r.snapshot.every(item => item.slot < 36), `player storage only: ${JSON.stringify(r.snapshot)}`)
+    assert.ok((bot.entity.equipment ?? []).every(item => item?.name !== 'netherite_ingot'), 'loot must not equip armor slots')
     await waitUntil(() => countOf(bot, 'netherite_ingot') === expected, {
       label: `bot received ${expected} netherite ingots`,
     }).catch(error => {

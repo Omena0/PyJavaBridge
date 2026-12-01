@@ -17,7 +17,7 @@ from typing import Any, Dict
 
 from bridge import *  # noqa: F401,F403
 
-from pjb_cases import commands, containers, entities_effects, extensions_core, extensions_display, extensions_gameplay, extensions_world, furnaces, persistence, player_items, registry, signs, world_blocks  # noqa: F401
+from pjb_cases import commands, containers, entities_effects, extensions_core, extensions_display, extensions_gameplay, extensions_world, furnaces, persistence, player_items, raycast, registry, scoreboards, server_world, signs, world_blocks  # noqa: F401
 
 DATA_DIR = os.environ.get("PJB_DATA_DIR", os.path.join(os.getcwd(), "plugins", "PyJavaBridge"))
 REQUEST_DIR = os.path.join(DATA_DIR, "test-requests")

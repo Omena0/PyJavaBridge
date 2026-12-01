@@ -6,22 +6,26 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 
 - `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, and `world.replace`; verifies preconditions, exact target blocks, unchanged nonmatching blocks, corners, and interior via Mineflayer's world view.
 - `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, and health/food updates; independently checks Mineflayer inventory, received chat, position, and health.
+- `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
+- `functional_scoreboard.test.mjs`: sidebar objective title, exact score packets and updates, team membership/prefix, and objective/team cleanup; checks Mineflayer's received scoreboard and team packets.
+- `functional_raycast.test.mjs`: exact ray hit block/coordinates/distance and no-hit `None`; verifies target block independently through Mineflayer and ensures the ray operation leaves world state unchanged.
 - `functional_containers.test.mjs`: chest inventory insert, Mineflayer withdrawal, Python inventory readback, and API clear; verifies the resulting container window and item counts.
 - `functional_signs.test.mjs`: front/back sign lines including Unicode; verifies Mineflayer's actual block-entity NBT.
-- `functional_furnaces.test.mjs`: insert iron ore and coal through Python, start a burn, and wait for Paper to smelt an ingot; verifies the real furnace output window through Mineflayer.
+- `functional_furnaces.test.mjs`: writes ore/fuel slots and burn/cook timers through the public Python API; verifies inventory plus replicated timer properties through Mineflayer's furnace window. It does not claim to test Paper's smelting recipes.
+- `functional_items_inventory.test.mjs`: verifies 70 items split into 64+6 stacks, full storage returns a 1-item overflow without mutation, `ItemBuilder` name/lore/enchantment/unbreakable metadata through Mineflayer components, and a negative slot rejection with runtime recovery.
 - `functional_persistence.test.mjs`: `Config` nested values/defaults/deletion, `State` save/reload, and cooldown allow/deny/expiry/reset; checks saved JSON files and exact transitions.
 - `functional_commands.test.mjs`: registered commands with typed/default arguments, invalid numeric input, user `print()` isolation from bridge IPC, callback exception recovery, and permission denial/allowance with a real block side effect.
 - `functional_events.test.mjs`: real join/chat/block-break triggers, two independent scripts, exception isolation, unregister/re-register behavior; checks chat and server world state.
-- `functional_entities_effects.test.mjs`: entity spawn/teleport/removal and potion effect apply/list/remove; checks Mineflayer entity/effect state.
+- `functional_entities_effects.test.mjs`: entity spawn/teleport/removal, custom name and visibility, stale-handle rejection after removal, and potion effect apply/list/remove; checks Mineflayer entity/effect metadata and runtime recovery.
 - `functional_extensions_state.test.mjs`: placeholder resolution/removal; scheduler timing/cancellation; state-machine transitions/callback order; bank and level persistence; player data; party and guild operations with two real players, received broadcasts, and saved files.
 - `functional_extensions_world.test.mjs`: custom item give, NPC spawn/removal, region enter/exit using real movement, quest lifecycle/callback, and loot insertion; checks real entities, inventory, chat, exact lifecycle values, and files where applicable.
-- `functional_extensions_gameplay.test.mjs`: mana and ability limits/cooldown, combat tracking from a real attack and expiry, tab-list changes on the client, shop purchase through a real GUI with actual bank debit/item delivery, trade open/cancel with two clients, and ordered visual-effect callbacks.
+- `functional_extensions_gameplay.test.mjs`: mana and ability limits/cooldown, combat tracking from a real attack and expiry, tab-list changes on the client, shop purchase through a real GUI with actual bank debit/item delivery, two-player trade offers/cancel/dual-confirm settlement, and ordered visual-effect callbacks.
 - `functional_extensions_display.test.mjs`: image/mesh display entities and cleanup, leaderboard lifecycle, schematic paste/restore with block-state checks, and branching dialog driven by player chat.
 - `functional_extensions_dungeon.test.mjs`: `.droom` load, generated room paste, completion after clear, and independently checked world blocks.
 - `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
 - `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
 
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **62 tests passed** in approximately 71 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **71 tests passed** in approximately 75 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
 ## Client-side permission checks
 
@@ -30,15 +34,15 @@ The independent Fabric suite's capability matrix checks that every registered cl
 ## Java and Python runtime tests
 
 - `./gradlew test`: Java frame/protocol behavior, bounded writer/backpressure, probe path safety, and client rate limiting.
-- `PYTHONPATH=src/main/resources/python python3 -m unittest discover -s tests/python_runtime`: runtime protocol errors/cleanup, fire-and-forget awaitability, config isolation, `@preserve`, cooldown expiry, and menu lifecycle.
+- `PYTHONPATH=src/main/resources/python python3 -m unittest discover -s tests/python_runtime`: runtime protocol errors/cleanup, fire-and-forget awaitability, config isolation, `@preserve`, cooldown expiry, menu lifecycle, exact public `Location`/`Vector` arithmetic, and enum-name normalization/comparison.
 
-These deterministic tests exercise implementation behavior but do not replace Paper state assertions.
+These deterministic tests exercise implementation behavior but do not replace Paper state assertions. The Python runtime suite currently has 28 passing tests.
 
 ## Important unverified areas
 
-Most public server APIs are not yet covered: sign/furnace state, broader block data/snapshots/chunks, inventory boundary/full/stacking cases, entity subtypes/properties/stale handles, offline-player semantics, server metadata/permissions/game modes/effects beyond the tested calls, scoreboard/objectives/teams/boss bars/action bars, books/advancements/recipes/fireworks/raycasting/reflection/datapacks, and many error/cleanup boundaries.
+Most public server APIs are not yet covered: broader block data/snapshots/chunks, container-full/stacking boundaries, entity subtypes/properties beyond custom names/stale handles, offline-player semantics, server permissions/game modes/effects beyond the tested calls, entity/fluid raycasts, boss bars/action bars, books/advancements/recipes/fireworks/reflection/datapacks, and many error/cleanup boundaries.
 
-The extension inventory also remains incomplete: trade settlement/refund paths are not behavior-tested, and only a subset of each tested extension is exercised. The remaining client extension has no Paper-side functional coverage. Client-side framebuffer pixel/color verification is also unimplemented.
+The extension inventory also remains incomplete: trade insufficient-funds/refund paths are not behavior-tested, and only a subset of each tested extension is exercised. The remaining client extension has no Paper-side functional coverage. Client-side framebuffer pixel/color verification is also unimplemented.
 
 ### Manual hardware checks (not automated)
 

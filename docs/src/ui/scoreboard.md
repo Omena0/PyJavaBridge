@@ -17,7 +17,7 @@ A `Scoreboard` manages objectives and teams. Each player can see one scoreboard 
 board = Scoreboard.create()
 ```
 
-Create a new empty scoreboard. This is synchronous.
+Create a new empty scoreboard.
 
 - **Returns:** `Scoreboard`
 
@@ -49,10 +49,10 @@ All teams registered on this scoreboard.
 ### register_objective
 
 ```python
-objective = board.register_objective(name, criteria, display_name="")
+objective = await board.register_objective(name, criteria, display_name="")
 ```
 
-Register a new objective. This is synchronous.
+Register a new objective.
 
 - **Parameters:**
   - `name` (`str`) — Internal name (unique per scoreboard).
@@ -61,13 +61,13 @@ Register a new objective. This is synchronous.
 - **Returns:** `Objective`
 
 ```python
-obj = board.register_objective("kills", "dummy", "§c§lKill Count")
+obj = await board.register_objective("kills", "dummy", "§c§lKill Count")
 ```
 
 ### get_objective
 
 ```python
-objective = board.get_objective(name)
+objective = await board.get_objective(name)
 ```
 
 Get an existing objective by name.
@@ -79,10 +79,10 @@ Get an existing objective by name.
 ### register_team
 
 ```python
-team = board.register_team(name)
+team = await board.register_team(name)
 ```
 
-Register a new team. This is synchronous.
+Register a new team.
 
 - **Parameters:**
   - `name` (`str`) — Internal name (unique per scoreboard).
@@ -97,7 +97,7 @@ await red_team.set_color("RED")
 ### get_team
 
 ```python
-team = board.get_team(name)
+team = await board.get_team(name)
 ```
 
 Get an existing team by name.
@@ -126,7 +126,7 @@ Clear the display in a specific slot.
 from bridge import *
 
 board = Scoreboard.create()
-obj = board.register_objective("kills", "dummy", "§6§lKill Count")
+obj = await board.register_objective("kills", "dummy", "§6§lKill Count")
 await obj.set_display_slot("SIDEBAR")
 
 @event
@@ -137,8 +137,8 @@ async def player_join(e: Event):
 async def entity_death(e: Event):
     killer = e.damager
     if killer and hasattr(killer, 'name'):
-        score = obj.get_score(killer.name)
-        # Score tracking happens automatically via the scoreboard API
+        score = await obj.get_score(killer.name)
+        await score.setScore(await score.getScore() + 1)
 ```
 
 > **See also:** `Sidebar` for a simpler high-level sidebar helper.

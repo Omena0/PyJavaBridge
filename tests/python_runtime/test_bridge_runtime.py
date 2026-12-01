@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from typing import Any, Dict, List
 
 from bridge import connection as connection_module
-from bridge import decorators, helpers, wrappers
+from bridge import decorators, helpers, utils, wrappers
 from bridge.errors import BridgeError, ConnectionError
 from bridge.types import BridgeCall
 
@@ -80,7 +80,7 @@ class FakeConnection:
 
 
 def _inject(fake: FakeConnection) -> None:
-    for module in (connection_module, decorators, helpers, wrappers):
+    for module in (connection_module, decorators, helpers, utils, wrappers):
         setattr(module, "_connection", fake)
 
 
@@ -115,6 +115,30 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
         self.fake._handle_message({"type": "return", "id": 9, "result": 2})
         self.fake._handle_message({"type": "error", "id": 9, "message": "late"})
         self.assertEqual({}, self.fake._pending)
+
+    async def test_sync_handle_decode_before_loop_initialises_proxies(self) -> None:
+        # Regression: reloaded scripts have online players, so the first sync
+        # response contains handles before the event loop has populated the
+        # lazy proxy constructors. The reader must still decode it.
+        names = ("_ProxyBase", "_Entity_cls", "_Location_cls",
+                 "_proxy_from_fn", "_enum_from_fn", "_State_cls")
+        saved = {name: getattr(connection_module, name) for name in names}
+        for name in names:
+            setattr(connection_module, name, None)
+        try:
+            player = self.fake._deserialize({
+                "__handle__": 77,
+                "__type__": "Player",
+                "fields": {
+                    "uuid": "12345678-1234-5678-1234-567812345678",
+                    "name": "Reloaded",
+                },
+            })
+            self.assertIsInstance(player, wrappers.Player)
+            self.assertEqual(77, player._handle)
+        finally:
+            for name, value in saved.items():
+                setattr(connection_module, name, value)
 
     async def test_reader_failure_fails_and_clears_all_pending(self) -> None:
         loop = asyncio.get_running_loop()

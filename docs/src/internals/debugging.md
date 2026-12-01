@@ -9,6 +9,20 @@ Tools and techniques for diagnosing issues with the bridge.
 
 ---
 
+## Script Output and Logging
+
+`print()` from any script or imported module is redirected to **stderr**, which is inherited by the Paper process and appears in the server console. This is required because stdout carries the bridge IPC protocol; writing to stdout directly can corrupt the bridge connection.
+
+```python
+print("script loaded")                 # safe: goes to server console via stderr
+import sys
+print("structured error", file=sys.stderr)  # equivalent
+```
+
+Keep successful-run output concise. Use debug logging or metrics for high-frequency diagnostics rather than printing from event handlers.
+
+---
+
 ## Debug Logging
 
 ### Enabling
@@ -155,7 +169,7 @@ async with frame():
 
 ### Fire-and-forget for void calls
 
-Most setters and void methods (like `send_message`, `set_health`, `teleport`) are fire-and-forget — Python doesn't wait for a response. This makes them nearly instant:
+Most setters and void methods (like `send_message`, `set_health`, `teleport`) are fire-and-forget — Python doesn't wait for a response. They return an already-completed awaitable, so `await` is valid but adds no round-trip delay:
 
 ```python
 # These are fire-and-forget (instant, no round-trip):

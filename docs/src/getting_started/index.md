@@ -157,7 +157,16 @@ Extensions are imported separately via `from bridge.extensions import ...`.
 | [TabList](tablist.md) | Advanced tab list management |
 | [Placeholder](placeholder.md) | Placeholder string registry |
 | [LootTable](loottable.md) | Loot table generation |
-| [ClientMod](clientmod.md) | Client capability bridge with permissions, commands, and data channel |
+
+### Client Mod
+
+The client mod now has its own documentation category:
+
+| Page | Description |
+| ---- | ----------- |
+| [Client Mod Overview](client_mod/index) | Fabric client capability bridge, permissions, and lifecycle |
+| [Client Scripting](client_mod/scripting) | JavaScript/WASM `pjb` API |
+| [Client Capabilities](client_mod/capabilities) | All capability names and permission mapping |
 
 ### Examples
 

@@ -34,7 +34,7 @@ gui = Inventory(27, "§6Rewards Chest")
 
 - **Type:** `int`
 
-Total number of slots.
+Total number of slots. For a player inventory this includes armor and offhand slots (41 total in current Paper versions); ordinary storage operations should use slots `0–35`.
 
 ### contents
 
