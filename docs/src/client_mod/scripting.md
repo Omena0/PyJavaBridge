@@ -259,6 +259,8 @@ These have dedicated pages:
 
 ## Error handling
 
+The client rejects blank, unknown, and unregistered capability calls with a
+structured error; the server-side Python API also validates names before sending.
 Capability failures throw JavaScript `Error` objects:
 
 ```js

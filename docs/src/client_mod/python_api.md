@@ -46,7 +46,9 @@ handle = result["result"]["handle"]
 ```
 
 Use the capability-specific helpers when they exist; use `command` for drawing
-primitives, menus, textures, and other raw operations.
+primitives, menus, textures, and other raw operations. Capability names are
+validated before a request is sent; unknown names, invalid permission lists,
+non-dict arguments, and non-positive timeouts raise `ValueError` locally.
 
 ### `session.data(channel, payload=None, timeout_ms=1000)`
 
