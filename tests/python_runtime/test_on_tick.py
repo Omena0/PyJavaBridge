@@ -34,7 +34,7 @@ class OnTickTest(unittest.TestCase):
         def t(event):
             return None
 
-        self.assertIn("_on_server_boot_bridge", self.fake.handlers)
+        self.assertIn("server_boot", self.fake.handlers)
         self.assertTrue(callable(t.start))
 
     def test_tick_event_reports_counter(self):

@@ -134,15 +134,35 @@ def on_tick(
                 pass
 
         def _start_loop(_: object = None) -> None:
+            """Start the tick loop once."""
             nonlocal started
             if started:
                 return
             started = True
             asyncio.ensure_future(_loop())
 
-        @event(non_blocking=True)
-        async def _on_server_boot_bridge(_: object) -> None:
+        conn = _require_connection()
+        async def _on_server_boot(_: object) -> None:
+            """Start the tick loop when the server boots."""
             _start_loop()
+
+        conn.on("server_boot", cast(Callable[[object], Awaitable[None]], _on_server_boot))
+
+        # Auto-start when the connection is already up (script reload), and
+        # fall back to a delayed start if the boot event was missed.
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if _connection is not None:
+                _start_loop()
+            else:
+                async def _start_fallback_once() -> None:
+                    await asyncio.sleep(0.25)
+                    _start_loop()
+
+                asyncio.ensure_future(_start_fallback_once())
 
         setattr(handler, "start", _start_loop)
         return handler
