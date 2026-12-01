@@ -81,16 +81,24 @@ capability registry's error code).
 
 ## Developer mode and logging
 
-`print`/console diagnostics are always written to the client console/log. To also
-show diagnostic chat, set `developer_mode` in `config/pjb_client.json`:
+The client uses two diagnostic channels:
+
+- **Console/log:** verbose internals for client debugging — packet bodies, capability
+  arguments/results, permission sets, sandbox process lifecycle, stdout/stderr,
+  stack traces, and script metadata. These logs are always available in the
+  Minecraft log.
+- **Chat:** concise messages for script authors — script waiting/started/stopped,
+  permission requests, declared capabilities, and actionable capability failures
+  with hints such as the exact missing `player._rw.pos` permission.
+
+Chat diagnostics require developer mode in `config/pjb_client.json`:
 
 ```json
 {"developer_mode": true}
 ```
 
 The file is created with `developer_mode: false` on first launch. Chat diagnostics
-are intentionally off by default; permission prompts are functional UI and remain
-visible regardless.
+are off by default; functional permission prompts remain visible regardless.
 
 ## Console and logging
 
