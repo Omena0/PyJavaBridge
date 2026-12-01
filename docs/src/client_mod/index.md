@@ -124,7 +124,7 @@ Permission is managed per client session, not globally:
 1. The server requests/sets the active capability set.
 2. The client opens a full-screen consent UI with the requested names and optional
    reason. A “Remember” toggle persists accepted grants for that server.
-3. The player accepts or denies. `/pjbperm <id> accept|deny` remains a fallback.
+3. The player accepts or denies on the permission screen. The answer is sent as a `PERMISSION_DECISION` packet.
 4. The decision and active granted list are returned to the server.
 5. The server can query the active list with `session.permissions.current()`.
 
@@ -132,7 +132,7 @@ The server is trusted to request only the capabilities it needs and to honor the
 player's decision. Revoking a capability removes it from the active set for
 subsequent calls; the server must not continue invoking a revoked capability.
 
-The consent screen and `/pjbperm` are client features. Remembered grants bypass
+The consent screen is a client feature. Remembered grants bypass
 the screen on later joins and can be revoked by requesting a different set. In automated test mode
 (`-Dpjb.testMode` / `PJB_TEST_MODE=1`) the client auto-accepts permission requests;
 normal gameplay never does.
