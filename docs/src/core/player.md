@@ -389,10 +389,10 @@ Set the player's experience level.
   - `level` (`int`) — The level number.
 - **Returns:** `Awaitable[None]`
 
-### set_health
+### health (setter)
 
 ```python
-await player.set_health(health)
+player.health = health
 ```
 
 Set the player's health.
@@ -401,10 +401,10 @@ Set the player's health.
   - `health` (`float`) — Health from 0.0 to 20.0 (default max).
 - **Returns:** `Awaitable[None]`
 
-### set_food_level
+### food_level (setter)
 
 ```python
-await player.set_food_level(level)
+player.food_level = level
 ```
 
 Set the player's hunger level.
@@ -413,10 +413,10 @@ Set the player's hunger level.
   - `level` (`int`) — Food level from 0 to 20.
 - **Returns:** `Awaitable[None]`
 
-### set_game_mode
+### game_mode (setter)
 
 ```python
-await player.set_game_mode(mode)
+player.game_mode = mode
 ```
 
 Set the player's game mode.
@@ -426,7 +426,7 @@ Set the player's game mode.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.set_game_mode(GameMode.CREATIVE)
+player.game_mode = GameMode.CREATIVE
 ```
 
 ### set_op
@@ -501,10 +501,10 @@ Set flying speed.
   - `speed` (`float`) — Speed multiplier. Default is 0.1. Range: -1.0 to 1.0.
 - **Returns:** `Awaitable[None]`
 
-### set_scoreboard
+### scoreboard (setter)
 
 ```python
-await player.set_scoreboard(scoreboard)
+player.scoreboard = scoreboard
 ```
 
 Set the player's active scoreboard.

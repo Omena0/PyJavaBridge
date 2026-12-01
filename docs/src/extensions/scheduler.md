@@ -54,7 +54,7 @@ Schedule a function to run every `seconds` seconds.
 @sched.every(30, name="heal")
 async def heal_all():
     for p in bridge.server.players:
-        await p.set_health(20)
+        p.health = 20
 ```
 
 #### @sched.after(seconds, name=None)

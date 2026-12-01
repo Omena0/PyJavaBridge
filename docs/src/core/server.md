@@ -230,8 +230,8 @@ Async context manager that batches multiple bridge calls into a single network s
 
 ```python
 async with server.atomic() as num_failed:
-    await player.set_health(20)
-    await player.set_food_level(20)
+    player.health = 20
+    player.food_level = 20
 
 print(int(num_failed))  # 0 when all calls succeeded
 ```
@@ -241,8 +241,8 @@ The `as` value is an int-like counter of calls aborted due to an atomic failure.
 
 ```python
 with server.atomic() as num_failed:
-  player.set_health(20)
-  player.set_food_level(20)
+  player.health = 20
+  player.food_level = 20
 
 print(int(num_failed))
 ```

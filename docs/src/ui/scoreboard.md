@@ -23,7 +23,7 @@ Create a new empty scoreboard.
 
 ```python
 board = Scoreboard.create()
-await player.set_scoreboard(board)
+player.scoreboard = board
 ```
 
 ---
@@ -131,7 +131,7 @@ await obj.set_display_slot("SIDEBAR")
 
 @event
 async def player_join(e: Event):
-    await e.player.set_scoreboard(board)
+    e.player.scoreboard = board
 
 @event
 async def entity_death(e: Event):

@@ -138,7 +138,7 @@ await (await sidebar.get_score("§7───────────")).setScore
 
 @event
 async def player_join(e: Event):
-    await e.player.set_scoreboard(board)
+    e.player.scoreboard = board
 ```
 
 > **Tip:** For a simpler sidebar API that handles line management automatically, see `Sidebar`.

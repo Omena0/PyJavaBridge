@@ -151,7 +151,7 @@ from bridge import GameMode
 | `SPECTATOR` | Spectator mode |
 
 ```python
-await player.set_game_mode(GameMode.CREATIVE)
+player.game_mode = GameMode.CREATIVE
 ```
 
 ---

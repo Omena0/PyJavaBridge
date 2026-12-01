@@ -147,5 +147,5 @@ async def team_join(player: Player, args: list[str]):
         await blue_team.set_color("BLUE")
         await player.send_message("§9You joined the Blue team!")
     
-    await player.set_scoreboard(board)
+    player.scoreboard = board
 ```

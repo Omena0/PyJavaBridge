@@ -127,7 +127,7 @@ The spin-wait catches follow-up calls within **1–3ms** each.
 ```python
 name = await server.name           # Thread-safe → ~0.5ms
 health = await player.get_health() # Main thread → 1-10ms (first call)
-await player.set_health(20)        # Fire-and-forget → ~0ms (no response wait)
+player.health = 20)        # Fire-and-forget → ~0ms (no response wait
 await player.send_message("Hi")    # Fire-and-forget → ~0ms (no response wait)
 ```
 
@@ -225,8 +225,8 @@ Batches can nest. The outermost context manager triggers the flush. If any level
 async with server.frame():
     await player.get_name()
     async with server.atomic():
-        await player.set_health(20)
-        await player.set_food_level(20)
+        player.health = 20
+        player.food_level = 20
     # Inner atomic doesn't flush yet
 # Everything flushes here as atomic=true (because inner was atomic)
 ```

@@ -178,10 +178,10 @@ Set the stack size. Property syntax: `item.amount = 32`.
   - `value` (`int`) — New amount.
 - **Returns:** `Awaitable[None]`
 
-### set_name
+### name (setter)
 
 ```python
-await item.set_name(name)
+item.name = name
 ```
 
 Set the display name.
@@ -190,10 +190,10 @@ Set the display name.
   - `name` (`str`) — Name text. Supports `§` color codes.
 - **Returns:** `Awaitable[None]`
 
-### set_lore
+### lore (setter)
 
 ```python
-await item.set_lore(lore)
+item.lore = lore
 ```
 
 Set the lore lines.

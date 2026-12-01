@@ -1443,20 +1443,16 @@ class Player(Entity):
         """The effects value."""
         return self._call_sync("getActivePotionEffects")
 
-    def set_game_mode(self, mode: GameMode) -> BridgeCall:
-        """Set the game mode."""
-        self._invalidate_field("gameMode", "game_mode")
-        return self._call_ff("setGameMode", mode)
-
     @property
     def scoreboard(self) -> Any:
         """The scoreboard value."""
         return self._call_sync("getScoreboard")
 
-    def set_scoreboard(self, scoreboard: Scoreboard) -> BridgeCall:
-        """Set the scoreboard."""
-        return self._call_ff("setScoreboard", scoreboard)
 
+    @scoreboard.setter
+    def scoreboard(self, scoreboard: Scoreboard) -> None:
+        """Set the scoreboard."""
+        self._call_ff("setScoreboard", scoreboard)
     def has_permission(self, permission: str) -> Any:
         """Check if permission exists."""
         return self._call("hasPermission", permission)
@@ -1552,16 +1548,6 @@ class Player(Entity):
     def tab_list_name(self, name: str) -> BridgeCall:
         """Set the tab list name value."""
         return self._call_ff("setPlayerListName", name)
-
-    def set_health(self, health: float) -> BridgeCall:
-        """Set the health."""
-        self._invalidate_field("health")
-        return self._call_ff("setHealth", health)
-
-    def set_food_level(self, level: int) -> BridgeCall:
-        """Set the food level."""
-        self._invalidate_field("foodLevel", "food_level")
-        return self._call_ff("setFoodLevel", level)
 
     @property
     def level(self) -> Any:
@@ -1721,16 +1707,34 @@ class Player(Entity):
         """The game mode value."""
         return self._call_sync("getGameMode")
 
+
+    @game_mode.setter
+    def game_mode(self, mode: GameMode) -> None:
+        """Set the game mode."""
+        self._invalidate_field("gameMode", "game_mode")
+        self._call_ff("setGameMode", mode)
     @property
     def health(self) -> Any:
         """The health value."""
         return self._call_sync("getHealth")
 
+
+    @health.setter
+    def health(self, health: float) -> None:
+        """Set the health."""
+        self._invalidate_field("health")
+        self._call_ff("setHealth", health)
     @property
     def food_level(self) -> Any:
         """The food level value."""
         return self._call_sync("getFoodLevel")
 
+
+    @food_level.setter
+    def food_level(self, level: int) -> None:
+        """Set the food level."""
+        self._invalidate_field("foodLevel", "food_level")
+        self._call_ff("setFoodLevel", level)
     def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> BridgeCall:
         """Set the resource pack."""
         return self._call_ff("setResourcePack", url, hash, required, prompt)
@@ -3469,17 +3473,14 @@ class Item(ProxyBase):
         return self._call_sync("getName")
 
     @name.setter
-    def name(self, name: Any) -> Any:
+    def name(self, name: str) -> None:
         """Set the name value."""
-        return self.set_name(name)
-
-    def set_name(self, name: str) -> Any:
-        """Set the name."""
         if self._handle is None:
             self.fields["name"] = str(name)
             return self
 
         return self._call("setName", name)
+
 
     @property
     def lore(self) -> Any:
@@ -3489,17 +3490,14 @@ class Item(ProxyBase):
         return self._call_sync("getLore")
 
     @lore.setter
-    def lore(self, lore: Any) -> Any:
+    def lore(self, lore: List[str]) -> None:
         """Set the lore value."""
-        return self.set_lore(lore)
-
-    def set_lore(self, lore: List[str]) -> Any:
-        """Set the lore."""
         if self._handle is None:
             self.fields["lore"] = list(lore)
             return self
 
         return self._call("setLore", lore)
+
 
     @property
     def custom_model_data(self) -> Any:

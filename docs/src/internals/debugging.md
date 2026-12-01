@@ -104,7 +104,7 @@ BridgeError: ENTITY_GONE - Entity no longer exists
 
 ```python
 try:
-    entity.set_health(20)
+    entity.health = 20
 except BridgeError:
     pass  # Entity was removed
 ```
@@ -122,8 +122,8 @@ BridgeError: ATOMIC_ABORT - Atomic batch failed
 ```python
 async with atomic():
     # Every operation here must succeed
-    player.set_health(20)
-    player.set_food_level(20)
+    player.health = 20
+    player.food_level = 20
 ```
 
 ### TIMEOUT
@@ -169,12 +169,12 @@ async with frame():
 
 ### Fire-and-forget for void calls
 
-Most setters and void methods (like `send_message`, `set_health`, `teleport`) are fire-and-forget — Python doesn't wait for a response. They return an already-completed awaitable, so `await` is valid but adds no round-trip delay:
+Most setters and void methods (like `send_message`, `health =`, `teleport`) are fire-and-forget — Python doesn't wait for a response. They return an already-completed awaitable, so `await` is valid but adds no round-trip delay:
 
 ```python
 # These are fire-and-forget (instant, no round-trip):
 await player.send_message("Hello")
-await player.set_health(20)
+player.health = 20
 await player.teleport(location)
 
 # These still need a round-trip (they return data):
