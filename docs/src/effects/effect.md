@@ -38,7 +38,7 @@ silent = Effect("REGENERATION", 200, particles=False, icon=False) # Hidden regen
 ### apply
 
 ```python
-await Effect.apply(player, effect_type=None, duration=0, amplifier=0, ambient=False, particles=True, icon=True)
+Effect.apply(player, effect_type=None, duration=0, amplifier=0, ambient=False, particles=True, icon=True)
 ```
 
 Create and apply an effect to a player in one call.
@@ -54,7 +54,7 @@ Create and apply an effect to a player in one call.
 - **Returns:** `Awaitable[Any]`
 
 ```python
-await Effect.apply(player, "SPEED", duration=600, amplifier=1)
+Effect.apply(player, "SPEED", duration=600, amplifier=1)
 ```
 
 ---
@@ -138,7 +138,7 @@ You can apply effects in two ways:
 
 ```python
 # 1. Using the class method shortcut
-await Effect.apply(player, "SPEED", duration=200, amplifier=1)
+Effect.apply(player, "SPEED", duration=200, amplifier=1)
 
 # 2. Construct then apply via Player
 speed = Effect("SPEED", duration=200, amplifier=1)

@@ -2716,7 +2716,8 @@ class Attribute(ProxyBase):
         if attr is None:
             return None
 
-        return attr.set_base_value(base_value)
+        attr.base_value = base_value
+        return None
 
     @property
     def attribute_type(self) -> Any:
