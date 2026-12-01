@@ -746,6 +746,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         if (clientModBridge != null) {
             status.put("scripts", clientModBridge.statusScripts());
             status.put("permissions", clientModBridge.statusPermissions());
+            status.put("resources", clientModBridge.statusResources());
         } else {
             status.put("scripts", Map.of());
             status.put("permissions", List.of());

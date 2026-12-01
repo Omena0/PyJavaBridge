@@ -27,6 +27,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
     private final Map<UUID, Socket> tcpSockets = new ConcurrentHashMap<>();
     private final Set<String> statusPermissions = ConcurrentHashMap.newKeySet();
     private final Map<String, Map<String, Object>> registeredScripts = new ConcurrentHashMap<>();
+    private final Map<String, Map<String, Object>> registeredResources = new ConcurrentHashMap<>();
 
     /** A bound play-session TCP connection for one player. */
     public record TcpBinding(Socket socket, OutputStream out) { }
@@ -162,11 +163,38 @@ public class ClientModChannelBridge implements PluginMessageListener {
     public List<String> registeredScriptCapabilities() {
         Set<String> caps = ConcurrentHashMap.newKeySet();
         caps.addAll(statusPermissions);
+        if (!registeredScripts.isEmpty()) caps.add("script.run");
         for (Map<String, Object> script : registeredScripts.values()) {
             Object value = script.get("capabilities");
             if (value instanceof List<?> list) for (Object cap : list) caps.add(String.valueOf(cap));
         }
         return new ArrayList<>(caps);
+    }
+
+    public void registerResource(String name, String dataBase64, String contentType) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Resource name is required");
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("name", name);
+        entry.put("data", dataBase64 == null ? "" : dataBase64);
+        entry.put("content_type", contentType == null ? "application/octet-stream" : contentType);
+        entry.put("hash", sha256(dataBase64 == null ? "" : dataBase64));
+        registeredResources.put(name, entry);
+        statusPermissions.add("resources.fetch");
+        plugin.getLogger().info("Client mod resource registered: " + name);
+    }
+
+    public void unregisterResource(String name) {
+        if (name != null) registeredResources.remove(name);
+    }
+
+    public Map<String, Map<String, Object>> statusResources() {
+        Map<String, Map<String, Object>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<String, Object>> e : registeredResources.entrySet()) {
+            Map<String, Object> summary = new LinkedHashMap<>(e.getValue());
+            summary.remove("data");
+            out.put(e.getKey(), summary);
+        }
+        return out;
     }
 
     public void syncScripts(Player player) {
@@ -176,6 +204,19 @@ public class ClientModChannelBridge implements PluginMessageListener {
             Map<String, Object> summary = new LinkedHashMap<>(script);
             summary.remove("source");
             manifest.add(summary);
+        }
+        List<Map<String, Object>> resourceManifest = new ArrayList<>();
+        for (Map<String, Object> resource : registeredResources.values()) {
+            Map<String, Object> summary = new LinkedHashMap<>(resource);
+            summary.remove("data");
+            resourceManifest.add(summary);
+        }
+        if (!resourceManifest.isEmpty()) {
+            try {
+                sendPacket(player, ClientModProtocol.RESOURCE_MANIFEST, 0, Map.of("resources", resourceManifest));
+            } catch (IOException ex) {
+                plugin.getLogger().warning("Failed to send resource manifest: " + ex.getMessage());
+            }
         }
         if (!manifest.isEmpty()) {
             try {
@@ -473,6 +514,21 @@ public class ClientModChannelBridge implements PluginMessageListener {
                     }
                 }
             case ClientModProtocol.ERROR -> completePending(session, requestId, body);
+            case ClientModProtocol.RESOURCE_REQUEST -> {
+                Object names = body.get("names");
+                if (names instanceof List<?> list) {
+                    for (Object value : list) {
+                        Map<String, Object> resource = registeredResources.get(String.valueOf(value));
+                        if (resource != null) {
+                            try {
+                                sendPacket(player, ClientModProtocol.RESOURCE_DATA, 0, resource);
+                            } catch (IOException ex) {
+                                plugin.getLogger().warning("Failed to send resource: " + ex.getMessage());
+                            }
+                        }
+                    }
+                }
+            }
             case ClientModProtocol.SCRIPT_SOURCE_REQUEST -> {
                 Object names = body.get("names");
                 if (names instanceof List<?> list) {

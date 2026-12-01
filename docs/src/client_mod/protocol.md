@@ -149,6 +149,8 @@ not source.
 - Capability requests are issued automatically from the manifest’s script
   capabilities; the consent UI can remember grants per server.
 - `auto_start` starts scripts after their declared capabilities are granted.
+- `script.run` is always requested when the server has registered scripts; it is
+  the separate permission to execute scripts on the client.
 
 `SCRIPT_REGISTER` carries source/metadata and is retained for source responses
 and compatibility. Registration can succeed while start is deferred for missing

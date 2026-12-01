@@ -277,8 +277,14 @@ These operate on the client mod service rather than a single player session.
 
 ## Server-list status registration
 
-`register_status_script` and `register_status_permissions` are aliases into the
-same unified registry used for join synchronization and the status response:
+Register a resource served to client scripts:
+
+```python
+await client_mod.register_resource("config.json", b'{"theme":"dark"}', "application/json")
+```
+
+`register_permissions` and `register_status_permissions` feed the same unified
+permission registry used for join synchronization and the status response:
 
 ```python
 await client_mod.register_status_script(
@@ -288,11 +294,11 @@ await client_mod.register_status_script(
     metadata={"format": "js"},
 )
 
-await client_mod.register_status_permissions(["chat.send.client"])
+await client_mod.register_permissions(["chat.send.client"])
 ```
 
-Remove entries with `unregister_status_script(name)` and
-`unregister_status_permissions(capabilities)`.
+Remove entries with `unregister_status_script(name)`,
+`unregister_permissions(capabilities)`, and `unregister_resource(name)`.
 
 The status response includes `scripts` (name/source/metadata/capabilities) and
 `permissions`. These are advertisements; the scripts still follow the normal

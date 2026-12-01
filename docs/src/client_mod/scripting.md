@@ -261,6 +261,18 @@ const keys = await pjb.storage.list();
 
 Storage requires `storage.set/get/delete/list`.
 
+## Resources
+
+Server scripts can register resources; client scripts fetch them by name:
+
+```js
+const resource = await pjb.resources.fetch("config.json");
+// { name, hash, content_type, data } where data is base64
+```
+
+`resources.fetch` is a permission. Resources are synchronized with the script
+manifest and cached per server.
+
 ## Drawing, UI, audio, voice, and other services
 
 These have dedicated pages:

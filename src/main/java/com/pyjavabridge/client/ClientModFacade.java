@@ -19,6 +19,17 @@ public class ClientModFacade {
         this.plugin = plugin;
     }
 
+    public void registerResource(String name, String dataBase64, String contentType) {
+        ClientModChannelBridge bridge = plugin.getClientModBridge();
+        if (bridge == null) throw new IllegalStateException("Client mod bridge is unavailable");
+        bridge.registerResource(name, dataBase64, contentType);
+    }
+
+    public void unregisterResource(String name) {
+        ClientModChannelBridge bridge = plugin.getClientModBridge();
+        if (bridge != null) bridge.unregisterResource(name);
+    }
+
     public void syncScripts(Player player) {
         ClientModChannelBridge bridge = plugin.getClientModBridge();
         if (bridge != null) bridge.syncScripts(player);

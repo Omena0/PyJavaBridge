@@ -182,7 +182,7 @@ _KNOWN_CAPABILITIES = frozenset({
     "microphone.level.unsubscribe", "microphone.set_mute",
     "microphone.start", "microphone.stop", "microphone.vad.set",
     "network.custom.send", "particles.spawn", "raycast.cast",
-    "script.control.reload", "script.control.start", "script.control.stop",
+    "script.control.reload", "script.control.start", "script.control.stop", "script.run",
     "texture.atlas.create", "texture.destroy", "texture.upload",
     "ui.close", "ui.create", "ui.destroy", "ui.open", "ui.prompt.confirm",
     "voice.subscribe", "voice.unsubscribe",
@@ -671,19 +671,49 @@ class ClientMod:
         return bool(result)
 
     @_async_task
-    async def register_status_permissions(self, capabilities: list[str]) -> bool:
-        """Advertise permissions in the custom server-list ping."""
+    async def register_permissions(self, capabilities: list[str]) -> bool:
+        """Register permissions for status and join capability requests."""
         checked = _validate_capabilities(capabilities)
         result = await _connection.call(target="client_mod", method="registerStatusPermissions",
                 args=[checked])
         return bool(result)
 
+    async def register_status_permissions(self, capabilities: list[str]) -> bool:
+        """Deprecated alias for register_permissions."""
+        return await self.register_permissions(capabilities)
+
     @_async_task
-    async def unregister_status_permissions(self, capabilities: list[str]) -> bool:
-        """Remove advertised permissions from the custom ping."""
+    async def unregister_permissions(self, capabilities: list[str]) -> bool:
+        """Remove registered permissions."""
         checked = _validate_capabilities(capabilities)
         result = await _connection.call(target="client_mod", method="unregisterStatusPermissions",
                 args=[checked])
+        return bool(result)
+
+    async def unregister_status_permissions(self, capabilities: list[str]) -> bool:
+        """Deprecated alias for unregister_permissions."""
+        return await self.unregister_permissions(capabilities)
+
+    @_async_task
+    async def register_resource(self, name: str, data: str | bytes,
+            content_type: str | None = None) -> bool:
+        """Register a client-fetchable resource."""
+        name = _validate_text("name", name)
+        if isinstance(data, bytes):
+            encoded = _base64.b64encode(data).decode("ascii")
+        elif isinstance(data, str):
+            encoded = data
+        else:
+            raise TypeError("resource data must be str or bytes")
+        result = await _connection.call(target="client_mod", method="registerResource",
+                args=[name, encoded, content_type or "application/octet-stream"])
+        return bool(result)
+
+    @_async_task
+    async def unregister_resource(self, name: str) -> bool:
+        """Remove a registered resource."""
+        result = await _connection.call(target="client_mod", method="unregisterResource",
+                args=[_validate_text("name", name)])
         return bool(result)
 
     def on_status_request(self, handler: _Callable[[_Any], _Any]) -> _Callable[[_Any], _Any]:
@@ -708,8 +738,7 @@ class ClientMod:
         _connection.on("client_mod_status_request", _wrapper)
         return _wrapper
 
-    @_async_task
-    async def register_script(self, name: str, source: str, auto_start: bool = True,
+    def register_script(self, name: str, source: str, auto_start: bool = True,
             metadata: dict[str, _Any] | None = None) -> dict[str, _Any]:
         """Register a client script on the server for all future joins.
 
@@ -724,7 +753,7 @@ class ClientMod:
         checked = dict(metadata or {})
         caps = _validate_capabilities(checked.get("capabilities", []) or [])
         checked["capabilities"] = caps
-        result = await _connection.call(target="client_mod", method="registerGlobalScript",
+        result = _connection.call_sync(target="client_mod", method="registerGlobalScript",
                 args=[name, source, bool(auto_start), checked, caps])
         return result if isinstance(result, dict) else {"status": "ok", "result": result}
 

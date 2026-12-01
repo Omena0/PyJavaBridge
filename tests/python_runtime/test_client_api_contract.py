@@ -57,6 +57,10 @@ class _FakeConnection:
         self.calls.append(kwargs)
         return {"status": "ok", "result": True}
 
+    def call_sync(self, **kwargs):
+        self.calls.append(kwargs)
+        return {"status": "ok", "result": True}
+
 
 class ClientGlobalApiTest(unittest.TestCase):
     def test_global_script_registration_sends_validated_capabilities(self):
@@ -64,11 +68,8 @@ class ClientGlobalApiTest(unittest.TestCase):
         old = client_mod_module._connection
         client_mod_module._connection = fake
         try:
-            async def register():
-                return await client_mod_module.ClientMod().register_script(
-                    "hud", "pjb.log('x')", True, {"capabilities": ["logger.info"]})
-
-            result = asyncio.run(register())
+            result = client_mod_module.ClientMod().register_script(
+                "hud", "pjb.log('x')", True, {"capabilities": ["logger.info"]})
             self.assertEqual("ok", result["status"])
             self.assertEqual("registerGlobalScript", fake.calls[0]["method"])
             self.assertEqual(["logger.info"], fake.calls[0]["args"][3]["capabilities"])

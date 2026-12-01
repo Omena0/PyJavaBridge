@@ -50,6 +50,8 @@ Python script
   filesystem). Scripts and accepted permissions persist locally per server.
 - TCP `server-port + 1` exposed by the server firewall/NAT (or an explicit
   `client-mod.tcp.port` override).
+- Client resources are synchronized alongside scripts and fetched with
+  `pjb.resources.fetch(name)`.
 
 The client uses proto-v2 TCP by default and probes the custom status endpoint on
 server-list refresh/join. Set `client-mod.transport: plugin_message` only for

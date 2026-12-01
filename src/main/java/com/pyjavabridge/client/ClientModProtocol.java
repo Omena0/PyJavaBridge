@@ -28,6 +28,9 @@ public final class ClientModProtocol {
     public static final int SESSION_BIND = 0x0F;
     public static final int SCRIPT_MANIFEST = 0x10;
     public static final int SCRIPT_SOURCE_REQUEST = 0x11;
+    public static final int RESOURCE_MANIFEST = 0x12;
+    public static final int RESOURCE_REQUEST = 0x13;
+    public static final int RESOURCE_DATA = 0x14;
 
     public static final int MAX_BODY_BYTES = 16_777_216;
 }
