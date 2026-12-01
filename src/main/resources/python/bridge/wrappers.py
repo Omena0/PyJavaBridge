@@ -2517,6 +2517,17 @@ class World(ProxyBase):
         return entities
 
     # --- Async World Edit ---
+    def paste_blocks(self, operations: list) -> Any:
+        """Apply a batch of block operations in one request.
+
+        Returns the original block states, which ``restore_blocks`` accepts to undo the paste.
+        """
+        return _connection.call(target="region", method="pasteOperations", args=[self, operations])
+
+    def restore_blocks(self, originals: list) -> Any:
+        """Restore block states captured by ``paste_blocks``."""
+        return _connection.call(target="region", method="restoreBlocks", args=[self, originals])
+
     async def fill_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, material: str, blocks_per_tick: int = 256) -> None:
         """Fill a region with a material, spread across ticks to avoid lag."""
         from bridge import server

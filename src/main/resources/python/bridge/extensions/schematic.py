@@ -905,11 +905,7 @@ class PlacedSchematic:
         _log(f"paste: {self.schematic.name!r} at {self.origin}")
         t0 = time.perf_counter()
         bulk_ops = self._build_bulk_ops()
-        from bridge import _connection
-        originals = await _connection.call(
-            target="region", method="pasteOperations",
-            args=[world, bulk_ops],
-        )
+        originals = await world.paste_blocks(bulk_ops)
         if isinstance(originals, dict):
             for key, block_str in originals.items():
                 parts = key.split(":")
@@ -929,11 +925,7 @@ class PlacedSchematic:
         entries = [[wx, wy, wz, block_str]
                    for (wx, wy, wz), block_str in self.original_blocks.items()]
 
-        from bridge import _connection
-        await _connection.call(
-            target="region", method="restoreBlocks",
-            args=[world, entries],
-        )
+        await world.restore_blocks(entries)
         self.original_blocks.clear()
 
     def __repr__(self) -> Any:

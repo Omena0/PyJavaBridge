@@ -635,11 +635,7 @@ class PlacedRoom:
         _log(f"paste: {self.template.name!r} at {self.origin}")
         t0 = time.perf_counter()
         bulk_ops = self._build_bulk_ops()
-        from bridge import _connection
-        originals = await _connection.call(
-            target="region", method="pasteOperations",
-            args=[world, bulk_ops],
-        )
+        originals = await world.paste_blocks(bulk_ops)
         if isinstance(originals, dict):
             for key, block_str in originals.items():
                 parts = key.split(":")
@@ -686,11 +682,7 @@ class PlacedRoom:
         entries = [[wx, wy, wz, block_str]
                    for (wx, wy, wz), block_str in self.original_blocks.items()]
 
-        from bridge import _connection
-        await _connection.call(
-            target="region", method="restoreBlocks",
-            args=[world, entries],
-        )
+        await world.restore_blocks(entries)
         self.original_blocks.clear()
 
     def __repr__(self) -> Any:
@@ -1299,7 +1291,6 @@ class DungeonInstance:
         _log(f"paste_all: {len(self.rooms)} rooms")
         t0 = time.perf_counter()
         from bridge import World
-        from bridge import _connection
 
         world = World(name=self.world_name)
 
@@ -1312,10 +1303,7 @@ class DungeonInstance:
             room_op_ranges.append((start, len(all_ops)))
 
         _log(f"paste_all: {len(all_ops)} total ops, sending bulk call")
-        originals = await _connection.call(
-            target="region", method="pasteOperations",
-            args=[world, all_ops],
-        )
+        originals = await world.paste_blocks(all_ops)
 
         # Store originals on the instance for bulk restore
         if isinstance(originals, dict):
@@ -1353,7 +1341,6 @@ class DungeonInstance:
             self._tracker_task.cancel()
 
         from bridge import World
-        from bridge import _connection
 
         world = World(name=self.world_name)
 
@@ -1362,10 +1349,7 @@ class DungeonInstance:
             entries = [[wx, wy, wz, block_str]
                        for (wx, wy, wz), block_str in self._all_originals.items()]
 
-            await _connection.call(
-                target="region", method="restoreBlocks",
-                args=[world, entries],
-            )
+            await world.restore_blocks(entries)
             self._all_originals.clear()
 
         for room in self.rooms:
