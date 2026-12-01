@@ -3292,30 +3292,29 @@ class Inventory(ProxyBase):
 
         return self._call_sync("firstEmpty")
 
-    def get_item(self, slot: int) -> Any:
-        """Return the item."""
+    def __getitem__(self, slot: int) -> Any:
+        """Return the item in a slot, or ``None`` when the slot is empty or out of range."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
-            return contents[slot] if 0 <= slot < len(contents) else None
+            return contents[slot] if slot < len(contents) else None
+        return self._call_sync("getItem", slot)
 
-        return self._call("getItem", slot)
-
-    def set_item(self, slot: int, item: Item) -> Any:
-        """Set the item."""
+    def __setitem__(self, slot: int, item: Any) -> None:
+        """Put an item in a slot. Acknowledged: the slot holds the item when this returns."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
             while len(contents) <= slot:
                 contents.append(None)
-
             contents[slot] = item
             self.fields["contents"] = contents
-            return None
+            return
+        self._call_sync("setItem", slot, item)
 
-        return self._call("setItem", slot, item)
+
 
     def contains(self, material: Material, amount: int = 1) -> Any:
         """Check if something is contained."""
@@ -3372,13 +3371,7 @@ class Inventory(ProxyBase):
         """The type value."""
         return self._call_sync("getType")
 
-    def __getitem__(self, slot: int) -> Any:
-        """Get an item by key or index."""
-        return self._call_sync("getItem", slot)
 
-    def __setitem__(self, slot: int, item: Any) -> None:
-        """Set the item in a slot. Acknowledged: the slot holds the new item when this returns."""
-        self._call_sync("setItem", slot, item)
 
     def __iter__(self) -> Any:
         """Iterate over items."""

@@ -164,7 +164,7 @@ def _spread_into_inventory(inventory: "Inventory", items: List["Item"]) -> List[
 
         try:
             if inventory._handle is None:
-                inventory.set_item(slot, item)
+                inventory[slot] = item
             else:
                 inventory._call_sync("setItem", slot, item)
         except Exception:

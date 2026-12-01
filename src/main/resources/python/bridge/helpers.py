@@ -995,7 +995,7 @@ class Menu:
         _register_menu_events()
         inv = Inventory(size=self._rows * 9, title=self._title)
         for slot, menu_item in self._items.items():
-            inv.set_item(slot, menu_item.item)
+            inv[slot] = menu_item.item
 
         p_uuid = str(player.uuid)
         if p_uuid in _open_menus:

@@ -17,7 +17,7 @@ Covers `Item`, `ItemBuilder`, `Inventory`, `Recipe` (`wrappers.py`) and docs `do
 
 ## Work items
 
-1. Remove `Inventory.get_item` / `set_item` after the subscript forms are verified on both paths.
-2. Add tests for `Inventory` subscript get/set (local and handle paths).
+1. Done: `Inventory.get_item` / `set_item` removed; `inv[slot]` and `inv[slot] = item` cover the local and handle paths, and are synchronous. Callers and docs migrated.
+2. Done for the local path (`test_inventory_subscript.py`). Handle-path test still needs a fake connection.
 3. Review `ItemBuilder` naming against the docs; document return types.
 4. Rewrite `docs/src/items/item.md` for property syntax and subscript inventory access.

@@ -162,7 +162,7 @@ Remove an item from the inventory.
 ### get_item
 
 ```python
-item = await inventory.get_item(slot)
+item = inventory[slot]
 ```
 
 Get the item in a specific slot.
