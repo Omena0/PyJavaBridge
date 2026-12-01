@@ -523,10 +523,6 @@ class LootTable:
     def generate_stacked(self, context: Any = None, luck: float = 0.0) -> list[Item]: ...
 
 
-# ── client_mod (typed API lives in bridge.extensions.client_mod) ─────
-from bridge.extensions.client_mod import ClientMod as ClientMod
-from bridge.extensions.client_mod import ClientSession as ClientSession
-from bridge.extensions.client_mod import client as client
 
 
 

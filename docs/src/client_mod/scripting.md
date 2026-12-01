@@ -16,7 +16,7 @@ Register a script from the server with
 `client.scripts.register(name, source, auto_start=..., capabilities=..., metadata=...)`.
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 client.scripts.register(
     "my-hud",
     source,

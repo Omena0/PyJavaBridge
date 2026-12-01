@@ -2,7 +2,7 @@
 
 Typical use::
 
-    from bridge.extensions.client_mod import client
+    from bridge.client_mod import client
 
     session = client.session(player)
     if await session.is_available():

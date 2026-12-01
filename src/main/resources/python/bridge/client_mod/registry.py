@@ -88,7 +88,7 @@ class StatusRegistry:
 
         ``handler`` receives an :class:`Event` whose ``data`` holds ``remote`` (the pinging
         address) and ``client`` (the client's reported info). Return a
-        :class:`~bridge.extensions.client_mod.StatusResponse` (or a mapping in the same
+        :class:`~bridge.client_mod.StatusResponse` (or a mapping in the same
         shape) to replace the default entry for this ping, or ``None`` to keep it.
 
         Register the advertised scripts and permissions once at startup. Handlers run

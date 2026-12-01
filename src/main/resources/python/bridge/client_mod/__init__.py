@@ -2,7 +2,7 @@
 
 Quick start::
 
-    from bridge.extensions.client_mod import client
+    from bridge.client_mod import client
 
     session = client.session(player)
     hit = await session.world.raycast(max_distance=32)

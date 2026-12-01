@@ -1,6 +1,6 @@
 import unittest
 
-from bridge.extensions.client_mod.capabilities import validate_capabilities, validate_capability
+from bridge.client_mod.capabilities import validate_capabilities, validate_capability
 
 
 class ClientCapabilityValidationTest(unittest.TestCase):

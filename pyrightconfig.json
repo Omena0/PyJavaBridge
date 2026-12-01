@@ -17,6 +17,6 @@
     "pythonVersion": "3.12",
     "typeCheckingMode": "standard",
     "strict": [
-        "src/main/resources/python/bridge/extensions/client_mod"
+        "src/main/resources/python/bridge/client_mod"
     ]
 }

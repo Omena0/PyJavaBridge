@@ -24,7 +24,7 @@ as an extension of the server API, not as a trusted environment.
 
 ```text
 Python script
-    └── bridge.extensions.client_mod (server-side session)
+    └── bridge.client_mod (server-side session)
             └── Paper plugin client_mod service
                     └── TCP transport (server-port + 1, MessagePack)
                             └── Fabric client mod
@@ -45,7 +45,7 @@ Python script
 
 - A Paper server running PyJavaBridge.
 - A Fabric client with the matching PJBClient build installed.
-- The server-side Python extension `bridge.extensions.client_mod`.
+- The server-side Python extension `bridge.client_mod`.
 - Client script sources supplied by the server (not loaded from the player's
   filesystem). Scripts and accepted permissions persist locally per server.
 - TCP `server-port + 1` exposed by the server firewall/NAT (or an explicit
@@ -64,7 +64,7 @@ Register client scripts once from server script initialization; the server syncs
 them automatically on every join:
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 
 SOURCE = """
 pjb.capabilities(["draw.2d.text", "draw.2d.update"]);
@@ -104,7 +104,7 @@ The TCP endpoint also serves a proto-v2 status response. Python can advertise
 scripts/permissions and react to status requests:
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 @client.status.on_request
 def status(event):
     ...

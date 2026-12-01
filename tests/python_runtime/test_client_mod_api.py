@@ -6,7 +6,7 @@ import unittest
 from collections.abc import Callable
 from typing import Any
 
-from bridge.extensions.client_mod import (
+from bridge.client_mod import (
     CapabilityError,
     Err,
     InvalidArgumentError,
@@ -15,8 +15,8 @@ from bridge.extensions.client_mod import (
     RichLine,
     client,
 )
-from bridge.extensions.client_mod import _runtime
-from bridge.extensions.client_mod.events import status_request_event
+from bridge.client_mod import _runtime
+from bridge.client_mod.events import status_request_event
 
 
 class _FakeConnection:
@@ -287,7 +287,7 @@ class MicrophoneTest(_Base):
 class VoiceTest(_Base):
     def setUp(self) -> None:
         super().setUp()
-        from bridge.extensions.client_mod import voice as voice_module
+        from bridge.client_mod import voice as voice_module
 
         self._voice = voice_module
         voice_module._RELAY._listeners.clear()

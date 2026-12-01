@@ -1,6 +1,6 @@
 import unittest
 
-from bridge.extensions.client_mod import RichGradient, RichLine, RichMotdText, RichSpan, StatusResponse
+from bridge.client_mod import RichGradient, RichLine, RichMotdText, RichSpan, StatusResponse
 
 
 class ClientModMotdTests(unittest.TestCase):

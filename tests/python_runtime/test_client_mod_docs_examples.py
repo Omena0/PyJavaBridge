@@ -16,8 +16,8 @@ import unittest
 from typing import Any
 from unittest import mock
 
-from bridge.extensions.client_mod import client
-from bridge.extensions.client_mod import _runtime
+from bridge.client_mod import client
+from bridge.client_mod import _runtime
 from test_client_mod_api import _FakeConnection, _ok
 
 DOCS = pathlib.Path(__file__).resolve().parents[2] / "docs" / "src" / "client_mod"

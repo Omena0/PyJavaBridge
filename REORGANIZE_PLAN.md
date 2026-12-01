@@ -1,6 +1,6 @@
 # Client Mod Python API: Reorganize Plan
 
-Branch: `reorganize`. Scope: the Python user API `bridge.extensions.client_mod`.
+Branch: `reorganize`. Scope: the Python user API `bridge.client_mod`.
 The Fabric Java mod and its wire protocol are unchanged.
 
 Full design: this file. Per-section plans: `reorganize_plans/<section>.md`.
@@ -10,7 +10,7 @@ Full design: this file. Per-section plans: `reorganize_plans/<section>.md`.
 | Question | Decision |
 |---|---|
 | Python minimum | 3.12 (`pyrightconfig.json` `pythonVersion`, README updated) |
-| Package | `bridge.extensions.client_mod` (package, `py.typed`) |
+| Package | `bridge.client_mod` (package, `py.typed`) |
 | Entry point | `client` (manager) and `client.session(player)` (per player). No aliases |
 | Feature namespaces | `session.permissions`, `session.audio`, `session.world`, `session.ui`, `session.prefs`. Server-wide: `client.status`, `client.scripts`, `client.resources`, `client.request_data`, `client.events` |
 | Errors | Raise by default under `ClientModError` (a `BridgeError`). `session.try_call` returns `Ok`/`Err` |
@@ -106,8 +106,14 @@ draw, textures, menus, keybinds, input. Blocked on confirming Java argument/resu
 5. Utilities and internals (last; depend on everything else).
 6. Docs rebuild per section and executable example tests for the whole API.
 
-### Open decisions
+### Decisions (answered)
 
-- Sync vs async rule for the whole API (today: most server calls are sync, client calls are async).
-- Whether extensions remain flat modules or become sub-packages like `client_mod`.
-- Whether to keep `helpers` and `utilities` as separate categories or merge them.
+- **Sync vs async:** decided per call. A call is async when it crosses to the client or waits on IPC; local state stays sync.
+- **Extension layout:** a module (package) when an extension is large; small extensions stay a single file.
+- **Layering:** helpers are part of the core module and may use internals. Extensions may only use the public API. Enforced in review and by a test (planned).
+- **client_mod placement:** moved from `bridge/extensions/client_mod` to `bridge/client_mod` (core), because it is core functionality, not an extension. Done in the first whole-API step.
+
+### Progress
+
+- Step 0 (done): `client_mod` moved into core as `bridge/client_mod`. Old `bridge.extensions` re-exports removed. 62 Python tests pass.
+- Step 1 (next): inventory of the public API per section, marking keep / rename / remove.

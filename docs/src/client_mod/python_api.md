@@ -1,10 +1,10 @@
 # Client Mod Python API
 
-The server-side Python extension is `bridge.extensions.client_mod`. It is the only
+The server-side Python extension is `bridge.client_mod`. It is the only
 import most scripts need:
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 ```
 
 The API has two levels:
@@ -38,7 +38,7 @@ The API has two levels:
 | `PermissionDeniedError` | The capability needs a permission the player has not granted. A `CapabilityError` |
 
 ```python
-from bridge.extensions.client_mod import client, PermissionDeniedError
+from bridge.client_mod import client, PermissionDeniedError
 
 try:
     hit = await client.session(player).world.raycast(max_distance=32)
@@ -49,7 +49,7 @@ except PermissionDeniedError:
 ## Debugging
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 client.defaults.debug = True
 ```
 
@@ -61,7 +61,7 @@ request id, the capability, and the latency. Failures log with the same id.
 ## Per-player session
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 session = client.session(player)
 await session.is_available()   # bool
 await session.call("raycast.cast", {"max_distance": 8.0}, timeout=2.0)  # escape hatch
@@ -76,7 +76,7 @@ names are checked before anything is sent.
 ## Permissions
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 session = client.session(player)
 granted = await session.permissions.current()        # list[str]
 ok = await session.permissions.is_granted("chat.send.client")
@@ -94,7 +94,7 @@ capabilities are prompted automatically the first time.
 ## Audio
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 session = client.session(player)
 stream_id = await session.audio.play_file("intro.wav")
 stream_id = await session.audio.play_generator(pcm_chunks)   # Iterable or AsyncIterable of bytes
@@ -114,7 +114,7 @@ Sync iterables are read on a worker thread, so a slow generator does not block t
 ## World
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 session = client.session(player)
 hit = await session.world.raycast(max_distance=64.0, include_fluids=False)
 hit["hit"]                                  # bool
@@ -127,7 +127,7 @@ stats = await session.world.metrics()
 ## UI
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 session = client.session(player)
 answer = await session.ui.confirm("Join the event?", "Teleport to the arena?", remember_option=True)
 if answer.accepted:
@@ -139,7 +139,7 @@ answer.timed_out   # the prompt expired
 ## Microphone
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 
 session = client.session(player)
 stream_id = await session.microphone.start(sample_rate=16000, channels=1)
@@ -161,7 +161,7 @@ sends mic chunks to the server, which relays them to every listener. Each listen
 them on the stream `voice:<speaker>`.
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 
 listener = client.session(player)
 await listener.voice.listen("Alice", sample_rate=16000, channels=1)
@@ -175,7 +175,7 @@ The sample rate and channel count must match the speaker's `microphone.start`.
 Preferences are key/value pairs stored on the player's client. Values must be JSON.
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 session = client.session(player)
 await session.prefs.set("hud.scale", 1.5)
 scale = await session.prefs.get("hud.scale")   # None when unset
@@ -188,8 +188,8 @@ Use `client.status` to answer server-list pings. Return a `StatusResponse` from 
 handler to replace the default entry for that ping. Return `None` to keep the default.
 
 ```python
-from bridge.extensions.client_mod import client
-from bridge.extensions.client_mod import (
+from bridge.client_mod import client
+from bridge.client_mod import (
     RichGradient, RichLine, RichMotdText, RichSpan, StatusResponse, Event, client,
 )
 
@@ -227,7 +227,7 @@ address) and `client` (the client's reported info).
 ### Advertised scripts and permissions
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 client.status.register_script("hud.js", source, capabilities=["logger.info"])
 client.status.unregister_script("hud.js")
 client.status.register_permissions(["chat.send.client"])
@@ -239,7 +239,7 @@ These are listed in the ping so clients can see what the server will ask for bef
 ## Scripts and resources
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 client.scripts.register(
     "hud.js",
     source,
@@ -259,7 +259,7 @@ manifest, and the client downloads source only when its cached copy is missing o
 Values a client can read by key through its request-data channel:
 
 ```python
-from bridge.extensions.client_mod import client
+from bridge.client_mod import client
 await client.request_data.set("server_name", "My Server")
 await client.request_data.remove("server_name")
 ```
@@ -267,7 +267,7 @@ await client.request_data.remove("server_name")
 ## Events
 
 ```python
-from bridge.extensions.client_mod import client, Event
+from bridge.client_mod import client, Event
 
 @client.events.on_data
 def from_client(event: Event[dict[str, object]]) -> None:

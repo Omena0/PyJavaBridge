@@ -27,7 +27,7 @@ class ClientSession:
     Create one with ``client.session(player)``. Feature areas hang off the session as
     namespaces: ``permissions``, ``audio``, ``world``, ``ui``, ``prefs``, ``microphone``, ``voice``.
 
-    Every method that talks to the client returns a :class:`~bridge.extensions.client_mod.types.ClientTask`.
+    Every method that talks to the client returns a :class:`~bridge.client_mod.types.ClientTask`.
     Await it for the result, or call it without awaiting to fire and forget.
     """
 
@@ -54,7 +54,7 @@ class ClientSession:
         """Whether the player has a bound client-mod session right now.
 
         Use this to decide whether to offer client features at all. Requests made while
-        unavailable raise :class:`~bridge.extensions.client_mod.SessionUnavailableError`.
+        unavailable raise :class:`~bridge.client_mod.SessionUnavailableError`.
         """
         return await transport.is_available(self._player)
 

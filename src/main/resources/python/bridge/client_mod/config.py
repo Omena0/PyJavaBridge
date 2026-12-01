@@ -12,7 +12,7 @@ class Defaults:
 
     Attributes:
         timeout: Seconds to wait for a client response before raising
-            :class:`~bridge.extensions.client_mod.ClientTimeoutError`.
+            :class:`~bridge.client_mod.ClientTimeoutError`.
         prompt_timeout: Seconds to wait for a player to answer a consent or confirm prompt.
         debug: When ``True``, every request and response is logged at DEBUG level on the
             ``bridge.client_mod`` logger with its request id, capability, and latency.

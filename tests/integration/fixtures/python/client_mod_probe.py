@@ -23,7 +23,7 @@ from typing import Any, Dict
 
 from bridge import *  # noqa: F401,F403
 from bridge import _connection
-from bridge.extensions.client_mod import ClientModError, client
+from bridge.client_mod import ClientModError, client
 
 DATA_DIR = os.environ.get("PJB_DATA_DIR", os.path.join(os.getcwd(), "plugins", "PyJavaBridge"))
 RESULT_DIR = os.path.join(DATA_DIR, "test-results")

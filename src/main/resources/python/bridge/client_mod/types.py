@@ -1,6 +1,6 @@
 """Shared value types for the client-mod API.
 
-Public names here are re-exported from :mod:`bridge.extensions.client_mod`.
+Public names here are re-exported from :mod:`bridge.client_mod`.
 """
 from __future__ import annotations
 
