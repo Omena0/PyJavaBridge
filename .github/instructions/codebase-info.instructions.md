@@ -176,7 +176,7 @@ PJB_SERVER_JAR=/path/to/paper.jar \
 node --test --test-isolation=none --test-concurrency=1 specs/
 
 # Unified Paper plugin + Fabric PJBClient suite
-./gradlew integrationTest verifyApiCoverage \
+./gradlew integrationTest \
   -PpaperJar=/path/to/paper.jar \
   -PfabricLoaderJar=/path/to/fabric-loader.jar
 ```

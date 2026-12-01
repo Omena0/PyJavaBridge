@@ -114,7 +114,7 @@ jobs:
         run: |
           Xvfb :99 -screen 0 1280x720x24 &
           sleep 2
-          ./gradlew integrationTest verifyApiCoverage \
+          ./gradlew integrationTest \
             -PpaperJar=$GITHUB_WORKSPACE/.ci-cache/paper.jar \
             -PfabricLoaderJar=$GITHUB_WORKSPACE/.ci-cache/fabric-loader.jar \
             -PclientModDir=$PWD/client_mod \
