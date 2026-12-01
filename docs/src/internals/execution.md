@@ -253,7 +253,7 @@ Void methods and setters don't need a return value. Fire-and-forget skips the re
 1. Python sends the call with `"no_response": true`
 2. Java executes the method normally
 3. Java **skips** serializing the result and sending a response
-4. Python does not wait for a response. It returns an already-completed awaitable, so documented `player.send_message(...)` usage remains valid while adding no round-trip delay
+4. Python does not wait for a response. It returns `None` immediately, so `player.send_message(...)` is called without `await` while adding no round-trip delay
 
 ### Wire message
 

@@ -92,7 +92,7 @@ await obj.set_display_slot("PLAYER_LIST") # In tab list
 score = await obj.get_score(entry)
 ```
 
-Get the score tracker for a player. The score object exposes awaitable `getScore()` / `setScore(value)` methods; the `score` attribute can also be assigned.
+Get the score tracker for a player. The score object exposes `getScore()` (awaitable) and `setScore(value)` (plain call); the `score` attribute can also be assigned.
 
 - **Parameters:**
   - `entry` (`str`) — Player name.
