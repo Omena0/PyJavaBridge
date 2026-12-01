@@ -39,11 +39,12 @@ advertised `permissions`, plus a single-use `nonce` for session binding.
 The status connection is unauthenticated, short-lived, and rate-limited per
 address. It never grants capabilities or receives script data.
 
-The client currently probes this endpoint when joining (and caches the result per
-normalized address). The multiplayer-screen mixin that would replace the vanilla
-server-list ping is not active; therefore this page does not claim custom
-server-list UI rendering. The status cache/probe and Python registration APIs are
-available for the join-time and future UI path.
+The client probes this endpoint from the multiplayer server-list refresh path and
+when joining, caching results per normalized address. When the cache is
+`SUPPORTED`, the server-list pinger skips the vanilla ping and applies the custom
+MOTD/icon/protocol/ping values. `CLOSED`/`INCOMPATIBLE` use the vanilla path. The
+first probe of a new address warms the cache; subsequent refreshes use the custom
+entry.
 
 `SESSION_HELLO` must present a status nonce plus the online player name/UUID;
 the server also checks that the TCP source address matches the Minecraft
