@@ -1,6 +1,32 @@
 
 # Changelog
 
+## Unreleased
+
+Runtime correctness and functional test foundation.
+
+### Scripting and API Behavior
+
+- `print()` from user scripts and imported modules is now redirected to stderr for all scripts, keeping stdout reserved for the bridge IPC protocol. `print()`/stderr output continues to appear in the server console.
+- Command arguments annotated as `str`, `int`, `float`, or `bool` are converted before the handler runs. Conversion failures reject the command with an `Invalid argument` message instead of invoking the handler with strings.
+- Enum lookup canonicalizes names to uppercase and caches by class/name. `Material.from_name()` also strips `minecraft:` prefixes; equality remains type-aware.
+- `raycast()` now returns `None` when nothing is hit instead of constructing a synthetic result. The Python wrapper also rejects miss-shaped payloads defensively.
+- `Block` serialization no longer eagerly embeds container inventory, fixing hangs/recursion when reading chest/furnace blocks. Access containers explicitly with `block.inventory`.
+- `Player.close_inventory()` was added and trade cancellation now actually closes both windows.
+- Player inventory API documents that `size` is 41 for a player; loot insertion is limited to the 36 storage slots and never fills armor/offhand slots.
+- `CustomItem.give()` now returns the insertion awaitable, and local builder items expose name/lore/amount without requiring a server handle.
+- Shop display/purchase items resolve the material from local item fields (`type`), fixing AIR display items and broken purchase callbacks.
+- Dialog, party, guild, ability, and trade message paths no longer await/`ensure_future` fire-and-forget calls; trade settlement validates withdrawals, refunds partial failures, and reports accepted offers to `on_trade`.
+- Tab-list per-player names use the `tab_list_name` property, and NPC spawn works with its classmethod wrapper.
+- Furnace inventory/timer writes are documented as transport/API behavior; tests no longer claim to validate Paper smelting recipes.
+
+### Test Suite
+
+- Added a Paper + Mineflayer functional suite driven through the real PyJavaBridge runtime. It covers commands, permissions, events, lifecycle/security regressions, world/block operations, chest inventory, sign NBT, furnace state, item limits/metadata, entities/effects, raycasts, scoreboards, server metadata/broadcast, and extension workflows.
+- Added cross-script handler isolation, real GUI shop/trade settlement, dungeon room generation, display entities, dialog branching, and persisted-config checks.
+- Added deterministic Python tests for `Location`/`Vector` arithmetic, enum canonicalization, protocol cleanup, and runtime helpers.
+- Removed the rejected signature/type-based Python `api_selftest` coverage harness.
+
 ## 4B
 
 Client-mod API consolidation release — high-level Python interface, cleaner extension exports, and client/runtime hardening and readability improvements.
