@@ -448,6 +448,13 @@ class Server(ProxyBase):
         """The players value."""
         return self._call_sync("getOnlinePlayers")
 
+    def get_player(self, name: str) -> Any:
+        """Return the online player with this exact name, or ``None`` when no such player is online."""
+        for player in self.players or []:
+            if getattr(player, "name", None) == name:
+                return player
+        return None
+
     @property
     def worlds(self) -> Any:
         """The worlds value."""

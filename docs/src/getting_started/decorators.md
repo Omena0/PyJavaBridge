@@ -254,7 +254,7 @@ Supported annotations are `str`, `int`, `float`, and `bool`. Unannotated paramet
 ```python
 @command("Set a player's health")
 async def set_health(e, target: str, health: float):
-    player = await server.get_player(target)
+    player = server.get_player(target)
     player.health = health
 ```
 
