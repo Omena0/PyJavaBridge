@@ -221,9 +221,15 @@ await pjb.client.pref.set("hud.scale", 1.25);
 const scale = await pjb.client.pref.get("hud.scale");
 ```
 
-Player fields are separate permissions (`player.<field>`, writes
-`player._rw.<field>`). Preference access requires `client.pref.get` or
-`client.pref.set`.
+Player fields are separate permissions: reads need `player.<field>` and writes
+need `player._rw.<field>`. Request both the read and write permission your script
+uses, for example:
+
+```js
+pjb.capabilities(["player.pos", "player._rw.pos"]);
+```
+
+Preference access requires `client.pref.get` or `client.pref.set`.
 
 ## Inventory and storage
 
