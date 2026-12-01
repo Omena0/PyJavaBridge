@@ -803,6 +803,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     }
 
     private void copyBridgePackage(Path scriptsDir) throws IOException {
+        java.util.Set<String> shipped = new java.util.HashSet<>();
         // Read the manifest listing all bridge package files
         try (InputStream manifest = getResource("python/bridge/MANIFEST")) {
             if (manifest == null) {
@@ -813,9 +814,30 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
                 if (line.isEmpty() || line.startsWith("#")) continue;
+                shipped.add(line.replace('\\', '/'));
                 Path dest = scriptsDir.resolve("bridge").resolve(line);
                 Files.createDirectories(dest.getParent());
                 copyRuntimeResource("python/bridge/" + line, dest);
+            }
+        }
+        removeStaleBridgeFiles(scriptsDir.resolve("bridge"), shipped);
+    }
+
+    /**
+     * Removes Python sources from a previous bundle that this version no longer ships, so a
+     * renamed or deleted module cannot linger and shadow the current package on import.
+     */
+    private void removeStaleBridgeFiles(Path bridgeDir, java.util.Set<String> shipped) throws IOException {
+        if (!Files.isDirectory(bridgeDir)) return;
+        try (var walk = Files.walk(bridgeDir)) {
+            for (Path path : (Iterable<Path>) walk::iterator) {
+                if (!Files.isRegularFile(path)) continue;
+                String name = path.getFileName().toString();
+                if (!name.endsWith(".py") && !name.endsWith(".pyi")) continue;
+                String relative = bridgeDir.relativize(path).toString().replace('\\', '/');
+                if (!shipped.contains(relative)) {
+                    Files.deleteIfExists(path);
+                }
             }
         }
     }
