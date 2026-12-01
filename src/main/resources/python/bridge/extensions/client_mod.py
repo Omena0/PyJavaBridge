@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio as _asyncio
+from dataclasses import dataclass
 import base64 as _base64
 import shutil as _shutil
 import sys as _sys
