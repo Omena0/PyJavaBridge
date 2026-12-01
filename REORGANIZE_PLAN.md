@@ -60,3 +60,54 @@ The integration failure at client startup was a laptop sleep: the display was of
 1. Typed result schemas for `world` and `prefs` against the Java responses (`JsonObject` today).
 2. The `CapabilitySpec` codec (`specs.md`).
 3. Deferred domains (draw, textures, menus, keybinds, input) once their Java schemas are confirmed.
+
+
+## Scope expansion: entire public API
+
+The reorganization is no longer limited to the client mod. It covers the whole public
+Python API, organized by the docs sidebar categories. Measured on this branch:
+
+- 147 public classes, 913 public methods in `wrappers.py`, `api.py`, `helpers.py`, `decorators.py`, and `extensions/*.py` (27 extension modules)
+- 90 documentation pages
+- Breaking changes allowed everywhere; no compatibility shims
+
+The client mod (`client_mod`) is one section of this plan and is considered done for the
+purposes of the core work, except for the deferred domains listed below.
+
+### Whole-API sections (one plan file each under `reorganize_plans/`)
+
+| Section | Docs category | Scope |
+|---|---|---|
+| core-server | Core | `server`, `event`, `entity`, `player` |
+| world | World & Space | `world`, `location`, `block`, `chunk`, `vector` |
+| items | Items & Inventory | `item`, `itembuilder`, `inventory`, `recipe` |
+| effects | Effects & Attributes | effects, potions, attributes, advancements, fireworks, text, books |
+| ui | Scoreboards & UI | menus, sidebar, action/boss bars, scoreboard, teams |
+| helpers | Helpers | config, state, cooldown, paginator, enums |
+| display | Display Entities | holograms, block/item displays |
+| extensions | Extensions | the 27 extension modules (npc, quest, dialog, shop, ...) |
+| utilities | Utilities | raycast, chat, reflect |
+| internals | Internals | bridge, event internals, execution, serialization, lifecycle, debugging |
+| client-mod | Client Mod | Done (see above); deferred domains below |
+
+Each section plan must cover: public names, typing (generics/TypeVar/ParamSpec), async vs
+sync rule, error model, docs page rewrite, executable examples, and tests.
+
+### Deferred client-mod domains (carried over)
+
+draw, textures, menus, keybinds, input. Blocked on confirming Java argument/result schemas.
+
+### Phases
+
+1. Inventory: list every public name per section and mark keep / rename / remove. (read-only)
+2. Core server, events, entities, players (highest use; most dependent sections).
+3. World, items, effects, UI, helpers (value types and their dependencies).
+4. Display and extensions (largest surface; one module per extension).
+5. Utilities and internals (last; depend on everything else).
+6. Docs rebuild per section and executable example tests for the whole API.
+
+### Open decisions
+
+- Sync vs async rule for the whole API (today: most server calls are sync, client calls are async).
+- Whether extensions remain flat modules or become sub-packages like `client_mod`.
+- Whether to keep `helpers` and `utilities` as separate categories or merge them.
