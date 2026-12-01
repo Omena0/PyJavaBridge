@@ -1,6 +1,8 @@
 # Section: voice
 
-Status: Excluded from the public API.
+Status: Excluded from the Python API. Java returns `NOT_IMPLEMENTED`.
 
-- Microphone capture, level reporting, VAD, and voice subscriptions are stubbed in the Java client (`MISSING_CLIENTMOD.txt`).
-- The Python API does not expose them until the Java side implements them. The capability names remain valid for `session.call`.
+- Microphone capture is done (see `microphone.md`).
+- Voice playback from other players needs a server-side relay: the server must receive `microphone` audio from a speaker and forward it to subscribers. That relay does not exist on the Paper side.
+- `voice.subscribe` / `voice.unsubscribe` in Java fail with `NOT_IMPLEMENTED` instead of pretending success.
+- Next: design the relay (per-player routing, subscriber list, back-pressure), then expose `session.voice`.

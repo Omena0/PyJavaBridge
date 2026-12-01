@@ -12,6 +12,7 @@ from .audio import Audio
 from .world import World
 from .ui import Ui
 from .prefs import Prefs
+from .microphone import Microphone
 
 if TYPE_CHECKING:
     from bridge.wrappers import Player
@@ -23,13 +24,13 @@ class ClientSession:
     """Client-mod features for one player.
 
     Create one with ``client.session(player)``. Feature areas hang off the session as
-    namespaces: ``permissions``, ``audio``, ``world``, ``ui``, ``prefs``.
+    namespaces: ``permissions``, ``audio``, ``world``, ``ui``, ``prefs``, ``microphone``.
 
     Every method that talks to the client returns a :class:`~bridge.extensions.client_mod.types.ClientTask`.
     Await it for the result, or call it without awaiting to fire and forget.
     """
 
-    __slots__ = ("_player", "permissions", "audio", "world", "ui", "prefs")
+    __slots__ = ("_player", "permissions", "audio", "world", "ui", "prefs", "microphone")
 
     def __init__(self, player: Player) -> None:
         """Create a handle for ``player``. Prefer ``client.session(player)``."""
@@ -39,6 +40,7 @@ class ClientSession:
         self.world = World(self)
         self.ui = Ui(self)
         self.prefs = Prefs(self)
+        self.microphone = Microphone(self)
 
     @property
     def player(self) -> Player:

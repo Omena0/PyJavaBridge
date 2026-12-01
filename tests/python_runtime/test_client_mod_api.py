@@ -250,5 +250,42 @@ class DocumentedResultsTest(_Base):
         self.assertEqual("NO_FFMPEG", caught.exception.code)
 
 
+class MicrophoneTest(_Base):
+    def test_start_returns_the_stream_id(self) -> None:
+        fake = self.install(lambda method, args: _ok({"stream_id": "mic-1", "sample_rate": 16000, "channels": 1}))
+
+        async def main() -> object:
+            return await client.session(self.player).microphone.start("mic-1", sample_rate=16000)
+
+        self.assertEqual("mic-1", self.run_async(main()))
+        send = [args for method, args in fake.calls if method == "sendCommand"][0]
+        self.assertEqual("microphone.start", send[1])
+
+    def test_state_decodes_running_capture(self) -> None:
+        self.install(lambda method, args: _ok({
+            "running": True, "muted": False, "stream_id": "mic-1", "sample_rate": 16000, "channels": 1,
+        }))
+
+        async def main() -> object:
+            return await client.session(self.player).microphone.state()
+
+        state = self.run_async(main())
+        self.assertTrue(state.running)  # type: ignore[attr-defined]
+        self.assertEqual(16000, state.sample_rate)  # type: ignore[attr-defined]
+
+    def test_start_failure_raises_mic_start_failed(self) -> None:
+        self.install(lambda method, args: {"status": "fail", "code": "MIC_START_FAILED", "message": "no device"})
+
+        async def main() -> None:
+            await client.session(self.player).microphone.start()
+
+        with self.assertRaises(CapabilityError) as caught:
+            self.run_async(main())
+        self.assertEqual("MIC_START_FAILED", caught.exception.code)
+
+    def test_voice_is_not_exposed_until_implemented(self) -> None:
+        self.assertFalse(hasattr(client.session(self.player), "voice"))
+
+
 if __name__ == "__main__":
     unittest.main()

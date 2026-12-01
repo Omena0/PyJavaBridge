@@ -136,6 +136,25 @@ answer.remember    # the player ticked "don't ask again"
 answer.timed_out   # the prompt expired
 ```
 
+## Microphone
+
+```python
+from bridge.extensions.client_mod import client
+
+session = client.session(player)
+stream_id = await session.microphone.start(sample_rate=16000, channels=1)
+await session.microphone.set_mute(True)
+await session.microphone.subscribe_levels(stream_id, interval=0.25)
+await session.microphone.configure_vad(True, threshold=0.02, min_speech=0.2)
+state = await session.microphone.state()   # MicrophoneState
+await session.microphone.unsubscribe_levels(stream_id)
+await session.microphone.stop(stream_id)
+```
+
+Level reports and voice-activity events arrive as data messages on the
+`microphone.level` and `microphone_vad` channels; register a handler with `client.events.on_data`.
+Voice playback from other players is not available yet.
+
 ## Preferences
 
 Preferences are key/value pairs stored on the player's client. Values must be JSON.

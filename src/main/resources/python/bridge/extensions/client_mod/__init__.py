@@ -23,6 +23,7 @@ from .errors import (
 )
 from .events import Event, EventHandler
 from .manager import ClientInfo, ClientMod, client
+from .microphone import Microphone, MicrophoneState
 from .motd import MAX_MOTD_LINES, RichGradient, RichLine, RichMotdText, RichSpan, StatusResponse
 from .permissions import Permissions
 from .prefs import Prefs
@@ -48,6 +49,8 @@ __all__ = [
     "Ui",
     "ConfirmResult",
     "World",
+    "Microphone",
+    "MicrophoneState",
     # Server-wide registries
     "StatusRegistry",
     "ScriptRegistry",
