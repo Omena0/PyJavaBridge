@@ -7,6 +7,15 @@ Runtime correctness and functional test foundation.
 
 ### Scripting and API Behavior
 
+- Client-mod Python calls now validate capability names, permission lists, script
+  metadata, argument shapes, and timeouts before sending a request. Unknown
+  capabilities raise `ValueError` instead of silently producing a remote failure.
+- The client now logs detailed packet, capability, permission, script, sandbox,
+  and connection diagnostics to the console. Diagnostic chat output is gated by
+  `developer_mode` in `config/pjb_client.json`; permission prompts remain visible.
+- Sandbox wrappers now use the capability argument names the client expects for
+  command/keybind registration, audio-stream control, and menu destruction.
+
 - `print()` from user scripts and imported modules is now redirected to stderr for all scripts, keeping stdout reserved for the bridge IPC protocol. `print()`/stderr output continues to appear in the server console.
 - Command arguments annotated as `str`, `int`, `float`, or `bool` are converted before the handler runs. Conversion failures reject the command with an `Invalid argument` message instead of invoking the handler with strings.
 - Enum lookup canonicalizes names to uppercase and caches by class/name. `Material.from_name()` also strips `minecraft:` prefixes; equality remains type-aware.
@@ -19,6 +28,14 @@ Runtime correctness and functional test foundation.
 - Dialog, party, guild, ability, and trade message paths no longer await/`ensure_future` fire-and-forget calls; trade settlement validates withdrawals, refunds partial failures, and reports accepted offers to `on_trade`.
 - Tab-list per-player names use the `tab_list_name` property, and NPC spawn works with its classmethod wrapper.
 - Furnace inventory/timer writes are documented as transport/API behavior; tests no longer claim to validate Paper smelting recipes.
+
+### Build and Deployment
+
+- `./gradlew build` now replaces the plugin JAR in `server/plugins` for the
+  `omena0` local user.
+- Client mod builds replace the JAR in `~/QuickMC/.minecraft/mods` when that
+  instance exists and the local user is `omena0`. Other users and missing
+  instances are skipped rather than modifying personal setups.
 
 ### Test Suite
 
