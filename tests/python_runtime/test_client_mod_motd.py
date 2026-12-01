@@ -15,7 +15,7 @@ class ClientModMotdTests(unittest.TestCase):
                 background="AAAA",
             ),
         )
-        data = response.to_dict()
+        data = response.to_json()
         self.assertNotIn("motd_lines", data)
         self.assertEqual(data["server_name"], "Test")
         motd = data["motd"]
@@ -31,10 +31,10 @@ class ClientModMotdTests(unittest.TestCase):
             RichMotdText(lines=["one", "two", "three"])
 
     def test_two_motd_lines_are_allowed(self):
-        self.assertEqual(len(RichMotdText(lines=["one", "two"]).to_dict()["lines"]), 2)
+        self.assertEqual(len(RichMotdText(lines=["one", "two"]).to_json()["lines"]), 2)
 
     def test_plain_string_motd_is_wrapped_as_single_line(self):
-        data = StatusResponse(motd="Plain").to_dict()
+        data = StatusResponse(motd="Plain").to_json()
         self.assertEqual(data["motd"], {"lines": [{"text": "Plain"}]})
 
 

@@ -64,7 +64,7 @@ Register client scripts once from server script initialization; the server syncs
 them automatically on every join:
 
 ```python
-from bridge.extensions.client_mod import client as client_mod
+from bridge.extensions.client_mod import client
 
 SOURCE = """
 pjb.capabilities(["draw.2d.text", "draw.2d.update"]);
@@ -76,11 +76,12 @@ const label = pjb.draw_2d.text({
 });
 """
 
-await client_mod.register_script(
+client.scripts.register(
     "hello-hud",
     SOURCE,
     auto_start=True,
-    metadata={"format": "js", "capabilities": ["draw.2d.text", "draw.2d.update"]},
+    capabilities=["draw.2d.text", "draw.2d.update"],
+    metadata={"format": "js"},
 )
 ```
 
@@ -91,11 +92,11 @@ metadata and shown in the custom consent screen. Accepted grants are persisted p
 server when “Remember” is enabled.
 
 Per-player status is still available through
-`client_mod.session(player).is_available()`; the session check is a direct
+`client.session(player).is_available()`; the session check is a direct
 connection check.
 
 See [Scripting](scripting.md) for the full JavaScript API, [Capabilities](capabilities.md)
-for permission names, and [Server API](python_api.md) for the Python session API.
+for permission names, and [Server API](python_api.md) for the Python API.
 
 ## Custom status and advertised scripts
 
@@ -103,12 +104,12 @@ The TCP endpoint also serves a proto-v2 status response. Python can advertise
 scripts/permissions and react to status requests:
 
 ```python
-@client_mod.on_status_request
+@client.status.on_request
 def status(event):
     ...
 
-await client_mod.register_status_script(name, source, capabilities, metadata)
-await client_mod.register_status_permissions(["chat.send.client"])
+client.status.register_script(name, source, capabilities=["chat.send.client"])
+client.status.register_permissions(["chat.send.client"])
 ```
 
 The response includes the configured icon/MOTD, protocol/features, advertised
@@ -124,7 +125,7 @@ Permission is managed per client session, not globally:
    reason. A “Remember” toggle persists accepted grants for that server.
 3. The player accepts or denies. `/pjbperm <id> accept|deny` remains a fallback.
 4. The decision and active granted list are returned to the server.
-5. The server can query the active list with `session.get_permissions()`.
+5. The server can query the active list with `session.permissions.current()`.
 
 The server is trusted to request only the capabilities it needs and to honor the
 player's decision. Revoking a capability removes it from the active set for
@@ -181,5 +182,5 @@ lifecycle. Keep it disabled during normal play to avoid chat noise.
 | [UI & Rendering](ui.md) | 2D/3D drawing, menus, textures, animation, HUD |
 | [Events](events.md) | Tick/frame/chat/command/input/network events and payloads |
 | [Audio & Voice](audio.md) | Sounds, audio streaming, microphone, voice, manual checks |
-| [Server API](python_api.md) | Python `ClientModSession` methods and data flow |
+| [Server API](python_api.md) | Python `ClientSession` namespaces and data flow |
 | [Protocol & Security](protocol.md) | Frames, packets, handshake, permission and limits |

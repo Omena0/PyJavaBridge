@@ -52,7 +52,7 @@ client sounds, not only one playback ID; use it sparingly. It requires
 
 Streams accept 16-bit PCM data supplied by the server. Start a stream, then either
 send `audio_stream_chunk` custom data from the server or use the Python
-`stream_audio_file` helper, which runs `ffmpeg` when the file is not WAV.
+`session.audio.play_file` helper, which decodes with `ffmpeg`.
 
 ```js
 const stream = pjb.audioStream.start({

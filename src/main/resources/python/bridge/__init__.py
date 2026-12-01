@@ -55,7 +55,7 @@ def _bootstrap(script_path: str) -> None:
     from bridge import api as _api_mod
     import importlib
     _npc_mod = importlib.import_module("bridge.extensions.npc")
-    _client_mod = importlib.import_module("bridge.extensions.client_mod")
+    _client_runtime = importlib.import_module("bridge.extensions.client_mod._runtime")
     setattr(_conn_mod, "_connection", _connection)
     _wrap_mod._connection = _connection
     _wrap_mod._player_uuid_cache = _player_uuid_cache
@@ -65,7 +65,7 @@ def _bootstrap(script_path: str) -> None:
     _dec_mod._connection = _connection
     _api_mod._connection = _connection
     setattr(_npc_mod, "_connection", _connection)
-    setattr(_client_mod, "_connection", _connection)
+    setattr(_client_runtime, "_connection", _connection)
 
     # Prime player cache
     from bridge.utils import _prime_player_cache
