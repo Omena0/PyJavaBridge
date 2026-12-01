@@ -248,6 +248,10 @@ class ClientModSession:
             raise ValueError("Client capability handle must be a string or None")
         if not isinstance(timeout_ms, int) or timeout_ms <= 0:
             raise ValueError("timeout_ms must be a positive integer")
+        if capability.startswith("script.control."):
+            granted = await _connection.call(target="client_mod", method="getPermissions", args=[self.player])
+            if not isinstance(granted, (list, tuple)) or capability not in granted:
+                await self.set_permissions([capability], reason="Server script control", remember_prompt=True)
         result = await _connection.call(
             target="client_mod",
             method="sendCommand",
