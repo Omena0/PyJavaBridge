@@ -42,9 +42,9 @@ address. It never grants capabilities or receives script data.
 The client probes this endpoint from the multiplayer server-list refresh path and
 when joining, caching results per normalized address. When the cache is
 `SUPPORTED`, the server-list pinger skips the vanilla ping and applies the custom
-MOTD/icon/protocol/ping values. `CLOSED`/`INCOMPATIBLE` use the vanilla path. The
-first probe of a new address warms the cache; subsequent refreshes use the custom
-entry.
+MOTD/icon/protocol/ping values. `CLOSED`/`INCOMPATIBLE` use the vanilla path. The first refresh probes with a
+bounded synchronous wait, so an open proto-v2 server uses the custom entry
+immediately; subsequent refreshes use the cache.
 
 `SESSION_HELLO` must present a status nonce plus the online player name/UUID;
 the server also checks that the TCP source address matches the Minecraft
