@@ -41,21 +41,21 @@ Full design: this file. Per-section plans: `reorganize_plans/<section>.md`.
 | keybinds | Deferred | Java has `keybinds.*`; no typed API |
 | input | Deferred | Event forwarding needs Java-side design |
 | voice | Excluded | Mic/VAD/voice are stubbed in Java |
-| docs-examples | Partial | `python_api.md` rewritten. Executable doc-example test not written |
-| tests-tooling | Partial | 52 Python tests pass (fake connection). Integration probe ported. Integration suite blocked (see below) |
+| docs-examples | Done | `python_api.md` rewritten. Every python example runs in `tests/python_runtime/test_client_mod_docs_examples.py` |
+| tests-tooling | Done | 56 Python tests pass (fake connection, doc examples). Integration suite 39/39 |
 | packaging | Done | `MANIFEST`, `pyrightconfig.json`, stubs removed. `copyBridgePython` copies the package |
 
-## Open blocker
+## Resolved blocker
 
-The integration suite (`gradle integrationTest`) fails at the client-join stage in
-this environment. The Minecraft client starts, logs `PJB client mod initialized`,
-then produces no further output and never reaches the title screen. This happened on
-two consecutive runs. The Paper side starts normally. No crash report and no
-`hs_err` file were written. Root cause not yet identified; the Python changes do not
-run before this point.
+The integration failure at client startup was a laptop sleep: the display was off, so no window could be created. With the display awake the suite passes 39/39.
+
+## Fixed during verification
+
+- Doc examples were fragments that relied on earlier blocks. They are now self-contained.
+- Event subscriptions were tracked globally, so a second connection (for example after a reload) never resubscribed. They are now tracked per connection.
 
 ## Next steps
 
-1. Diagnose the client startup hang (thread dump at the stall point, display/GPU environment).
-2. Write the executable doc-example test (every `python` block in `docs/src/client_mod/` runs against a fake connection).
-3. Implement the deferred domains in the order of their section plans once their Java capabilities are confirmed.
+1. Typed result schemas for `world` and `prefs` against the Java responses (`JsonObject` today).
+2. The `CapabilitySpec` codec (`specs.md`).
+3. Deferred domains (draw, textures, menus, keybinds, input) once their Java schemas are confirmed.

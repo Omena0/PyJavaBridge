@@ -219,5 +219,36 @@ class ValueTest(unittest.TestCase):
         self.assertEqual(60.0, info.prompt_timeout)
 
 
+class DocumentedResultsTest(_Base):
+    def test_raycast_result_has_documented_hit_key(self) -> None:
+        self.install(lambda method, args: _ok({"hit": False}))
+
+        async def main() -> object:
+            return await client.session(self.player).world.raycast(max_distance=8.0)
+
+        self.assertIs(False, self.run_async(main())["hit"])  # type: ignore[index]
+
+    def test_unset_pref_returns_none(self) -> None:
+        self.install(lambda method, args: _ok({"value": None}))
+
+        async def main() -> object:
+            return await client.session(self.player).prefs.get("missing")
+
+        self.assertIsNone(self.run_async(main()))
+
+    def test_play_file_without_ffmpeg_raises_no_ffmpeg(self) -> None:
+        from unittest import mock
+
+        self.install(lambda method, args: _ok({"stream_id": "s1"}))
+
+        async def main() -> None:
+            await client.session(self.player).audio.play_file("track.mp3")
+
+        with mock.patch("shutil.which", return_value=None):
+            with self.assertRaises(CapabilityError) as caught:
+                self.run_async(main())
+        self.assertEqual("NO_FFMPEG", caught.exception.code)
+
+
 if __name__ == "__main__":
     unittest.main()

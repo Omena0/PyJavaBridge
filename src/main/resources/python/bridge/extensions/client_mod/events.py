@@ -17,6 +17,7 @@ EventHandler = Callable[["Event[JsonObject]"], object]
 """A handler that receives an :class:`Event` carrying a JSON object."""
 
 _subscribed: set[str] = set()
+_subscribed_on: object | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,10 +36,15 @@ class Event(Generic[T]):
 
 
 def ensure_subscribed(event_name: str) -> None:
-    """Subscribe the script to a bridge event once. Later calls are no-ops."""
+    """Subscribe to a bridge event once per connection. Later calls on the same connection are no-ops."""
+    global _subscribed_on
+    connection = _runtime.connection()
+    if connection is not _subscribed_on:
+        _subscribed.clear()
+        _subscribed_on = connection
     if event_name in _subscribed:
         return
-    _runtime.connection().subscribe(event_name, False)
+    connection.subscribe(event_name, False)
     _subscribed.add(event_name)
 
 

@@ -104,6 +104,7 @@ The TCP endpoint also serves a proto-v2 status response. Python can advertise
 scripts/permissions and react to status requests:
 
 ```python
+from bridge.extensions.client_mod import client
 @client.status.on_request
 def status(event):
     ...
