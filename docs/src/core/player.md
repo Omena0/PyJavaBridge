@@ -834,6 +834,20 @@ Display a message in the action bar (above the hotbar).
   - `message` (`str`) — The message. Supports `§` color codes.
 - **Returns:** `Awaitable[None]`
 
+### close_inventory
+
+```python
+await player.close_inventory()
+```
+
+Close the player's currently open inventory or GUI.
+
+- **Returns:** `Awaitable[None]`
+
+```python
+await player.close_inventory()
+```
+
 ### send_title
 
 ```python

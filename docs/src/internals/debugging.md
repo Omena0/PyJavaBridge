@@ -169,7 +169,7 @@ async with frame():
 
 ### Fire-and-forget for void calls
 
-Most setters and void methods (like `send_message`, `set_health`, `teleport`) are fire-and-forget — Python doesn't wait for a response. This makes them nearly instant:
+Most setters and void methods (like `send_message`, `set_health`, `teleport`) are fire-and-forget — Python doesn't wait for a response. They return an already-completed awaitable, so `await` is valid but adds no round-trip delay:
 
 ```python
 # These are fire-and-forget (instant, no round-trip):

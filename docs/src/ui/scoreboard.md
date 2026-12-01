@@ -61,7 +61,7 @@ Register a new objective.
 - **Returns:** `Objective`
 
 ```python
-obj = board.register_objective("kills", "dummy", "§c§lKill Count")
+obj = await board.register_objective("kills", "dummy", "§c§lKill Count")
 ```
 
 ### get_objective
