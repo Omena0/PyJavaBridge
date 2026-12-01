@@ -79,10 +79,9 @@ class RichGradient:
     """Per-character RGB gradient."""
     start: str | int
     end: str | int
-    angle: float = 0.0
 
     def to_dict(self) -> dict[str, _Any]:
-        return {"from": self.start, "to": self.end, "angle": self.angle}
+        return {"from": self.start, "to": self.end}
 
 
 @dataclass

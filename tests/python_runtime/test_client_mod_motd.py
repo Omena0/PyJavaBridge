@@ -24,7 +24,7 @@ class ClientModMotdTests(unittest.TestCase):
         self.assertEqual(motd["lines"][0]["runs"][0]["color"], "gold")
         self.assertEqual(motd["lines"][0]["runs"][0]["format"]["bold"], True)
         self.assertEqual(motd["lines"][1]["text"], "grad")
-        self.assertEqual(motd["lines"][1]["gradient"], {"from": "#55ffff", "to": "#ff55ff", "angle": 0.0})
+        self.assertEqual(motd["lines"][1]["gradient"], {"from": "#55ffff", "to": "#ff55ff"})
 
     def test_more_than_two_motd_lines_is_rejected(self):
         with self.assertRaises(ValueError):

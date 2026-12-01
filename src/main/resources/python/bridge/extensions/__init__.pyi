@@ -536,8 +536,7 @@ class CapabilityError(RuntimeError):
 class RichGradient:
     start: str | int
     end: str | int
-    angle: float
-    def __init__(self, start: str | int, end: str | int, angle: float = 0.0) -> None: ...
+    def __init__(self, start: str | int, end: str | int) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
 class RichSpan:
