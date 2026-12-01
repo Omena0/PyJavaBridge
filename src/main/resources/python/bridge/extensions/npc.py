@@ -138,7 +138,7 @@ class NPC:
         self._linked_player = player
 
     @property
-    def range(self) -> float:
+    def range(self) -> float | None:
         """Range-check distance. Use on_range_enter/on_range_exit for callbacks."""
         return self._range
 
