@@ -46,3 +46,9 @@ Covers: `Server` (`server`), `Event` (`event`), `Entity` (`entity`), `Player` (`
 3. Add async where rule 3 applies; keep the sync wrapper path unchanged.
 4. Rewrite the docs pages for Server, Event, Entity, Player.
 5. Add executable doc examples and tests for each changed name.
+
+## Open gaps found by the docs audit
+
+- `Objective` score: docs use `getScore` / `setScore` and an assignable `score` attribute. The code has `get_score(entry)` only. Java has no `setScore` handler by name; Bukkit `Score` has `setScore`, so confirm reflection support before adding `set_score`.
+- `Server.get_player(name)` is documented in `getting_started/decorators.md` and `getting_started/...`, but not implemented. Either add a sync lookup backed by Java or document `server.players` filtering.
+- `ManaStore.set_regen` (docs `extensions/mana.md`) has no matching property; decide property name (`regen_rate` exists in code).
