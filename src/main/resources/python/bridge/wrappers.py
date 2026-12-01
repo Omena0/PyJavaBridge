@@ -2690,19 +2690,13 @@ class Effect(ProxyBase):
         """The icon value."""
         return bool(self.fields.get("icon", True))
 
-    def with_duration(self, duration: int) -> Any:
-        """Return a copy with the given duration in ticks."""
-        if self._handle is None:
-            return Effect(self.type, duration, self.amplifier, self.ambient, self.particles, self.icon)
+    def with_duration(self, duration: int) -> Effect:
+        """Return a copy with the given duration in ticks. Local and synchronous."""
+        return Effect(self.type, duration, self.amplifier, self.ambient, self.particles, self.icon)
 
-        return self._call("withDuration", duration)
-
-    def with_amplifier(self, amplifier: int) -> Any:
-        """Return a copy with the given amplifier level."""
-        if self._handle is None:
-            return Effect(self.type, self.duration, amplifier, self.ambient, self.particles, self.icon)
-
-        return self._call("withAmplifier", amplifier)
+    def with_amplifier(self, amplifier: int) -> Effect:
+        """Return a copy with the given amplifier level. Local and synchronous."""
+        return Effect(self.type, self.duration, amplifier, self.ambient, self.particles, self.icon)
 
 class Attribute(ProxyBase):
     """Attribute instance for a living entity."""

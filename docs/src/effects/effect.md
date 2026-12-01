@@ -104,7 +104,7 @@ Whether the HUD icon is shown.
 ### with_duration
 
 ```python
-new_effect = await effect.with_duration(duration)
+new_effect = effect.with_duration(duration)
 ```
 
 Create a copy of this effect with a different duration.
@@ -115,13 +115,13 @@ Create a copy of this effect with a different duration.
 
 ```python
 base = Effect("SPEED", 100, amplifier=2)
-long_speed = await base.with_duration(6000)  # 5 minutes
+long_speed = base.with_duration(6000)  # 5 minutes
 ```
 
 ### with_amplifier
 
 ```python
-new_effect = await effect.with_amplifier(amplifier)
+new_effect = effect.with_amplifier(amplifier)
 ```
 
 Create a copy of this effect with a different amplifier.

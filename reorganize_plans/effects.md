@@ -28,4 +28,4 @@ Covers `Effect`, `Potion`, `Attribute`, `Advancement`, `Firework`, `TextComponen
 - Done: `Attribute.apply` now sets `base_value` through the acknowledged property setter and returns `None`.
 - Done: `Effect.apply`, `Potion.apply`, and `Attribute.apply` are plain calls (no `await`). 15 doc call sites updated.
 - Confirmed: `Firework.launch`, `Advancement.grant`, and `Advancement.revoke` round-trip and return a value, so `await` stays.
-- Open: `Effect.with_duration` / `with_amplifier` return a local `Effect` when the effect is not server-bound, but an awaitable when it is. Pick one: return the local value in both cases, or split into a sync local method and an awaitable server method.
+- Resolved: `Effect.with_duration` / `with_amplifier` are local and synchronous (the server-bound branch was removed).
