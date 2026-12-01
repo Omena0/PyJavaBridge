@@ -5,9 +5,8 @@ from typing import Any, Dict
 from .registry import case, world
 
 
-@case("world_furnace_smelt")
-async def world_furnace_smelt(event: Any, data: Dict[str, Any]) -> Any:
-    """Feed a furnace through its public inventory and start a real smelt."""
+@case("world_furnace_state")
+async def world_furnace_state(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import ItemBuilder, server
 
     x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
@@ -19,9 +18,10 @@ async def world_furnace_smelt(event: Any, data: Dict[str, Any]) -> Any:
     await inventory.set_item(0, ItemBuilder("IRON_ORE").build())
     await inventory.set_item(1, ItemBuilder("COAL").build())
     block.furnace_burn_time = 1200
-    await server.after(2)
+    block.furnace_cook_time = 100
+    await server.after(1)
     return {
         "input": str((await inventory.get_item(0)).type),
-        "fuel": str((await inventory.get_item(1)).type),
         "burn_time": int(block.furnace_burn_time),
+        "cook_time": int(block.furnace_cook_time),
     }

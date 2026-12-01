@@ -572,6 +572,12 @@ class BridgeConnection:
 
     def _reader(self) -> None:
         """Background thread: read framed messages from stdin and dispatch them."""
+        # The reader may complete synchronous calls before the event loop runs,
+        # so proxy/deserialization imports must be available here.
+        try:
+            _ensure_lazy_imports()
+        except Exception:
+            pass
         try:
             while True:
                 header = self._read_exact(4)
@@ -598,7 +604,16 @@ class BridgeConnection:
 
                             if wait is not None:
                                 if msg_type == "return":
-                                    wait.result = self._deserialize(message.get("result"))
+                                    # The reader thread can complete synchronous calls
+                                    # before the event loop has ever run. Ensure lazy
+                                    # imports exist before decoding handle/proxy data.
+                                    _ensure_lazy_imports()
+                                    try:
+                                        wait.result = self._deserialize(message.get("result"))
+                                    except Exception as decode_error:
+                                        # A bad sync result fails that call only; it must
+                                        # not kill the reader and every later event.
+                                        wait.error = decode_error
                                 else:
                                     wait.error = _make_bridge_error(message)
 
@@ -944,6 +959,10 @@ class BridgeConnection:
 
     def _deserialize(self, value: Any) -> Any:
         """Reconstruct Python objects from their bridge JSON representation."""
+        # The reader thread can complete synchronous calls before the loop runs;
+        # proxy/enum constructors are populated lazily.
+        if _proxy_from_fn is None or _enum_from_fn is None:
+            _ensure_lazy_imports()
         if isinstance(value, dict):
             d = cast(Dict[str, Any], value)
             if "__handle__" in d:

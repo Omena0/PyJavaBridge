@@ -235,6 +235,8 @@ export class TestServer {
       path.join(this.dataDir, 'scripts', 'pjb_lifecycle.py'))
     await fsp.copyFile(path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_lifecycle_check.py'),
       path.join(this.dataDir, 'scripts', 'pjb_lifecycle_check.py'))
+    await fsp.copyFile(path.resolve(INTEGRATION_DIR, 'scripts', 'pjb_reload.py'),
+      path.join(this.dataDir, 'scripts', 'pjb_reload.py'))
 
     this.serverJar = serverJar
   }
