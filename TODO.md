@@ -83,24 +83,24 @@ protocol/security decisions are approved.
 
 This is the highest-risk design item. Decide before implementation.
 
-- [ ] Status connections must never grant capabilities or receive script data.
-- [ ] After the player joins the Minecraft server, the client opens a TCP session
+- [x] Status connections must never grant capabilities or receive script data.
+- [x] After the player joins the Minecraft server, the client opens a TCP session
       and sends `SESSION_HELLO` with username, UUID, client-mod version, and a
       status-issued nonce/token.
-- [ ] Server binds the TCP session to an online `Player` UUID only after:
+- [x] Server binds the TCP session to an online `Player` UUID only after:
       - the player is online/connected, and
       - the session nonce was issued by this server and not already used, and
       - the TCP source address matches the player connection address (best effort),
       - and, in online mode, optional Minecraft session-server verification.
 - [ ] Do not send Minecraft access tokens over TCP.
-- [ ] Reject commands/scripts/data before SESSION_BIND succeeds with
+- [x] Reject commands/scripts/data before SESSION_BIND succeeds with
       `NOT_AUTHENTICATED`.
 - [ ] Define offline-mode limitations explicitly. IP + nonce is not a strong
       account identity; document the residual spoofing risk and/or require an
       admin-configured shared secret for offline-mode protection.
-- [ ] Re-authenticate/re-bind on client reconnect. Never reuse a TCP session after
+- [x] Re-authenticate/re-bind on client reconnect. Never reuse a TCP session after
       the Minecraft player quits.
-- [ ] On player quit/plugin shutdown, close the bound TCP session and clear
+- [x] On player quit/plugin shutdown, close the bound TCP session and clear
       permissions, scripts, pending requests, and UI/sandbox state.
 - [ ] Add tests for: unauthenticated command rejection, reused nonce, spoofed
       username, wrong source IP, offline player, quit during request, reconnect.
@@ -109,37 +109,37 @@ This is the highest-risk design item. Decide before implementation.
 
 ### Client behavior
 
-- [ ] Hook the server-list ping path (Mixin into the multiplayer server list /
+- [x] Hook the server-list ping path (Mixin into the multiplayer server list /
       pinger; no current mixin infrastructure exists, so add mixin config and
       mixin registration).
-- [ ] Cache results per normalized server address (`host:port`, lower-case host)
+- [x] Cache results per normalized server address (`host:port`, lower-case host)
       in `config/pjb_client_servers.json`.
-- [ ] Cache states: `UNKNOWN`, `SUPPORTED`, `CLOSED`, `INCOMPATIBLE`.
-- [ ] Positive cache TTL: configured (default 300 s).
-- [ ] Negative cache TTL: configured (default 300 s). While negative TTL is valid,
+- [x] Cache states: `UNKNOWN`, `SUPPORTED`, `CLOSED`, `INCOMPATIBLE`.
+- [x] Positive cache TTL: configured (default 300 s).
+- [x] Negative cache TTL: configured (default 300 s). While negative TTL is valid,
       do not probe the custom port again; use the vanilla ping.
-- [ ] On refresh/manual invalidation or TTL expiry, probe only once per refresh.
-- [ ] Probe timeout: short (default 500 ms). Timeout is treated as CLOSED for the
+- [x] On refresh/manual invalidation or TTL expiry, probe only once per refresh.
+- [x] Probe timeout: short (default 500 ms). Timeout is treated as CLOSED for the
       negative TTL.
-- [ ] If the custom port is closed/refused/times out: record CLOSED and fall back
+- [x] If the custom port is closed/refused/times out: record CLOSED and fall back
       to the normal Minecraft server-list ping exactly as vanilla.
-- [ ] If the custom port is open and protocol-compatible: record SUPPORTED,
+- [x] If the custom port is open and protocol-compatible: record SUPPORTED,
       suppress the vanilla status ping, and use the custom status response.
-- [ ] If open but protocol/version incompatible: record INCOMPATIBLE, show a clear
+- [x] If open but protocol/version incompatible: record INCOMPATIBLE, show a clear
       compatibility marker, and fall back to vanilla ping.
-- [ ] The status connection announces `client_mod_installed`/client version to the
+- [x] The status connection announces `client_mod_installed`/client version to the
       server. Server records the observation (IP + version + timestamp) for
       diagnostics; do not treat it as authentication.
 - [ ] Custom status must display without a vanilla ping: custom icon, MOTD, ping
       latency measured from the TCP exchange, player counts/sample from the TCP
       response.
-- [ ] Preserve vanilla list behavior for servers not running PJB or with TCP
+- [x] Preserve vanilla list behavior for servers not running PJB or with TCP
       disabled.
 
 ### Server behavior
 
-- [ ] Add STATUS_REQUEST/STATUS_RESPONSE handling on the TCP listener.
-- [ ] Response fields:
+- [x] Add STATUS_REQUEST/STATUS_RESPONSE handling on the TCP listener.
+- [x] Response fields:
       - `protocol` and supported protocol range
       - `server_name` / `motd` standard JSON text component (vanilla-compatible)
       - `motd_lines`: up to 4 rich components (advanced formatting, gradients,
@@ -152,10 +152,10 @@ This is the highest-risk design item. Decide before implementation.
       - `mod_required`/`mod_optional` policy
       - `status_ttl_seconds`
       - `nonce` for later session binding
-- [ ] Limit status response size and icon size; validate PNG/base64.
-- [ ] Rate-limit per IP; do not leak player IPs, permissions, script names, or
+- [x] Limit status response size and icon size; validate PNG/base64.
+- [x] Rate-limit per IP; do not leak player IPs, permissions, script names, or
       other sensitive state in status.
-- [ ] Status must remain available when no players are online.
+- [x] Status must remain available when no players are online.
 - [ ] Document how to use a custom icon/MOTD and what falls back to vanilla.
 
 ### List-ping acceptance criteria
@@ -173,19 +173,19 @@ This is the highest-risk design item. Decide before implementation.
 
 ## Client TCP transport
 
-- [ ] Add a TCP client connection manager using the same framed MessagePack codec.
-- [ ] Connect after Minecraft `JOIN` for the play session; close on disconnect.
+- [x] Add a TCP client connection manager using the same framed MessagePack codec.
+- [x] Connect after Minecraft `JOIN` for the play session; close on disconnect.
 - [ ] Retry with bounded exponential backoff while the player remains online;
       stop retrying on quit or after the configured attempt cap.
-- [ ] Reuse the current `ClientPacketRouter` and sandbox dispatch after the
+- [x] Reuse the current `ClientPacketRouter` and sandbox dispatch after the
       transport delivers a decoded message; keep capability/permission logic
       unchanged.
-- [ ] Preserve developer diagnostics:
+- [x] Preserve developer diagnostics:
       - console: connection state, framing, auth, packet types/args/results,
         stack traces, retry/backoff, cache decisions
       - developer-chat: script lifecycle, waiting permissions, actionable
         capability errors, connection summary; no per-call spam
-- [ ] Add client config:
+- [x] Add client config:
       ```json
       {
         "developer_mode": false,
@@ -200,8 +200,8 @@ This is the highest-risk design item. Decide before implementation.
         }
       }
       ```
-- [ ] Ensure status probing never blocks the render thread; use async I/O/futures.
-- [ ] Handle IPv6 addresses, SRV/host names, proxies, and server-port changes.
+- [x] Ensure status probing never blocks the render thread; use async I/O/futures.
+- [x] Handle IPv6 addresses, SRV/host names, proxies, and server-port changes.
 - [ ] Remove the client plugin-channel receiver/sender after cutover; no dual
       transport in the final branch state unless a temporary compatibility flag is
       explicitly approved.

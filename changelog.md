@@ -17,7 +17,8 @@ Runtime correctness and functional test foundation.
   favicon, rich multi-line MOTD, players, protocol, status nonce) instead of the
   vanilla status ping.
 - Session binding: status nonces, online UUID, and source-address checks are
-  required before capability traffic is accepted.
+  required before capability traffic is accepted. Status requests are rate
+  limited per address.
 - Python client-mod API: failed capability calls raise `CapabilityError` by
   default; `ClientEvent` is exported, `command()` validates every argument, and
   the public import surface is unchanged. Pass `raise_on_error=False` to inspect

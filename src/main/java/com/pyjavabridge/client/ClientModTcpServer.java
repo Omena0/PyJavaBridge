@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -34,6 +35,7 @@ public final class ClientModTcpServer {
     private final PyJavaBridgePlugin plugin;
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
     private final Set<String> issuedNonces = ConcurrentHashMap.newKeySet();
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicLong> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicInteger activeBindings = new AtomicInteger();
@@ -219,7 +221,23 @@ public final class ClientModTcpServer {
             return Map.of("status", "ok", "player", name, "bound", true);
         }
 
+        private boolean statusRateLimited() {
+            String host = socket.getInetAddress() == null ? remote : socket.getInetAddress().getHostAddress();
+            java.util.concurrent.atomic.AtomicLong window = statusWindows.computeIfAbsent(host,
+                    ignored -> new java.util.concurrent.atomic.AtomicLong());
+            long now = System.currentTimeMillis() / 60_000L;
+            long previous = window.get();
+            if (previous == now) {
+                return true;
+            }
+            return !window.compareAndSet(previous, now) && window.get() == now;
+        }
+
         private Map<String, Object> statusBody(Map<String, Object> request) {
+            if (statusRateLimited()) {
+                return Map.of("status", "fail", "code", "RATE_LIMITED",
+                        "message", "Too many status requests from this address; retry later");
+            }
             String nonce = HexFormat.of().formatHex(random.generateSeed(16));
             issuedNonces.add(nonce);
             Map<String, Object> response = plugin.clientStatusSnapshot();
