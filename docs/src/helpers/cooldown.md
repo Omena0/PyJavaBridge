@@ -134,7 +134,7 @@ async def dash(player: Player, args: list[str]):
         player.send_action_bar(f"§c{dash_cd.remaining(player):.1f}s")
         return
 
-    player.set_velocity(Vector(0, 0.5, 1.5))
+    player.velocity = Vector(0, 0.5, 1.5)
     player.send_action_bar("§6Dash!")
 ```
 

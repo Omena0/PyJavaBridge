@@ -209,7 +209,7 @@ class ProxyBase:
 
 ```python
 player.name         # → fields["name"] (cached, instant)
-player.get_health() # → BridgeMethod → RPC call (round trip)
+player.health # → BridgeMethod → RPC call (round trip)
 ```
 
 ### Fire-and-forget calls (`_call_ff`)
@@ -265,7 +265,7 @@ player.custom_tag = "vip"  # → {"method": "set_attr", "handle": 42, "field": "
 When you call a method on a proxy:
 
 ```python
-result = await player.get_health()
+result = player.health
 ```
 
 This goes through:

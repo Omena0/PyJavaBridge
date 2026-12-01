@@ -169,7 +169,7 @@ Whether the item is unbreakable.
 ### set_amount
 
 ```python
-await item.set_amount(value)
+item.amount = value
 ```
 
 Set the stack size. Property syntax: `item.amount = 32`.
@@ -205,7 +205,7 @@ Set the lore lines.
 ### set_custom_model_data
 
 ```python
-await item.set_custom_model_data(value)
+item.custom_model_data = value
 ```
 
 Set custom model data. Property syntax: `item.custom_model_data = 100`.
@@ -217,7 +217,7 @@ Set custom model data. Property syntax: `item.custom_model_data = 100`.
 ### set_attributes
 
 ```python
-await item.set_attributes(attributes)
+item.attributes = attributes
 ```
 
 Set attribute modifiers. Property syntax: `item.attributes = [...]`.
@@ -229,7 +229,7 @@ Set attribute modifiers. Property syntax: `item.attributes = [...]`.
 ### set_nbt
 
 ```python
-await item.set_nbt(nbt)
+item.nbt = nbt
 ```
 
 Set raw NBT data. Property syntax: `item.nbt = {...}`.

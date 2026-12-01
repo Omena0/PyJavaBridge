@@ -62,7 +62,7 @@ The base value before modifiers.
 ### set_base_value
 
 ```python
-await attribute.set_base_value(value)
+attribute.base_value = value
 ```
 
 Change the base value of this attribute.

@@ -71,7 +71,7 @@ Change the display name.
 ### set_display_slot
 
 ```python
-await obj.set_display_slot(slot)
+obj.display_slot = slot
 ```
 
 Set where this objective is displayed.
@@ -127,8 +127,7 @@ from bridge import *
 
 board = Scoreboard.create()
 sidebar = await board.register_objective("display", "dummy", "§6§lMy Server")
-await sidebar.set_display_slot("SIDEBAR")
-
+sidebar.display_slot = "SIDEBAR"
 # Set lines (higher score = higher position)
 await (await sidebar.get_score("§7───────────")).setScore(10)
 await (await sidebar.get_score("§fKills: §a0")).setScore(9)

@@ -233,7 +233,7 @@ from bridge import Biome
 World biomes. Examples: `PLAINS`, `FOREST`, `DESERT`, `OCEAN`, `MOUNTAINS`, `SWAMP`, `JUNGLE`, `TAIGA`, `SAVANNA`, `BADLANDS`, `THE_NETHER`, `THE_END`.
 
 ```python
-await block.set_biome(Biome.DESERT)
+block.biome = Biome.DESERT
 ```
 
 ---

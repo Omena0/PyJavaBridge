@@ -67,7 +67,7 @@ Begin the auto-regen loop (restores `regen_rate` mana per second).
 ## Per-Player Overrides
 
 ```python
-mana.set_max(player, 200)
+mana.max = player, 200
 mana.set_regen(player, 5)
 ```
 

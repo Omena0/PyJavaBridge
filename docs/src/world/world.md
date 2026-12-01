@@ -794,7 +794,7 @@ Get all entities within a radius of the location.
 ```python
 nearby = await world.entities_near(player.location, 10)
 for e in nearby:
-    await e.set_fire_ticks(100)
+    e.fire_ticks = 100
 ```
 
 ### blocks_near

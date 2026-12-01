@@ -47,7 +47,7 @@ from bridge import *
 async def entity_damage(e):
     await server.after(20)  # Wait 1 second
     try:
-        await e.entity.set_fire_ticks(100)
+        e.entity.fire_ticks = 100
     except EntityGoneException:
         # Entity died or despawned during the wait
         pass

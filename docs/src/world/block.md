@@ -174,7 +174,7 @@ await block.set_type(Material.AIR)  # Delete the block
 ### set_data
 
 ```python
-await block.set_data(data)
+block.data = data
 ```
 
 Set the block's data state. You can also use property syntax: `block.data = value`.
@@ -274,7 +274,7 @@ Set a single front sign line.
 ### set_sign_lines
 
 ```python
-await block.set_sign_lines(lines)
+block.sign_lines = lines
 ```
 
 Set all front sign lines at once. You can also use property syntax: `block.sign_lines = [...]`.
@@ -284,7 +284,7 @@ Set all front sign lines at once. You can also use property syntax: `block.sign_
 - **Returns:** `Awaitable[None]`
 
 ```python
-await sign.set_sign_lines(["Welcome", "to the", "shop!", ""])
+sign.sign_lines = ["Welcome", "to the", "shop!", ""]
 ```
 
 ### set_sign_back_line / set_sign_back_lines
@@ -341,7 +341,7 @@ if furnace.state_type == "Furnace":
 ### set_biome
 
 ```python
-await block.set_biome(biome)
+block.biome = biome
 ```
 
 Change the biome at this block's position. Property syntax: `block.biome = Biome.DESERT`.

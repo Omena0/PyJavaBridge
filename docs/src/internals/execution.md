@@ -11,7 +11,7 @@ How method calls travel from Python to Java, get executed, and return results. C
 
 ## Call Flow
 
-When Python calls a Java method (e.g. `player.get_health()`):
+When Python calls a Java method (e.g. `player.health`):
 
 ### 1. Python sends the call
 
@@ -127,7 +127,7 @@ The spin-wait catches follow-up calls within **1–3ms** each.
 ```python
 # pseudo-code
 name = await server.name           # Thread-safe → ~0.5ms
-health = await player.get_health() # Main thread → 1-10ms (first call)
+health = player.health # Main thread → 1-10ms (first call)
 player.health = 20)        # Fire-and-forget → ~0ms (no response wait
 player.send_message("Hi")    # Fire-and-forget → ~0ms (no response wait)
 ```
@@ -145,7 +145,7 @@ The main thread runs a game loop: process tick → sleep until next tick. When a
 ### Async (default)
 
 ```python
-name = await player.get_name()  # Returns BridgeCall wrapping asyncio.Future
+name = player.name  # Returns BridgeCall wrapping asyncio.Future
 ```
 
 - Response dispatched via `call_soon_threadsafe()` to the event loop
@@ -177,9 +177,9 @@ Each call is independent. If one fails, the rest still execute.
 
 ```python
 async with server.frame():
-    name = await player.get_name()        # Queued
-    health = await player.get_health()    # Queued
-    world = await player.get_world()      # Queued
+    name = player.name        # Queued
+    health = player.health    # Queued
+    world = player.world      # Queued
 # All 3 sent as one call_batch, results awaited together
 ```
 
@@ -205,7 +205,7 @@ If any call fails, all subsequent calls are **skipped** (not rolled back — alr
 
 ```python
 async with server.atomic():
-    inv = await player.get_inventory()
+    inv = player.inventory
     await inv.clear()
     for item in items:
         await inv.add_item(item)
@@ -224,7 +224,7 @@ Batches can nest. The outermost context manager triggers the flush. If any level
 
 ```python
 async with server.frame():
-    await player.get_name()
+    player.name
     async with server.atomic():
         player.health = 20
         player.food_level = 20

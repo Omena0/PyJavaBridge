@@ -221,7 +221,7 @@ Each payload gets dispatched individually on the Python side. Cancelled blocks a
 ```python
 @event
 async def block_explode(event):
-    if await event.block.get_type() == "DIAMOND_ORE":
+    if event.block.type == "DIAMOND_ORE":
         event.cancel()  # Protect diamond ore from explosions
 ```
 

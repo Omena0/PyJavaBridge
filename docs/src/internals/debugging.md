@@ -159,12 +159,11 @@ BridgeError: {message}
 ```python
 # Bad: 20 round-trips
 for i in range(20):
-    player.get_inventory().set_item(i, item)
-
+    player.inventory.item = i, item
 # Good: 1 round-trip with frame batching
 async with frame():
     for i in range(20):
-        player.get_inventory().set_item(i, item)
+        player.inventory.item = i, item
 ```
 
 ### Setters wait, action calls may not
@@ -179,8 +178,8 @@ player.health = 20                   # acknowledged: applied before the next lin
 player.send_message("Hello")   # fire-and-forget action
 player.teleport(location)      # fire-and-forget action
 
-health = await player.get_health()   # returns data: round-trip
-world = await player.get_world()
+health = player.health   # returns data: round-trip
+world = player.world
 ```
 
 ### Install msgpack for faster serialization
@@ -205,7 +204,7 @@ player.kick("reason")
 
 # These need main thread (slower):
 world.get_block_at(x, y, z)
-entity.get_passengers()
+entity.passengers
 ```
 
 ### Keep event handlers fast
@@ -246,15 +245,15 @@ for x in range(10):
 
 ```python
 # Sequential: 3 round-trips
-health = await player.get_health()
-food = await player.get_food_level()
-level = await player.get_level()
+health = player.health
+food = player.food_level
+level = player.level
 
 # Parallel: 1 round-trip (all sent together)
 health, food, level = await asyncio.gather(
-    player.get_health(),
-    player.get_food_level(),
-    player.get_level()
+    player.health,
+    player.food_level,
+    player.level
 )
 ```
 

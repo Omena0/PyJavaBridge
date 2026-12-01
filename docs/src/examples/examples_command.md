@@ -82,8 +82,7 @@ async def gui(event: Event):
     # Place a special item in the center slot (row 1, column 4 → slot 13).
     totem = Item('totem_of_undying')
     totem.name = "Bing chilling"
-    inv.set_item(9 + 4, totem)
-
+    inv.item = 9 + 4, totem
     # Open the inventory for the player who ran the command.
     inv.open(event.player)
 

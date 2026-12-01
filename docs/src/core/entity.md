@@ -110,7 +110,7 @@ Normalized direction vector computed from the entity's yaw and pitch. Useful for
 # Spawn a fireball 2 blocks ahead of the player
 direction = player.look_direction * 2
 fireball = await Entity.spawn("FIREBALL", player.location + direction)
-await fireball.set_velocity(direction)
+fireball.velocity = direction
 ```
 
 ### velocity
@@ -374,7 +374,7 @@ Remove the entity from the world permanently.
 ### set_velocity
 
 ```python
-await entity.set_velocity(vector)
+entity.velocity = vector
 ```
 
 Set the entity's velocity. Useful for launching entities, knockback effects, etc.
@@ -385,13 +385,13 @@ Set the entity's velocity. Useful for launching entities, knockback effects, etc
 
 ```python
 # Launch entity upward
-await entity.set_velocity(Vector(0, 1.5, 0))
+entity.velocity = Vector(0, 1.5, 0)
 ```
 
 ### set_fire_ticks
 
 ```python
-await entity.set_fire_ticks(ticks)
+entity.fire_ticks = ticks
 ```
 
 Set the entity on fire for a duration.
@@ -432,7 +432,7 @@ Remove a riding entity.
 ### set_custom_name
 
 ```python
-await entity.set_custom_name(name)
+entity.custom_name = name
 ```
 
 Set the entity's custom name tag. You can also use property syntax: `entity.custom_name = "§cBoss Zombie"`.
@@ -442,7 +442,7 @@ Set the entity's custom name tag. You can also use property syntax: `entity.cust
 - **Returns:** `Awaitable[None]`
 
 ```python
-await zombie.set_custom_name("§cBoss Zombie")
+zombie.custom_name = "§cBoss Zombie"
 # or
 zombie.custom_name = "§cBoss Zombie"
 del zombie.custom_name  # clears name
@@ -451,7 +451,7 @@ del zombie.custom_name  # clears name
 ### set_custom_name_visible
 
 ```python
-await entity.set_custom_name_visible(value)
+entity.custom_name_visible = value
 ```
 
 Show or hide the custom name tag. When `True`, the name is visible through walls and at a distance. You can also use property syntax: `entity.custom_name_visible = True`.
@@ -497,7 +497,7 @@ Get the mob's current attack target.
 ### set_target
 
 ```python
-await entity.set_target(target)
+entity.target = target
 ```
 
 Set the mob's attack target. Pass `None` to clear. You can also use property syntax.
@@ -507,7 +507,7 @@ Set the mob's attack target. Pass `None` to clear. You can also use property syn
 - **Returns:** `Awaitable[None]`
 
 ```python
-await zombie.set_target(player)
+zombie.target = player
 # or
 zombie.target = player
 del zombie.target  # clear target
@@ -581,7 +581,7 @@ Check if this mob has line of sight to another entity.
 
 ```python
 if zombie.has_line_of_sight(player):
-    await zombie.set_target(player)
+    zombie.target = player
 ```
 
 ### look_at
@@ -702,7 +702,7 @@ Check if the entity has a specific tag. **Synchronous.**
 @event
 async def entity_damage(e):
     if e.entity.is_tagged("boss"):
-        await e.entity.set_custom_name(f"§c Boss HP: {e.entity.health}")
+        e.entity.custom_name = f"§c Boss HP: {e.entity.health}"
 ```
 
 ---

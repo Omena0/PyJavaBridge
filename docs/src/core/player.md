@@ -369,7 +369,7 @@ Give raw experience points to the player.
 ### set_exp
 
 ```python
-await player.set_exp(exp)
+player.exp = exp
 ```
 
 Set the experience progress bar within the current level.
@@ -381,7 +381,7 @@ Set the experience progress bar within the current level.
 ### set_level
 
 ```python
-await player.set_level(level)
+player.level = level
 ```
 
 Set the player's experience level.
@@ -876,7 +876,7 @@ player.send_title("§6Victory!", "§eYou won the game", fade_in=5, stay=40, fade
 ### set_tab_list_header
 
 ```python
-await player.set_tab_list_header(header)
+player.tab_list_header = header
 ```
 
 Set the header text shown above the player list in the tab screen.
@@ -888,7 +888,7 @@ Set the header text shown above the player list in the tab screen.
 ### set_tab_list_footer
 
 ```python
-await player.set_tab_list_footer(footer)
+player.tab_list_footer = footer
 ```
 
 Set the footer text shown below the player list.
@@ -913,7 +913,7 @@ Set both header and footer in a single call.
 ### set_tab_list_name
 
 ```python
-await player.set_tab_list_name(name)
+player.tab_list_name = name
 ```
 
 Set the player's display name in the tab list.
@@ -923,7 +923,7 @@ Set the player's display name in the tab list.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.set_tab_list_name("§c[Admin]§r Steve")
+player.tab_list_name = "§c[Admin]§r Steve"
 ```
 
 ---

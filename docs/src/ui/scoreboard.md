@@ -91,7 +91,7 @@ Register a new team.
 ```python
 red_team = board.register_team("red")
 await red_team.set_prefix("§c[RED] ")
-await red_team.set_color("RED")
+red_team.color = "RED"
 ```
 
 ### get_team
@@ -127,8 +127,7 @@ from bridge import *
 
 board = Scoreboard.create()
 obj = await board.register_objective("kills", "dummy", "§6§lKill Count")
-await obj.set_display_slot("SIDEBAR")
-
+obj.display_slot = "SIDEBAR"
 @event
 async def player_join(e: Event):
     e.player.scoreboard = board
