@@ -100,10 +100,14 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
         ClientModSessionManager.SessionState session = sessions.get(player.getUniqueId());
         if (session == null) {
+            plugin.getLogger().info("Client mod permissions for " + player.getName() + ": no session");
             return List.of();
         }
 
-        return new ArrayList<>(session.grantedCapabilities());
+        List<String> granted = new ArrayList<>(session.grantedCapabilities());
+        plugin.getLogger().info("Client mod permissions for " + player.getName()
+                + ": connected=" + session.connected() + " granted=" + granted);
+        return granted;
     }
 
     public List<Integer> getPendingRequestIds(Player player) {
@@ -238,8 +242,13 @@ public class ClientModChannelBridge implements PluginMessageListener {
 
         switch (frame.packetType()) {
             case ClientModProtocol.HELLO_ACK -> {
+                // A new client handshake starts a new consent scope. Without
+                // this, a restarted/reloaded client can start with no grants
+                // while the server still reports the previous session's list.
+                session.grantedCapabilities().clear();
                 session.setConnected(true);
                 session.setProtocolVersion(frame.protocolVersion());
+                plugin.getLogger().info("Client mod handshake reset permissions for " + player.getName());
             }
             case ClientModProtocol.PERMISSION_DECISION -> {
                 // Consent decisions are advisory client state, but they must at
