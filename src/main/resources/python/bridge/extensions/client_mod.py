@@ -41,6 +41,83 @@ def _has_msgpack() -> bool:
         return False
 
 
+class CapabilityError(RuntimeError):
+    """Raised when a client capability call fails.
+
+    Attributes:
+        capability: Capability name that failed.
+        code: Machine-readable failure code (for example ``PERMISSION_DENIED``).
+        detail: Result payload returned by the client/plugin.
+    """
+
+    def __init__(self, capability: str, code: str, message: str, detail: dict[str, _Any] | None = None) -> None:
+        super().__init__(f"{capability}: {message}")
+        self.capability = capability
+        self.code = code
+        self.message = message
+        self.detail = detail or {}
+
+    def __repr__(self) -> str:
+        return f"CapabilityError(capability={self.capability!r}, code={self.code!r})"
+
+
+class ClientEvent:
+    """Payload delivered to ``on_client_data`` handlers."""
+
+    __slots__ = ("channel", "data", "raw")
+
+    def __init__(self, channel: str | None, data: _Any, raw: _Any) -> None:
+        self.channel = channel
+        self.data = data
+        self.raw = raw
+
+    def __repr__(self) -> str:
+        return f"ClientEvent(channel={self.channel!r})"
+
+
+def _validate_text(name: str, value: object, *, allow_empty: bool = False) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a string")
+    text_value = value.strip()
+    if not text_value and not allow_empty:
+        raise ValueError(f"{name} must be a non-empty string")
+    return text_value
+
+
+def _validate_timeout(timeout_ms: object) -> int:
+    if not isinstance(timeout_ms, int) or isinstance(timeout_ms, bool) or timeout_ms <= 0:
+        raise ValueError("timeout_ms must be a positive integer")
+    return timeout_ms
+
+
+_FAILURE_STATUSES = frozenset({"fail", "failed", "error", "denied", "timeout"})
+
+
+def _failure(result: _Any) -> tuple[str, str, dict[str, _Any]] | None:
+    """Return (code, message, detail) when a capability result failed.
+
+    Results without an explicit failure code/status are treated as successful
+    raw payloads for compatibility with capabilities that return bare data.
+    """
+    if not isinstance(result, dict):
+        return None
+    status = str(result.get("status", "")).strip().lower()
+    code = result.get("code")
+    if status not in _FAILURE_STATUSES and code is None:
+        return None
+    failure_code = str(code or status.upper() or "CAPABILITY_FAILED")
+    message = str(result.get("message") or result.get("error") or "Client capability failed")
+    return (failure_code, message, result)
+
+
+def _require_ok(result: _Any, capability: str) -> _Any:
+    failure = _failure(result)
+    if failure is not None:
+        code, message, detail = failure
+        raise CapabilityError(capability, code, message, detail)
+    return result.get("result", result) if isinstance(result, dict) else result
+
+
 # Capability names accepted by the client mod. Keep this aligned with
 # PjbClientMod.registerCapabilities() plus sandbox-only permissions.
 _KNOWN_CAPABILITIES = frozenset({
@@ -573,8 +650,7 @@ class ClientMod:
                     else:
                         data_obj = inner
 
-                    evt = _SimpleNamespace(data=data_obj, channel=channel, raw=payload)
-                    return handler(evt)
+                    return handler(ClientEvent(channel, data_obj, payload))
             except Exception:
                 pass
 
@@ -590,3 +666,11 @@ class ClientMod:
         return handler
 
 client = ClientMod()
+
+__all__ = [
+    "CapabilityError",
+    "ClientEvent",
+    "ClientMod",
+    "ClientModSession",
+    "client",
+]
