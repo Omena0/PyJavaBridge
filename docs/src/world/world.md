@@ -419,7 +419,7 @@ Generate a tree at the given location.
 ### get_chunk_at_async
 
 ```python
-chunk = await world.get_chunk_at_async(x, z)
+chunk = await world.chunk_at(x, z)
 ```
 
 Asynchronously load a chunk at chunk coordinates.
