@@ -40,6 +40,73 @@ def _has_msgpack() -> bool:
     except Exception:
         return False
 
+
+# Capability names accepted by the client mod. Keep this aligned with
+# PjbClientMod.registerCapabilities() plus sandbox-only permissions.
+_KNOWN_CAPABILITIES = frozenset({
+    "animate.start", "animate.stop",
+    "audio.play", "audio.stop",
+    "audio.stream.pause", "audio.stream.resume", "audio.stream.set_volume",
+    "audio.stream.start", "audio.stream.stop",
+    "chat.send", "chat.send.client",
+    "client.pref.get", "client.pref.set",
+    "draw.2d.circle", "draw.2d.image.remove", "draw.2d.image.show",
+    "draw.2d.image.update", "draw.2d.line", "draw.2d.rect",
+    "draw.2d.remove", "draw.2d.text", "draw.2d.update",
+    "draw.3d.ball", "draw.3d.image", "draw.3d.line",
+    "draw.3d.rect", "draw.3d.text",
+    "entities.list", "entities.query",
+    "event.subscriptions.off", "event.subscriptions.on",
+    "events.keybind", "events.keydown", "events.keyup",
+    "events.mouse.button", "events.mouse.move",
+    "events.network.custom_recv",
+    "keybinds.register", "keybinds.unregister",
+    "logger.error", "logger.info", "logger.warn",
+    "metrics.get",
+    "microphone.get_state", "microphone.level.subscribe",
+    "microphone.level.unsubscribe", "microphone.set_mute",
+    "microphone.start", "microphone.stop", "microphone.vad.set",
+    "network.custom.send", "particles.spawn", "raycast.cast",
+    "script.control.reload", "script.control.start", "script.control.stop",
+    "texture.atlas.create", "texture.destroy", "texture.upload",
+    "ui.close", "ui.create", "ui.destroy", "ui.open", "ui.prompt.confirm",
+    "voice.subscribe", "voice.unsubscribe",
+    # Sandbox-only permissions
+    "inventory.clear", "inventory.get", "inventory.list", "inventory.set",
+    "menu.close", "menu.create", "menu.open", "menu.add", "menu.addTooltip", "menu.add_tooltip",
+    "server.request", "storage.delete", "storage.get", "storage.list", "storage.set",
+})
+
+_MENU_COMPONENT_TYPES = frozenset({
+    "button", "label", "checkbox", "slider", "textbox", "progress",
+    "dropdown", "listbox", "image", "iconbutton", "icon_button",
+    "toggle", "spinner", "colorpicker", "canvas", "tabs", "panel",
+})
+
+
+def _validate_capability(name: object) -> str:
+    """Validate a client capability name, raising ValueError if invalid."""
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Client capability name must be a non-empty string")
+    value = name.strip()
+    if value in _KNOWN_CAPABILITIES:
+        return value
+    if value.startswith("player._rw.") and len(value) > len("player._rw."):
+        return value
+    if value.startswith("player.") and len(value) > len("player.") and not value.startswith("player._rw."):
+        return value
+    if value.startswith("menu.add_"):
+        component_type = value[len("menu.add_"):]
+        if component_type in _MENU_COMPONENT_TYPES:
+            return value
+    raise ValueError(f"Unknown client capability: {value!r}")
+
+
+def _validate_capabilities(capabilities: object) -> list[str]:
+    if not isinstance(capabilities, (list, tuple)):
+        raise ValueError("Capabilities must be a list of strings")
+    return [_validate_capability(capability) for capability in capabilities]
+
 class ClientModSession:
     """High-level client_mod interface scoped to a single player."""
 
@@ -59,6 +126,13 @@ class ClientModSession:
     async def command(self, capability: str, args: dict[str, _Any] | None = None,
             handle: str | None = None, timeout_ms: int = 1000) -> dict[str, _Any]:
         """Command."""
+        capability = _validate_capability(capability)
+        if args is not None and not isinstance(args, dict):
+            raise ValueError("Client capability args must be a dict or None")
+        if handle is not None and not isinstance(handle, str):
+            raise ValueError("Client capability handle must be a string or None")
+        if not isinstance(timeout_ms, int) or timeout_ms <= 0:
+            raise ValueError("timeout_ms must be a positive integer")
         result = await _connection.call(
             target="client_mod",
             method="sendCommand",
@@ -81,6 +155,18 @@ class ClientModSession:
     async def register_script(self, name: str, source: str, auto_start: bool = True,
             metadata: dict[str, _Any] | None = None, timeout_ms: int = 2000) -> dict[str, _Any]:
         """Register script."""
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("Client script name must be a non-empty string")
+        if not isinstance(source, (str, bytes)):
+            raise ValueError("Client script source must be a string or bytes")
+        if metadata is not None and not isinstance(metadata, dict):
+            raise ValueError("Client script metadata must be a dict or None")
+        checked_metadata = dict(metadata or {})
+        script_format = str(checked_metadata.get("format", checked_metadata.get("kind", checked_metadata.get("language", "js")))).lower()
+        if script_format not in ("js", "javascript", "wasm"):
+            raise ValueError(f"Unsupported client script format: {script_format!r}")
+        if "capabilities" in checked_metadata:
+            checked_metadata["capabilities"] = _validate_capabilities(checked_metadata["capabilities"])
         result = await _connection.call(
             target="client_mod",
             method="registerScript",
@@ -89,7 +175,7 @@ class ClientModSession:
                 name,
                 source,
                 auto_start,
-                metadata or {},
+                checked_metadata,
                 timeout_ms,
             ],
         )
@@ -99,6 +185,9 @@ class ClientModSession:
     async def set_permissions(self, capabilities: list[str], reason: str | None = None,
             remember_prompt: bool = True, timeout_ms: int = 60_000) -> dict[str, _Any]:
         """Set permissions."""
+        capabilities = _validate_capabilities(capabilities)
+        if not isinstance(timeout_ms, int) or timeout_ms <= 0:
+            raise ValueError("timeout_ms must be a positive integer")
         result = await _connection.call(
             target="client_mod",
             method="setPermissions",

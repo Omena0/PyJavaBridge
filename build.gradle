@@ -64,17 +64,28 @@ shadowJar {
     relocate 'org.msgpack', 'com.pyjavabridge.libs.msgpack'
 }
 
+def devOwner = (System.getProperty('user.name') ?: '').equalsIgnoreCase('omena0')
+
 tasks.register('copyPluginJar', Copy) {
     dependsOn tasks.named('shadowJar')
+    onlyIf { devOwner }
     from tasks.named('shadowJar').flatMap { it.archiveFile }
     def pluginsDir = layout.projectDirectory.dir("server/plugins")
     into pluginsDir
     doFirst {
+        if (!devOwner) {
+            println "Skipping plugin deployment: local user '${System.getProperty('user.name')}' is not omena0."
+            return
+        }
         pluginsDir.asFile.mkdirs()
-        delete(fileTree(pluginsDir) {
-            include "pyjavabridge-*.jar"
-        })
+        def oldJars = fileTree(pluginsDir) { include "pyjavabridge-*.jar" }
+        oldJars.each { it.delete() }
+        println "Deploying plugin JAR to ${pluginsDir.asFile}"
     }
+}
+
+tasks.named('build') {
+    finalizedBy tasks.named('copyPluginJar')
 }
 
 tasks.register('copyReleaseJar', Copy) {

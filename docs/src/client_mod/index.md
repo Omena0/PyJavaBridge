@@ -122,6 +122,28 @@ A script's `metadata.capabilities` gates auto-start. `pjb.capabilities([...])`
 declares capabilities from inside the script. Both must be satisfied by the
 currently granted set.
 
+## Developer mode
+
+Client diagnostics always go to the Minecraft console/log. Additional diagnostic
+chat messages are shown only when developer mode is enabled in the client config
+file:
+
+`config/pjb_client.json`
+
+```json
+{
+  "developer_mode": true
+}
+```
+
+The client creates this file with `developer_mode: false` on first launch; restart
+the client after changing it. Permission-request prompts are functional UI and are
+not gated by developer mode.
+
+Developer logging includes packet types, capability invocations and results,
+permission requests, script registration/startup, sandbox calls, and connection
+lifecycle. Keep it disabled during normal play to avoid chat noise.
+
 ## Safety boundaries
 
 - Scripts cannot call arbitrary Java or Minecraft classes.

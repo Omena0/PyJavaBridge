@@ -80,6 +80,19 @@ the server/client permission flow must also grant the names. A call whose
 capability is missing throws an error with `code: "PERMISSION_DENIED"` (or the
 capability registry's error code).
 
+## Developer mode and logging
+
+`print`/console diagnostics are always written to the client console/log. To also
+show diagnostic chat, set `developer_mode` in `config/pjb_client.json`:
+
+```json
+{"developer_mode": true}
+```
+
+The file is created with `developer_mode: false` on first launch. Chat diagnostics
+are intentionally off by default; permission prompts are functional UI and remain
+visible regardless.
+
 ## Console and logging
 
 `console.log/info/warn/error` and `pjb.log(...)` are routed through the client

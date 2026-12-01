@@ -56,6 +56,17 @@ Unit tests for the client mod can be run independently:
 ./gradlew :client_mod:test
 ```
 
+## Local build deployment
+
+For the `omena0` local user only:
+
+- `./gradlew build` replaces the plugin JAR in `server/plugins`.
+- A `client_mod` build replaces the client JAR in `~/QuickMC/.minecraft/mods`
+  when that instance directory exists.
+
+Other users are skipped; client deployment leaves the instance untouched when
+`~/QuickMC/.minecraft` is absent.
+
 ## See also
 
 - `tests/integration/README.md` — detailed setup and debugging guide
