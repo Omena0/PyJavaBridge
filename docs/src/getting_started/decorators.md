@@ -200,7 +200,7 @@ async def tp(e, target: str):
 @tp.tab_complete
 async def tp_complete(sender, args):
     # args is the list of current arguments being typed
-    players = await server.get_online_players()
+    players = server.players
     names = [p.name for p in players]
     # Filter by what the user has typed so far
     partial = args[-1].lower() if args else ""
@@ -223,7 +223,7 @@ async def give(e, player: str, item: str, amount: str = "1"):
 async def give_complete(sender, args):
     if len(args) <= 1:
         # First arg: player names
-        players = await server.get_online_players()
+        players = server.players
         partial = args[0].lower() if args else ""
         return [p.name for p in players if p.name.lower().startswith(partial)]
     elif len(args) == 2:

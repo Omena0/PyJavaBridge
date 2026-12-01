@@ -294,7 +294,7 @@ Same as front-side methods, but for the back of the sign. Property syntax: `bloc
 ### set_sign_glowing
 
 ```python
-await block.set_sign_glowing(glowing)
+await block.is_sign_glowing = glowing
 ```
 
 Set whether the front sign text glows. You can also use property syntax: `block.is_sign_glowing = True`.

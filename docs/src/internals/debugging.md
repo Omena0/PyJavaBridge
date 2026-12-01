@@ -203,7 +203,7 @@ player.play_sound(...)
 player.kick("reason")
 
 # These need main thread (slower):
-world.get_block_at(x, y, z)
+world.block_at(x, y, z)
 entity.passengers
 ```
 
@@ -231,12 +231,12 @@ High-frequency events like `player_move` should return as quickly as possible.
 chunks = []
 for x in range(10):
     for z in range(10):
-        chunks.append(world.get_chunk_at(x, z))
+        chunks.append(world.chunk_at(x, z))
 
 # GOOD: process and discard
 for x in range(10):
     for z in range(10):
-        chunk = world.get_chunk_at(x, z)
+        chunk = world.chunk_at(x, z)
         process(chunk)
         # chunk goes out of scope, handle released on next GC
 ```

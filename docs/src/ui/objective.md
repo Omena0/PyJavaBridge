@@ -81,9 +81,9 @@ Set where this objective is displayed.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await obj.set_display_slot("SIDEBAR")     # Right side of screen
-await obj.set_display_slot("BELOW_NAME")  # Under name tags
-await obj.set_display_slot("PLAYER_LIST") # In tab list
+await obj.display_slot = "SIDEBAR"     # Right side of screen
+await obj.display_slot = "BELOW_NAME"  # Under name tags
+await obj.display_slot = "PLAYER_LIST" # In tab list
 ```
 
 ### get_score
