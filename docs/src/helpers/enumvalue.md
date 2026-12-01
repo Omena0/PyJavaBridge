@@ -11,7 +11,7 @@ subtitle: Base class for all enum-like types
 
 ## Constructor
 
-```python
+```text
 EnumValue(type: str, name: str)
 ```
 
@@ -37,7 +37,7 @@ The enum value name (e.g. `"DIAMOND"`, `"ZOMBIE"`).
 
 ### from_name
 
-```python
+```text
 @classmethod
 EnumValue.from_name(name: str) -> EnumValue
 ```

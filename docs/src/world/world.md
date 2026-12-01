@@ -11,7 +11,7 @@ The `World` class provides access to world properties, blocks, entities, weather
 
 ## Constructor
 
-```python
+```text
 World(name: str | None = None)
 ```
 
@@ -843,7 +843,7 @@ The `WorldTime` class represents a Minecraft time of day (0–24000 ticks) with 
 
 ### Constructor
 
-```python
+```text
 WorldTime(ticks: int)
 ```
 
@@ -853,7 +853,7 @@ Create a `WorldTime` from a tick value. Automatically wraps to 0–24000.
 
 #### from_hours
 
-```python
+```text
 WorldTime.from_hours(hours: float) -> WorldTime
 ```
 

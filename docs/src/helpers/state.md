@@ -85,7 +85,7 @@ Remove all keys.
 
 ### update
 
-```python
+```text
 state.update({"key": "value", ...})
 ```
 
