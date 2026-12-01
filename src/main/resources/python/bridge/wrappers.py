@@ -262,16 +262,28 @@ class ProxyBase:
 class Event(ProxyBase):
     """Base event proxy."""
     def cancel(self) -> Any:
-        """Cancel the event."""
+        """Cancel the event.
+
+        The cancelled state is recorded locally before the request is sent, so code after
+        ``cancel()`` in the same handler sees ``event.cancelled`` as ``True``. The request
+        is written to the same socket ahead of the handler's completion, so Java applies
+        the cancel before it finalises the event.
+        """
         if _connection is None or not getattr(_connection, "_thread", None) or not _connection._thread.is_alive():
             raise ConnectionError("Bridge not connected")
 
+        self.fields["__cancelled__"] = True
         event_id = self.fields.get("__event_id__")
         if event_id is not None:
             _connection.send({"type": "event_cancel", "id": event_id})
             return _connection.completed_call(None)
 
         return self._call("setCancelled", True)
+
+    @property
+    def cancelled(self) -> bool:
+        """Whether this handler has cancelled the event."""
+        return bool(self.fields.get("__cancelled__", False))
 
     @property
     def world(self) -> Any:
