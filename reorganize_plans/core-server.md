@@ -8,7 +8,11 @@ Covers: `Server` (`server`), `Event` (`event`), `Entity` (`entity`), `Player` (`
    - Remove: `Player.set_health`, `set_food_level`, `set_walk_speed`, `set_fly_speed`, `set_xp`, `set_level`, `set_game_mode`, `set_scoreboard`, `set_op`, `set_name`, `set_type`, `set_range`, `set_prefix`, `set_suffix`, `set_lore`, `set_item`, `set_max_mana`, `set_regen_rate`, `set_persistent_data` (where the property exists).
    - Keep as actions (they do more than assign): `set_tab_list_header_footer` (sets two values atomically), `set_sign_line`, `set_sign_back_line`, `set_page_item`, `set_statistic`, `set_game_rule`, `set_permissions`, `set_request_data`, `set_resource_pack`, `set_mana_store`, `set_volume`, `set_mute`.
 2. **Action is a method.** Verbs that change world or player state take arguments and return the result of the action.
-3. **Setters are acknowledged, never fire-and-forget.** A property setter waits for the server/client to apply the value, so code after the assignment can rely on it. Getters are sync. Actions that send a packet and wait for a reply, or that must run on the next tick (`Server.flush`, `Server.after`), are async. Fire-and-forget is allowed only for action methods with no return value that nothing depends on (`Server.broadcast`, `Player.send_message`).
+3. **`await` means wait for the result; no `await` means fire-and-forget.**
+   - A call that returns a value is awaitable (`value = await obj.method()`).
+   - A fire-and-forget action returns `None` immediately and is called without `await` (`player.send_message("hi")`).
+   - Property setters are never fire-and-forget: they block until the server or client has applied the value, so the next line can rely on it (`player.health = 20`).
+   - Calls that must run on the next tick (`Server.flush`, `Server.after`) are awaitable.
 4. **One name per concept across types.** `Entity.teleport` and `Player.teleport` share one signature. `Server.scoreboard_manager` and `Player.scoreboard` are reconciled: `Player.scoreboard` is the per-player board, `Server.scoreboard_manager` stays server-level.
 5. **Overloads are not a name clash.** `Entity.target` appears three times in the inventory: one getter and two setter overloads. Keep one property with a documented union type.
 6. **Event subclasses expose only what the event carries.** `Event.cancel`, `Event.world`, `Event.location`, and the event-specific fields stay. No event exposes internals.
