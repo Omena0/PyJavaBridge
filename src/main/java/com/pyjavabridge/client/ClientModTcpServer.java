@@ -35,7 +35,7 @@ public final class ClientModTcpServer {
     private final PyJavaBridgePlugin plugin;
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
     private final Set<String> issuedNonces = ConcurrentHashMap.newKeySet();
-    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicLong> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<String, RateWindow> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicInteger activeBindings = new AtomicInteger();
@@ -115,6 +115,22 @@ public final class ClientModTcpServer {
         if (acceptThread != null) acceptThread.shutdownNow();
         issuedNonces.clear();
         plugin.getLogger().info("Client mod TCP transport stopped");
+    }
+
+    private static final class RateWindow {
+        private long minute = -1L;
+        private int count;
+
+        synchronized boolean consume() {
+            long now = System.currentTimeMillis() / 60_000L;
+            if (now != minute) {
+                minute = now;
+                count = 0;
+            }
+            if (count >= 120) return true;
+            count++;
+            return false;
+        }
     }
 
     private final class ClientModConnection {
@@ -229,14 +245,8 @@ public final class ClientModTcpServer {
 
         private boolean statusRateLimited() {
             String host = socket.getInetAddress() == null ? remote : socket.getInetAddress().getHostAddress();
-            java.util.concurrent.atomic.AtomicLong window = statusWindows.computeIfAbsent(host,
-                    ignored -> new java.util.concurrent.atomic.AtomicLong());
-            long now = System.currentTimeMillis() / 60_000L;
-            long previous = window.get();
-            if (previous == now) {
-                return true;
-            }
-            return !window.compareAndSet(previous, now) && window.get() == now;
+            RateWindow window = statusWindows.computeIfAbsent(host, ignored -> new RateWindow());
+            return window.consume();
         }
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
