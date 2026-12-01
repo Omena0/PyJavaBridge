@@ -313,15 +313,15 @@ world = World(name="world")
 
 @world.at_time(WorldTime.NOON)
 async def high_noon(w):
-    await server.broadcast("It's high noon!")
+    server.broadcast("It's high noon!")
 
 @world.at_time(WorldTime.DUSK)
 async def sunset(w):
-    await server.broadcast("Night is falling...")
+    server.broadcast("Night is falling...")
 
 @world.at_time(0)
 async def dawn(w):
-    await server.broadcast("A new day begins!")
+    server.broadcast("A new day begins!")
 ```
 
 ### set_full_time
@@ -912,14 +912,14 @@ world = World(name="world")
 # Check time of day
 t = world.time
 if t.is_night:
-    await server.broadcast("It's dark outside!")
+    server.broadcast("It's dark outside!")
 
 # Schedule events at specific times
 @world.at_time(WorldTime.NOON)
 async def noon_event(w):
-    await server.broadcast("The sun is at its peak!")
+    server.broadcast("The sun is at its peak!")
 
 @world.at_time(WorldTime.MIDNIGHT)
 async def midnight_event(w):
-    await server.broadcast("Beware the creatures of the night!")
+    server.broadcast("Beware the creatures of the night!")
 ```

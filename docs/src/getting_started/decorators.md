@@ -85,7 +85,7 @@ You can use `@event` without parentheses for the default settings:
 ```python
 @event
 async def player_quit(e):
-    await server.broadcast(f"{e.player.name} left!")
+    server.broadcast(f"{e.player.name} left!")
 ```
 
 ---
@@ -296,7 +296,7 @@ Initial delay in ticks before the first invocation. Use this to wait for the ser
 @task(interval=20*60, delay=20*5)
 async def auto_save():
     # Runs every 60 seconds, starting 5 seconds after script load
-    await server.execute("save-all")
+    server.execute("save-all")
 ```
 
 ### Notes
@@ -426,5 +426,5 @@ fire_event("quest_complete", {"player": player.name, "quest": "dragon_slayer"})
 # Script B: listen for it
 @event
 async def quest_complete(e):
-    await server.broadcast(f"{e.player} completed {e.quest}!")
+    server.broadcast(f"{e.player} completed {e.quest}!")
 ```

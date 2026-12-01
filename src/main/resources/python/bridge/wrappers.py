@@ -435,13 +435,13 @@ def _start_at_time_loop() -> None:
 
 class Server(ProxyBase):
     """Server-level API."""
-    def broadcast(self, message: str) -> Any:
-        """Broadcast a message to all players."""
-        return self._call("broadcastMessage", message)
+    def broadcast(self, message: str) -> None:
+        """Broadcast a message to all players. Fire-and-forget; returns immediately."""
+        self._call_ff("broadcastMessage", message)
 
-    def execute(self, command: str) -> Any:
-        """Execute a server command."""
-        return self._call("execute", command)
+    def execute(self, command: str) -> None:
+        """Execute a server command. Fire-and-forget; returns immediately."""
+        self._call_ff("execute", command)
 
     @property
     def players(self) -> Any:
@@ -4182,9 +4182,9 @@ class Vector(ProxyBase):
 
 class ChatFacade(ProxyBase):
     """Chat helper facade."""
-    def broadcast(self, message: str) -> Any:
-        """Broadcast a message to all players."""
-        return self._call("broadcast", message)
+    def broadcast(self, message: str) -> None:
+        """Broadcast a message to all players. Fire-and-forget; returns immediately."""
+        self._call_ff("broadcast", message)
 
 class TextComponent:
     """Builder for rich text (MiniMessage format).

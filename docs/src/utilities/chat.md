@@ -22,17 +22,17 @@ from bridge import chat
 ### broadcast
 
 ```python
-await chat.broadcast(message)
+# pseudo-code
+chat.broadcast(message)
 ```
 
-Send a message to all online players.
+Send a message to all online players. Fire-and-forget; returns immediately.
 
 - **Parameters:**
   - `message` (`str`) — Message text. Supports `§` color codes.
-- **Returns:** `Awaitable[None]`
 
 ```python
-await chat.broadcast("§a§lServer restarting in 5 minutes!")
+chat.broadcast("§a§lServer restarting in 5 minutes!")
 ```
 
 ---
@@ -43,8 +43,8 @@ Both `chat.broadcast()` and `server.broadcast()` send messages to all players:
 
 ```python
 # These are equivalent
-await chat.broadcast("Hello everyone!")
-await server.broadcast("Hello everyone!")
+chat.broadcast("Hello everyone!")
+server.broadcast("Hello everyone!")
 ```
 
 The `chat` helper exists for convenience and semantic clarity when your script is focused on chat operations.
@@ -63,5 +63,5 @@ async def announce(player: Player, args: list[str]):
         return
 
     message = " ".join(args)
-    await chat.broadcast(f"§6§l[Announcement] §f{message}")
+    chat.broadcast(f"§6§l[Announcement] §f{message}")
 ```

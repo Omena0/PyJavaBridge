@@ -120,35 +120,33 @@ All saved structure names.
 
 ```python
 # pseudo-code
-await server.broadcast(message: str)
+server.broadcast(message: str)
 ```
 
-Broadcast a message to all online players and the server console.
+Broadcast a message to all online players and the server console. Fire-and-forget; returns immediately.
 
 - **Parameters:**
   - `message` (`str`) — The message to broadcast. Supports Minecraft color codes with `§`.
-- **Returns:** `Awaitable[None]`
 
 ```python
-await server.broadcast("§a[Server]§r Restarting in 10 seconds!")
+server.broadcast("§a[Server]§r Restarting in 10 seconds!")
 ```
 
 ### execute
 
 ```python
 # pseudo-code
-result = await server.execute(command: str)
+server.execute(command: str)
 ```
 
-Execute a command as the server console. This runs with full server permissions.
+Execute a command as the server console. This runs with full server permissions. Fire-and-forget; returns immediately.
 
 - **Parameters:**
   - `command` (`str`) — The command to execute, without the leading `/`.
-- **Returns:** `Awaitable[bool]` — `True` if the command was recognized.
 
 ```python
-await server.execute("weather clear")
-await server.execute("give Steve diamond 64")
+server.execute("weather clear")
+server.execute("give Steve diamond 64")
 ```
 
 ### world
