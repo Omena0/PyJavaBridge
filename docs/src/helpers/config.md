@@ -217,7 +217,7 @@ bans = Config("bans", defaults={"banned_players": {}})
 @command("Ban a player")
 async def ban(player: Player, args: list[str]):
     if not args:
-        await player.send_message("§cUsage: /ban <player> [reason]")
+        player.send_message("§cUsage: /ban <player> [reason]")
         return
 
     target = args[0]
@@ -228,11 +228,11 @@ async def ban(player: Player, args: list[str]):
         "banned_by": player.name,
     })
     bans.save()
-    await player.send_message(f"§aBanned {target}: {reason}")
+    player.send_message(f"§aBanned {target}: {reason}")
 
 @event
 async def player_login(e: Event):
     ban_info = bans.get(f"banned_players.{e.player.name}")
     if ban_info:
-        await e.player.kick(f"§cBanned: {ban_info['reason']}")
+        e.player.kick(f"§cBanned: {ban_info['reason']}")
 ```

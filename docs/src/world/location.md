@@ -179,7 +179,7 @@ Calculate the Euclidean distance to another location. **Synchronous.**
 ```python
 dist = player.location.distance(spawn_location)
 if dist < 10:
-    await player.send_message("You're near spawn!")
+    player.send_message("You're near spawn!")
 ```
 
 ### distance_squared

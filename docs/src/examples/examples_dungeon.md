@@ -223,7 +223,7 @@ async def dungeon_destroy(event: Event):
 
     # Grab the latest instance and tear it down.
     instance = crypt.instances[-1]
-    await instance.destroy()
+    instance.destroy()
     event.player.send_message("§eDungeon destroyed and blocks restored.")
 
 

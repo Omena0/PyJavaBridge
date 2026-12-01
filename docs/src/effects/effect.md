@@ -142,13 +142,13 @@ await Effect.apply(player, "SPEED", duration=200, amplifier=1)
 
 # 2. Construct then apply via Player
 speed = Effect("SPEED", duration=200, amplifier=1)
-await player.add_effect(speed)
+player.add_effect(speed)
 ```
 
 To remove an effect:
 
 ```python
-await player.remove_effect(EffectType.SPEED)
+player.remove_effect(EffectType.SPEED)
 ```
 
 To list active effects:

@@ -47,7 +47,7 @@ async def boom(loc):
 
 @vfx.step
 async def sound(loc):
-    await server.play_sound(loc, "ENTITY_GENERIC_EXPLODE")
+    server.play_sound(loc, "ENTITY_GENERIC_EXPLODE")
 ```
 
 Then trigger it:

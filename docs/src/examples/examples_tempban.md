@@ -117,7 +117,7 @@ async def ban(event: Event, user: str, t: Optional[str] = None, r: Optional[str]
     )
 
     # Kick the player immediately so they see the ban message.
-    await target.kick(reason_text)
+    target.kick(reason_text)
 
     # Store the ban: expire timestamp (or None for permanent) + reason.
     bans[target.uuid] = (time_now() + duration if duration else None, reason)

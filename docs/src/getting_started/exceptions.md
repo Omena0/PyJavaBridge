@@ -20,7 +20,7 @@ Base exception for all bridge-related errors. Catch this to handle any error tha
 
 ```python
 try:
-    await entity.teleport(location)
+    entity.teleport(location)
 except BridgeError as e:
     print(f"Bridge call failed: {e}")
 ```
@@ -290,5 +290,5 @@ If you need to use an entity reference after a delay, check `is_valid` first or 
 
 ```python
 if entity.is_valid:
-    await entity.teleport(location)
+    entity.teleport(location)
 ```

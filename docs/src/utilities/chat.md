@@ -59,7 +59,7 @@ from bridge import *
 @command("Announce a message")
 async def announce(player: Player, args: list[str]):
     if not args:
-        await player.send_message("§cUsage: /announce <message>")
+        player.send_message("§cUsage: /announce <message>")
         return
 
     message = " ".join(args)

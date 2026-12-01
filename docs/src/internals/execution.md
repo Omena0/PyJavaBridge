@@ -129,7 +129,7 @@ The spin-wait catches follow-up calls within **1–3ms** each.
 name = await server.name           # Thread-safe → ~0.5ms
 health = await player.get_health() # Main thread → 1-10ms (first call)
 player.health = 20)        # Fire-and-forget → ~0ms (no response wait
-await player.send_message("Hi")    # Fire-and-forget → ~0ms (no response wait)
+player.send_message("Hi")    # Fire-and-forget → ~0ms (no response wait)
 ```
 
 Without fire-and-forget, each void call would pay a full round-trip. With it, setters and void methods return instantly.
@@ -253,7 +253,7 @@ Void methods and setters don't need a return value. Fire-and-forget skips the re
 1. Python sends the call with `"no_response": true`
 2. Java executes the method normally
 3. Java **skips** serializing the result and sending a response
-4. Python does not wait for a response. It returns an already-completed awaitable, so documented `await player.send_message(...)` usage remains valid while adding no round-trip delay
+4. Python does not wait for a response. It returns an already-completed awaitable, so documented `player.send_message(...)` usage remains valid while adding no round-trip delay
 
 ### Wire message
 

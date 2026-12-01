@@ -43,7 +43,7 @@ from bridge.client_mod import client, PermissionDeniedError
 try:
     hit = await client.session(player).world.raycast(max_distance=32)
 except PermissionDeniedError:
-    await player.send_message("Grant raycast permission first.")
+    player.send_message("Grant raycast permission first.")
 ```
 
 ## Debugging
@@ -260,8 +260,8 @@ Values a client can read by key through its request-data channel:
 
 ```python
 from bridge.client_mod import client
-await client.request_data.set("server_name", "My Server")
-await client.request_data.remove("server_name")
+client.request_data.set("server_name", "My Server")
+client.request_data.remove("server_name")
 ```
 
 ## Events

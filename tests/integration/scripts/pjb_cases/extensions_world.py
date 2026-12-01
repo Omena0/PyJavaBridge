@@ -54,7 +54,7 @@ async def ext_npc(event: Any, data: Dict[str, Any]) -> Any:
     if data.get("keep"):
         _REGIONS["npc"] = npc
     else:
-        await npc.remove()
+        npc.remove()
         await server.after(2)
     return info
 
@@ -65,7 +65,7 @@ async def ext_npc_remove(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import server
 
     npc = _REGIONS.pop("npc")
-    await npc.remove()
+    npc.remove()
     await server.after(2)
     return {"removed": True}
 
@@ -94,11 +94,11 @@ async def ext_region(event: Any, data: Dict[str, Any]) -> Any:
 
     p = event.player
     inside_initial = region.is_inside(p)
-    w = await server.world("world")
+    w = server.world("world")
     await p.teleport(Location(float(data["in_x"]), float(data["in_y"]), float(data["in_z"]), world=w))
     await server.after(30)
     inside_after = region.is_inside(p)
-    await p.teleport(Location(float(data["out_x"]), float(data["out_y"]), float(data["out_z"]), world=w))
+    p.teleport(Location(float(data["out_x"]), float(data["out_y"]), float(data["out_z"]), world=w))
     await server.after(30)
     inside_final = region.is_inside(p)
     region.remove()

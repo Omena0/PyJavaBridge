@@ -16,7 +16,7 @@ book = (BookBuilder("My Guide", "Server")
         .page("Chapter 3: Commands")
         .build())
 
-await player.open_book(book)
+player.open_book(book)
 ```
 
 ## Constructor

@@ -51,7 +51,7 @@ if mana.consume(player, 30):
     # Ability cast succeeds
     ...
 else:
-    await player.send_message("§cNot enough mana!")
+    player.send_message("§cNot enough mana!")
 ```
 
 ### restore(player, amount)

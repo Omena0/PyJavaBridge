@@ -48,9 +48,9 @@ result = await raycast(
 
 if result:
     if result.entity:
-        await player.send_message(f"§aLooking at: {result.entity.type.name}")
+        player.send_message(f"§aLooking at: {result.entity.type.name}")
     elif result.block:
-        await player.send_message(f"§aLooking at block: {result.block.type.name}")
+        player.send_message(f"§aLooking at block: {result.block.type.name}")
 ```
 
 ---
@@ -154,10 +154,10 @@ async def smite(player: Player, args: list[str]):
 
     if result and result.entity:
         hit_loc = Location(result.x, result.y, result.z, player.world.name)
-        await player.world.strike_lightning(hit_loc)
-        await player.send_message(f"§e⚡ Smited {result.entity.type.name}!")
+        player.world.strike_lightning(hit_loc)
+        player.send_message(f"§e⚡ Smited {result.entity.type.name}!")
     else:
-        await player.send_message("§cNo entity in sight!")
+        player.send_message("§cNo entity in sight!")
 ```
 
 ## Example: Build tool
@@ -188,10 +188,10 @@ async def place(player: Player, args: list[str]):
         elif result.hit_face == "EAST": bx += 1
         elif result.hit_face == "WEST": bx -= 1
 
-        await player.world.set_block(bx, by, bz, material)
-        await player.send_message(f"§aPlaced {material}!")
+        player.world.set_block(bx, by, bz, material)
+        player.send_message(f"§aPlaced {material}!")
     else:
-        await player.send_message("§cNo block in range!")
+        player.send_message("§cNo block in range!")
 ```
 
 ## Example: Line of sight check

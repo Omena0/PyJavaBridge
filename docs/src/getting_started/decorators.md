@@ -14,7 +14,7 @@ PyJavaBridge uses Python decorators to register event handlers, commands, and re
 ```python
 @event
 async def player_join(e):
-    await e.player.send_message("Welcome!")
+    e.player.send_message("Welcome!")
 ```
 
 Register a function as an event handler. The function name determines the event type — it is converted from `snake_case` to `PascalCase` and `Event` is appended. For example, `player_join` becomes `PlayerJoinEvent`.
@@ -95,7 +95,7 @@ async def player_quit(e):
 ```python
 @command("Greet a player", permission="myplugin.greet")
 async def greet(e):
-    await e.player.send_message("Hello!")
+    e.player.send_message("Hello!")
 ```
 
 Register a function as a script command. The command is automatically available as `/functionname` (or as specified via the `name` parameter). Command arguments are parsed from the function's additional parameters after `event`.
@@ -139,7 +139,7 @@ async def teleport_home(e):
 @command("Greet a player")
 async def cmd_greet(e):
     # Registered as /greet, not /cmd_greet
-    await e.player.send_message("Hello!")
+    e.player.send_message("Hello!")
 ```
 
 #### permission

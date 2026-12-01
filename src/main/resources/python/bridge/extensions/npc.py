@@ -216,7 +216,7 @@ class NPC:
         if uuid:
             _npc_registry.pop(str(uuid), None)
 
-        await self._entity.remove()
+        self._entity.remove()
 
     async def _handle_interact(self, player: Any, is_right_click: bool) -> None:
         """Internal: process interaction."""
@@ -224,7 +224,7 @@ class NPC:
             puuid = player.uuid or ""
             idx = self._dialog_index.get(puuid, 0)
             if idx < len(self._dialog):
-                await player.send_message(self._dialog[idx])
+                player.send_message(self._dialog[idx])
                 idx += 1
                 if idx >= len(self._dialog):
                     idx = 0 if getattr(self, "_dialog_loop", False) else len(self._dialog) - 1

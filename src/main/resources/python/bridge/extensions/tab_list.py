@@ -204,7 +204,7 @@ class TabList:
             footer = f"{footer}\n" if footer else ""
             footer += "\n".join(group_lines)
 
-        await player.set_tab_list_header_footer(header, footer)
+        player.set_tab_list_header_footer(header, footer)
 
         tab_name = self._resolve_player_tab_name(player)
         if tab_name is not None:

@@ -25,7 +25,7 @@ All currently online players. This is a snapshot — the list is re-fetched each
 
 ```python
 for p in server.players:
-    await p.send_message("Hello everyone!")
+    p.send_message("Hello everyone!")
 ```
 
 ### worlds
@@ -226,8 +226,8 @@ await server.after(20, after=lambda: print("Done waiting!"))
 
 ```python
 async with server.frame():
-    await player.send_message("Line 1")
-    await player.send_message("Line 2")
+    player.send_message("Line 1")
+    player.send_message("Line 2")
 ```
 
 Async context manager that batches multiple bridge calls into a single network send. Useful for reducing round-trips when making many calls at once.

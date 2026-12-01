@@ -132,20 +132,20 @@ blue_team = board.register_team("blue")
 @command("Join a team")
 async def team_join(player: Player, args: list[str]):
     if not args:
-        await player.send_message("§cUsage: /team <red|blue>")
+        player.send_message("§cUsage: /team <red|blue>")
         return
 
     name = args[0].lower()
     if name == "red":
         await red_team.add_entry(player.name)
         await red_team.set_prefix("§c[RED] ")
-        await red_team.set_color("RED")
-        await player.send_message("§cYou joined the Red team!")
+        red_team.set_color("RED")
+        player.send_message("§cYou joined the Red team!")
     elif name == "blue":
         await blue_team.add_entry(player.name)
         await blue_team.set_prefix("§9[BLUE] ")
-        await blue_team.set_color("BLUE")
-        await player.send_message("§9You joined the Blue team!")
+        blue_team.set_color("BLUE")
+        player.send_message("§9You joined the Blue team!")
     
     player.scoreboard = board
 ```

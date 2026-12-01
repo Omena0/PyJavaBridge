@@ -176,8 +176,8 @@ a response. `await` is still valid for them and adds no round-trip delay:
 
 ```python
 player.health = 20                   # acknowledged: applied before the next line runs
-await player.send_message("Hello")   # fire-and-forget action
-await player.teleport(location)      # fire-and-forget action
+player.send_message("Hello")   # fire-and-forget action
+player.teleport(location)      # fire-and-forget action
 
 health = await player.get_health()   # returns data: round-trip
 world = await player.get_world()
@@ -199,9 +199,9 @@ Calls that are [thread-safe](execution.html) skip main thread scheduling and exe
 
 ```python
 # These are thread-safe and fire-and-forget (fastest):
-await player.send_message("Hello")
-await player.play_sound(...)
-await player.kick("reason")
+player.send_message("Hello")
+player.play_sound(...)
+player.kick("reason")
 
 # These need main thread (slower):
 world.get_block_at(x, y, z)

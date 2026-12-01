@@ -16,7 +16,7 @@ from bridge import *
 
 @command("Say hello")
 async def hello(event: Event):
-    await event.player.send_message("Hello from Python!")
+    event.player.send_message("Hello from Python!")
 ```
 
 Drop your `.py` file into the server's `scripts/` folder and reload. The bridge discovers your `@command` and `@event` handlers automatically.

@@ -120,7 +120,7 @@ async def fireball(player: Player, args: list[str]):
         return
 
     bar.link_to(cd, player)
-    await player.send_message("§6🔥 Fireball!")
+    player.send_message("§6🔥 Fireball!")
 ```
 
 ---
@@ -137,12 +137,12 @@ fireball_bar = BossBarDisplay("§6§lFireball", color="RED", style="SOLID")
 async def fireball(player: Player, args: list[str]):
     if not fireball_cd.check(player):
         r = fireball_cd.remaining(player)
-        await player.send_message(f"§c{r:.1f}s cooldown!")
+        player.send_message(f"§c{r:.1f}s cooldown!")
         return
 
     fireball_bar.link_to(fireball_cd, player)
-    await world.spawn_projectile(player, "FIREBALL")
-    await player.send_message("§6🔥 Fireball launched!")
+    world.spawn_projectile(player, "FIREBALL")
+    player.send_message("§6🔥 Fireball launched!")
 ```
 
 ## Example: Multiple ability bars
@@ -168,7 +168,7 @@ abilities = {
 @command("Use an ability")
 async def ability(player: Player, args: list[str]):
     if not args or args[0] not in abilities:
-        await player.send_message("§cUsage: /ability <fireball|heal|dash>")
+        player.send_message("§cUsage: /ability <fireball|heal|dash>")
         return
 
     ab = abilities[args[0]]
@@ -176,7 +176,7 @@ async def ability(player: Player, args: list[str]):
         return
 
     ab["bar"].link_to(ab["cd"], player)
-    await player.send_message(f"§aUsed {args[0]}!")
+    player.send_message(f"§aUsed {args[0]}!")
 ```
 
 > **See also:** `BossBar` for the lower-level boss bar API, `Cooldown` for standalone cooldown tracking.

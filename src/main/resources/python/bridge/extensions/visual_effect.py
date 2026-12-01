@@ -17,7 +17,7 @@ class VisualEffect:
         @vfx.step
         async def _boom(loc):
             await server.spawn_particle("EXPLOSION_LARGE", loc, count=5)
-            await server.after(5)
+            server.after(5)
             await server.play_sound(loc, "ENTITY_GENERIC_EXPLODE")
 
         await vfx.trigger(some_location)

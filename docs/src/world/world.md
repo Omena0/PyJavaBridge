@@ -149,7 +149,7 @@ Supports `entity in world` operator:
 
 ```python
 if player in world:
-    await player.send_message("You're in this world!")
+    player.send_message("You're in this world!")
 ```
 
 ---
@@ -247,7 +247,7 @@ await world.spawn_particle(Particle.END_ROD, loc, count=10, force=True)
 ### play_sound
 
 ```python
-await world.play_sound(location, sound, volume=1.0, pitch=1.0)
+world.play_sound(location, sound, volume=1.0, pitch=1.0)
 ```
 
 Play a sound at a location, audible to nearby players.
@@ -813,7 +813,7 @@ Get all blocks within a cubic radius of the location. **Synchronous** — return
 ```python
 for block in world.blocks_near(player.location, 3):
     if block.type.name == "DIAMOND_ORE":
-        await player.send_message("Diamond nearby!")
+        player.send_message("Diamond nearby!")
 ```
 
 ---

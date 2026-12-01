@@ -175,8 +175,8 @@ Minecraft sound effects. Examples:
 | `UI_BUTTON_CLICK` | Button click |
 
 ```python
-await player.play_sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
-await world.play_sound(location, Sound.ENTITY_ENDER_DRAGON_GROWL, volume=2.0)
+player.play_sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
+world.play_sound(location, Sound.ENTITY_ENDER_DRAGON_GROWL, volume=2.0)
 ```
 
 ---

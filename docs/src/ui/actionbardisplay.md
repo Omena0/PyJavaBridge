@@ -98,5 +98,5 @@ async def ability(player: Player, args: list[str]):
         return
 
     cd_display[player] = "§a✓ Ability used!"
-    await player.send_message("§aAbility activated!")
+    player.send_message("§aAbility activated!")
 ```

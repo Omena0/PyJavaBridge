@@ -49,7 +49,7 @@ async def entity_teleport(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import server
 
     entity = _ENTITIES[token]
-    w = await _world(str(data.get("world", "world")))
+    w = _world(str(data.get("world", "world")))
     entity.teleport(Location(float(data["x"]), float(data["y"]), float(data["z"]), world=w))
     await server.after(2)
     return await _describe(entity)
@@ -62,7 +62,7 @@ async def entity_remove(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import server
 
     entity = _ENTITIES.pop(token)
-    descriptor = await _describe(entity)
+    descriptor = _describe(entity)
     entity.remove()
     await server.after(2)
     _REMOVED[token] = entity

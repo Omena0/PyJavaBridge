@@ -90,7 +90,7 @@ Update mesh colors without respawning entities.
 mesh.remove()
 ```
 
-Despawn and destroy all mesh entities. Fire-and-forget: the returned awaitable completes after the frame is queued.
+Despawn and destroy all mesh entities. Fire-and-forget: call without `await`; it returns as soon as the frame is queued.
 
 ---
 

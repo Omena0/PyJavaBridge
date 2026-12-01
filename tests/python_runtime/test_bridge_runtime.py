@@ -164,14 +164,13 @@ class FireAndForgetTest(unittest.IsolatedAsyncioTestCase):
         self.fake = FakeConnection(asyncio.get_running_loop())
         _inject(self.fake)
 
-    async def test_fire_and_forget_methods_return_awaitable(self) -> None:
+    async def test_fire_and_forget_methods_are_plain_calls(self) -> None:
         player = wrappers.Player(handle=1, type_name="Player", target="player")
+        # No await: the frame is queued and the call returns None immediately.
         result = player.send_message("hello")
-        self.assertIsInstance(result, BridgeCall)
+        self.assertIsNone(result)
         self.assertEqual(1, len(self.fake.fired))
         self.assertEqual("sendMessage", self.fake.fired[0]["method"])
-        # Await must succeed; fire-and-forget completes after enqueueing.
-        self.assertIsNone(await result)
 
     async def test_fire_and_forget_still_raises_when_disconnected(self) -> None:
         _inject(None)  # type: ignore[arg-type]

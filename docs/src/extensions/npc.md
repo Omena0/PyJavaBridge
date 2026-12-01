@@ -84,7 +84,7 @@ guard = await NPC.spawn(loc, name="Guard")
 
 @guard.on_right_click
 async def greet(player, npc):
-    await player.send_message("§eHalt! State your business.")
+    player.send_message("§eHalt! State your business.")
 ```
 
 ---
@@ -165,7 +165,7 @@ npc.stop_path()
 ### remove
 
 ```python
-await npc.remove()
+npc.remove()
 ```
 
 Remove the NPC entity from the world and unregister all handlers.

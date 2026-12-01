@@ -228,11 +228,11 @@ async def entity_damage_by_entity(e):
     damager = e.damager
     if damager.is_projectile and damager.owner:
         owner = damager.owner
-        await owner.send_message(f"You hit {e.entity.type}!")
+        owner.send_message(f"You hit {e.entity.type}!")
 
     # Check if a tamed wolf attacked something
     if damager.is_tamed:
-        await damager.owner.send_message(f"Your {damager.type} attacked {e.entity.type}")
+        damager.owner.send_message(f"Your {damager.type} attacked {e.entity.type}")
 ```
 
 ### gravity
@@ -338,7 +338,7 @@ Entity implements `__bool__` returning `is_valid`, so you can use:
 
 ```python
 if entity:  # equivalent to entity.is_valid
-    await entity.remove()
+    entity.remove()
 ```
 
 ---
@@ -348,7 +348,7 @@ if entity:  # equivalent to entity.is_valid
 ### teleport
 
 ```python
-await entity.teleport(location)
+entity.teleport(location)
 ```
 
 Teleport the entity to a new location.
@@ -358,13 +358,13 @@ Teleport the entity to a new location.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await zombie.teleport(Location(0, 100, 0, "world"))
+zombie.teleport(Location(0, 100, 0, "world"))
 ```
 
 ### remove
 
 ```python
-await entity.remove()
+entity.remove()
 ```
 
 Remove the entity from the world permanently.
@@ -408,7 +408,7 @@ await entity.set_fire_ticks(0)    # Extinguish
 ### add_passenger
 
 ```python
-success = await entity.add_passenger(entity)
+success = entity.add_passenger(entity)
 ```
 
 Make another entity ride on top of this one.
@@ -420,7 +420,7 @@ Make another entity ride on top of this one.
 ### remove_passenger
 
 ```python
-success = await entity.remove_passenger(entity)
+success = entity.remove_passenger(entity)
 ```
 
 Remove a riding entity.
@@ -463,7 +463,7 @@ Show or hide the custom name tag. When `True`, the name is visible through walls
 ### damage
 
 ```python
-await entity.damage(amount)
+entity.damage(amount)
 ```
 
 Deal damage to the entity.
@@ -473,7 +473,7 @@ Deal damage to the entity.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await zombie.damage(10.0)  # 5 hearts of damage
+zombie.damage(10.0)  # 5 hearts of damage
 ```
 
 ---
@@ -560,7 +560,7 @@ found = zombie.pathfind_to(player.location, speed=1.5)
 ### stop_pathfinding
 
 ```python
-await entity.stop_pathfinding()
+entity.stop_pathfinding()
 ```
 
 Stop the mob's current pathfinding. The mob will stand still.
@@ -631,7 +631,7 @@ Remove a specific AI goal by its key. **Synchronous.**
 ### remove_all_goals
 
 ```python
-await entity.remove_all_goals()
+entity.remove_all_goals()
 ```
 
 Remove all AI goals from the mob.
@@ -640,7 +640,7 @@ Remove all AI goals from the mob.
 
 ```python
 # Create a "dummy" mob that won't do anything
-await zombie.remove_all_goals()
+zombie.remove_all_goals()
 await zombie.set_aware(False)
 ```
 

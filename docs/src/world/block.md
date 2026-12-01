@@ -369,7 +369,7 @@ Get all persistent data as a dictionary.
 ### set_persistent_data
 
 ```python
-await block.set_persistent_data(key, value)
+block.set_persistent_data(key, value)
 ```
 
 Set a persistent data key.
@@ -392,7 +392,7 @@ Remove a persistent data key.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await block.set_persistent_data("owner", player.name)
+block.set_persistent_data("owner", player.name)
 data = await block.get_persistent_data()
 print(data["owner"])  # "Steve"
 ```
