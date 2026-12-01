@@ -195,9 +195,19 @@ class ClientModSession:
 
     @_async_task
     async def is_available(self) -> bool:
-        """Is available."""
-        value = await _connection.call(target="client_mod", method="isAvailable", args=[self.player])
-        return bool(value)
+        """Whether the client mod is connected.
+
+        TCP binding happens just after join, so a script triggered on join can
+        observe a transient false. Retry briefly instead of making callers add
+        their own race-prone sleep.
+        """
+        for attempt in range(20):
+            value = await _connection.call(target="client_mod", method="isAvailable", args=[self.player])
+            if bool(value):
+                return True
+            if attempt < 19:
+                await _asyncio.sleep(0.05)
+        return False
 
     @_async_task
     async def command(self, capability: str, args: dict[str, _Any] | None = None,

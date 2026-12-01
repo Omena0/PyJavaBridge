@@ -138,7 +138,7 @@ public class ClientModChannelBridge implements PluginMessageListener {
         }
 
         ClientModSessionManager.SessionState session = sessions.get(player.getUniqueId());
-        return session != null && session.connected();
+        return (session != null && session.connected()) || tcpSockets.containsKey(player.getUniqueId());
     }
 
     public CompletableFuture<Map<String, Object>> sendCommand(Player player, String capability, Map<String, Object> args,
