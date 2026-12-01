@@ -239,17 +239,24 @@ async def give_complete(sender, args):
 
 ### Command arguments
 
-Extra function parameters after the event become command arguments. They are parsed positionally from the player's input:
+Extra function parameters after the event become command arguments. They are parsed positionally from the player's input and converted according to the parameter annotations:
 
 ```python
 @command("Give items")
-async def give(e, material: str, amount: str = "1"):
+async def give(e, material: str, amount: int = 1):
     # /give diamond 64
-    # material = "diamond", amount = "64"
-    await Item.give(e.player, material, int(amount))
+    # material = "diamond", amount = 64 (int)
+    await Item.give(e.player, material, amount)
 ```
 
-All arguments are passed as strings. You handle type conversion yourself.
+Supported annotations are `str`, `int`, `float`, and `bool`. Unannotated parameters and parameters annotated with `str` receive strings. Boolean tokens accept `1/0`, `true/false`, `yes/no`, and `on/off`. If a token cannot be converted, the command is not executed and the sender receives an `Invalid argument` message.
+
+```python
+@command("Set a player's health")
+async def set_health(e, target: str, health: float):
+    player = await server.get_player(target)
+    await player.set_health(health)
+```
 
 ---
 

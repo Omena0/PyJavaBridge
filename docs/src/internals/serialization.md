@@ -79,9 +79,13 @@ Each Bukkit type gets custom serialization:
 | **Player** | `name`, `uuid`, `location`, `world`, `gameMode`, `health`, `foodLevel` |
 | **Entity** | `uuid`, `type`, `location`, `world`, `is_projectile`, `shooter`/`owner` |
 | **Location** | `x`, `y`, `z`, `yaw`, `pitch`, `world` |
-| **Block** | `x`, `y`, `z`, `location`, `type`, `world`, `inventory` (if container) |
+| **Block** | `x`, `y`, `z`, `location`, `type`, `world` |
+
+Block inventory is not embedded during block serialization. Access it explicitly with `block.inventory` when needed; this avoids recursive container/holder serialization for chests and furnaces.
 | **ItemStack** | `type`, `amount`, `meta` (name, lore, customModelData, attributes, NBT) |
 | **Inventory** | `size`, `contents[]`, `holder`, `title` |
+
+Player inventories report their full Bukkit slot count (including armor/offhand), but helpers such as loot insertion restrict random placement to storage slots `0–35`.
 | **PotionEffect** | `type`, `duration`, `amplifier`, `ambient`, `particles`, `icon` |
 | **Chunk** | `x`, `z`, `world` |
 

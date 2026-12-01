@@ -42,10 +42,12 @@ The enum value name (e.g. `"DIAMOND"`, `"ZOMBIE"`).
 EnumValue.from_name(name: str) -> EnumValue
 ```
 
-Create an enum value from a name string. The type is inferred from the subclass.
+Create an enum value from a name string. The type is inferred from the subclass. Lookup is case-insensitive and canonicalizes the name to uppercase, so repeated lookups return the same cached value. `Material.from_name()` additionally strips an optional `minecraft:` namespace prefix.
 
 ```python
-mat = Material.from_name("DIAMOND")
+mat = Material.from_name("diamond")
+assert mat is Material.from_name("DIAMOND")
+assert Material.from_name("minecraft:stone") == Material.STONE
 ```
 
 ---
@@ -94,7 +96,7 @@ EffectType.POISON
 Biome.PLAINS
 ```
 
-Name lookup is case-insensitive on the Java side, but by convention use `UPPER_SNAKE_CASE`.
+Name lookup is case-insensitive and canonicalized to `UPPER_SNAKE_CASE` on the Python side. By convention, use `UPPER_SNAKE_CASE` in source. Enum equality is type-aware: `Material.STONE != GameMode.STONE`, even though both stringify as `"STONE"`.
 
 ---
 

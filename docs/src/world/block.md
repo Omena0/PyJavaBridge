@@ -329,32 +329,10 @@ Current cooking progress in ticks.
 
 Total cook time needed for the current item.
 
-### set_furnace_burn_time
+Furnace timers are written through the properties above; there are no separate setter methods. Paper may immediately advance or replace these values when fuel or input changes, so treat reads immediately after setting as API-transport checks rather than a stable snapshot of an actively burning furnace.
 
 ```python
-await block.set_furnace_burn_time(ticks)
-```
-
-Set remaining fuel burn time. Property syntax: `block.furnace_burn_time = ticks`.
-
-- **Parameters:**
-  - `ticks` (`int`) — Burn time in ticks.
-- **Returns:** `Awaitable[None]`
-
-### set_furnace_cook_time
-
-```python
-await block.set_furnace_cook_time(ticks)
-```
-
-Set cooking progress. Property syntax: `block.furnace_cook_time = ticks`.
-
-- **Parameters:**
-  - `ticks` (`int`) — Cook time in ticks.
-- **Returns:** `Awaitable[None]`
-
-```python
-furnace = world.block_at(10, 64, 20)
+furnace = await world.block_at(10, 64, 20)
 if furnace.state_type == "Furnace":
     print(f"Cook progress: {furnace.furnace_cook_time}/{furnace.furnace_cook_time_total}")
     inv = furnace.inventory
