@@ -5,14 +5,6 @@
 
 Proto-v2 release: a TCP client transport with custom server-list status, hardened client-mod permissions and identity, a rich-MOTD Python API, and a much larger integration test suite. Client mod release: `1A`.
 
-### Breaking Changes
-
-- The client-mod v1 plugin-message channel (`pyjavabridge:client_mod`) and the `client-mod.transport` setting are removed. Client mod traffic is TCP only. Clients built for v1 get the vanilla server list and no client-mod features. Upgrade the server plugin and the `1A` client together.
-- Client-mod sessions are refused on offline-mode servers (`OFFLINE_MODE_UNSUPPORTED`). The only exception is `client-mod.tcp.allow-offline-mode: true`, for a proxy that forwards valid UUIDs and usernames.
-- `StatusResponse.motd_lines` and the separate `motd` string are replaced by one `motd` value, a `RichMotdText`. A `RichMotdText` takes at most 2 lines; more raises `ValueError`.
-- Rich gradient `angle` is removed. It was never implemented. Gradients run horizontally across each line.
-- The client-mod permission gate throws before the capability runs. Denied calls return `PERMISSION_DENIED` on the wire and never reach the implementation.
-
 ### Client Transport
 
 - Client-mod traffic runs over a dedicated TCP connection on `server-port + 1` (`client-mod.tcp.port`, default `auto`). Frames are length-prefixed with MessagePack bodies. Connection limits are `client-mod.tcp.max-connections` and `idle-timeout-ms`.
@@ -55,12 +47,6 @@ Proto-v2 release: a TCP client transport with custom server-list status, hardene
 - `client-mod.server-list.*`: `icon`, `motd`, `motd-lines` (at most 2 lines), and `background` (at most 2048×512).
 - `config/pjb_client.json`: `developer_mode`, `probe_timeout_ms`, `cache_ttl_seconds`, `negative_cache_ttl_seconds`, and the TCP retry settings.
 
-### Known Limitations
-
-- Mojang session-server verification is not implemented. Client-mod identity is the server's own nonce, UUID, and source-address checks.
-- Resource-font identifiers on rich MOTD are not implemented. System fonts are not supported.
-- Background spans (a background per text run) are not implemented. Only the whole-entry banner is.
-- Offline-mode servers are not supported, except behind a proxy with `allow-offline-mode`.
 
 ### Scripting and API Behavior
 
@@ -85,14 +71,6 @@ Proto-v2 release: a TCP client transport with custom server-list status, hardene
 - Dialog, party, guild, ability, and trade message paths no longer await/`ensure_future` fire-and-forget calls; trade settlement validates withdrawals, refunds partial failures, and reports accepted offers to `on_trade`.
 - Tab-list per-player names use the `tab_list_name` property, and NPC spawn works with its classmethod wrapper.
 - Furnace inventory/timer writes are documented as transport/API behavior; tests no longer claim to validate Paper smelting recipes.
-
-### Build and Deployment
-
-- `./gradlew build` now replaces the plugin JAR in `server/plugins` for the
-  `omena0` local user.
-- Client mod builds replace the JAR in `~/QuickMC/.minecraft/mods` when that
-  instance exists and the local user is `omena0`. Other users and missing
-  instances are skipped rather than modifying personal setups.
 
 ### Test Suite
 
