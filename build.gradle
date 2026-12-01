@@ -156,12 +156,9 @@ tasks.register('integrationTest') {
         def buildClientMod = {
             def proc = new ProcessBuilder('./gradlew', ':shadowJar', '--console=plain')
                 .directory(file('client_mod'))
-                .redirectErrorStream(true)
+                .inheritIO()
                 .start()
-            def output = proc.inputStream.text
-            proc.waitFor()
-            if (proc.exitValue() != 0) {
-                println output
+            if (proc.waitFor() != 0) {
                 throw new GradleException("Failed to build PJBClient mod shadowJar")
             }
         }
@@ -184,11 +181,9 @@ tasks.register('integrationTest') {
             '--console=plain'
         )
             .directory(file('client_mod'))
-            .redirectErrorStream(true)
+            .inheritIO()
             .start()
-        def output = proc.inputStream.text
         proc.waitFor()
-        println output
         if (proc.exitValue() != 0) {
             throw new GradleException("Integration tests failed with exit code ${proc.exitValue()}")
         }
