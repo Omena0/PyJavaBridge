@@ -83,7 +83,7 @@ public final class ClientModFrameCodec {
 
     static Map<String, Object> decodeBody(byte[] bodyBytes) throws IOException {
         try (MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(bodyBytes)) {
-            Object value = unpackAny(unpacker);
+            Object value = unpackAny(unpacker, bodyBytes.length, 0);
             if (value instanceof Map<?, ?> rawMap) {
                 Map<String, Object> map = new LinkedHashMap<>();
                 for (Map.Entry<?, ?> entry : rawMap.entrySet()) {
@@ -92,6 +92,8 @@ public final class ClientModFrameCodec {
                 return map;
             }
             return Map.of();
+        } catch (RuntimeException malformed) {
+            throw new IOException("Malformed MessagePack body: " + malformed.getMessage(), malformed);
         }
     }
 
@@ -176,7 +178,13 @@ public final class ClientModFrameCodec {
         packer.packString(String.valueOf(value));
     }
 
-    private static Object unpackAny(MessageUnpacker unpacker) throws IOException {
+    /** Deepest container nesting accepted from a peer. */
+    static final int MAX_DEPTH = 32;
+
+    private static Object unpackAny(MessageUnpacker unpacker, int bodyLength, int depth) throws IOException {
+        if (depth > MAX_DEPTH) {
+            throw new IOException("MessagePack nesting exceeds " + MAX_DEPTH);
+        }
         MessageFormat fmt = unpacker.getNextFormat();
         return switch (fmt.getValueType()) {
             case NIL -> {
@@ -189,34 +197,50 @@ public final class ClientModFrameCodec {
             case STRING -> unpacker.unpackString();
             case BINARY -> {
                 int len = unpacker.unpackBinaryHeader();
+                requireRemaining(unpacker, bodyLength, len);
                 byte[] bytes = new byte[len];
                 unpacker.readPayload(bytes);
                 yield bytes;
             }
             case ARRAY -> {
                 int size = unpacker.unpackArrayHeader();
+                requireRemaining(unpacker, bodyLength, size);
                 List<Object> list = new ArrayList<>(size);
                 for (int i = 0; i < size; i++) {
-                    list.add(unpackAny(unpacker));
+                    list.add(unpackAny(unpacker, bodyLength, depth + 1));
                 }
                 yield list;
             }
             case MAP -> {
                 int size = unpacker.unpackMapHeader();
-                Map<String, Object> map = new LinkedHashMap<>(size);
+                requireRemaining(unpacker, bodyLength, size * 2L);
+                Map<String, Object> map = new LinkedHashMap<>(Math.min(size, 1024));
                 for (int i = 0; i < size; i++) {
-                    Object key = unpackAny(unpacker);
-                    Object val = unpackAny(unpacker);
+                    Object key = unpackAny(unpacker, bodyLength, depth + 1);
+                    Object val = unpackAny(unpacker, bodyLength, depth + 1);
                     map.put(String.valueOf(key), val);
                 }
                 yield map;
             }
             case EXTENSION -> {
                 var ext = unpacker.unpackExtensionTypeHeader();
+                requireRemaining(unpacker, bodyLength, ext.getLength());
                 byte[] payload = new byte[ext.getLength()];
                 unpacker.readPayload(payload);
                 yield payload;
             }
         };
+    }
+
+    /**
+     * Every MessagePack element occupies at least one byte, so a declared count larger than the
+     * bytes still unread in the body cannot be valid. Rejecting it first stops a small frame from
+     * forcing a huge allocation.
+     */
+    private static void requireRemaining(MessageUnpacker unpacker, int bodyLength, long count) throws IOException {
+        long remaining = bodyLength - unpacker.getTotalReadBytes();
+        if (count < 0 || count > remaining) {
+            throw new IOException("MessagePack declares " + count + " elements but only " + remaining + " bytes remain");
+        }
     }
 }
