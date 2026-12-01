@@ -989,6 +989,15 @@ class Menu:
             if (row == 0 or row == self._rows - 1 or col == 0 or col == 8) and slot not in self._items:
                 self._items[slot] = MenuItem(item)
 
+    @staticmethod
+    def release(player: Any) -> None:
+        """Forget the player's open menu without closing their inventory.
+
+        Use this when a menu session ends on the server side (for example a trade or
+        shop is cancelled) and the menu should no longer receive clicks.
+        """
+        _open_menus.pop(str(player.uuid), None)
+
     def open(self, player: Any) -> None:
         """Open this menu for a player."""
         from bridge import Inventory, Player, Event as WEvent

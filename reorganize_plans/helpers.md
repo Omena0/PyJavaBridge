@@ -30,4 +30,4 @@ Decision: this is layering, not duplication. `BossBar` is the low-level proxy an
 
 ## Layering violation found
 
-- `extensions/trade.py` imports `_register_menu_events` and `_open_menus` from `bridge.helpers`. Extensions may use only the public API. Either expose a public menu-event hook (for example `Menu.on_event` / `Menu.open`) or keep the menu wiring inside `helpers.py` and call it from the public `Menu` API. Work item for the next helpers pass.
+- `extensions/trade.py` imported `_register_menu_events` and `_open_menus` from `bridge.helpers`. Resolved: `Menu.open` already registers the events, and the new public `Menu.release(player)` replaces the private registry access in `trade.py` and `shop.py`.
