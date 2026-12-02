@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import sys
 from typing import Any, Callable, Dict, cast
-from bridge.types import async_task
 
 __all__ = [
     "script_send",
@@ -33,16 +32,15 @@ def on_script_message(handler: Callable[[Any], Any]) -> Callable[[Any], Any]:
     _connection.on("script_message", handler)
     return handler
 
-def get_scripts() -> BridgeCall:
-    """Get a list of all running script names. Returns Awaitable[list[str]]."""
+async def get_scripts() -> list[str]:
+    """Return the names of all running scripts."""
     request_id = _connection._next_id()
     future = _connection._loop.create_future()
     _connection._pending[request_id] = future
     _connection.send({"type": "get_scripts", "id": request_id})
-    return BridgeCall(future)
+    return await future
 
 # --- Raycast ---
-@async_task
 async def raycast(
     world: Any,
     start: Any,

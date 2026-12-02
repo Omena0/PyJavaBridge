@@ -141,5 +141,5 @@ async def info(event: Event):
         "&6%player_name% &7| &c❤ %player_health% &7| &a🌍 %player_world% &7| &b👥 %online%",
         event.player
     )
-    await event.player.send_message(msg)
+    event.player.send_message(msg)
 ```

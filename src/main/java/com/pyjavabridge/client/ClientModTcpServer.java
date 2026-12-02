@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -254,7 +255,12 @@ public final class ClientModTcpServer {
         }
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
-            Map<String, Object> custom = plugin.requestClientModStatus(remote, request == null ? Map.of() : request);
+            Map<String, Object> req = request == null ? Map.of() : request;
+            if (!validateStatusRequest(req)) {
+                return Map.of("status", "fail", "code", "RATE_LIMITED",
+                        "message", "Too many status requests from this address; retry later");
+            }
+            Map<String, Object> custom = plugin.requestClientModStatus(remote, req);
             if (statusRateLimited()) {
                 return Map.of("status", "fail", "code", "RATE_LIMITED",
                         "message", "Too many status requests from this address; retry later");
@@ -269,6 +275,58 @@ public final class ClientModTcpServer {
             response.put("client_reported", request.get("client") == null ? Map.of() : request.get("client"));
             response.put("username", request.get("username") == null ? "" : request.get("username"));
             return response;
+        }
+
+        /**
+         * Validate a STATUS_REQUEST body. The expected shape is:
+         *   { "uuid": "<valid UUID>",
+         *     "client": { "username": "<non-blank>",
+         *                 "client": { "protocol": 2, "version": "<non-blank>" } } }
+         * Returns false for anything malformed so callers can rate-limit.
+         */
+        private boolean validateStatusRequest(Map<String, Object> request) {
+            if (request == null || !(request instanceof Map<?, ?>)) {
+                return false;
+            }
+
+            // UUID is optional; if present, must parse as a valid UUID.
+            Object uuidObj = request.get("uuid");
+            if (uuidObj != null) {
+                if (!(uuidObj instanceof String uuidStr) || uuidStr.isBlank()) {
+                    return false;
+                }
+                try {
+                    UUID.fromString(uuidStr);
+                } catch (IllegalArgumentException e) {
+                    return false;
+                }
+            }
+
+            // client.username must be a non-blank string.
+            Object clientObj = request.get("client");
+            if (!(clientObj instanceof Map<?, ?> clientMap)) {
+                return false;
+            }
+            Object usernameObj = clientMap.get("username");
+            if (!(usernameObj instanceof String username) || username.isBlank()) {
+                return false;
+            }
+
+            // client.client must carry protocol + version.
+            Object clientClientObj = clientMap.get("client");
+            if (!(clientClientObj instanceof Map<?, ?> clientClientMap)) {
+                return false;
+            }
+            Object protocolObj = clientClientMap.get("protocol");
+            if (!(protocolObj instanceof Number) || ((Number) protocolObj).intValue() != ClientModProtocol.TCP_PROTOCOL_VERSION) {
+                return false;
+            }
+            Object versionObj = clientClientMap.get("version");
+            if (!(versionObj instanceof String version) || version.isBlank()) {
+                return false;
+            }
+
+            return true;
         }
 
         private void reply(OutputStream out, int packetType, int requestId, Map<String, Object> body) throws IOException {

@@ -25,7 +25,7 @@ All currently online players. This is a snapshot — the list is re-fetched each
 
 ```python
 for p in server.players:
-    await p.send_message("Hello everyone!")
+    p.send_message("Hello everyone!")
 ```
 
 ### worlds
@@ -119,39 +119,40 @@ All saved structure names.
 ### broadcast
 
 ```python
-await server.broadcast(message: str)
+# pseudo-code
+server.broadcast(message: str)
 ```
 
-Broadcast a message to all online players and the server console.
+Broadcast a message to all online players and the server console. Fire-and-forget; returns immediately.
 
 - **Parameters:**
   - `message` (`str`) — The message to broadcast. Supports Minecraft color codes with `§`.
-- **Returns:** `Awaitable[None]`
 
 ```python
-await server.broadcast("§a[Server]§r Restarting in 10 seconds!")
+server.broadcast("§a[Server]§r Restarting in 10 seconds!")
 ```
 
 ### execute
 
 ```python
-result = await server.execute(command: str)
+# pseudo-code
+server.execute(command: str)
 ```
 
-Execute a command as the server console. This runs with full server permissions.
+Execute a command as the server console. This runs with full server permissions. Fire-and-forget; returns immediately.
 
 - **Parameters:**
   - `command` (`str`) — The command to execute, without the leading `/`.
-- **Returns:** `Awaitable[bool]` — `True` if the command was recognized.
 
 ```python
-await server.execute("weather clear")
-await server.execute("give Steve diamond 64")
+server.execute("weather clear")
+server.execute("give Steve diamond 64")
 ```
 
 ### world
 
 ```python
+# pseudo-code
 w = await server.world(name: str)
 ```
 
@@ -168,6 +169,7 @@ nether = await server.world("world_nether")
 ### create_boss_bar
 
 ```python
+# pseudo-code
 bar = await server.create_boss_bar(title: str, color: BarColor, style: BarStyle)
 ```
 
@@ -186,6 +188,7 @@ bar = await server.create_boss_bar("Event Timer", BarColor.RED, BarStyle.SEGMENT
 ### get_advancement
 
 ```python
+# pseudo-code
 adv = await server.get_advancement(key: str)
 ```
 
@@ -198,6 +201,7 @@ Get an advancement by its namespaced key.
 ### after
 
 ```python
+# pseudo-code
 await server.after(ticks: int = 1, after: callable | None = None)
 ```
 
@@ -220,8 +224,8 @@ await server.after(20, after=lambda: print("Done waiting!"))
 
 ```python
 async with server.frame():
-    await player.send_message("Line 1")
-    await player.send_message("Line 2")
+    player.send_message("Line 1")
+    player.send_message("Line 2")
 ```
 
 Async context manager that batches multiple bridge calls into a single network send. Useful for reducing round-trips when making many calls at once.
@@ -230,8 +234,8 @@ Async context manager that batches multiple bridge calls into a single network s
 
 ```python
 async with server.atomic() as num_failed:
-    await player.set_health(20)
-    await player.set_food_level(20)
+    player.health = 20
+    player.food_level = 20
 
 print(int(num_failed))  # 0 when all calls succeeded
 ```
@@ -241,8 +245,8 @@ The `as` value is an int-like counter of calls aborted due to an atomic failure.
 
 ```python
 with server.atomic() as num_failed:
-  player.set_health(20)
-  player.set_food_level(20)
+  player.health = 20
+  player.food_level = 20
 
 print(int(num_failed))
 ```
@@ -310,6 +314,7 @@ Delete a saved structure.
 ### create_world
 
 ```python
+# pseudo-code
 world = await server.create_world(name, *, environment="NORMAL", world_type="NORMAL", seed=None, generate_structures=True)
 ```
 

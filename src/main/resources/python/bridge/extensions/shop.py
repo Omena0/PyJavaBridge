@@ -55,7 +55,7 @@ class Shop:
     def open(self, player: Any, page: int = 0) -> None:
         """Open the UI."""
         from bridge import Inventory, Item as WItem
-        from bridge.helpers import _register_menu_events, _open_menus, Menu, MenuItem
+        from bridge.helpers import Menu, MenuItem
 
         usable = (self._rows - 1) * 9
         n_items = len(self._items)
@@ -104,9 +104,9 @@ class Shop:
 
     def close(self, player: Any) -> None:
         """Close the UI."""
-        from bridge.helpers import _open_menus
+        from bridge.helpers import Menu
         puuid = str(player.uuid)
-        _open_menus.pop(puuid, None)
+        Menu.release(player)
         self._open_pages.pop(puuid, None)
 
     def _make_display_item(self, item: Any, price: int) -> Any:

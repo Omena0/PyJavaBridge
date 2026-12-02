@@ -137,7 +137,7 @@ async def on_complete(instance):
     # 600 ticks = 30 seconds at 20 TPS.
     await server.after(600)
     # destroy() removes all placed blocks and restores the original terrain.
-    await instance.destroy()
+    instance.destroy()
 
 
 @crypt.on_room_enter
@@ -223,7 +223,7 @@ async def dungeon_destroy(event: Event):
 
     # Grab the latest instance and tear it down.
     instance = crypt.instances[-1]
-    await instance.destroy()
+    instance.destroy()
     event.player.send_message("§eDungeon destroyed and blocks restored.")
 
 

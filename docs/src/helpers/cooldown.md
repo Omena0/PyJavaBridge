@@ -69,9 +69,9 @@ cd = Cooldown(seconds=5.0)
 async def ability(player: Player, args: list[str]):
     if not cd.check(player):
         remaining = cd.remaining(player)
-        await player.send_message(f"§cOn cooldown! {remaining:.1f}s remaining")
+        player.send_message(f"§cOn cooldown! {remaining:.1f}s remaining")
         return
-    await player.send_message("§aAbility activated!")
+    player.send_message("§aAbility activated!")
 ```
 
 ### remaining
@@ -110,12 +110,12 @@ fireball_cd = Cooldown(seconds=8.0)
 async def fireball(player: Player, args: list[str]):
     if not fireball_cd.check(player):
         r = fireball_cd.remaining(player)
-        await player.send_message(f"§c{r:.1f}s cooldown remaining!")
+        player.send_message(f"§c{r:.1f}s cooldown remaining!")
         return
 
     loc = player.location
-    await world.spawn_projectile(player, "FIREBALL")
-    await player.send_message("§6🔥 Fireball launched!")
+    world.spawn_projectile(player, "FIREBALL")
+    player.send_message("§6🔥 Fireball launched!")
 ```
 
 ## Example: On-expire callback
@@ -131,11 +131,11 @@ dash_cd = Cooldown(
 @command("Dash forward")
 async def dash(player: Player, args: list[str]):
     if not dash_cd.check(player):
-        await player.send_action_bar(f"§c{dash_cd.remaining(player):.1f}s")
+        player.send_action_bar(f"§c{dash_cd.remaining(player):.1f}s")
         return
 
-    await player.set_velocity(Vector(0, 0.5, 1.5))
-    await player.send_action_bar("§6Dash!")
+    player.velocity = Vector(0, 0.5, 1.5)
+    player.send_action_bar("§6Dash!")
 ```
 
 > **See also:** [`BossBarDisplay.link_to()`](bossbardisplay.md#link_to) to visually display cooldown progress.

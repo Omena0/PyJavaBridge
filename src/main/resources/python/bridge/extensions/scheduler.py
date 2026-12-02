@@ -75,11 +75,11 @@ class Scheduler:
 
         @sched.every(60, name="announce")
         async def announce():
-            await bridge.server.broadcast("&6Remember to vote!")
+            bridge.server.broadcast("&6Remember to vote!")
 
         @sched.after(10, name="welcome")
         async def welcome():
-            await bridge.server.broadcast("&aServer started 10 seconds ago!")
+            bridge.server.broadcast("&aServer started 10 seconds ago!")
 
         # Cancel a task
         sched.cancel("announce")

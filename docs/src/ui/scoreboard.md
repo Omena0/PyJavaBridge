@@ -23,7 +23,7 @@ Create a new empty scoreboard.
 
 ```python
 board = Scoreboard.create()
-await player.set_scoreboard(board)
+player.scoreboard = board
 ```
 
 ---
@@ -67,7 +67,7 @@ obj = await board.register_objective("kills", "dummy", "§c§lKill Count")
 ### get_objective
 
 ```python
-objective = await board.get_objective(name)
+objective = board.get_objective(name)
 ```
 
 Get an existing objective by name.
@@ -90,14 +90,14 @@ Register a new team.
 
 ```python
 red_team = board.register_team("red")
-await red_team.set_prefix("§c[RED] ")
-await red_team.set_color("RED")
+red_team.prefix = "§c[RED] "
+red_team.color = "RED"
 ```
 
 ### get_team
 
 ```python
-team = await board.get_team(name)
+team = board.get_team(name)
 ```
 
 Get an existing team by name.
@@ -109,7 +109,7 @@ Get an existing team by name.
 ### clear_slot
 
 ```python
-await board.clear_slot(slot)
+board.clear_slot(slot)
 ```
 
 Clear the display in a specific slot.
@@ -127,11 +127,10 @@ from bridge import *
 
 board = Scoreboard.create()
 obj = await board.register_objective("kills", "dummy", "§6§lKill Count")
-await obj.set_display_slot("SIDEBAR")
-
+obj.display_slot = "SIDEBAR"
 @event
 async def player_join(e: Event):
-    await e.player.set_scoreboard(board)
+    e.player.scoreboard = board
 
 @event
 async def entity_death(e: Event):

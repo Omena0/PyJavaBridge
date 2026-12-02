@@ -19,7 +19,7 @@ Full working scripts that demonstrate PyJavaBridge features. Each example is a s
 ## Tips for Writing Scripts
 
 1. **Always import from bridge:** `from bridge import *`
-2. **Use async/await:** Most bridge methods return awaitables
+2. **Use async/await:** Methods that return a value are awaitable, while fire-and-forget actions are plain calls
 3. **Name your event handlers after the event:** `async def block_break(event)` handles `block_break` events
 4. **Commands auto-register:** The function name becomes the command name
 5. **Cancel events to prevent default behavior:** `event.cancel()`

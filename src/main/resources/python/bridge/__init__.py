@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from asyncio import gather, as_completed, timeout
-from typing import Dict
+from typing import Any, Callable, Dict
 import asyncio
 import os
 import runpy
@@ -30,6 +30,38 @@ from bridge.types import async_task
 _connection: BridgeConnection | None = None
 _player_uuid_cache: Dict[str, str] = {}
 
+_background_tasks: set = set()
+
+
+def spawn(coro: Any) -> None:
+    """Run a coroutine in the background and return immediately.
+
+    Use it for fire-and-forget work inside a synchronous method. The coroutine runs on
+    the bridge event loop; its result is discarded and its exceptions are logged.
+    """
+    import asyncio
+    import logging
+
+    task = asyncio.ensure_future(coro)
+    _background_tasks.add(task)
+
+    def _done(finished: Any) -> None:
+        _background_tasks.discard(finished)
+        if not finished.cancelled() and finished.exception() is not None:
+            logging.getLogger("bridge").error("background task failed", exc_info=finished.exception())
+
+    task.add_done_callback(_done)
+
+
+def subscribe_event(event_name: str, handler: Callable[[Any], Any]) -> None:
+    """Call ``handler`` for every bridge event named ``event_name``.
+
+    Use this for server events that have no typed ``@event`` decorator. The handler receives the raw event payload.
+    """
+    assert _connection is not None
+    _connection.on(event_name, handler)
+    _connection.subscribe(event_name, False)
+
 def fire_event(event_name: str, data: dict | None = None) -> None:
     """Fire a custom event that all scripts (including this one) can listen to."""
     assert _connection is not None
@@ -55,7 +87,7 @@ def _bootstrap(script_path: str) -> None:
     from bridge import api as _api_mod
     import importlib
     _npc_mod = importlib.import_module("bridge.extensions.npc")
-    _client_mod = importlib.import_module("bridge.extensions.client_mod")
+    _client_runtime = importlib.import_module("bridge.client_mod._runtime")
     setattr(_conn_mod, "_connection", _connection)
     _wrap_mod._connection = _connection
     _wrap_mod._player_uuid_cache = _player_uuid_cache
@@ -65,7 +97,7 @@ def _bootstrap(script_path: str) -> None:
     _dec_mod._connection = _connection
     _api_mod._connection = _connection
     setattr(_npc_mod, "_connection", _connection)
-    setattr(_client_mod, "_connection", _connection)
+    setattr(_client_runtime, "_connection", _connection)
 
     # Prime player cache
     from bridge.utils import _prime_player_cache

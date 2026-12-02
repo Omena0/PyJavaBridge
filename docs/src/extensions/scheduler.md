@@ -54,7 +54,7 @@ Schedule a function to run every `seconds` seconds.
 @sched.every(30, name="heal")
 async def heal_all():
     for p in bridge.server.players:
-        await p.set_health(20)
+        p.health = 20
 ```
 
 #### @sched.after(seconds, name=None)
@@ -143,19 +143,19 @@ sched = Scheduler()
 
 @sched.every(300, name="save_warning")
 async def save_warning():
-    await server.broadcast("&eSaving world in 10 seconds...")
+    server.broadcast("&eSaving world in 10 seconds...")
     await server.after(200)  # 10 seconds
-    await server.execute("save-all")
+    server.execute("save-all")
 
 @sched.every(60, delay=5, name="tip")
 async def random_tip():
     import random
     tips = ["Use /help for commands", "Join our Discord!", "Vote for rewards!"]
-    await server.broadcast(f"&b[Tip] &7{random.choice(tips)}")
+    server.broadcast(f"&b[Tip] &7{random.choice(tips)}")
 
 @sched.after(0.5, name="startup")
 async def on_start():
-    await server.broadcast("&aAll systems online!")
+    server.broadcast("&aAll systems online!")
 
 sched.start()
 ```

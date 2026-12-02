@@ -104,7 +104,7 @@ BridgeError: ENTITY_GONE - Entity no longer exists
 
 ```python
 try:
-    entity.set_health(20)
+    entity.health = 20
 except BridgeError:
     pass  # Entity was removed
 ```
@@ -122,8 +122,8 @@ BridgeError: ATOMIC_ABORT - Atomic batch failed
 ```python
 async with atomic():
     # Every operation here must succeed
-    player.set_health(20)
-    player.set_food_level(20)
+    player.health = 20
+    player.food_level = 20
 ```
 
 ### TIMEOUT
@@ -159,27 +159,27 @@ BridgeError: {message}
 ```python
 # Bad: 20 round-trips
 for i in range(20):
-    player.get_inventory().set_item(i, item)
-
+    player.inventory.item = i, item
 # Good: 1 round-trip with frame batching
 async with frame():
     for i in range(20):
-        player.get_inventory().set_item(i, item)
+        player.inventory.item = i, item
 ```
 
-### Fire-and-forget for void calls
+### Setters wait, action calls may not
 
-Most setters and void methods (like `send_message`, `set_health`, `teleport`) are fire-and-forget — Python doesn't wait for a response. They return an already-completed awaitable, so `await` is valid but adds no round-trip delay:
+Property setters (`player.health = 20`) wait for the server to apply the value before
+returning, so code after the assignment can rely on it. Action methods with no return
+value (like `send_message` or `teleport`) are fire-and-forget: Python does not wait for
+a response. `await` is still valid for them and adds no round-trip delay:
 
 ```python
-# These are fire-and-forget (instant, no round-trip):
-await player.send_message("Hello")
-await player.set_health(20)
-await player.teleport(location)
+player.health = 20                   # acknowledged: applied before the next line runs
+player.send_message("Hello")   # fire-and-forget action
+player.teleport(location)      # fire-and-forget action
 
-# These still need a round-trip (they return data):
-health = await player.get_health()
-world = await player.get_world()
+health = player.health   # returns data: round-trip
+world = player.world
 ```
 
 ### Install msgpack for faster serialization
@@ -198,13 +198,13 @@ Calls that are [thread-safe](execution.html) skip main thread scheduling and exe
 
 ```python
 # These are thread-safe and fire-and-forget (fastest):
-await player.send_message("Hello")
-await player.play_sound(...)
-await player.kick("reason")
+player.send_message("Hello")
+player.play_sound(...)
+player.kick("reason")
 
 # These need main thread (slower):
-world.get_block_at(x, y, z)
-entity.get_passengers()
+world.block_at(x, y, z)
+entity.passengers
 ```
 
 ### Keep event handlers fast
@@ -231,12 +231,12 @@ High-frequency events like `player_move` should return as quickly as possible.
 chunks = []
 for x in range(10):
     for z in range(10):
-        chunks.append(world.get_chunk_at(x, z))
+        chunks.append(world.chunk_at(x, z))
 
 # GOOD: process and discard
 for x in range(10):
     for z in range(10):
-        chunk = world.get_chunk_at(x, z)
+        chunk = world.chunk_at(x, z)
         process(chunk)
         # chunk goes out of scope, handle released on next GC
 ```
@@ -245,15 +245,15 @@ for x in range(10):
 
 ```python
 # Sequential: 3 round-trips
-health = await player.get_health()
-food = await player.get_food_level()
-level = await player.get_level()
+health = player.health
+food = player.food_level
+level = player.level
 
 # Parallel: 1 round-trip (all sent together)
 health, food, level = await asyncio.gather(
-    player.get_health(),
-    player.get_food_level(),
-    player.get_level()
+    player.health,
+    player.food_level,
+    player.level
 )
 ```
 

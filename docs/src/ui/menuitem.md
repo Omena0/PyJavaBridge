@@ -50,12 +50,12 @@ Click callback.
 from bridge import *
 
 async def buy_sword(player, event):
-    await Item.give(player, "DIAMOND_SWORD")
-    await player.send_message("§aYou bought a Diamond Sword!")
+    Item.give(player, "DIAMOND_SWORD")
+    player.send_message("§aYou bought a Diamond Sword!")
 
 async def buy_armor(player, event):
-    await Item.give(player, "DIAMOND_CHESTPLATE")
-    await player.send_message("§aYou bought Diamond Armor!")
+    Item.give(player, "DIAMOND_CHESTPLATE")
+    player.send_message("§aYou bought Diamond Armor!")
 
 @command("Open the shop")
 async def shop(player: Player, args: list[str]):
@@ -104,11 +104,11 @@ def confirm_menu(title, on_confirm, on_cancel):
 @command("Delete your home")
 async def delhome(player: Player, args: list[str]):
     async def confirm(p, e):
-        await p.send_message("§aHome deleted!")
+        p.send_message("§aHome deleted!")
         await p.inventory.close()
 
     async def cancel(p, e):
-        await p.send_message("§cCancelled.")
+        p.send_message("§cCancelled.")
         await p.inventory.close()
 
     menu = confirm_menu("§c§lDelete Home?", confirm, cancel)

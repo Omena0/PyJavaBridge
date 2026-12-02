@@ -57,7 +57,7 @@ Z component.
 
 ```python
 # Launch a player upward
-await player.set_velocity(Vector(0, 2.0, 0))
+player.velocity = Vector(0, 2.0, 0)
 ```
 
 ### Spawning projectiles with velocity
@@ -115,7 +115,7 @@ Supports `int`, `float`, `Vector`, `list[3]`, and `tuple[3]`. Scalar multiplicat
 
 ```python
 # Launch a player upward
-await player.set_velocity(Vector(0, 2.0, 0))
+player.velocity = Vector(0, 2.0, 0)
 ```
 
 ### Spawning projectiles with velocity

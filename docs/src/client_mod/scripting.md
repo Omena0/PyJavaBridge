@@ -13,17 +13,16 @@ permission-checked capability calls.
 ## Script registration
 
 Register a script from the server with
-`ClientModSession.register_script(name, source, auto_start, metadata)`.
+`client.scripts.register(name, source, auto_start=..., capabilities=..., metadata=...)`.
 
 ```python
-await session.register_script(
+from bridge.client_mod import client
+client.scripts.register(
     "my-hud",
     source,
     auto_start=True,
-    metadata={
-        "format": "js",
-        "capabilities": ["draw.2d.text", "draw.2d.update"],
-    },
+    capabilities=["draw.2d.text", "draw.2d.update"],
+    metadata={"format": "js"},
 )
 ```
 
@@ -148,7 +147,7 @@ Declare required capability names. See [Capabilities](capabilities.md).
 ### `pjb.request(key)`
 
 Ask the server for a value registered as request data. The Python side registers
-it with `ClientMod.register_request_data(key, value)`. The returned value is the
+it with `await client.request_data.set(key, value)`. The returned value is the
 server's response.
 
 ### `pjb.now()`

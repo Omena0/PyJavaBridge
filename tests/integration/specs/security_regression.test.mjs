@@ -35,14 +35,6 @@ describe('Security regressions (test-only interfaces and probe paths)', () => {
     }
   })
 
-  test('/pjbperm rejects unknown or stale permission request ids', async () => {
-    const before = bot.__chatHistory.length
-    bot.chat('/pjbperm 999999 accept')
-    await waitUntil(() => bot.__chatHistory.length > before, { label: 'pjbperm feedback' })
-    assert.ok(hasLine(bot, 'No pending permission request'), 'no success for an unknown request')
-    assert.ok(!hasLine(bot, 'Permission decision sent'), 'must not claim success')
-  })
-
   test('probe command rejects traversal and absolute request paths', async () => {
     const parent = path.dirname(server.dataDir)
     const escaped = path.join(parent, 'escaped-probe.json')

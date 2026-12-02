@@ -60,7 +60,7 @@ display = ImageDisplay(Location(100, 70, 200, "world"), (16, 16, pixels), pixel_
 display.teleport(location)
 ```
 
-Move the display. Fire-and-forget: the returned awaitable completes after the frame is queued.
+Move the display. Fire-and-forget: call without `await`; it returns as soon as the frame is queued.
 
 - **Parameters:**
   - `location` (`Location`) — New position.
@@ -99,7 +99,7 @@ display.update(pixels)
 display.remove()
 ```
 
-Despawn and destroy the display. Fire-and-forget: the returned awaitable completes after the frame is queued.
+Despawn and destroy the display. Fire-and-forget: call without `await`; it returns as soon as the frame is queued.
 
 ---
 

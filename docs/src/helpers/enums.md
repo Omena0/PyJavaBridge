@@ -151,7 +151,7 @@ from bridge import GameMode
 | `SPECTATOR` | Spectator mode |
 
 ```python
-await player.set_game_mode(GameMode.CREATIVE)
+player.game_mode = GameMode.CREATIVE
 ```
 
 ---
@@ -175,8 +175,8 @@ Minecraft sound effects. Examples:
 | `UI_BUTTON_CLICK` | Button click |
 
 ```python
-await player.play_sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
-await world.play_sound(location, Sound.ENTITY_ENDER_DRAGON_GROWL, volume=2.0)
+player.play_sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
+world.play_sound(location, Sound.ENTITY_ENDER_DRAGON_GROWL, volume=2.0)
 ```
 
 ---
@@ -233,7 +233,7 @@ from bridge import Biome
 World biomes. Examples: `PLAINS`, `FOREST`, `DESERT`, `OCEAN`, `MOUNTAINS`, `SWAMP`, `JUNGLE`, `TAIGA`, `SAVANNA`, `BADLANDS`, `THE_NETHER`, `THE_END`.
 
 ```python
-await block.set_biome(Biome.DESERT)
+block.biome = Biome.DESERT
 ```
 
 ---

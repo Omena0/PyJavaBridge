@@ -155,26 +155,25 @@ Break the block as if a player mined it (drops items).
 
 - **Returns:** `Awaitable[None]`
 
-### set_type
+### type
 
 ```python
-await block.set_type(material)
+block.type = material
 ```
 
-Change the block's material.
+Change the block's material. The setter is synchronous: the value is applied before the next line runs.
 
 - **Parameters:**
   - `material` (`Material`) — The new material.
-- **Returns:** `Awaitable[None]`
 
 ```python
-await block.set_type(Material.AIR)  # Delete the block
+block.type = Material.AIR  # Delete the block
 ```
 
 ### set_data
 
 ```python
-await block.set_data(data)
+block.data = data
 ```
 
 Set the block's data state. You can also use property syntax: `block.data = value`.
@@ -274,7 +273,7 @@ Set a single front sign line.
 ### set_sign_lines
 
 ```python
-await block.set_sign_lines(lines)
+block.sign_lines = lines
 ```
 
 Set all front sign lines at once. You can also use property syntax: `block.sign_lines = [...]`.
@@ -284,7 +283,7 @@ Set all front sign lines at once. You can also use property syntax: `block.sign_
 - **Returns:** `Awaitable[None]`
 
 ```python
-await sign.set_sign_lines(["Welcome", "to the", "shop!", ""])
+sign.sign_lines = ["Welcome", "to the", "shop!", ""]
 ```
 
 ### set_sign_back_line / set_sign_back_lines
@@ -294,7 +293,7 @@ Same as front-side methods, but for the back of the sign. Property syntax: `bloc
 ### set_sign_glowing
 
 ```python
-await block.set_sign_glowing(glowing)
+block.is_sign_glowing = glowing
 ```
 
 Set whether the front sign text glows. You can also use property syntax: `block.is_sign_glowing = True`.
@@ -341,7 +340,7 @@ if furnace.state_type == "Furnace":
 ### set_biome
 
 ```python
-await block.set_biome(biome)
+block.biome = biome
 ```
 
 Change the biome at this block's position. Property syntax: `block.biome = Biome.DESERT`.
@@ -369,7 +368,7 @@ Get all persistent data as a dictionary.
 ### set_persistent_data
 
 ```python
-await block.set_persistent_data(key, value)
+block.set_persistent_data(key, value)
 ```
 
 Set a persistent data key.
@@ -392,7 +391,7 @@ Remove a persistent data key.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await block.set_persistent_data("owner", player.name)
+block.set_persistent_data("owner", player.name)
 data = await block.get_persistent_data()
 print(data["owner"])  # "Steve"
 ```

@@ -76,7 +76,7 @@ class _TradeSession:
     def _show_for(self, player: Any, player_idx: int) -> None:
         """Handle show for."""
         from bridge import Inventory, Item as WItem
-        from bridge.helpers import Menu, MenuItem, _register_menu_events, _open_menus
+        from bridge.helpers import Menu, MenuItem
 
         menu = Menu(f"Trade: {self.p1.name} <-> {self.p2.name}", 6)
 
@@ -250,9 +250,9 @@ class _TradeSession:
             return
 
         self._cancelled = True
-        from bridge.helpers import _open_menus
+        from bridge.helpers import Menu
         for p in (self.p1, self.p2):
-            _open_menus.pop(str(p.uuid), None)
+            Menu.release(p)
             p.send_message("§cTrade cancelled.")
             p.close_inventory()
 

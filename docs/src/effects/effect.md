@@ -38,7 +38,7 @@ silent = Effect("REGENERATION", 200, particles=False, icon=False) # Hidden regen
 ### apply
 
 ```python
-await Effect.apply(player, effect_type=None, duration=0, amplifier=0, ambient=False, particles=True, icon=True)
+Effect.apply(player, effect_type=None, duration=0, amplifier=0, ambient=False, particles=True, icon=True)
 ```
 
 Create and apply an effect to a player in one call.
@@ -54,7 +54,7 @@ Create and apply an effect to a player in one call.
 - **Returns:** `Awaitable[Any]`
 
 ```python
-await Effect.apply(player, "SPEED", duration=600, amplifier=1)
+Effect.apply(player, "SPEED", duration=600, amplifier=1)
 ```
 
 ---
@@ -104,7 +104,7 @@ Whether the HUD icon is shown.
 ### with_duration
 
 ```python
-new_effect = await effect.with_duration(duration)
+new_effect = effect.with_duration(duration)
 ```
 
 Create a copy of this effect with a different duration.
@@ -115,13 +115,13 @@ Create a copy of this effect with a different duration.
 
 ```python
 base = Effect("SPEED", 100, amplifier=2)
-long_speed = await base.with_duration(6000)  # 5 minutes
+long_speed = base.with_duration(6000)  # 5 minutes
 ```
 
 ### with_amplifier
 
 ```python
-new_effect = await effect.with_amplifier(amplifier)
+new_effect = effect.with_amplifier(amplifier)
 ```
 
 Create a copy of this effect with a different amplifier.
@@ -138,17 +138,17 @@ You can apply effects in two ways:
 
 ```python
 # 1. Using the class method shortcut
-await Effect.apply(player, "SPEED", duration=200, amplifier=1)
+Effect.apply(player, "SPEED", duration=200, amplifier=1)
 
 # 2. Construct then apply via Player
 speed = Effect("SPEED", duration=200, amplifier=1)
-await player.add_effect(speed)
+player.add_effect(speed)
 ```
 
 To remove an effect:
 
 ```python
-await player.remove_effect(EffectType.SPEED)
+player.remove_effect(EffectType.SPEED)
 ```
 
 To list active effects:

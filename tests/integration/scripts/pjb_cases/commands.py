@@ -17,7 +17,7 @@ async def pjbgreet(event: Any, name: str, times: int = 1) -> None:
 @command("Probe permission-gated marker command", name="pjbmark", permission="pjb.test.mark")
 async def pjbmark(event: Any, x: int, y: int, z: int, material: str) -> None:
     """Set a real block only if the sender has the command permission."""
-    w = await server.world("world")
+    w = server.world("world")
     await w.set_block(x, y, z, Material.from_name(material.upper()))
     event.player.send_message(f"MARK-OK:{x},{y},{z},{material.upper()}")
 

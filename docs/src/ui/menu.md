@@ -97,7 +97,7 @@ shop.fill_border(Item("GRAY_STAINED_GLASS_PANE", name=" "))
 menu.open(player)
 ```
 
-Open this menu for a player. Fire-and-forget: the returned awaitable completes after the frame is queued.
+Open this menu for a player. Fire-and-forget: call without `await`; it returns as soon as the frame is queued.
 
 - **Parameters:**
   - `player` (`Player`) — Player to show the menu to.

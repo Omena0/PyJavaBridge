@@ -9,7 +9,7 @@ async def life_command(event):
 
 @command("grant lifecycle permission", name="pjblifegrant")
 async def life_grant(event):
-    await event.player.add_permission("pjb.lifecycle.test", True)
+    event.player.add_permission("pjb.lifecycle.test", True)
     event.player.send_message("LIFE-GRANT-OK")
 
 

@@ -12,6 +12,7 @@ subtitle: Player API — extends Entity
 ## Constructor
 
 ```python
+# pseudo-code
 Player(uuid: str | None = None, name: str | None = None)
 ```
 
@@ -94,7 +95,7 @@ The player's currently selected hotbar slot (0–8).
 @event
 async def player_item_held(e):
     slot = e.player.selected_slot
-    await e.player.send_message(f"Switched to slot {slot}")
+    e.player.send_message(f"Switched to slot {slot}")
 ```
 
 ### level
@@ -300,7 +301,7 @@ The location the player's compass points to.
 ### send_message
 
 ```python
-await player.send_message(message)
+player.send_message(message)
 ```
 
 Send a chat message to the player.
@@ -310,13 +311,13 @@ Send a chat message to the player.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.send_message("§aYou found a secret!")
+player.send_message("§aYou found a secret!")
 ```
 
 ### chat
 
 ```python
-await player.chat(message)
+player.chat(message)
 ```
 
 Make the player send a chat message (as if they typed it).
@@ -328,7 +329,7 @@ Make the player send a chat message (as if they typed it).
 ### kick
 
 ```python
-await player.kick(reason="")
+player.kick(reason="")
 ```
 
 Kick the player from the server.
@@ -338,13 +339,13 @@ Kick the player from the server.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.kick("§cYou have been banned!")
+player.kick("§cYou have been banned!")
 ```
 
 ### teleport
 
 ```python
-await player.teleport(location)
+player.teleport(location)
 ```
 
 Teleport the player. Inherited from `Entity`.
@@ -356,7 +357,7 @@ Teleport the player. Inherited from `Entity`.
 ### give_exp
 
 ```python
-await player.give_exp(amount)
+player.give_exp(amount)
 ```
 
 Give raw experience points to the player.
@@ -368,7 +369,7 @@ Give raw experience points to the player.
 ### set_exp
 
 ```python
-await player.set_exp(exp)
+player.exp = exp
 ```
 
 Set the experience progress bar within the current level.
@@ -380,7 +381,7 @@ Set the experience progress bar within the current level.
 ### set_level
 
 ```python
-await player.set_level(level)
+player.level = level
 ```
 
 Set the player's experience level.
@@ -389,10 +390,10 @@ Set the player's experience level.
   - `level` (`int`) — The level number.
 - **Returns:** `Awaitable[None]`
 
-### set_health
+### health (setter)
 
 ```python
-await player.set_health(health)
+player.health = health
 ```
 
 Set the player's health.
@@ -401,10 +402,10 @@ Set the player's health.
   - `health` (`float`) — Health from 0.0 to 20.0 (default max).
 - **Returns:** `Awaitable[None]`
 
-### set_food_level
+### food_level (setter)
 
 ```python
-await player.set_food_level(level)
+player.food_level = level
 ```
 
 Set the player's hunger level.
@@ -413,10 +414,10 @@ Set the player's hunger level.
   - `level` (`int`) — Food level from 0 to 20.
 - **Returns:** `Awaitable[None]`
 
-### set_game_mode
+### game_mode (setter)
 
 ```python
-await player.set_game_mode(mode)
+player.game_mode = mode
 ```
 
 Set the player's game mode.
@@ -426,13 +427,13 @@ Set the player's game mode.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.set_game_mode(GameMode.CREATIVE)
+player.game_mode = GameMode.CREATIVE
 ```
 
 ### set_op
 
 ```python
-await player.set_op(value)
+player.set_op(value)
 ```
 
 Set operator status.
@@ -444,7 +445,7 @@ Set operator status.
 ### set_flying
 
 ```python
-await player.set_flying(value)
+player.is_flying = value
 ```
 
 Set flying state. The player must be allowed to fly (creative mode or flight allowed).
@@ -456,7 +457,7 @@ Set flying state. The player must be allowed to fly (creative mode or flight all
 ### set_sneaking
 
 ```python
-await player.set_sneaking(value)
+player.is_sneaking = value
 ```
 
 Force the sneaking state.
@@ -468,7 +469,7 @@ Force the sneaking state.
 ### set_sprinting
 
 ```python
-await player.set_sprinting(value)
+player.is_sprinting = value
 ```
 
 Force the sprinting state.
@@ -480,7 +481,7 @@ Force the sprinting state.
 ### set_walk_speed
 
 ```python
-await player.set_walk_speed(speed)
+player.set_walk_speed(speed)
 ```
 
 Set walking speed.
@@ -492,7 +493,7 @@ Set walking speed.
 ### set_fly_speed
 
 ```python
-await player.set_fly_speed(speed)
+player.set_fly_speed(speed)
 ```
 
 Set flying speed.
@@ -501,10 +502,10 @@ Set flying speed.
   - `speed` (`float`) — Speed multiplier. Default is 0.1. Range: -1.0 to 1.0.
 - **Returns:** `Awaitable[None]`
 
-### set_scoreboard
+### scoreboard (setter)
 
 ```python
-await player.set_scoreboard(scoreboard)
+player.scoreboard = scoreboard
 ```
 
 Set the player's active scoreboard.
@@ -516,7 +517,7 @@ Set the player's active scoreboard.
 ### hide_player
 
 ```python
-await player.hide_player(other)
+player.hide_player(other)
 ```
 
 Hide another player from this player.
@@ -528,7 +529,7 @@ Hide another player from this player.
 ### show_player
 
 ```python
-await player.show_player(other)
+player.show_player(other)
 ```
 
 Show a previously hidden player to this player.
@@ -552,7 +553,7 @@ Check if this player can see another player.
 ### open_book
 
 ```python
-await player.open_book(item)
+player.open_book(item)
 ```
 
 Open a written book for the player.
@@ -564,7 +565,7 @@ Open a written book for the player.
 ### send_block_change
 
 ```python
-await player.send_block_change(location, material)
+player.send_block_change(location, material)
 ```
 
 Send a fake block change to the player (client-side only).
@@ -577,7 +578,7 @@ Send a fake block change to the player (client-side only).
 ### send_particle
 
 ```python
-await player.send_particle(particle, location, count=1, offset_x=0, offset_y=0, offset_z=0, extra=0)
+player.send_particle(particle, location, count=1, offset_x=0, offset_y=0, offset_z=0, extra=0)
 ```
 
 Send a particle effect to the player.
@@ -611,7 +612,7 @@ Get the remaining cooldown on a material (item type).
 ### set_cooldown
 
 ```python
-await player.set_cooldown(material, ticks)
+player.set_cooldown(material, ticks)
 ```
 
 Set a cooldown on a material.
@@ -658,7 +659,7 @@ blocks_mined = await player.get_statistic("MINE_BLOCK", "DIAMOND_ORE")
 ### set_statistic
 
 ```python
-await player.set_statistic(stat, value, material_or_entity=None)
+player.set_statistic(stat, value, material_or_entity=None)
 ```
 
 Set a player statistic value.
@@ -688,7 +689,7 @@ Get all persistent data as a dictionary.
 ### set_persistent_data
 
 ```python
-await player.set_persistent_data(key, value)
+player.set_persistent_data(key, value)
 ```
 
 Set a persistent data key.
@@ -723,7 +724,7 @@ Check if a persistent data key exists.
 - **Returns:** `Awaitable[bool]`
 
 ```python
-await player.set_persistent_data("quest_stage", "3")
+player.set_persistent_data("quest_stage", "3")
 if await player.has_persistent_data("quest_stage"):
     stage = (await player.get_persistent_data())["quest_stage"]
 ```
@@ -750,7 +751,7 @@ for effect in player.effects:
 ### add_effect
 
 ```python
-await player.add_effect(effect)
+player.add_effect(effect)
 ```
 
 Apply a potion effect to the player.
@@ -760,13 +761,13 @@ Apply a potion effect to the player.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.add_effect(Effect(EffectType.SPEED, duration=200, amplifier=1))
+player.add_effect(Effect(EffectType.SPEED, duration=200, amplifier=1))
 ```
 
 ### remove_effect
 
 ```python
-await player.remove_effect(effect_type)
+player.remove_effect(effect_type)
 ```
 
 Remove an active potion effect.
@@ -782,7 +783,7 @@ Remove an active potion effect.
 ### play_sound
 
 ```python
-await player.play_sound(sound, volume=1.0, pitch=1.0)
+player.play_sound(sound, volume=1.0, pitch=1.0)
 ```
 
 Play a sound to the player at their location.
@@ -794,14 +795,14 @@ Play a sound to the player at their location.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.play_sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
-await player.play_sound('block_note_block_bass', volume=0.5, pitch=2.0)
+player.play_sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
+player.play_sound('block_note_block_bass', volume=0.5, pitch=2.0)
 ```
 
 ### set_resource_pack
 
 ```python
-await player.set_resource_pack(url, hash="", prompt=None, required=False)
+player.set_resource_pack(url, hash="", prompt=None, required=False)
 ```
 
 Send a resource pack to the player.
@@ -814,7 +815,7 @@ Send a resource pack to the player.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.set_resource_pack(
+player.set_resource_pack(
     "https://example.com/pack.zip",
     hash="a1b2c3d4e5f6...",
     prompt="Download our custom textures!",
@@ -825,7 +826,7 @@ await player.set_resource_pack(
 ### send_action_bar
 
 ```python
-await player.send_action_bar(message)
+player.send_action_bar(message)
 ```
 
 Display a message in the action bar (above the hotbar).
@@ -851,7 +852,7 @@ await player.close_inventory()
 ### send_title
 
 ```python
-await player.send_title(title, subtitle="", fade_in=10, stay=70, fade_out=20)
+player.send_title(title, subtitle="", fade_in=10, stay=70, fade_out=20)
 ```
 
 Display a title and subtitle on the player's screen.
@@ -865,7 +866,7 @@ Display a title and subtitle on the player's screen.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.send_title("§6Victory!", "§eYou won the game", fade_in=5, stay=40, fade_out=10)
+player.send_title("§6Victory!", "§eYou won the game", fade_in=5, stay=40, fade_out=10)
 ```
 
 ---
@@ -875,7 +876,7 @@ await player.send_title("§6Victory!", "§eYou won the game", fade_in=5, stay=40
 ### set_tab_list_header
 
 ```python
-await player.set_tab_list_header(header)
+player.tab_list_header = header
 ```
 
 Set the header text shown above the player list in the tab screen.
@@ -887,7 +888,7 @@ Set the header text shown above the player list in the tab screen.
 ### set_tab_list_footer
 
 ```python
-await player.set_tab_list_footer(footer)
+player.tab_list_footer = footer
 ```
 
 Set the footer text shown below the player list.
@@ -899,7 +900,7 @@ Set the footer text shown below the player list.
 ### set_tab_list_header_footer
 
 ```python
-await player.set_tab_list_header_footer(header="", footer="")
+player.set_tab_list_header_footer(header="", footer="")
 ```
 
 Set both header and footer in a single call.
@@ -912,7 +913,7 @@ Set both header and footer in a single call.
 ### set_tab_list_name
 
 ```python
-await player.set_tab_list_name(name)
+player.tab_list_name = name
 ```
 
 Set the player's display name in the tab list.
@@ -922,7 +923,7 @@ Set the player's display name in the tab list.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await player.set_tab_list_name("§c[Admin]§r Steve")
+player.tab_list_name = "§c[Admin]§r Steve"
 ```
 
 ---

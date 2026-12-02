@@ -14,7 +14,7 @@ An `Attribute` represents a Minecraft entity attribute (max health, movement spe
 ### apply
 
 ```python
-await Attribute.apply(player, attribute_type, base_value)
+Attribute.apply(player, attribute_type, base_value)
 ```
 
 Set an attribute's base value for a player.
@@ -27,10 +27,10 @@ Set an attribute's base value for a player.
 
 ```python
 # Set max health to 40 (20 hearts)
-await Attribute.apply(player, "GENERIC_MAX_HEALTH", 40.0)
+Attribute.apply(player, "GENERIC_MAX_HEALTH", 40.0)
 
 # Double movement speed
-await Attribute.apply(player, AttributeType.GENERIC_MOVEMENT_SPEED, 0.2)
+Attribute.apply(player, AttributeType.GENERIC_MOVEMENT_SPEED, 0.2)
 ```
 
 ---
@@ -62,7 +62,7 @@ The base value before modifiers.
 ### set_base_value
 
 ```python
-await attribute.set_base_value(value)
+attribute.base_value = value
 ```
 
 Change the base value of this attribute.
@@ -89,11 +89,11 @@ Change the base value of this attribute.
 
 ```python
 # Tank build
-await Attribute.apply(player, "GENERIC_MAX_HEALTH", 40.0)
-await Attribute.apply(player, "GENERIC_ARMOR", 20.0)
-await Attribute.apply(player, "GENERIC_KNOCKBACK_RESISTANCE", 0.5)
+Attribute.apply(player, "GENERIC_MAX_HEALTH", 40.0)
+Attribute.apply(player, "GENERIC_ARMOR", 20.0)
+Attribute.apply(player, "GENERIC_KNOCKBACK_RESISTANCE", 0.5)
 
 # Speed runner build
-await Attribute.apply(player, "GENERIC_MOVEMENT_SPEED", 0.2)
-await Attribute.apply(player, "GENERIC_ATTACK_SPEED", 8.0)
+Attribute.apply(player, "GENERIC_MOVEMENT_SPEED", 0.2)
+Attribute.apply(player, "GENERIC_ATTACK_SPEED", 8.0)
 ```

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any, Callable, List, Optional
-from bridge.types import async_task
+from bridge import spawn
 
 class VisualEffect:
     """A reusable sequence of particle effects, sounds, and delays.
@@ -17,10 +17,10 @@ class VisualEffect:
         @vfx.step
         async def _boom(loc):
             await server.spawn_particle("EXPLOSION_LARGE", loc, count=5)
-            await server.after(5)
+            server.after(5)
             await server.play_sound(loc, "ENTITY_GENERIC_EXPLODE")
 
-        await vfx.trigger(some_location)
+        vfx.trigger(some_location)
     """
     __slots__ = ("name", "_steps")
 
@@ -38,8 +38,10 @@ class VisualEffect:
         """Imperatively add a step."""
         self._steps.append(func)
 
-    @async_task
-    async def trigger(self, location: Any) -> None:
+    def trigger(self, location: Any) -> None:
+        spawn(self._trigger_task(location))
+
+    async def _trigger_task(self, location: Any) -> None:
         """Play the full effect sequence at *location*."""
         for step in self._steps:
             result = step(location)

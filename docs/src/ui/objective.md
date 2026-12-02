@@ -59,7 +59,7 @@ Current display slot, or `None` if not displayed.
 ### set_display_name
 
 ```python
-await obj.set_display_name(name)
+obj.display_name = name
 ```
 
 Change the display name.
@@ -71,7 +71,7 @@ Change the display name.
 ### set_display_slot
 
 ```python
-await obj.set_display_slot(slot)
+obj.display_slot = slot
 ```
 
 Set where this objective is displayed.
@@ -81,9 +81,9 @@ Set where this objective is displayed.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await obj.set_display_slot("SIDEBAR")     # Right side of screen
-await obj.set_display_slot("BELOW_NAME")  # Under name tags
-await obj.set_display_slot("PLAYER_LIST") # In tab list
+obj.display_slot = "SIDEBAR"     # Right side of screen
+obj.display_slot = "BELOW_NAME"  # Under name tags
+obj.display_slot = "PLAYER_LIST" # In tab list
 ```
 
 ### get_score
@@ -92,7 +92,7 @@ await obj.set_display_slot("PLAYER_LIST") # In tab list
 score = await obj.get_score(entry)
 ```
 
-Get the score tracker for a player. The score object exposes awaitable `getScore()` / `setScore(value)` methods; the `score` attribute can also be assigned.
+Get the score tracker for a player. The score object exposes `getScore()` (awaitable) and `setScore(value)` (plain call); the `score` attribute can also be assigned.
 
 - **Parameters:**
   - `entry` (`str`) — Player name.
@@ -127,8 +127,7 @@ from bridge import *
 
 board = Scoreboard.create()
 sidebar = await board.register_objective("display", "dummy", "§6§lMy Server")
-await sidebar.set_display_slot("SIDEBAR")
-
+sidebar.display_slot = "SIDEBAR"
 # Set lines (higher score = higher position)
 await (await sidebar.get_score("§7───────────")).setScore(10)
 await (await sidebar.get_score("§fKills: §a0")).setScore(9)
@@ -138,7 +137,7 @@ await (await sidebar.get_score("§7───────────")).setScore
 
 @event
 async def player_join(e: Event):
-    await e.player.set_scoreboard(board)
+    e.player.scoreboard = board
 ```
 
 > **Tip:** For a simpler sidebar API that handles line management automatically, see `Sidebar`.

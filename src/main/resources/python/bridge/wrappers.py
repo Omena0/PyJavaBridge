@@ -147,12 +147,11 @@ class ProxyBase:
 
         return _connection.call(method=method, args=list(args), handle=self._handle, target=self._target, **kwargs)
 
-    def _call_ff(self, method: str, *args: Any, **kwargs: Any) -> BridgeCall:
-        """Invoke a bridge method as fire-and-forget.
+    def _call_ff(self, method: str, *args: Any, **kwargs: Any) -> None:
+        """Invoke a bridge method without waiting for a response.
 
-        The frame is queued immediately and no response is expected. A resolved
-        awaitable is returned so documented ``await player.send_message(...)``
-        usage is valid and completes without a round trip.
+        Use only for actions that return nothing and that no later line depends on.
+        The frame is queued on the connection and this returns immediately.
         """
         if _connection is None:
             raise ConnectionError("Bridge not connected")
@@ -162,10 +161,10 @@ class ProxyBase:
                 _connection.call_fire_forget(method="call", args=[self._ref_type, self._ref_id, method, list(args), kwargs], target="ref")
             else:
                 _connection.call_fire_forget(method="call", args=[self._ref_type, self._ref_id, method, list(args)], target="ref")
-            return _connection.completed_call(None)
+            return None
 
         _connection.call_fire_forget(method=method, args=list(args), handle=self._handle, target=self._target, **kwargs)
-        return _connection.completed_call(None)
+        return None
 
     def _call_sync(self, method: str, *args: Any, **kwargs: Any) -> Any:
         """Invoke a bridge method synchronously and return the result."""
@@ -262,16 +261,28 @@ class ProxyBase:
 class Event(ProxyBase):
     """Base event proxy."""
     def cancel(self) -> Any:
-        """Cancel the event."""
+        """Cancel the event.
+
+        The cancelled state is recorded locally before the request is sent, so code after
+        ``cancel()`` in the same handler sees ``event.cancelled`` as ``True``. The request
+        is written to the same socket ahead of the handler's completion, so Java applies
+        the cancel before it finalises the event.
+        """
         if _connection is None or not getattr(_connection, "_thread", None) or not _connection._thread.is_alive():
             raise ConnectionError("Bridge not connected")
 
+        self.fields["__cancelled__"] = True
         event_id = self.fields.get("__event_id__")
         if event_id is not None:
             _connection.send({"type": "event_cancel", "id": event_id})
             return _connection.completed_call(None)
 
         return self._call("setCancelled", True)
+
+    @property
+    def cancelled(self) -> bool:
+        """Whether this handler has cancelled the event."""
+        return bool(self.fields.get("__cancelled__", False))
 
     @property
     def world(self) -> Any:
@@ -287,7 +298,7 @@ class Event(ProxyBase):
         if entity is not None:
             return entity.world
 
-        return BridgeMethod(self, "world")
+        return self._call_sync("world")
 
     @property
     def location(self) -> Any:
@@ -299,7 +310,7 @@ class Event(ProxyBase):
         if entity is not None:
             return entity.location
 
-        return BridgeMethod(self, "location")
+        return self._call_sync("location")
 
 class WorldTime:
     """Represents a Minecraft world time of day (0-24000 ticks).
@@ -424,18 +435,25 @@ def _start_at_time_loop() -> None:
 
 class Server(ProxyBase):
     """Server-level API."""
-    def broadcast(self, message: str) -> Any:
-        """Broadcast a message to all players."""
-        return self._call("broadcastMessage", message)
+    def broadcast(self, message: str) -> None:
+        """Broadcast a message to all players. Fire-and-forget; returns immediately."""
+        self._call_ff("broadcastMessage", message)
 
-    def execute(self, command: str) -> Any:
-        """Execute a server command."""
-        return self._call("execute", command)
+    def execute(self, command: str) -> None:
+        """Execute a server command. Fire-and-forget; returns immediately."""
+        self._call_ff("execute", command)
 
     @property
     def players(self) -> Any:
         """The players value."""
         return self._call_sync("getOnlinePlayers")
+
+    def get_player(self, name: str) -> Any:
+        """Return the online player with this exact name, or ``None`` when no such player is online."""
+        for player in self.players or []:
+            if getattr(player, "name", None) == name:
+                return player
+        return None
 
     @property
     def worlds(self) -> Any:
@@ -623,14 +641,14 @@ class Entity(ProxyBase):
         except Exception:
             return False
 
-    def teleport(self, location: Location) -> BridgeCall:
+    def teleport(self, location: Location) -> None:
         """Teleport to a location."""
         self._invalidate_field("location", "world")
-        return self._call_ff("teleport", location)
+        self._call_ff("teleport", location)
 
-    def remove(self) -> BridgeCall:
+    def remove(self) -> None:
         """Remove this object."""
-        return self._call_ff("remove")
+        self._call_ff("remove")
 
     @property
     def velocity(self) -> Any:
@@ -638,9 +656,9 @@ class Entity(ProxyBase):
         return self._call_sync("getVelocity")
 
     @velocity.setter
-    def velocity(self, vector: Vector) -> BridgeCall:
+    def velocity(self, vector: Vector) -> None:
         """Set the velocity value."""
-        return self._call_ff("setVelocity", vector)
+        self._call_sync("setVelocity", vector)
 
     @property
     def is_dead(self) -> Any:
@@ -663,17 +681,17 @@ class Entity(ProxyBase):
         return self._call_sync("getFireTicks")
 
     @fire_ticks.setter
-    def fire_ticks(self, ticks: int) -> BridgeCall:
+    def fire_ticks(self, ticks: int) -> None:
         """Set the fire ticks value."""
-        return self._call_ff("setFireTicks", ticks)
+        self._call_sync("setFireTicks", ticks)
 
-    def add_passenger(self, entity: Entity) -> BridgeCall:
+    def add_passenger(self, entity: Entity) -> None:
         """Add a passenger."""
-        return self._call_ff("addPassenger", entity)
+        self._call_ff("addPassenger", entity)
 
-    def remove_passenger(self, entity: Entity) -> BridgeCall:
+    def remove_passenger(self, entity: Entity) -> None:
         """Remove a passenger."""
-        return self._call_ff("removePassenger", entity)
+        self._call_ff("removePassenger", entity)
 
     @property
     def passengers(self) -> Any:
@@ -686,14 +704,14 @@ class Entity(ProxyBase):
         return self._call_sync("getCustomName")
 
     @custom_name.setter
-    def custom_name(self, name: str) -> BridgeCall:
+    def custom_name(self, name: str) -> None:
         """Set the custom name value."""
-        return self._call_ff("setCustomName", name)
+        self._call_sync("setCustomName", name)
 
     @custom_name.deleter
-    def custom_name(self) -> BridgeCall:
+    def custom_name(self) -> None:
         """Return the custom display name."""
-        return self._call_ff("setCustomName", None)
+        self._call_ff("setCustomName", None)
 
     @property
     def custom_name_visible(self) -> bool:
@@ -701,9 +719,9 @@ class Entity(ProxyBase):
         return self._call_sync("isCustomNameVisible")
 
     @custom_name_visible.setter
-    def custom_name_visible(self, value: bool) -> BridgeCall:
+    def custom_name_visible(self, value: bool) -> None:
         """Set the custom name visible value."""
-        return self._call_ff("setCustomNameVisible", value)
+        self._call_sync("setCustomNameVisible", value)
 
     @property
     def uuid(self) -> Any:
@@ -808,14 +826,14 @@ class Entity(ProxyBase):
         return self._call_sync("getTarget")
 
     @target.setter
-    def target(self, entity: Entity | None = None) -> BridgeCall:
+    def target(self, entity: Entity | None = None) -> None:
         """Set the target value."""
-        return self._call_ff("setTarget", entity)
+        self._call_sync("setTarget", entity)
 
     @target.deleter
-    def target(self) -> BridgeCall:
+    def target(self) -> None:
         """Return the current target entity."""
-        return self._call_ff("setTarget", None)
+        self._call_ff("setTarget", None)
 
     @property
     def is_aware(self) -> Any:
@@ -823,17 +841,17 @@ class Entity(ProxyBase):
         return self._call_sync("isAware")
 
     @is_aware.setter
-    def is_aware(self, aware: bool) -> BridgeCall:
+    def is_aware(self, aware: bool) -> None:
         """Set the is aware value."""
-        return self._call_ff("setAware", aware)
+        self._call_sync("setAware", aware)
 
     def pathfind_to(self, location: Location, speed: float = 1.0) -> Any:
         """Start pathfinding to a location."""
         return self._call_sync("pathfindTo", location, speed)
 
-    def stop_pathfinding(self) -> BridgeCall:
+    def stop_pathfinding(self) -> None:
         """Stop the current pathfinding."""
-        return self._call_ff("stopPathfinding")
+        self._call_ff("stopPathfinding")
 
     def has_line_of_sight(self, entity: Entity) -> Any:
         """Check if line of sight exists."""
@@ -853,13 +871,13 @@ class Entity(ProxyBase):
         """Remove an AI goal by its key."""
         return self._call_sync("removeGoal", goal_key)
 
-    def remove_all_goals(self) -> BridgeCall:
+    def remove_all_goals(self) -> None:
         """Remove all AI goals from this mob."""
-        return self._call_ff("removeAllGoals")
+        self._call_ff("removeAllGoals")
 
-    def damage(self, amount: float) -> BridgeCall:
+    def damage(self, amount: float) -> None:
         """Apply damage to the entity."""
-        return self._call_ff("damage", amount)
+        self._call_ff("damage", amount)
 
     def add_tag(self, tag: str) -> None:
         """Add a tag to this entity (shared across all instances with the same UUID)."""
@@ -887,9 +905,9 @@ class Entity(ProxyBase):
         return self._call_sync("hasGravity")
 
     @gravity.setter
-    def gravity(self, value: bool) -> BridgeCall:
+    def gravity(self, value: bool) -> None:
         """Set the gravity value."""
-        return self._call_ff("setGravity", value)
+        self._call_sync("setGravity", value)
 
     @property
     def glowing(self) -> bool:
@@ -897,9 +915,9 @@ class Entity(ProxyBase):
         return self._call_sync("isGlowing")
 
     @glowing.setter
-    def glowing(self, value: bool) -> BridgeCall:
+    def glowing(self, value: bool) -> None:
         """Set the glowing value."""
-        return self._call_ff("setGlowing", value)
+        self._call_sync("setGlowing", value)
 
     @property
     def invisible(self) -> bool:
@@ -907,9 +925,9 @@ class Entity(ProxyBase):
         return self._call_sync("isInvisible")
 
     @invisible.setter
-    def invisible(self, value: bool) -> BridgeCall:
+    def invisible(self, value: bool) -> None:
         """Set the invisible value."""
-        return self._call_ff("setInvisible", value)
+        self._call_sync("setInvisible", value)
 
     @property
     def invulnerable(self) -> bool:
@@ -917,9 +935,9 @@ class Entity(ProxyBase):
         return self._call_sync("isInvulnerable")
 
     @invulnerable.setter
-    def invulnerable(self, value: bool) -> BridgeCall:
+    def invulnerable(self, value: bool) -> None:
         """Set the invulnerable value."""
-        return self._call_ff("setInvulnerable", value)
+        self._call_sync("setInvulnerable", value)
 
     @property
     def silent(self) -> bool:
@@ -927,9 +945,9 @@ class Entity(ProxyBase):
         return self._call_sync("isSilent")
 
     @silent.setter
-    def silent(self, value: bool) -> BridgeCall:
+    def silent(self, value: bool) -> None:
         """Set the silent value."""
-        return self._call_ff("setSilent", value)
+        self._call_sync("setSilent", value)
 
     @property
     def persistent(self) -> bool:
@@ -937,9 +955,9 @@ class Entity(ProxyBase):
         return self._call_sync("isPersistent")
 
     @persistent.setter
-    def persistent(self, value: bool) -> BridgeCall:
+    def persistent(self, value: bool) -> None:
         """Set the persistent value."""
-        return self._call_ff("setPersistent", value)
+        self._call_sync("setPersistent", value)
 
     @property
     def collidable(self) -> bool:
@@ -947,9 +965,9 @@ class Entity(ProxyBase):
         return self._call_sync("isCollidable")
 
     @collidable.setter
-    def collidable(self, value: bool) -> BridgeCall:
+    def collidable(self, value: bool) -> None:
         """Set the collidable value."""
-        return self._call_ff("setCollidable", value)
+        self._call_sync("setCollidable", value)
 
     @property
     def portal_cooldown(self) -> int:
@@ -957,9 +975,9 @@ class Entity(ProxyBase):
         return self._call_sync("getPortalCooldown")
 
     @portal_cooldown.setter
-    def portal_cooldown(self, ticks: int) -> BridgeCall:
+    def portal_cooldown(self, ticks: int) -> None:
         """Set the portal cooldown value."""
-        return self._call_ff("setPortalCooldown", ticks)
+        self._call_sync("setPortalCooldown", ticks)
 
     @property
     def max_fire_ticks(self) -> int:
@@ -972,9 +990,9 @@ class Entity(ProxyBase):
         return self._call_sync("getFreezeTicks")
 
     @freeze_ticks.setter
-    def freeze_ticks(self, ticks: int) -> BridgeCall:
+    def freeze_ticks(self, ticks: int) -> None:
         """Set the freeze ticks value."""
-        return self._call_ff("setFreezeTicks", ticks)
+        self._call_sync("setFreezeTicks", ticks)
 
     @property
     def height(self) -> float:
@@ -1012,7 +1030,7 @@ class ArmorStand(Entity):
     @small.setter
     def small(self, value: bool) -> None:
         """Set the small value."""
-        self._call("setSmall", value)
+        self._call_sync("setSmall", value)
 
     @property
     def visible(self) -> bool:
@@ -1022,7 +1040,7 @@ class ArmorStand(Entity):
     @visible.setter
     def visible(self, value: bool) -> None:
         """Set the visible value."""
-        self._call("setInvisible", not value)
+        self._call_sync("setInvisible", not value)
 
     @property
     def arms(self) -> bool:
@@ -1032,7 +1050,7 @@ class ArmorStand(Entity):
     @arms.setter
     def arms(self, value: bool) -> None:
         """Set the arms value."""
-        self._call("setArms", value)
+        self._call_sync("setArms", value)
 
     @property
     def base_plate(self) -> bool:
@@ -1042,7 +1060,7 @@ class ArmorStand(Entity):
     @base_plate.setter
     def base_plate(self, value: bool) -> None:
         """Set the base plate value."""
-        self._call("setBasePlate", value)
+        self._call_sync("setBasePlate", value)
 
     @property
     def marker(self) -> bool:
@@ -1052,7 +1070,7 @@ class ArmorStand(Entity):
     @marker.setter
     def marker(self, value: bool) -> None:
         """Set the marker value."""
-        self._call("setMarker", value)
+        self._call_sync("setMarker", value)
 
     @property
     def head_pose(self) -> Any:
@@ -1062,7 +1080,7 @@ class ArmorStand(Entity):
     @head_pose.setter
     def head_pose(self, pose: Any) -> None:
         """Set the head pose value."""
-        self._call("setHeadPose", pose)
+        self._call_sync("setHeadPose", pose)
 
     @property
     def body_pose(self) -> Any:
@@ -1072,7 +1090,7 @@ class ArmorStand(Entity):
     @body_pose.setter
     def body_pose(self, pose: Any) -> None:
         """Set the body pose value."""
-        self._call("setBodyPose", pose)
+        self._call_sync("setBodyPose", pose)
 
     @property
     def left_arm_pose(self) -> Any:
@@ -1082,7 +1100,7 @@ class ArmorStand(Entity):
     @left_arm_pose.setter
     def left_arm_pose(self, pose: Any) -> None:
         """Set the left arm pose value."""
-        self._call("setLeftArmPose", pose)
+        self._call_sync("setLeftArmPose", pose)
 
     @property
     def right_arm_pose(self) -> Any:
@@ -1092,7 +1110,7 @@ class ArmorStand(Entity):
     @right_arm_pose.setter
     def right_arm_pose(self, pose: Any) -> None:
         """Set the right arm pose value."""
-        self._call("setRightArmPose", pose)
+        self._call_sync("setRightArmPose", pose)
 
     @property
     def left_leg_pose(self) -> Any:
@@ -1102,7 +1120,7 @@ class ArmorStand(Entity):
     @left_leg_pose.setter
     def left_leg_pose(self, pose: Any) -> None:
         """Set the left leg pose value."""
-        self._call("setLeftLegPose", pose)
+        self._call_sync("setLeftLegPose", pose)
 
     @property
     def right_leg_pose(self) -> Any:
@@ -1112,7 +1130,7 @@ class ArmorStand(Entity):
     @right_leg_pose.setter
     def right_leg_pose(self, pose: Any) -> None:
         """Set the right leg pose value."""
-        self._call("setRightLegPose", pose)
+        self._call_sync("setRightLegPose", pose)
 
 class Villager(Entity):
     """Villager entity with profession and trade properties."""
@@ -1125,7 +1143,7 @@ class Villager(Entity):
     @profession.setter
     def profession(self, value: str) -> None:
         """Set the profession value."""
-        self._call("setProfession", value)
+        self._call_sync("setProfession", value)
 
     @property
     def villager_type(self) -> str:
@@ -1135,7 +1153,7 @@ class Villager(Entity):
     @villager_type.setter
     def villager_type(self, value: str) -> None:
         """Set the villager type value."""
-        self._call("setVillagerType", value)
+        self._call_sync("setVillagerType", value)
 
     @property
     def villager_level(self) -> int:
@@ -1145,7 +1163,7 @@ class Villager(Entity):
     @villager_level.setter
     def villager_level(self, value: int) -> None:
         """Set the villager level value."""
-        self._call("setVillagerLevel", value)
+        self._call_sync("setVillagerLevel", value)
 
     @property
     def villager_experience(self) -> int:
@@ -1155,7 +1173,7 @@ class Villager(Entity):
     @villager_experience.setter
     def villager_experience(self, value: int) -> None:
         """Set the villager experience value."""
-        self._call("setVillagerExperience", value)
+        self._call_sync("setVillagerExperience", value)
 
     @property
     def recipes(self) -> list[dict]:
@@ -1165,7 +1183,7 @@ class Villager(Entity):
     @recipes.setter
     def recipes(self, value: list[dict]) -> None:
         """Set the villager's trade recipes."""
-        self._call("setRecipes", value)
+        self._call_sync("setRecipes", value)
 
     @property
     def recipe_count(self) -> int:
@@ -1215,7 +1233,7 @@ class ItemFrame(Entity):
     @item.setter
     def item(self, value: Any) -> None:
         """Set the item value."""
-        self._call("setItem", value)
+        self._call_sync("setItem", value)
 
     @item.deleter
     def item(self) -> None:
@@ -1230,7 +1248,7 @@ class ItemFrame(Entity):
     @rotation.setter
     def rotation(self, value: Any) -> None:
         """Set the rotation value."""
-        self._call("setRotation", value)
+        self._call_sync("setRotation", value)
 
     @property
     def fixed(self) -> bool:
@@ -1240,7 +1258,7 @@ class ItemFrame(Entity):
     @fixed.setter
     def fixed(self, value: bool) -> None:
         """Set the fixed value."""
-        self._call("setFixed", value)
+        self._call_sync("setFixed", value)
 
     @property
     def item_drop_chance(self) -> float:
@@ -1250,7 +1268,7 @@ class ItemFrame(Entity):
     @item_drop_chance.setter
     def item_drop_chance(self, value: float) -> None:
         """Set the item drop chance value."""
-        self._call("setItemDropChance", value)
+        self._call_sync("setItemDropChance", value)
 
 class FallingBlock(Entity):
     """FallingBlock entity."""
@@ -1268,7 +1286,7 @@ class FallingBlock(Entity):
     @drop_item.setter
     def drop_item(self, value: bool) -> None:
         """Set the drop item value."""
-        self._call("setDropItem", value)
+        self._call_sync("setDropItem", value)
 
     @property
     def can_hurt_entities(self) -> bool:
@@ -1278,7 +1296,7 @@ class FallingBlock(Entity):
     @can_hurt_entities.setter
     def can_hurt_entities(self, value: bool) -> None:
         """Set the can hurt entities value."""
-        self._call("setHurtEntities", value)
+        self._call_sync("setHurtEntities", value)
 
     @property
     def damage_per_block(self) -> float:
@@ -1288,7 +1306,7 @@ class FallingBlock(Entity):
     @damage_per_block.setter
     def damage_per_block(self, value: float) -> None:
         """Set the damage per block value."""
-        self._call("setDamagePerBlock", value)
+        self._call_sync("setDamagePerBlock", value)
 
     @property
     def max_damage(self) -> int:
@@ -1298,7 +1316,7 @@ class FallingBlock(Entity):
     @max_damage.setter
     def max_damage(self, value: int) -> None:
         """Set the max damage value."""
-        self._call("setMaxDamage", value)
+        self._call_sync("setMaxDamage", value)
 
 class AreaEffectCloud(Entity):
     """AreaEffectCloud entity with radius and effect properties."""
@@ -1311,7 +1329,7 @@ class AreaEffectCloud(Entity):
     @radius.setter
     def radius(self, value: float) -> None:
         """Set the radius value."""
-        self._call("setRadius", value)
+        self._call_sync("setRadius", value)
 
     @property
     def color(self) -> Any:
@@ -1321,7 +1339,7 @@ class AreaEffectCloud(Entity):
     @color.setter
     def color(self, value: Any) -> None:
         """Set the color value."""
-        self._call("setColor", value)
+        self._call_sync("setColor", value)
 
     @property
     def duration(self) -> int:
@@ -1331,7 +1349,7 @@ class AreaEffectCloud(Entity):
     @duration.setter
     def duration(self, ticks: int) -> None:
         """Set the duration value."""
-        self._call("setDuration", ticks)
+        self._call_sync("setDuration", ticks)
 
     @property
     def wait_time(self) -> int:
@@ -1341,7 +1359,7 @@ class AreaEffectCloud(Entity):
     @wait_time.setter
     def wait_time(self, ticks: int) -> None:
         """Set the wait time value."""
-        self._call("setWaitTime", ticks)
+        self._call_sync("setWaitTime", ticks)
 
     @property
     def radius_on_use(self) -> float:
@@ -1351,7 +1369,7 @@ class AreaEffectCloud(Entity):
     @radius_on_use.setter
     def radius_on_use(self, value: float) -> None:
         """Set the radius on use value."""
-        self._call("setRadiusOnUse", value)
+        self._call_sync("setRadiusOnUse", value)
 
     @property
     def radius_per_tick(self) -> float:
@@ -1361,7 +1379,7 @@ class AreaEffectCloud(Entity):
     @radius_per_tick.setter
     def radius_per_tick(self, value: float) -> None:
         """Set the radius per tick value."""
-        self._call("setRadiusPerTick", value)
+        self._call_sync("setRadiusPerTick", value)
 
     @property
     def particle(self) -> Any:
@@ -1371,7 +1389,7 @@ class AreaEffectCloud(Entity):
     @particle.setter
     def particle(self, value: Any) -> None:
         """Set the particle value."""
-        self._call("setParticle", value)
+        self._call_sync("setParticle", value)
 
 class Player(Entity):
     """Player API (inherits Entity)."""
@@ -1408,55 +1426,51 @@ class Player(Entity):
         else:
             super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
 
-    def send_message(self, message: str) -> BridgeCall:
+    def send_message(self, message: str) -> None:
         """Send a message."""
-        return self._call_ff("sendMessage", message)
+        self._call_ff("sendMessage", message)
 
-    def chat(self, message: str) -> BridgeCall:
+    def chat(self, message: str) -> None:
         """Send a chat message as this player."""
-        return self._call_ff("chat", message)
+        self._call_ff("chat", message)
 
-    def kick(self, reason: str = "") -> BridgeCall:
+    def kick(self, reason: str = "") -> None:
         """Kick the player."""
-        return self._call_ff("kick", reason)
+        self._call_ff("kick", reason)
 
-    def teleport(self, location: Location) -> BridgeCall:
+    def teleport(self, location: Location) -> None:
         """Teleport to a location."""
         self._invalidate_field("location", "world")
-        return self._call_ff("teleport", location)
+        self._call_ff("teleport", location)
 
-    def give_exp(self, amount: int) -> BridgeCall:
+    def give_exp(self, amount: int) -> None:
         """Give experience points."""
         self._invalidate_field("exp", "level")
-        return self._call_ff("giveExp", amount)
+        self._call_ff("giveExp", amount)
 
-    def add_effect(self, effect: Effect) -> BridgeCall:
+    def add_effect(self, effect: Effect) -> None:
         """Add a effect."""
-        return self._call_ff("addPotionEffect", effect)
+        self._call_ff("addPotionEffect", effect)
 
-    def remove_effect(self, effect_type: EffectType) -> BridgeCall:
+    def remove_effect(self, effect_type: EffectType) -> None:
         """Remove a effect."""
-        return self._call_ff("removePotionEffect", effect_type)
+        self._call_ff("removePotionEffect", effect_type)
 
     @property
     def effects(self) -> Any:
         """The effects value."""
         return self._call_sync("getActivePotionEffects")
 
-    def set_game_mode(self, mode: GameMode) -> BridgeCall:
-        """Set the game mode."""
-        self._invalidate_field("gameMode", "game_mode")
-        return self._call_ff("setGameMode", mode)
-
     @property
     def scoreboard(self) -> Any:
         """The scoreboard value."""
         return self._call_sync("getScoreboard")
 
-    def set_scoreboard(self, scoreboard: Scoreboard) -> BridgeCall:
-        """Set the scoreboard."""
-        return self._call_ff("setScoreboard", scoreboard)
 
+    @scoreboard.setter
+    def scoreboard(self, scoreboard: Scoreboard) -> None:
+        """Set the scoreboard."""
+        self._call_sync("setScoreboard", scoreboard)
     def has_permission(self, permission: str) -> Any:
         """Check if permission exists."""
         return self._call("hasPermission", permission)
@@ -1466,9 +1480,9 @@ class Player(Entity):
         """The is op value."""
         return self._call_sync("isOp")
 
-    def set_op(self, value: bool) -> BridgeCall:
+    def set_op(self, value: bool) -> None:
         """Set the op."""
-        return self._call_ff("setOp", value)
+        self._call_ff("setOp", value)
 
     def add_permission(self, permission: str, value: bool = True) -> Any:
         """Add a permission."""
@@ -1500,24 +1514,24 @@ class Player(Entity):
         """Remove a group."""
         return _connection.call(method="removeGroup", args=[self, group], target="permissions")
 
-    def play_sound(self, sound: Sound | str, volume: float = 1.0, pitch: float = 1.0) -> BridgeCall:
+    def play_sound(self, sound: Sound | str, volume: float = 1.0, pitch: float = 1.0) -> None:
         """Play a sound."""
         if isinstance(sound, str):
             sound = Sound.from_name(sound.upper())
 
-        return self._call_ff("playSound", sound, volume, pitch)
+        self._call_ff("playSound", sound, volume, pitch)
 
-    def send_action_bar(self, message: str) -> BridgeCall:
+    def send_action_bar(self, message: str) -> None:
         """Send a action bar."""
-        return self._call_ff("sendActionBar", message)
+        self._call_ff("sendActionBar", message)
 
     def close_inventory(self) -> BridgeCall:
         """Close the player's currently open inventory."""
         return self._call("closeInventory")
 
-    def send_title(self, title: str, subtitle: str = "", fade_in: int = 10, stay: int = 70, fade_out: int = 20) -> BridgeCall:
+    def send_title(self, title: str, subtitle: str = "", fade_in: int = 10, stay: int = 70, fade_out: int = 20) -> None:
         """Send a title."""
-        return self._call_ff("sendTitle", title, subtitle, fade_in, stay, fade_out)
+        self._call_ff("sendTitle", title, subtitle, fade_in, stay, fade_out)
 
     @property
     def tab_list_header(self) -> Any:
@@ -1525,9 +1539,9 @@ class Player(Entity):
         return self._call_sync("getTabListHeader")
 
     @tab_list_header.setter
-    def tab_list_header(self, header: str) -> BridgeCall:
+    def tab_list_header(self, header: str) -> None:
         """Set the tab list header value."""
-        return self._call_ff("setTabListHeader", header)
+        self._call_sync("setTabListHeader", header)
 
     @property
     def tab_list_footer(self) -> Any:
@@ -1535,13 +1549,13 @@ class Player(Entity):
         return self._call_sync("getTabListFooter")
 
     @tab_list_footer.setter
-    def tab_list_footer(self, footer: str) -> BridgeCall:
+    def tab_list_footer(self, footer: str) -> None:
         """Set the tab list footer value."""
-        return self._call_ff("setTabListFooter", footer)
+        self._call_sync("setTabListFooter", footer)
 
-    def set_tab_list_header_footer(self, header: str = "", footer: str = "") -> BridgeCall:
+    def set_tab_list_header_footer(self, header: str = "", footer: str = "") -> None:
         """Set the tab list header footer."""
-        return self._call_ff("setTabListHeaderFooter", header, footer)
+        self._call_ff("setTabListHeaderFooter", header, footer)
 
     @property
     def tab_list_name(self) -> Any:
@@ -1549,19 +1563,9 @@ class Player(Entity):
         return self._call_sync("getPlayerListName")
 
     @tab_list_name.setter
-    def tab_list_name(self, name: str) -> BridgeCall:
+    def tab_list_name(self, name: str) -> None:
         """Set the tab list name value."""
-        return self._call_ff("setPlayerListName", name)
-
-    def set_health(self, health: float) -> BridgeCall:
-        """Set the health."""
-        self._invalidate_field("health")
-        return self._call_ff("setHealth", health)
-
-    def set_food_level(self, level: int) -> BridgeCall:
-        """Set the food level."""
-        self._invalidate_field("foodLevel", "food_level")
-        return self._call_ff("setFoodLevel", level)
+        self._call_sync("setPlayerListName", name)
 
     @property
     def level(self) -> Any:
@@ -1569,10 +1573,10 @@ class Player(Entity):
         return self._call_sync("getLevel")
 
     @level.setter
-    def level(self, level: int) -> BridgeCall:
+    def level(self, level: int) -> None:
         """Set the level value."""
         self._invalidate_field("level")
-        return self._call_ff("setLevel", level)
+        self._call_sync("setLevel", level)
 
     @property
     def exp(self) -> Any:
@@ -1580,10 +1584,10 @@ class Player(Entity):
         return self._call_sync("getExp")
 
     @exp.setter
-    def exp(self, exp: float) -> BridgeCall:
+    def exp(self, exp: float) -> None:
         """Set the exp value."""
         self._invalidate_field("exp")
-        return self._call_ff("setExp", exp)
+        self._call_sync("setExp", exp)
 
     @property
     def is_flying(self) -> Any:
@@ -1591,9 +1595,9 @@ class Player(Entity):
         return self._call_sync("isFlying")
 
     @is_flying.setter
-    def is_flying(self, value: bool) -> BridgeCall:
+    def is_flying(self, value: bool) -> None:
         """Set the is flying value."""
-        return self._call_ff("setFlying", value)
+        self._call_sync("setFlying", value)
 
     @property
     def is_sneaking(self) -> Any:
@@ -1601,9 +1605,9 @@ class Player(Entity):
         return self._call_sync("isSneaking")
 
     @is_sneaking.setter
-    def is_sneaking(self, value: bool) -> BridgeCall:
+    def is_sneaking(self, value: bool) -> None:
         """Set the is sneaking value."""
-        return self._call_ff("setSneaking", value)
+        self._call_sync("setSneaking", value)
 
     @property
     def is_sprinting(self) -> Any:
@@ -1611,9 +1615,9 @@ class Player(Entity):
         return self._call_sync("isSprinting")
 
     @is_sprinting.setter
-    def is_sprinting(self, value: bool) -> BridgeCall:
+    def is_sprinting(self, value: bool) -> None:
         """Set the is sprinting value."""
-        return self._call_ff("setSprinting", value)
+        self._call_sync("setSprinting", value)
 
     @property
     def is_hand_raised(self) -> bool:
@@ -1650,13 +1654,13 @@ class Player(Entity):
         """How long the player has been sleeping (ticks)."""
         return self._call_sync("getSleepTicks")
 
-    def set_walk_speed(self, speed: float) -> BridgeCall:
+    def set_walk_speed(self, speed: float) -> None:
         """Set the walk speed."""
-        return self._call_ff("setWalkSpeed", speed)
+        self._call_ff("setWalkSpeed", speed)
 
-    def set_fly_speed(self, speed: float) -> BridgeCall:
+    def set_fly_speed(self, speed: float) -> None:
         """Set the fly speed."""
-        return self._call_ff("setFlySpeed", speed)
+        self._call_ff("setFlySpeed", speed)
 
     @property
     def name(self) -> Any:
@@ -1721,19 +1725,37 @@ class Player(Entity):
         """The game mode value."""
         return self._call_sync("getGameMode")
 
+
+    @game_mode.setter
+    def game_mode(self, mode: GameMode) -> None:
+        """Set the game mode."""
+        self._invalidate_field("gameMode", "game_mode")
+        self._call_sync("setGameMode", mode)
     @property
     def health(self) -> Any:
         """The health value."""
         return self._call_sync("getHealth")
 
+
+    @health.setter
+    def health(self, health: float) -> None:
+        """Set the health."""
+        self._invalidate_field("health")
+        self._call_sync("setHealth", health)
     @property
     def food_level(self) -> Any:
         """The food level value."""
         return self._call_sync("getFoodLevel")
 
-    def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> BridgeCall:
+
+    @food_level.setter
+    def food_level(self, level: int) -> None:
+        """Set the food level."""
+        self._invalidate_field("foodLevel", "food_level")
+        self._call_sync("setFoodLevel", level)
+    def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> None:
         """Set the resource pack."""
-        return self._call_ff("setResourcePack", url, hash, required, prompt)
+        self._call_ff("setResourcePack", url, hash, required, prompt)
 
     @property
     def inventory(self) -> Any:
@@ -1876,9 +1898,9 @@ class Player(Entity):
         return self._call_sync("getAbsorptionAmount")
 
     @absorption.setter
-    def absorption(self, value: float) -> BridgeCall:
+    def absorption(self, value: float) -> None:
         """Set the absorption value."""
-        return self._call_ff("setAbsorptionAmount", value)
+        self._call_sync("setAbsorptionAmount", value)
 
     @property
     def saturation(self) -> float:
@@ -1886,9 +1908,9 @@ class Player(Entity):
         return self._call_sync("getSaturation")
 
     @saturation.setter
-    def saturation(self, value: float) -> BridgeCall:
+    def saturation(self, value: float) -> None:
         """Set the saturation value."""
-        return self._call_ff("setSaturation", value)
+        self._call_sync("setSaturation", value)
 
     @property
     def exhaustion(self) -> float:
@@ -1896,9 +1918,9 @@ class Player(Entity):
         return self._call_sync("getExhaustion")
 
     @exhaustion.setter
-    def exhaustion(self, value: float) -> BridgeCall:
+    def exhaustion(self, value: float) -> None:
         """Set the exhaustion value."""
-        return self._call_ff("setExhaustion", value)
+        self._call_sync("setExhaustion", value)
 
     @property
     def attack_cooldown(self) -> float:
@@ -1911,9 +1933,9 @@ class Player(Entity):
         return self._call_sync("getAllowFlight")
 
     @allow_flight.setter
-    def allow_flight(self, value: bool) -> BridgeCall:
+    def allow_flight(self, value: bool) -> None:
         """Set the allow flight value."""
-        return self._call_ff("setAllowFlight", value)
+        self._call_sync("setAllowFlight", value)
 
     @property
     def locale(self) -> str:
@@ -1931,37 +1953,37 @@ class Player(Entity):
         return self._call_sync("getClientBrandName")
 
     # --- Methods needing Java handlers ---
-    def hide_player(self, other: Player) -> BridgeCall:
+    def hide_player(self, other: Player) -> None:
         """Hide this player from another player."""
-        return self._call_ff("hidePlayer", other)
+        self._call_ff("hidePlayer", other)
 
-    def show_player(self, other: Player) -> BridgeCall:
+    def show_player(self, other: Player) -> None:
         """Show this player to another player."""
-        return self._call_ff("showPlayer", other)
+        self._call_ff("showPlayer", other)
 
     def can_see(self, other: Player) -> bool:
         """Check if this player can see another player."""
         return self._call_sync("canSee", other)
 
-    def open_book(self, item: Item) -> BridgeCall:
+    def open_book(self, item: Item) -> None:
         """Open a written book for the player."""
-        return self._call_ff("openBook", item)
+        self._call_ff("openBook", item)
 
-    def send_block_change(self, location: Location, material: str) -> BridgeCall:
+    def send_block_change(self, location: Location, material: str) -> None:
         """Send a block change."""
-        return self._call_ff("sendBlockChange", location, material)
+        self._call_ff("sendBlockChange", location, material)
 
-    def send_particle(self, particle: str, location: Location, count: int = 1, offset_x: float = 0, offset_y: float = 0, offset_z: float = 0, extra: float = 0) -> BridgeCall:
+    def send_particle(self, particle: str, location: Location, count: int = 1, offset_x: float = 0, offset_y: float = 0, offset_z: float = 0, extra: float = 0) -> None:
         """Send a particle."""
-        return self._call_ff("sendParticle", particle, location, count, offset_x, offset_y, offset_z, extra)
+        self._call_ff("sendParticle", particle, location, count, offset_x, offset_y, offset_z, extra)
 
     def get_cooldown(self, material: str) -> int:
         """Get the remaining cooldown ticks for a material."""
         return self._call_sync("getCooldown", material)
 
-    def set_cooldown(self, material: str, ticks: int) -> BridgeCall:
+    def set_cooldown(self, material: str, ticks: int) -> None:
         """Set the cooldown."""
-        return self._call_ff("setCooldown", material, ticks)
+        self._call_ff("setCooldown", material, ticks)
 
     def has_cooldown(self, material: str) -> bool:
         """Check if cooldown exists."""
@@ -1974,12 +1996,12 @@ class Player(Entity):
 
         return self._call_sync("getStatistic", stat)
 
-    def set_statistic(self, stat: str, value: int, material_or_entity: str | None = None) -> BridgeCall:
+    def set_statistic(self, stat: str, value: int, material_or_entity: str | None = None) -> None:
         """Set the statistic."""
         if material_or_entity is not None:
-            return self._call_ff("setStatistic", stat, material_or_entity, value)
+            self._call_ff("setStatistic", stat, material_or_entity, value)
 
-        return self._call_ff("setStatistic", stat, value)
+        self._call_ff("setStatistic", stat, value)
 
     @property
     def max_health(self) -> float:
@@ -1987,10 +2009,10 @@ class Player(Entity):
         return self._call_sync("getMaxHealth")
 
     @max_health.setter
-    def max_health(self, value: float) -> BridgeCall:
+    def max_health(self, value: float) -> None:
         """Set the max health value."""
         self._invalidate_field("health")
-        return self._call_ff("setMaxHealth", value)
+        self._call_sync("setMaxHealth", value)
 
     @property
     def bed_spawn_location(self) -> Location | None:
@@ -2005,14 +2027,14 @@ class Player(Entity):
         return data
 
     @bed_spawn_location.setter
-    def bed_spawn_location(self, location: Location | None) -> BridgeCall:
+    def bed_spawn_location(self, location: Location | None) -> None:
         """Set the bed spawn location value."""
-        return self._call_ff("setBedSpawnLocation", location)
+        self._call_sync("setBedSpawnLocation", location)
 
     @bed_spawn_location.deleter
-    def bed_spawn_location(self) -> BridgeCall:
+    def bed_spawn_location(self) -> None:
         """Return the player's bed spawn location."""
-        return self._call_ff("setBedSpawnLocation", None)
+        self._call_ff("setBedSpawnLocation", None)
 
     @property
     def compass_target(self) -> Location:
@@ -2024,18 +2046,18 @@ class Player(Entity):
         return data
 
     @compass_target.setter
-    def compass_target(self, location: Location) -> BridgeCall:
+    def compass_target(self, location: Location) -> None:
         """Set the compass target value."""
-        return self._call_ff("setCompassTarget", location)
+        self._call_sync("setCompassTarget", location)
 
     # --- PersistentDataContainer ---
     def get_persistent_data(self) -> dict:
         """Access the persistent data container."""
         return self._call_sync("getPDC")
 
-    def set_persistent_data(self, key: str, value: str) -> BridgeCall:
+    def set_persistent_data(self, key: str, value: str) -> None:
         """Set the persistent data."""
-        return self._call_ff("setPDC", key, value)
+        self._call_ff("setPDC", key, value)
 
     def remove_persistent_data(self, key: str) -> Any:
         """Remove a persistent data."""
@@ -2084,19 +2106,15 @@ class World(ProxyBase):
         return self._call("spawn", location, entity_cls, **kwargs)
 
     @property
-    def time(self) -> Any:
-        """The time value."""
-        return self._call_sync("getTime")
+    def time(self) -> WorldTime:
+        """The time of day as a WorldTime (compares equal to its tick count)."""
+        return WorldTime(self._call_sync("getTime"))
 
     @time.setter
-    def time(self, time: int) -> Any:
+    def time(self, time: int) -> None:
         """Set the time value."""
-        return self._call("setTime", time)
+        self._call_sync("setTime", time)
 
-    @property
-    def world_time(self) -> WorldTime:
-        """The world time value."""
-        return WorldTime(self._call_sync("getTime"))
 
     def at_time(self, time: WorldTime | int) -> Any:
         """Schedule a callback at a specific world time."""
@@ -2126,9 +2144,9 @@ class World(ProxyBase):
         return self._call_sync("getDifficulty")
 
     @difficulty.setter
-    def difficulty(self, difficulty: Difficulty) -> Any:
+    def difficulty(self, difficulty: Difficulty) -> None:
         """Set the difficulty value."""
-        return self._call("setDifficulty", difficulty)
+        self._call_sync("setDifficulty", difficulty)
 
     def spawn_particle(self, particle: Particle, location: Location, count: int = 1, offset_x: float = 0, offset_y: float = 0, offset_z: float = 0, extra: float = 0, data: Any=None, force: bool = False) -> Any:
         """Spawn particles at a location.
@@ -2170,9 +2188,9 @@ class World(ProxyBase):
         return self._call_sync("getSpawnLocation")
 
     @spawn_location.setter
-    def spawn_location(self, location: Location) -> Any:
+    def spawn_location(self, location: Location) -> None:
         """Set the spawn location value."""
-        return self._call("setSpawnLocation", location)
+        self._call_sync("setSpawnLocation", location)
 
     @property
     def full_time(self) -> Any:
@@ -2180,9 +2198,9 @@ class World(ProxyBase):
         return self._call_sync("getFullTime")
 
     @full_time.setter
-    def full_time(self, time: int) -> Any:
+    def full_time(self, time: int) -> None:
         """Set the full time value."""
-        return self._call("setFullTime", time)
+        self._call_sync("setFullTime", time)
 
     @property
     def has_storm(self) -> Any:
@@ -2190,9 +2208,9 @@ class World(ProxyBase):
         return self._call_sync("hasStorm")
 
     @has_storm.setter
-    def has_storm(self, value: bool) -> Any:
+    def has_storm(self, value: bool) -> None:
         """Set the has storm value."""
-        return self._call("setStorm", value)
+        self._call_sync("setStorm", value)
 
     @property
     def is_thundering(self) -> Any:
@@ -2200,9 +2218,9 @@ class World(ProxyBase):
         return self._call_sync("isThundering")
 
     @is_thundering.setter
-    def is_thundering(self, value: bool) -> Any:
+    def is_thundering(self, value: bool) -> None:
         """Set the is thundering value."""
-        return self._call("setThundering", value)
+        self._call_sync("setThundering", value)
 
     @property
     def weather_duration(self) -> Any:
@@ -2210,9 +2228,9 @@ class World(ProxyBase):
         return self._call_sync("getWeatherDuration")
 
     @weather_duration.setter
-    def weather_duration(self, ticks: int) -> Any:
+    def weather_duration(self, ticks: int) -> None:
         """Set the weather duration value."""
-        return self._call("setWeatherDuration", ticks)
+        self._call_sync("setWeatherDuration", ticks)
 
     @property
     def thunder_duration(self) -> Any:
@@ -2220,9 +2238,9 @@ class World(ProxyBase):
         return self._call_sync("getThunderDuration")
 
     @thunder_duration.setter
-    def thunder_duration(self, ticks: int) -> Any:
+    def thunder_duration(self, ticks: int) -> None:
         """Set the thunder duration value."""
-        return self._call("setThunderDuration", ticks)
+        self._call_sync("setThunderDuration", ticks)
 
     @property
     def players(self) -> Any:
@@ -2422,9 +2440,9 @@ class World(ProxyBase):
         return self._call_sync("getPVP")
 
     @pvp.setter
-    def pvp(self, value: bool) -> Any:
+    def pvp(self, value: bool) -> None:
         """Set the pvp value."""
-        return self._call("setPVP", value)
+        self._call_sync("setPVP", value)
 
     def __contains__(self, entity: Any) -> bool:
         """Check if an entity is in this world: ``entity in world``."""
@@ -2456,9 +2474,9 @@ class World(ProxyBase):
         return self._call_sync("getWorldBorder")
 
     @world_border.setter
-    def world_border(self, settings: dict) -> Any:
+    def world_border(self, settings: dict) -> None:
         """Set the world border value."""
-        return self._call("setWorldBorder", settings)
+        self._call_sync("setWorldBorder", settings)
 
     # --- Terrain Queries ---
     def get_highest_block_at(self, x: int, z: int) -> Block:
@@ -2473,13 +2491,10 @@ class World(ProxyBase):
         """Generate a tree at the given location."""
         return self._call_sync("generateTree", location, tree_type)
 
-    def get_nearby_entities(self, location: Location, dx: float, dy: float, dz: float) -> list:
+    def entities_in_box(self, location: Location, dx: float, dy: float, dz: float) -> list:
         """Return entities within a radius of a location."""
         return self._call_sync("getNearbyEntities", location, dx, dy, dz)
 
-    def get_chunk_at_async(self, x: int, z: int) -> Any:
-        """Asynchronously load the chunk at the given coordinates."""
-        return self._call("getChunkAtAsync", x, z)
 
     def batch_spawn(self, specs: list) -> list:
         """Spawn multiple entities in a single call. Each spec is a dict with 'location' and 'type'."""
@@ -2502,7 +2517,18 @@ class World(ProxyBase):
         return entities
 
     # --- Async World Edit ---
-    async def async_fill(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, material: str, blocks_per_tick: int = 256) -> None:
+    def paste_blocks(self, operations: list) -> Any:
+        """Apply a batch of block operations in one request.
+
+        Returns the original block states, which ``restore_blocks`` accepts to undo the paste.
+        """
+        return _connection.call(target="region", method="pasteOperations", args=[self, operations])
+
+    def restore_blocks(self, originals: list) -> Any:
+        """Restore block states captured by ``paste_blocks``."""
+        return _connection.call(target="region", method="restoreBlocks", args=[self, originals])
+
+    async def fill_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, material: str, blocks_per_tick: int = 256) -> None:
         """Fill a region with a material, spread across ticks to avoid lag."""
         from bridge import server
         coords = []
@@ -2520,7 +2546,7 @@ class World(ProxyBase):
             if i + blocks_per_tick < len(coords):
                 await server.after(1)
 
-    async def async_replace(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, from_material: str, to_material: str, blocks_per_tick: int = 256) -> None:
+    async def replace_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, from_material: str, to_material: str, blocks_per_tick: int = 256) -> None:
         """Replace blocks of one material with another, spread across ticks."""
         from bridge import server
         from_upper = from_material.upper()
@@ -2675,19 +2701,13 @@ class Effect(ProxyBase):
         """The icon value."""
         return bool(self.fields.get("icon", True))
 
-    def with_duration(self, duration: int) -> Any:
-        """Return a copy with the given duration in ticks."""
-        if self._handle is None:
-            return Effect(self.type, duration, self.amplifier, self.ambient, self.particles, self.icon)
+    def with_duration(self, duration: int) -> Effect:
+        """Return a copy with the given duration in ticks. Local and synchronous."""
+        return Effect(self.type, duration, self.amplifier, self.ambient, self.particles, self.icon)
 
-        return self._call("withDuration", duration)
-
-    def with_amplifier(self, amplifier: int) -> Any:
-        """Return a copy with the given amplifier level."""
-        if self._handle is None:
-            return Effect(self.type, self.duration, amplifier, self.ambient, self.particles, self.icon)
-
-        return self._call("withAmplifier", amplifier)
+    def with_amplifier(self, amplifier: int) -> Effect:
+        """Return a copy with the given amplifier level. Local and synchronous."""
+        return Effect(self.type, self.duration, amplifier, self.ambient, self.particles, self.icon)
 
 class Attribute(ProxyBase):
     """Attribute instance for a living entity."""
@@ -2701,7 +2721,8 @@ class Attribute(ProxyBase):
         if attr is None:
             return None
 
-        return attr.set_base_value(base_value)
+        attr.base_value = base_value
+        return None
 
     @property
     def attribute_type(self) -> Any:
@@ -2719,9 +2740,9 @@ class Attribute(ProxyBase):
         return self._call_sync("getBaseValue")
 
     @base_value.setter
-    def base_value(self, value: float) -> Any:
+    def base_value(self, value: float) -> None:
         """Set the base value value."""
-        return self._call("setBaseValue", value)
+        self._call_sync("setBaseValue", value)
 
 class Dimension(ProxyBase):
     """Dimension wrapper."""
@@ -2907,10 +2928,6 @@ class Block(ProxyBase):
         """Break the block as if mined by a player."""
         return self._call("breakNaturally")
 
-    def set_type(self, material: Material | str) -> Any:
-        """Set the type."""
-        return self._call("setType", material)
-
     @property
     def is_solid(self) -> Any:
         """The is solid value."""
@@ -2922,9 +2939,9 @@ class Block(ProxyBase):
         return self._call_sync("getBlockData")
 
     @data.setter
-    def data(self, data: Any) -> Any:
+    def data(self, data: Any) -> None:
         """Set the data value."""
-        return self._call("setBlockData", data)
+        self._call_sync("setBlockData", data)
 
     @property
     def light_level(self) -> Any:
@@ -2937,9 +2954,9 @@ class Block(ProxyBase):
         return self._call_sync("getBiome")
 
     @biome.setter
-    def biome(self, biome: Biome) -> Any:
+    def biome(self, biome: Biome) -> None:
         """Set the biome value."""
-        return self._call("setBiome", biome)
+        self._call_sync("setBiome", biome)
 
     @property
     def inventory(self) -> Any:
@@ -2962,9 +2979,9 @@ class Block(ProxyBase):
         return self._call_sync("getSignLines")
 
     @sign_lines.setter
-    def sign_lines(self, lines: list) -> Any:
+    def sign_lines(self, lines: list) -> None:
         """Set the sign lines value."""
-        return self._call("setSignLines", lines)
+        self._call_sync("setSignLines", lines)
 
     @property
     def sign_back_lines(self) -> list:
@@ -2972,9 +2989,9 @@ class Block(ProxyBase):
         return self._call_sync("getSignBackLines")
 
     @sign_back_lines.setter
-    def sign_back_lines(self, lines: list) -> Any:
+    def sign_back_lines(self, lines: list) -> None:
         """Set the sign back lines value."""
-        return self._call("setSignBackLines", lines)
+        self._call_sync("setSignBackLines", lines)
 
     def set_sign_line(self, index: int, text: str) -> Any:
         """Set the sign line."""
@@ -2990,9 +3007,9 @@ class Block(ProxyBase):
         return self._call_sync("isSignGlowing")
 
     @is_sign_glowing.setter
-    def is_sign_glowing(self, glowing: bool) -> Any:
+    def is_sign_glowing(self, glowing: bool) -> None:
         """Set the is sign glowing value."""
-        return self._call("setSignGlowing", glowing)
+        self._call_sync("setSignGlowing", glowing)
 
     @property
     def furnace_burn_time(self) -> int:
@@ -3000,9 +3017,9 @@ class Block(ProxyBase):
         return self._call_sync("getFurnaceBurnTime")
 
     @furnace_burn_time.setter
-    def furnace_burn_time(self, ticks: int) -> Any:
+    def furnace_burn_time(self, ticks: int) -> None:
         """Set the furnace burn time value."""
-        return self._call("setFurnaceBurnTime", ticks)
+        self._call_sync("setFurnaceBurnTime", ticks)
 
     @property
     def furnace_cook_time(self) -> int:
@@ -3010,9 +3027,9 @@ class Block(ProxyBase):
         return self._call_sync("getFurnaceCookTime")
 
     @furnace_cook_time.setter
-    def furnace_cook_time(self, ticks: int) -> Any:
+    def furnace_cook_time(self, ticks: int) -> None:
         """Set the furnace cook time value."""
-        return self._call("setFurnaceCookTime", ticks)
+        self._call_sync("setFurnaceCookTime", ticks)
 
     @property
     def furnace_cook_time_total(self) -> int:
@@ -3043,6 +3060,11 @@ class Block(ProxyBase):
     def type(self) -> Any:
         """The type value."""
         return self._call_sync("getType")
+
+    @type.setter
+    def type(self, material: Material | str) -> None:
+        """Set the block's material synchronously; the value is applied before the next line runs."""
+        self._call_sync("setType", material)
 
     @property
     def world(self) -> Any:
@@ -3277,30 +3299,29 @@ class Inventory(ProxyBase):
 
         return self._call_sync("firstEmpty")
 
-    def get_item(self, slot: int) -> Any:
-        """Return the item."""
+    def __getitem__(self, slot: int) -> Any:
+        """Return the item in a slot, or ``None`` when the slot is empty or out of range."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
-            return contents[slot] if 0 <= slot < len(contents) else None
+            return contents[slot] if slot < len(contents) else None
+        return self._call_sync("getItem", slot)
 
-        return self._call("getItem", slot)
-
-    def set_item(self, slot: int, item: Item) -> Any:
-        """Set the item."""
+    def __setitem__(self, slot: int, item: Any) -> None:
+        """Put an item in a slot. Acknowledged: the slot holds the item when this returns."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
             while len(contents) <= slot:
                 contents.append(None)
-
             contents[slot] = item
             self.fields["contents"] = contents
-            return None
+            return
+        self._call_sync("setItem", slot, item)
 
-        return self._call("setItem", slot, item)
+
 
     def contains(self, material: Material, amount: int = 1) -> Any:
         """Check if something is contained."""
@@ -3357,13 +3378,7 @@ class Inventory(ProxyBase):
         """The type value."""
         return self._call_sync("getType")
 
-    def __getitem__(self, slot: int) -> Any:
-        """Get an item by key or index."""
-        return self._call_sync("getItem", slot)
 
-    def __setitem__(self, slot: int, item: Any) -> Any:
-        """Set an item by key or index."""
-        return _connection.call("setItem", [slot, item], handle=self._handle)
 
     def __iter__(self) -> Any:
         """Iterate over items."""
@@ -3457,9 +3472,9 @@ class Item(ProxyBase):
         return self._call_sync("getAmount")
 
     @amount.setter
-    def amount(self, value: int) -> Any:
+    def amount(self, value: int) -> None:
         """Set the amount value."""
-        return self._call("setAmount", value)
+        self._call_sync("setAmount", value)
 
     @property
     def name(self) -> Any:
@@ -3469,17 +3484,14 @@ class Item(ProxyBase):
         return self._call_sync("getName")
 
     @name.setter
-    def name(self, name: Any) -> Any:
+    def name(self, name: str) -> None:
         """Set the name value."""
-        return self.set_name(name)
-
-    def set_name(self, name: str) -> Any:
-        """Set the name."""
         if self._handle is None:
             self.fields["name"] = str(name)
             return self
 
-        return self._call("setName", name)
+        self._call_sync("setName", name)
+
 
     @property
     def lore(self) -> Any:
@@ -3489,17 +3501,14 @@ class Item(ProxyBase):
         return self._call_sync("getLore")
 
     @lore.setter
-    def lore(self, lore: Any) -> Any:
+    def lore(self, lore: List[str]) -> None:
         """Set the lore value."""
-        return self.set_lore(lore)
-
-    def set_lore(self, lore: List[str]) -> Any:
-        """Set the lore."""
         if self._handle is None:
             self.fields["lore"] = list(lore)
             return self
 
-        return self._call("setLore", lore)
+        self._call_sync("setLore", lore)
+
 
     @property
     def custom_model_data(self) -> Any:
@@ -3507,13 +3516,13 @@ class Item(ProxyBase):
         return self._call_sync("getCustomModelData")
 
     @custom_model_data.setter
-    def custom_model_data(self, value: int) -> Any:
+    def custom_model_data(self, value: int) -> None:
         """Set the custom model data value."""
         if self._handle is None:
             self.fields["customModelData"] = int(value)
             return self
 
-        return self._call("setCustomModelData", value)
+        self._call_sync("setCustomModelData", value)
 
     @property
     def attributes(self) -> Any:
@@ -3521,13 +3530,13 @@ class Item(ProxyBase):
         return self._call_sync("getAttributes")
 
     @attributes.setter
-    def attributes(self, attributes: List[Dict[str, Any]]) -> Any:
+    def attributes(self, attributes: List[Dict[str, Any]]) -> None:
         """Set the attributes value."""
         if self._handle is None:
             self.fields["attributes"] = list(attributes)
             return self
 
-        return self._call("setAttributes", attributes)
+        self._call_sync("setAttributes", attributes)
 
     @property
     def nbt(self) -> Any:
@@ -3535,13 +3544,13 @@ class Item(ProxyBase):
         return self._call_sync("getNbt")
 
     @nbt.setter
-    def nbt(self, nbt: Dict[str, Any]) -> Any:
+    def nbt(self, nbt: Dict[str, Any]) -> None:
         """Set the nbt value."""
         if self._handle is None:
             self.fields["nbt"] = nbt
             return self
 
-        return self._call("setNbt", nbt)
+        self._call_sync("setNbt", nbt)
 
     def clone(self) -> Any:
         """Create a copy."""
@@ -3562,9 +3571,9 @@ class Item(ProxyBase):
         return self._call_sync("getDurability")
 
     @durability.setter
-    def durability(self, value: int) -> Any:
+    def durability(self, value: int) -> None:
         """Set the durability value."""
-        return self._call("setDurability", int(value))
+        self._call_sync("setDurability", int(value))
 
     @property
     def max_durability(self) -> int:
@@ -3590,9 +3599,9 @@ class Item(ProxyBase):
         return self._call_sync("getItemFlags")
 
     @item_flags.setter
-    def item_flags(self, flags: list) -> Any:
+    def item_flags(self, flags: list) -> None:
         """Set the item flags value."""
-        return self._call("addItemFlags", *flags)
+        self._call_sync("addItemFlags", *flags)
 
     def add_item_flags(self, *flags: str) -> Any:
         """Add a item flags."""
@@ -3608,9 +3617,9 @@ class Item(ProxyBase):
         return self._call_sync("isUnbreakable")
 
     @is_unbreakable.setter
-    def is_unbreakable(self, value: bool) -> Any:
+    def is_unbreakable(self, value: bool) -> None:
         """Set the is unbreakable value."""
-        return self._call("setUnbreakable", value)
+        self._call_sync("setUnbreakable", value)
 
 class ItemBuilder:
     """Fluent builder for Item objects."""
@@ -3866,9 +3875,9 @@ class BossBar(ProxyBase):
         return self._call_sync("getTitle")
 
     @title.setter
-    def title(self, title: str) -> Any:
+    def title(self, title: str) -> None:
         """Set the title value."""
-        return self._call("setTitle", title)
+        self._call_sync("setTitle", title)
 
     @property
     def progress(self) -> Any:
@@ -3876,9 +3885,9 @@ class BossBar(ProxyBase):
         return self._call_sync("getProgress")
 
     @progress.setter
-    def progress(self, value: float) -> Any:
+    def progress(self, value: float) -> None:
         """Set the progress value."""
-        return self._call("setProgress", value)
+        self._call_sync("setProgress", value)
 
     @property
     def color(self) -> Any:
@@ -3886,9 +3895,9 @@ class BossBar(ProxyBase):
         return self._call_sync("getColor")
 
     @color.setter
-    def color(self, color: BarColor) -> Any:
+    def color(self, color: BarColor) -> None:
         """Set the color value."""
-        return self._call("setColor", color)
+        self._call_sync("setColor", color)
 
     @property
     def style(self) -> Any:
@@ -3896,9 +3905,9 @@ class BossBar(ProxyBase):
         return self._call_sync("getStyle")
 
     @style.setter
-    def style(self, style: BarStyle) -> Any:
+    def style(self, style: BarStyle) -> None:
         """Set the style value."""
-        return self._call("setStyle", style)
+        self._call_sync("setStyle", style)
 
     @property
     def visible(self) -> Any:
@@ -3906,9 +3915,9 @@ class BossBar(ProxyBase):
         return self._call_sync("isVisible")
 
     @visible.setter
-    def visible(self, value: bool) -> Any:
+    def visible(self, value: bool) -> None:
         """Set the visible value."""
-        return self._call("setVisible", value)
+        self._call_sync("setVisible", value)
 
 class Scoreboard(ProxyBase):
     """Scoreboard API."""
@@ -3927,7 +3936,7 @@ class Scoreboard(ProxyBase):
 
     def get_team(self, name: str) -> Any:
         """Look up a team by name."""
-        return self._call("getTeam", name)
+        return self._call_sync("getTeam", name)
 
     def register_team(self, name: str) -> Any:
         """Register a new scoreboard team."""
@@ -3935,7 +3944,7 @@ class Scoreboard(ProxyBase):
 
     def get_objective(self, name: str) -> Any:
         """Look up an objective by name."""
-        return self._call("getObjective", name)
+        return self._call_sync("getObjective", name)
 
     @property
     def objectives(self) -> Any:
@@ -3947,9 +3956,9 @@ class Scoreboard(ProxyBase):
         """The teams value."""
         return self._call_sync("getTeams")
 
-    def clear_slot(self, slot: Any) -> Any:
+    def clear_slot(self, slot: Any) -> None:
         """Clear the slot."""
-        return self._call("clearSlot", slot)
+        self._call_sync("clearSlot", slot)
 
 class Team(ProxyBase):
     """Team API."""
@@ -3969,13 +3978,25 @@ class Team(ProxyBase):
         """Remove a entry."""
         return self._call("removeEntry", entry)
 
-    def set_prefix(self, prefix: str) -> Any:
-        """Set the prefix."""
-        return self._call("setPrefix", prefix)
+    @property
+    def prefix(self) -> Any:
+        """The team prefix."""
+        return self._call_sync("getPrefix")
 
-    def set_suffix(self, suffix: str) -> Any:
-        """Set the suffix."""
-        return self._call("setSuffix", suffix)
+    @prefix.setter
+    def prefix(self, value: str) -> None:
+        """Set the the team prefix. Acknowledged: applied when the assignment returns."""
+        self._call_sync("setPrefix", value)
+
+    @property
+    def suffix(self) -> Any:
+        """The team suffix."""
+        return self._call_sync("getSuffix")
+
+    @suffix.setter
+    def suffix(self, value: str) -> None:
+        """Set the the team suffix. Acknowledged: applied when the assignment returns."""
+        self._call_sync("setSuffix", value)
 
     @property
     def color(self) -> Any:
@@ -3983,9 +4004,9 @@ class Team(ProxyBase):
         return self._call_sync("getColor")
 
     @color.setter
-    def color(self, color: Any) -> Any:
+    def color(self, color: Any) -> None:
         """Set the color value."""
-        return self._call("setColor", color)
+        self._call_sync("setColor", color)
 
     @property
     def entries(self) -> Any:
@@ -4002,9 +4023,15 @@ class Objective(ProxyBase):
 
         return scoreboard.register_objective(name, criteria, display_name)  # type: ignore[union-attr]
 
-    def set_display_name(self, name: str) -> Any:
-        """Set the display name."""
-        return self._call("setDisplayName", name)
+    @property
+    def display_name(self) -> Any:
+        """The objective display name."""
+        return self._call_sync("getDisplayName")
+
+    @display_name.setter
+    def display_name(self, value: str) -> None:
+        """Set the the objective display name. Acknowledged: applied when the assignment returns."""
+        self._call_sync("setDisplayName", value)
 
     def get_score(self, entry: str) -> Any:
         """Return the score."""
@@ -4028,9 +4055,9 @@ class Objective(ProxyBase):
         return self._call_sync("getDisplaySlot")
 
     @display_slot.setter
-    def display_slot(self, slot: Any) -> Any:
+    def display_slot(self, slot: Any) -> None:
         """Set the display slot value."""
-        return self._call("setDisplaySlot", slot)
+        self._call_sync("setDisplaySlot", slot)
 
 class Advancement(ProxyBase):
     """Advancement API."""
@@ -4155,9 +4182,9 @@ class Vector(ProxyBase):
 
 class ChatFacade(ProxyBase):
     """Chat helper facade."""
-    def broadcast(self, message: str) -> Any:
-        """Broadcast a message to all players."""
-        return self._call("broadcast", message)
+    def broadcast(self, message: str) -> None:
+        """Broadcast a message to all players. Fire-and-forget; returns immediately."""
+        self._call_ff("broadcast", message)
 
 class TextComponent:
     """Builder for rich text (MiniMessage format).

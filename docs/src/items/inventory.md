@@ -162,7 +162,7 @@ Remove an item from the inventory.
 ### get_item
 
 ```python
-item = await inventory.get_item(slot)
+item = inventory[slot]
 ```
 
 Get the item in a specific slot.
@@ -174,7 +174,7 @@ Get the item in a specific slot.
 ### set_item
 
 ```python
-await inventory.set_item(slot, item)
+inventory.item = slot, item
 ```
 
 Set the item in a specific slot.
@@ -185,7 +185,7 @@ Set the item in a specific slot.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await inventory.set_item(13, Item("NETHER_STAR", name="§eSpecial"))
+inventory.item = 13, Item("NETHER_STAR", name="§eSpecial")
 ```
 
 ### contains
@@ -225,13 +225,11 @@ async def shop(player: Player, args: list[str]):
     # Set border
     for i in range(27):
         if i < 9 or i >= 18 or i % 9 == 0 or i % 9 == 8:
-            await gui.set_item(i, Item("GRAY_STAINED_GLASS_PANE", name=" "))
-
+            gui.item = i, Item("GRAY_STAINED_GLASS_PANE", name=" ")
     # Set shop items
-    await gui.set_item(11, Item("DIAMOND_SWORD", name="§bSword §7- §a$100"))
-    await gui.set_item(13, Item("DIAMOND_CHESTPLATE", name="§bArmor §7- §a$500"))
-    await gui.set_item(15, Item("GOLDEN_APPLE", name="§6Apple §7- §a$50"))
-
+    gui.item = 11, Item("DIAMOND_SWORD", name="§bSword §7- §a$100")
+    gui.item = 13, Item("DIAMOND_CHESTPLATE", name="§bArmor §7- §a$500")
+    gui.item = 15, Item("GOLDEN_APPLE", name="§6Apple §7- §a$50")
     await gui.open(player)
 ```
 

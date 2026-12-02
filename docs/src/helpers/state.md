@@ -86,6 +86,7 @@ Remove all keys.
 ### update
 
 ```python
+# pseudo-code
 state.update({"key": "value", ...})
 ```
 
@@ -122,7 +123,7 @@ async def player_death(e):
     if killer:
         name = killer.name
         state[name] = state.get(name, 0) + 1
-        await killer.send_message(f"Kills: {state[name]}")
+        killer.send_message(f"Kills: {state[name]}")
         state.save()
 ```
 
@@ -138,14 +139,14 @@ async def setwarp(e, name: str):
     loc = e.player.location
     state[name] = {"x": loc.x, "y": loc.y, "z": loc.z, "world": loc.world.name}
     state.save()
-    await e.player.send_message(f"Warp '{name}' set!")
+    e.player.send_message(f"Warp '{name}' set!")
 
 @command("Teleport to warp")
 async def warp(e, name: str):
     data = state.get(name)
     if not data:
-        await e.player.send_message(f"Warp '{name}' not found.")
+        e.player.send_message(f"Warp '{name}' not found.")
         return
     loc = Location(data["x"], data["y"], data["z"], data["world"])
-    await e.player.teleport(loc)
+    e.player.teleport(loc)
 ```

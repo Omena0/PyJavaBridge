@@ -14,6 +14,9 @@
         "**/build",
         "tests/integration/scripts"
     ],
-    "pythonVersion": "3.15",
-    "typeCheckingMode": "standard"
+    "pythonVersion": "3.12",
+    "typeCheckingMode": "standard",
+    "strict": [
+        "src/main/resources/python/bridge/client_mod"
+    ]
 }

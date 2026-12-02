@@ -20,7 +20,7 @@ The player involved in the event. Available for all player-related events (`play
 ```python
 @event
 async def player_join(e):
-    await e.player.send_message(f"Welcome, {e.player.name}!")
+    e.player.send_message(f"Welcome, {e.player.name}!")
 ```
 
 ### entity
@@ -173,8 +173,8 @@ Cancel the event, preventing its default action. Only works on cancellable event
 @event
 async def block_break(e):
     if e.block.type.name == "BEDROCK":
-        await e.cancel()
-        await e.player.send_message("You can't break bedrock!")
+        e.cancel()
+        e.player.send_message("You can't break bedrock!")
 ```
 
 ---

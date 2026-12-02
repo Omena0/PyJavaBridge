@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-site-prefix="/PyJavaBridge/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Events — PyJavaBridge</title>
+  <meta property="og:title" content="Client Events — PyJavaBridge">
+  <meta name="description" content="Event names, payloads, and subscriptions">
+  <meta property="og:description" content="Event names, payloads, and subscriptions">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PyJavaBridge Docs">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/PyJavaBridge/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/PyJavaBridge/style.css">
+  <link rel="stylesheet" href="/PyJavaBridge/fonts.css" media="print" onload="this.media='all'">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <button class="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <div class="header-brand-row">
+      <a href="index.html" class="header-brand">
+          <span class="logo">P</span>
+          PyJavaBridge
+      </a>
+      <div class="version-selector-wrap">  <select id="version-selector" class="version-selector" aria-label="Select version">    {config.get("_version_options", "")}  </select></div>
+    </div>
+    <div class="header-search">
+      <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
+    </div>
+    <nav class="header-nav">
+      <a href="index.html">Docs</a>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="search-box">
+  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+  </svg>
+  <input type="text" id="sidebar-search" placeholder="Search docs…">
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="getting-started">Getting Started</div>
+  <ul class="sidebar-links">
+    <li><a href="../getting_started/index.html">Home</a></li>
+    <li><a href="../getting_started/decorators.html">Decorators</a></li>
+    <li><a href="../getting_started/exceptions.html">Exceptions</a></li>
+    <li><a href="../getting_started/examples.html">Examples</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="core">Core</div>
+  <ul class="sidebar-links">
+    <li><a href="../core/server.html">Server</a></li>
+    <li><a href="../core/event.html">Event</a></li>
+    <li><a href="../core/entity.html">Entity</a></li>
+    <li><a href="../core/entitysubtypes.html">Entity Subtypes</a></li>
+    <li><a href="../core/player.html">Player</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="world-space">World & Space</div>
+  <ul class="sidebar-links">
+    <li><a href="../world/world.html">World</a></li>
+    <li><a href="../world/location.html">Location</a></li>
+    <li><a href="../world/block.html">Block</a></li>
+    <li><a href="../world/blocksnapshot.html">BlockSnapshot</a></li>
+    <li><a href="../world/chunk.html">Chunk</a></li>
+    <li><a href="../world/vector.html">Vector</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="items-inventory">Items & Inventory</div>
+  <ul class="sidebar-links">
+    <li><a href="../items/item.html">Item</a></li>
+    <li><a href="../items/itembuilder.html">ItemBuilder</a></li>
+    <li><a href="../items/inventory.html">Inventory</a></li>
+    <li><a href="../items/recipe.html">Recipe</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="effects-attributes">Effects & Attributes</div>
+  <ul class="sidebar-links">
+    <li><a href="../effects/effect.html">Effect</a></li>
+    <li><a href="../effects/potion.html">Potion</a></li>
+    <li><a href="../effects/attribute.html">Attribute</a></li>
+    <li><a href="../effects/advancement.html">Advancement</a></li>
+    <li><a href="../effects/firework.html">Firework</a></li>
+    <li><a href="../effects/textcomponent.html">TextComponent</a></li>
+    <li><a href="../effects/bookbuilder.html">BookBuilder</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="scoreboards-ui">Scoreboards & UI</div>
+  <ul class="sidebar-links">
+    <li><a href="../ui/menu.html">Menu</a></li>
+    <li><a href="../ui/menuitem.html">MenuItem</a></li>
+    <li><a href="../ui/sidebar.html">Sidebar</a></li>
+    <li><a href="../ui/actionbardisplay.html">ActionBarDisplay</a></li>
+    <li><a href="../ui/bossbardisplay.html">BossBarDisplay</a></li>
+    <li><a href="../ui/bossbar.html">BossBar</a></li>
+    <li><a href="../ui/scoreboard.html">Scoreboard</a></li>
+    <li><a href="../ui/objective.html">Objective</a></li>
+    <li><a href="../ui/team.html">Team</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="helpers">Helpers</div>
+  <ul class="sidebar-links">
+    <li><a href="../helpers/config.html">Config</a></li>
+    <li><a href="../helpers/state.html">State</a></li>
+    <li><a href="../helpers/cooldown.html">Cooldown</a></li>
+    <li><a href="../helpers/paginator.html">Paginator</a></li>
+    <li><a href="../helpers/enums.html">Enums</a></li>
+    <li><a href="../helpers/enumvalue.html">EnumValue</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="display-entities">Display Entities</div>
+  <ul class="sidebar-links">
+    <li><a href="../display/hologram.html">Hologram</a></li>
+    <li><a href="../display/blockdisplay.html">BlockDisplay</a></li>
+    <li><a href="../display/itemdisplay.html">ItemDisplay</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="extensions">Extensions</div>
+  <ul class="sidebar-links">
+    <li><a href="../extensions/imagedisplay.html">ImageDisplay</a></li>
+    <li><a href="../extensions/meshdisplay.html">MeshDisplay</a></li>
+    <li><a href="../extensions/npc.html">NPC</a></li>
+    <li><a href="../extensions/quest.html">Quest</a></li>
+    <li><a href="../extensions/dialog.html">Dialog</a></li>
+    <li><a href="../extensions/bank.html">Bank</a></li>
+    <li><a href="../extensions/shop.html">Shop</a></li>
+    <li><a href="../extensions/trade.html">TradeWindow</a></li>
+    <li><a href="../extensions/ability.html">Ability</a></li>
+    <li><a href="../extensions/mana.html">ManaStore</a></li>
+    <li><a href="../extensions/combat.html">CombatSystem</a></li>
+    <li><a href="../extensions/levels.html">LevelSystem</a></li>
+    <li><a href="../extensions/region.html">Region</a></li>
+    <li><a href="../extensions/party.html">Party</a></li>
+    <li><a href="../extensions/guild.html">Guild</a></li>
+    <li><a href="../extensions/customitem.html">CustomItem</a></li>
+    <li><a href="../extensions/leaderboard.html">Leaderboard</a></li>
+    <li><a href="../extensions/visualeffect.html">VisualEffect</a></li>
+    <li><a href="../extensions/playerdatastore.html">PlayerDataStore</a></li>
+    <li><a href="../extensions/dungeon.html">Dungeon</a></li>
+    <li><a href="../extensions/tablist.html">TabList</a></li>
+    <li><a href="../extensions/statemachine.html">StateMachine</a></li>
+    <li><a href="../extensions/scheduler.html">Scheduler</a></li>
+    <li><a href="../extensions/placeholder.html">Placeholder</a></li>
+    <li><a href="../extensions/loottable.html">LootTable</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading" data-section="client-mod">Client Mod</div>
+  <ul class="sidebar-links">
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="scripting.html">Scripting</a></li>
+    <li><a href="capabilities.html">Capabilities</a></li>
+    <li><a href="ui.html">UI & Rendering</a></li>
+    <li><a href="client_mod/events.html" class="active">Events</a></li>
+    <li><a href="audio.html">Audio & Voice</a></li>
+    <li><a href="python_api.html">Server API</a></li>
+    <li><a href="protocol.html">Protocol & Security</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="utilities">Utilities</div>
+  <ul class="sidebar-links">
+    <li><a href="../utilities/raycast.html">Raycast</a></li>
+    <li><a href="../utilities/chat.html">Chat</a></li>
+    <li><a href="../utilities/reflect.html">Reflect</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="internals">Internals</div>
+  <ul class="sidebar-links">
+    <li><a href="../internals/bridge.html">Bridge</a></li>
+    <li><a href="../internals/events_internal.html">Events</a></li>
+    <li><a href="../internals/execution.html">Execution</a></li>
+    <li><a href="../internals/serialization.html">Serialization</a></li>
+    <li><a href="../internals/lifecycle.html">Lifecycle</a></li>
+    <li><a href="../internals/debugging.html">Debugging</a></li>
+  </ul>
+</div>
+  </aside>
+  <div class="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <p class="subtitle">Event names, payloads, and subscriptions</p>
+      <h1>Client Events</h1>
+<p><code>pjb.on(name, handler)</code> registers a local JavaScript handler. Handlers receive a
+single payload object and may be removed with <code>pjb.off(name, handler)</code>.</p>
+<p>Event delivery differs by event:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Delivery</th>
+<th>Requires subscription?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tick</code></td>
+<td>Every client tick</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>Every rendered frame</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code><a href="../utilities/chat.html" class="filename-reference">chat</a></code></td>
+<td>Incoming chat text</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>Client command dispatch</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>menu_click</code></td>
+<td>Menu component interaction</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>keydown</code> / <code>keyup</code></td>
+<td>Raw key transitions</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>keybind</code></td>
+<td>Registered keybind press</td>
+<td>Yes (register keybind)</td>
+</tr>
+<tr>
+<td><code>mouse_move</code> / <code>mouse_button</code></td>
+<td>Mouse activity</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>network.custom_recv</code></td>
+<td>Server custom data</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>The subscription calls themselves require the corresponding event capabilities;
+see <a href="capabilities.html">Capabilities</a>.</p>
+<h2>Payloads</h2>
+<h3><code>tick</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;tick&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// fired once per client tick</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload is an empty object. Use this for animation/game state, not per-frame
+drawing.</p>
+<h3><code>frame</code></h3>
+<p>Payload is an empty object. Fired during HUD rendering; keep handlers cheap.</p>
+<h3><code><a href="../utilities/chat.html" class="filename-reference">chat</a></code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;chat&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.text: plain chat text</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>string</td>
+<td>Incoming chat text</td>
+</tr>
+</tbody>
+</table>
+<h3><code>command</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;command&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.command, payload.args, payload.raw</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>command</code></td>
+<td>string</td>
+<td>Command name</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>string[]</td>
+<td>Parsed arguments</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td>string</td>
+<td>Original command text</td>
+</tr>
+</tbody>
+</table>
+<p><code>pjb.commands.register(name, handler)</code> filters these to <code>/pjb &lt;name&gt; ...</code> and
+provides the same payload.</p>
+<h3><code>menu_click</code></h3>
+<p>Convenience menu component handlers receive interaction payloads. Common fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>Interaction type, e.g. <code>mousedown</code>, <code>dropdown_select</code></td>
+</tr>
+<tr>
+<td><code><a href="../ui/menu.html" class="filename-reference">menu</a></code></td>
+<td>Menu handle</td>
+</tr>
+<tr>
+<td><code>comp</code> / <code>component</code></td>
+<td>Component handle</td>
+</tr>
+<tr>
+<td><code>x</code>, <code>y</code></td>
+<td>Pointer position</td>
+</tr>
+<tr>
+<td><code><a href="index.html" class="filename-reference">index</a></code>, <code>value</code></td>
+<td>Selection data for dropdown/list interactions</td>
+</tr>
+</tbody>
+</table>
+<p>The convenience <code><a href="../ui/menu.html" class="filename-reference">menu</a>.add_*(..., fn)</code> helpers filter by component handle and call
+<code>fn(payload)</code>.</p>
+<h3><code>keydown</code> / <code>keyup</code></h3>
+<p>Subscribe:</p>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span> <span class="hl-comment">// requires events.keydown</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.keyup&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.key, payload.key_code</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Keys use GLFW names such as <code>key.keyboard.k</code>, or a numeric key code. Unsubscribe
+with <code><a href="../core/event.html" class="filename-reference">event</a>.subscriptions.off</code>:</p>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.off&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload: <code>{ <a href="../core/event.html" class="filename-reference">event</a>, key, key_code }</code> for outbound events; unsubscription returns
+<code>{ <a href="../core/event.html" class="filename-reference">event</a>, key_code, subscribed: false }</code>.</p>
+<h3><code>keybind</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">keybinds</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">register</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;ability&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;key.keyboard.r&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.bind</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Registered keybinds emit <code>{ <a href="../core/event.html" class="filename-reference">event</a>: &quot;keybind&quot;, bind }</code> when pressed. Unregister with
+<code>pjb.keybinds.unregister(&quot;<a href="../extensions/ability.html" class="filename-reference">ability</a>&quot;)</code> (requires <code>keybinds.unregister</code>).</p>
+<h3><code>mouse_move</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.mouse.move&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">subscribe</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">throttle_ms</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">50</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;mouse_move&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.dx, payload.dy, payload.x, payload.y</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Subscription options: <code>subscribe</code> (default true), <code>throttle_ms</code> (0 or more).
+Unsubscribe with <code><a href="../core/event.html" class="filename-reference">event</a>.subscriptions.off</code> and <code><a href="../core/event.html" class="filename-reference">event</a>: &quot;mouse_move&quot;</code>.</p>
+<h3><code>mouse_button</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.mouse.button&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">button</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;left&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">subscribe</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;mouse_button&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.button, payload.pressed, payload.x, payload.y</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Buttons: <code>left</code>, <code>right</code>, <code>middle</code>, or a numeric GLFW button code.</p>
+<h3><code>network.custom_recv</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.on&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;network.custom_recv&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;network.custom_recv&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.channel, payload.payload</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>The client also handles <code>audio_stream_control</code> and <code>audio_stream_chunk</code> channels
+internally for stream playback; those chunks are not delivered as ordinary custom
+events.</p>
+<h2>Subscriptions</h2>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.on&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.off&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Supported subscription names are <code>keydown</code>, <code>keyup</code>, <code>keybind</code>,
+<code>network.custom_recv</code>, <code>mouse_move</code>, and <code>mouse_button</code>. Unsupported names return
+<code>EVENT_UNSUPPORTED</code>.</p>
+<p>Tick/frame/chat/command/menu events do not have a subscription call; they are
+always dispatched to scripts that registered local handlers.</p>
+<h2>Handler failures</h2>
+<p>Handlers run isolated from each other. An exception is logged and does not cancel
+other handlers or stop the script. Explicit asynchronous work should catch its own
+errors; unhandled promise rejections are not used to drive script lifecycle.</p>
+<h2>Disconnect</h2>
+<p>On disconnect the client destroys sandboxes and pending state. Handlers and
+subscriptions do not survive a reconnect; the server must register scripts and
+request permissions again.</p>
+    </div>
+    <footer class="site-footer">
+      &copy; 2026 Omena0 &middot; PyJavaBridge Documentation
+    </footer>
+  </main>
+
+  <!-- Back to top -->
+  <button class="back-to-top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    
+    <script id="code-refs-data" type="application/json">[]</script>
+    <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
+    <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>
+    <script id="custom-tags-config" type="application/json">{"ext": {"label": "Extensions", "display": "ext", "class": "ext-tag"}}</script>
+    <script src="/PyJavaBridge/script.js" defer></script>
+</body>
+</html>

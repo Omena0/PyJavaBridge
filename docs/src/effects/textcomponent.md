@@ -15,7 +15,7 @@ msg = (TextComponent("Hello ")
        .color("#ff5555", "!")
        .click_command("/help", " [Click for help]"))
 
-await player.send_message(str(msg))
+player.send_message(str(msg))
 ```
 
 ## Constructor
@@ -141,5 +141,5 @@ Concatenate two TextComponents or a TextComponent and a string.
 
 ```python
 msg = TextComponent("Hello ") + TextComponent().bold("world")
-await player.send_message(str(msg))
+player.send_message(str(msg))
 ```

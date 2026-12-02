@@ -16,7 +16,7 @@ When you use `@event` in Python, the bridge registers a Bukkit event listener on
 ```python
 @event
 async def player_join(event):
-    await event.player.send_message("Welcome!")
+    event.player.send_message("Welcome!")
 ```
 
 **Wire message (Python → Java):**
@@ -152,7 +152,7 @@ Call `event.cancel()` inside any handler to cancel a cancellable event:
 async def player_chat(event):
     if "bad_word" in event.message.lower():
         event.cancel()
-        await event.player.send_message("§cWatch your language!")
+        event.player.send_message("§cWatch your language!")
 ```
 
 Python sends `{"type": "event_cancel", "id": 42}` before `event_done`. Java sets `event.setCancelled(true)` on the Bukkit event.
@@ -221,7 +221,7 @@ Each payload gets dispatched individually on the Python side. Cancelled blocks a
 ```python
 @event
 async def block_explode(event):
-    if await event.block.get_type() == "DIAMOND_ORE":
+    if event.block.type == "DIAMOND_ORE":
         event.cancel()  # Protect diamond ore from explosions
 ```
 

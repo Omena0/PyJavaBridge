@@ -5,11 +5,10 @@ import asyncio
 import inspect
 import sys
 from typing import Any, Callable, Dict, List, Optional
-from bridge.connection import BridgeConnection
-from bridge.types import async_task
+from bridge import subscribe_event
+from bridge import spawn
 
 # Injected by bridge.__init__ during _bootstrap()
-_connection:BridgeConnection = None  # type: ignore[assignment]
 
 _print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
 def print(*args: Any) -> None:
@@ -45,8 +44,6 @@ class NPC:
         if uuid:
             _npc_registry[str(uuid)] = self
 
-    @classmethod
-    @async_task
     async def spawn(cls, location: Any, entity_type: Any = "VILLAGER",
             name: str | None = None, **kwargs: Any) -> NPC:
         """Spawn an NPC at a location. AI is disabled automatically."""
@@ -94,15 +91,15 @@ class NPC:
         self._dialog_loop = loop
         _ensure_npc_listener()
 
-    @async_task
     async def move_to(self, location: Any, speed: float = 1.0) -> Any:
         """Move the NPC to a location using pathfinding."""
         await self._entity.set_aware(True)
         return self._entity.pathfind_to(location, speed)
 
-    @async_task
-    async def follow_path(self, waypoints: list, loop: bool = False,
-            speed: float = 1.0, delay: float = 0.5) -> None:
+    def follow_path(self, waypoints: list, loop: bool = False, speed: float = 1.0, delay: float = 0.5) -> None:
+        spawn(self._follow_path_task(waypoints, loop, speed, delay))
+
+    async def _follow_path_task(self, waypoints: list, loop: bool = False, speed: float = 1.0, delay: float = 0.5) -> None:
         """Make the NPC follow a path of waypoints."""
         self._path = list(waypoints)
         self._path_loop = loop
@@ -140,8 +137,14 @@ class NPC:
         """Link a Player. Used for range check."""
         self._linked_player = player
 
-    def set_range(self, distance: float) -> None:
-        """Set a range check distance. Use on_range_enter/on_range_exit for callbacks."""
+    @property
+    def range(self) -> float | None:
+        """Range-check distance. Use on_range_enter/on_range_exit for callbacks."""
+        return self._range
+
+    @range.setter
+    def range(self, distance: float) -> None:
+        """Set the range-check distance; the range task starts on first use."""
         self._range = distance
         if not self._range_task_started:
             self._range_task_started = True
@@ -209,14 +212,16 @@ class NPC:
                 except Exception:
                     break
 
-    @async_task
-    async def remove(self) -> None:
+    def remove(self) -> None:
+        spawn(self._remove_task())
+
+    async def _remove_task(self) -> None:
         """Remove the NPC entity and unregister."""
         uuid = self.uuid
         if uuid:
             _npc_registry.pop(str(uuid), None)
 
-        await self._entity.remove()
+        self._entity.remove()
 
     async def _handle_interact(self, player: Any, is_right_click: bool) -> None:
         """Internal: process interaction."""
@@ -224,7 +229,7 @@ class NPC:
             puuid = player.uuid or ""
             idx = self._dialog_index.get(puuid, 0)
             if idx < len(self._dialog):
-                await player.send_message(self._dialog[idx])
+                player.send_message(self._dialog[idx])
                 idx += 1
                 if idx >= len(self._dialog):
                     idx = 0 if getattr(self, "_dialog_loop", False) else len(self._dialog) - 1
@@ -275,5 +280,4 @@ def _ensure_npc_listener() -> None:
 
         await npc._handle_interact(p, is_right)
 
-    _connection.on("player_interact_entity", _on_npc_interact)
-    _connection.subscribe("player_interact_entity", False)
+    subscribe_event("player_interact_entity", _on_npc_interact)

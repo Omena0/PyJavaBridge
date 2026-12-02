@@ -12,6 +12,7 @@ The `World` class provides access to world properties, blocks, entities, weather
 ## Constructor
 
 ```python
+# pseudo-code
 World(name: str | None = None)
 ```
 
@@ -61,7 +62,7 @@ All players currently in this world.
 
 Current world time (0–24000). 0 = dawn, 6000 = noon, 12000 = dusk, 18000 = midnight.
 
-### world_time
+### time
 
 - **Type:** [`WorldTime`](#worldtime-class)
 
@@ -148,7 +149,7 @@ Supports `entity in world` operator:
 
 ```python
 if player in world:
-    await player.send_message("You're in this world!")
+    player.send_message("You're in this world!")
 ```
 
 ---
@@ -246,7 +247,7 @@ await world.spawn_particle(Particle.END_ROD, loc, count=10, force=True)
 ### play_sound
 
 ```python
-await world.play_sound(location, sound, volume=1.0, pitch=1.0)
+world.play_sound(location, sound, volume=1.0, pitch=1.0)
 ```
 
 Play a sound at a location, audible to nearby players.
@@ -312,15 +313,15 @@ world = World(name="world")
 
 @world.at_time(WorldTime.NOON)
 async def high_noon(w):
-    await server.broadcast("It's high noon!")
+    server.broadcast("It's high noon!")
 
 @world.at_time(WorldTime.DUSK)
 async def sunset(w):
-    await server.broadcast("Night is falling...")
+    server.broadcast("Night is falling...")
 
 @world.at_time(0)
 async def dawn(w):
-    await server.broadcast("A new day begins!")
+    server.broadcast("A new day begins!")
 ```
 
 ### set_full_time
@@ -418,7 +419,7 @@ Generate a tree at the given location.
 ### get_chunk_at_async
 
 ```python
-chunk = await world.get_chunk_at_async(x, z)
+chunk = await world.chunk_at(x, z)
 ```
 
 Asynchronously load a chunk at chunk coordinates.
@@ -432,10 +433,10 @@ Asynchronously load a chunk at chunk coordinates.
 
 ## Advanced Entity Queries
 
-### get_nearby_entities
+### entities_in_box
 
 ```python
-entities = await world.get_nearby_entities(location, dx, dy, dz)
+entities = await world.entities_in_box(location, dx, dy, dz)
 ```
 
 Get entities within a bounding box centered on a location.
@@ -492,10 +493,10 @@ Perform a ray trace from a start location in a direction.
 
 ## Async Bulk Operations
 
-### async_fill
+### fill_over_ticks
 
 ```python
-await world.async_fill(x1, y1, z1, x2, y2, z2, material, blocks_per_tick=256)
+await world.fill_over_ticks(x1, y1, z1, x2, y2, z2, material, blocks_per_tick=256)
 ```
 
 Fill a region asynchronously over multiple ticks to avoid lag spikes.
@@ -507,10 +508,10 @@ Fill a region asynchronously over multiple ticks to avoid lag spikes.
   - `blocks_per_tick` (`int`) — Blocks to process per tick. Default `256`.
 - **Returns:** `Awaitable[None]`
 
-### async_replace
+### replace_over_ticks
 
 ```python
-await world.async_replace(x1, y1, z1, x2, y2, z2, from_material, to_material, blocks_per_tick=256)
+await world.replace_over_ticks(x1, y1, z1, x2, y2, z2, from_material, to_material, blocks_per_tick=256)
 ```
 
 Replace blocks asynchronously over multiple ticks.
@@ -793,7 +794,7 @@ Get all entities within a radius of the location.
 ```python
 nearby = await world.entities_near(player.location, 10)
 for e in nearby:
-    await e.set_fire_ticks(100)
+    e.fire_ticks = 100
 ```
 
 ### blocks_near
@@ -812,7 +813,7 @@ Get all blocks within a cubic radius of the location. **Synchronous** — return
 ```python
 for block in world.blocks_near(player.location, 3):
     if block.type.name == "DIAMOND_ORE":
-        await player.send_message("Diamond nearby!")
+        player.send_message("Diamond nearby!")
 ```
 
 ---
@@ -844,6 +845,7 @@ The `WorldTime` class represents a Minecraft time of day (0–24000 ticks) with 
 ### Constructor
 
 ```python
+# pseudo-code
 WorldTime(ticks: int)
 ```
 
@@ -854,6 +856,7 @@ Create a `WorldTime` from a tick value. Automatically wraps to 0–24000.
 #### from_hours
 
 ```python
+# pseudo-code
 WorldTime.from_hours(hours: float) -> WorldTime
 ```
 
@@ -907,16 +910,16 @@ from bridge import WorldTime, World, server
 world = World(name="world")
 
 # Check time of day
-t = world.world_time
+t = world.time
 if t.is_night:
-    await server.broadcast("It's dark outside!")
+    server.broadcast("It's dark outside!")
 
 # Schedule events at specific times
 @world.at_time(WorldTime.NOON)
 async def noon_event(w):
-    await server.broadcast("The sun is at its peak!")
+    server.broadcast("The sun is at its peak!")
 
 @world.at_time(WorldTime.MIDNIGHT)
 async def midnight_event(w):
-    await server.broadcast("Beware the creatures of the night!")
+    server.broadcast("Beware the creatures of the night!")
 ```

@@ -26,8 +26,8 @@ Create a new team.
 
 ```python
 red = await Team.create("red")
-await red.set_prefix("§c[RED] ")
-await red.set_color("RED")
+red.prefix = "§c[RED] "
+red.color = "RED"
 ```
 
 ---
@@ -81,7 +81,7 @@ Remove a player from this team.
 ### set_prefix
 
 ```python
-await team.set_prefix(prefix)
+team.prefix = prefix
 ```
 
 Set the name tag prefix for all team members.
@@ -91,13 +91,13 @@ Set the name tag prefix for all team members.
 - **Returns:** `Awaitable[None]`
 
 ```python
-await team.set_prefix("§a[VIP] ")
+team.prefix = "§a[VIP] "
 ```
 
 ### set_suffix
 
 ```python
-await team.set_suffix(suffix)
+team.suffix = suffix
 ```
 
 Set the name tag suffix for all team members.
@@ -109,7 +109,7 @@ Set the name tag suffix for all team members.
 ### set_color
 
 ```python
-await team.set_color(color)
+team.color = color
 ```
 
 Set the team color (affects name tag color and tab list).
@@ -132,20 +132,20 @@ blue_team = board.register_team("blue")
 @command("Join a team")
 async def team_join(player: Player, args: list[str]):
     if not args:
-        await player.send_message("§cUsage: /team <red|blue>")
+        player.send_message("§cUsage: /team <red|blue>")
         return
 
     name = args[0].lower()
     if name == "red":
         await red_team.add_entry(player.name)
-        await red_team.set_prefix("§c[RED] ")
-        await red_team.set_color("RED")
-        await player.send_message("§cYou joined the Red team!")
+        red_team.prefix = "§c[RED] "
+        red_team.color = "RED"
+        player.send_message("§cYou joined the Red team!")
     elif name == "blue":
         await blue_team.add_entry(player.name)
-        await blue_team.set_prefix("§9[BLUE] ")
-        await blue_team.set_color("BLUE")
-        await player.send_message("§9You joined the Blue team!")
+        blue_team.prefix = "§9[BLUE] "
+        blue_team.color = "BLUE"
+        player.send_message("§9You joined the Blue team!")
     
-    await player.set_scoreboard(board)
+    player.scoreboard = board
 ```

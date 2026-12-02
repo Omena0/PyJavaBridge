@@ -204,6 +204,7 @@ EVENTS = {
     # =========================================================
     # SERVER EVENTS
     # =========================================================
+    "tick": {"fields": ["tick"], "cancellable": False, "desc": "Server tick (use the @on_tick decorator)"},
     "map_initialize": {"fields": ["map_view"], "cancellable": False, "desc": "Map initialize"},
     "plugin_enable": {"fields": ["plugin"], "cancellable": False, "desc": "Plugin enable"},
     "plugin_disable": {"fields": ["plugin"], "cancellable": False, "desc": "Plugin disable"},

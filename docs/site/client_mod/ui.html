@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-site-prefix="/PyJavaBridge/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client UI & Rendering — PyJavaBridge</title>
+  <meta property="og:title" content="Client UI & Rendering — PyJavaBridge">
+  <meta name="description" content="2D/3D drawing, menus, textures, animation">
+  <meta property="og:description" content="2D/3D drawing, menus, textures, animation">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PyJavaBridge Docs">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/PyJavaBridge/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/PyJavaBridge/style.css">
+  <link rel="stylesheet" href="/PyJavaBridge/fonts.css" media="print" onload="this.media='all'">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <button class="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <div class="header-brand-row">
+      <a href="index.html" class="header-brand">
+          <span class="logo">P</span>
+          PyJavaBridge
+      </a>
+      <div class="version-selector-wrap">  <select id="version-selector" class="version-selector" aria-label="Select version">    {config.get("_version_options", "")}  </select></div>
+    </div>
+    <div class="header-search">
+      <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
+    </div>
+    <nav class="header-nav">
+      <a href="index.html">Docs</a>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="search-box">
+  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+  </svg>
+  <input type="text" id="sidebar-search" placeholder="Search docs…">
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="getting-started">Getting Started</div>
+  <ul class="sidebar-links">
+    <li><a href="../getting_started/index.html">Home</a></li>
+    <li><a href="../getting_started/decorators.html">Decorators</a></li>
+    <li><a href="../getting_started/exceptions.html">Exceptions</a></li>
+    <li><a href="../getting_started/examples.html">Examples</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="core">Core</div>
+  <ul class="sidebar-links">
+    <li><a href="../core/server.html">Server</a></li>
+    <li><a href="../core/event.html">Event</a></li>
+    <li><a href="../core/entity.html">Entity</a></li>
+    <li><a href="../core/entitysubtypes.html">Entity Subtypes</a></li>
+    <li><a href="../core/player.html">Player</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="world-space">World & Space</div>
+  <ul class="sidebar-links">
+    <li><a href="../world/world.html">World</a></li>
+    <li><a href="../world/location.html">Location</a></li>
+    <li><a href="../world/block.html">Block</a></li>
+    <li><a href="../world/blocksnapshot.html">BlockSnapshot</a></li>
+    <li><a href="../world/chunk.html">Chunk</a></li>
+    <li><a href="../world/vector.html">Vector</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="items-inventory">Items & Inventory</div>
+  <ul class="sidebar-links">
+    <li><a href="../items/item.html">Item</a></li>
+    <li><a href="../items/itembuilder.html">ItemBuilder</a></li>
+    <li><a href="../items/inventory.html">Inventory</a></li>
+    <li><a href="../items/recipe.html">Recipe</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="effects-attributes">Effects & Attributes</div>
+  <ul class="sidebar-links">
+    <li><a href="../effects/effect.html">Effect</a></li>
+    <li><a href="../effects/potion.html">Potion</a></li>
+    <li><a href="../effects/attribute.html">Attribute</a></li>
+    <li><a href="../effects/advancement.html">Advancement</a></li>
+    <li><a href="../effects/firework.html">Firework</a></li>
+    <li><a href="../effects/textcomponent.html">TextComponent</a></li>
+    <li><a href="../effects/bookbuilder.html">BookBuilder</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="scoreboards-ui">Scoreboards & UI</div>
+  <ul class="sidebar-links">
+    <li><a href="../ui/menu.html">Menu</a></li>
+    <li><a href="../ui/menuitem.html">MenuItem</a></li>
+    <li><a href="../ui/sidebar.html">Sidebar</a></li>
+    <li><a href="../ui/actionbardisplay.html">ActionBarDisplay</a></li>
+    <li><a href="../ui/bossbardisplay.html">BossBarDisplay</a></li>
+    <li><a href="../ui/bossbar.html">BossBar</a></li>
+    <li><a href="../ui/scoreboard.html">Scoreboard</a></li>
+    <li><a href="../ui/objective.html">Objective</a></li>
+    <li><a href="../ui/team.html">Team</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="helpers">Helpers</div>
+  <ul class="sidebar-links">
+    <li><a href="../helpers/config.html">Config</a></li>
+    <li><a href="../helpers/state.html">State</a></li>
+    <li><a href="../helpers/cooldown.html">Cooldown</a></li>
+    <li><a href="../helpers/paginator.html">Paginator</a></li>
+    <li><a href="../helpers/enums.html">Enums</a></li>
+    <li><a href="../helpers/enumvalue.html">EnumValue</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="display-entities">Display Entities</div>
+  <ul class="sidebar-links">
+    <li><a href="../display/hologram.html">Hologram</a></li>
+    <li><a href="../display/blockdisplay.html">BlockDisplay</a></li>
+    <li><a href="../display/itemdisplay.html">ItemDisplay</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="extensions">Extensions</div>
+  <ul class="sidebar-links">
+    <li><a href="../extensions/imagedisplay.html">ImageDisplay</a></li>
+    <li><a href="../extensions/meshdisplay.html">MeshDisplay</a></li>
+    <li><a href="../extensions/npc.html">NPC</a></li>
+    <li><a href="../extensions/quest.html">Quest</a></li>
+    <li><a href="../extensions/dialog.html">Dialog</a></li>
+    <li><a href="../extensions/bank.html">Bank</a></li>
+    <li><a href="../extensions/shop.html">Shop</a></li>
+    <li><a href="../extensions/trade.html">TradeWindow</a></li>
+    <li><a href="../extensions/ability.html">Ability</a></li>
+    <li><a href="../extensions/mana.html">ManaStore</a></li>
+    <li><a href="../extensions/combat.html">CombatSystem</a></li>
+    <li><a href="../extensions/levels.html">LevelSystem</a></li>
+    <li><a href="../extensions/region.html">Region</a></li>
+    <li><a href="../extensions/party.html">Party</a></li>
+    <li><a href="../extensions/guild.html">Guild</a></li>
+    <li><a href="../extensions/customitem.html">CustomItem</a></li>
+    <li><a href="../extensions/leaderboard.html">Leaderboard</a></li>
+    <li><a href="../extensions/visualeffect.html">VisualEffect</a></li>
+    <li><a href="../extensions/playerdatastore.html">PlayerDataStore</a></li>
+    <li><a href="../extensions/dungeon.html">Dungeon</a></li>
+    <li><a href="../extensions/tablist.html">TabList</a></li>
+    <li><a href="../extensions/statemachine.html">StateMachine</a></li>
+    <li><a href="../extensions/scheduler.html">Scheduler</a></li>
+    <li><a href="../extensions/placeholder.html">Placeholder</a></li>
+    <li><a href="../extensions/loottable.html">LootTable</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading" data-section="client-mod">Client Mod</div>
+  <ul class="sidebar-links">
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="scripting.html">Scripting</a></li>
+    <li><a href="capabilities.html">Capabilities</a></li>
+    <li><a href="client_mod/ui.html" class="active">UI & Rendering</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="audio.html">Audio & Voice</a></li>
+    <li><a href="python_api.html">Server API</a></li>
+    <li><a href="protocol.html">Protocol & Security</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="utilities">Utilities</div>
+  <ul class="sidebar-links">
+    <li><a href="../utilities/raycast.html">Raycast</a></li>
+    <li><a href="../utilities/chat.html">Chat</a></li>
+    <li><a href="../utilities/reflect.html">Reflect</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="internals">Internals</div>
+  <ul class="sidebar-links">
+    <li><a href="../internals/bridge.html">Bridge</a></li>
+    <li><a href="../internals/events_internal.html">Events</a></li>
+    <li><a href="../internals/execution.html">Execution</a></li>
+    <li><a href="../internals/serialization.html">Serialization</a></li>
+    <li><a href="../internals/lifecycle.html">Lifecycle</a></li>
+    <li><a href="../internals/debugging.html">Debugging</a></li>
+  </ul>
+</div>
+  </aside>
+  <div class="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <p class="subtitle">2D/3D drawing, menus, textures, animation</p>
+      <h1>Client UI &amp; Rendering</h1>
+<p>All rendering is client-local and requires permissions. 2D coordinates are
+normalized to the current scaled window (<code>0.0</code>–<code>1.0</code>); 3D coordinates are world
+coordinates. Colors accept ARGB integers or <code>#RRGGBB</code> / <code>#AARRGGBB</code> strings.
+Numeric strings are coerced where the capability accepts a number.</p>
+<h2>2D drawing</h2>
+<p>Create a primitive with <code>pjb.draw_2d</code> (alias <code>pjb.draw2d</code>):</p>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">line</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">line</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.1</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.1</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.9</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.1</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">color</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;#ff00ff00&quot;</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">rect</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">rect</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.2</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.2</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.6</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">corner_radius</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.01</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">color</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0xffff8800</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">circle</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">circle</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">radius</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.1</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">color</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;0xff0000&quot;</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Fields</th>
+<th>Defaults</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>draw.2d.line</code></td>
+<td><code>x</code>, <code>y</code>, <code>x2</code>, <code>y2</code>, <code>width</code>, <code>color</code>, optional <code>handle</code></td>
+<td>width 1, color white</td>
+</tr>
+<tr>
+<td><code>draw.2d.rect</code></td>
+<td><code>x</code>, <code>y</code>, <code>x2</code>, <code>y2</code>, <code>width</code>, <code>corner_radius</code>, <code>color</code></td>
+<td>width 0, radius 0, white</td>
+</tr>
+<tr>
+<td><code>draw.2d.circle</code></td>
+<td><code>x</code>, <code>y</code>, <code>radius</code>, <code>color</code></td>
+<td>white</td>
+</tr>
+</tbody>
+</table>
+<p>The returned result includes a <code>handle</code>. Remove explicitly:</p>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">remove</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">line</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">remove</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">rect</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">handle</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Handles are strings. Passing a handle object is accepted by the JavaScript
+helpers. Reusing a handle replaces that primitive.</p>
+<h3>Text and HUD</h3>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">label</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">text</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">text</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;Health&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">pos</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-number">0.02</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.08</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">font_size</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">18</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">color</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0xffffffff</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">label</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">update</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">text</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;Health: 20&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">pos</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.02</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.08</span> <span class="hl-punctuation-bracket">}</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">label</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">remove</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>Display text</td>
+</tr>
+<tr>
+<td><code>pos</code></td>
+<td><code>&#91;x, y&#93;</code> or <code>{x, y}</code>; alternatively <code>x</code>/<code>y</code></td>
+</tr>
+<tr>
+<td><code>font_size</code></td>
+<td>Font units; minimum 1, default 9</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>ARGB/string color</td>
+</tr>
+<tr>
+<td><code>handle</code></td>
+<td>Reuse an existing handle</td>
+</tr>
+</tbody>
+</table>
+<p><code>update</code> preserves omitted fields. <code>width</code>/<code>height</code> are returned in normalized
+window units when the window/text renderer is available.</p>
+<p><code>pjb.hud.text/update/remove</code> are compatibility aliases for the same 2D text
+operations.</p>
+<h3>2D images</h3>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">img</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_2d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">image</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">show</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">image</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;minecraft:textures/block/stone.png&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">pos</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-number">0.7</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.05</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">64</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">height</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">64</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">img</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">update</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">96</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">img</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">remove</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p><code>image</code> may be an existing texture identifier, a base64 PNG, or raw image bytes.
+The client registers dynamic textures under <code>pjb:</code>. <code>width</code>/<code>height</code> default to
+64 and are clamped to at least 1.</p>
+<h2>3D drawing</h2>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_3d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">line</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">64</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">10</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">65</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">10</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_3d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">rect</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">64</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">66</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z2</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">color</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0xff00ff00</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_3d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">ball</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">65</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">radius</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">2.5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">color</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0x80ff0000</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_3d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">text</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">text</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;Spawn&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">66</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">font_size</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">18</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">yaw</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">pitch</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">draw_3d</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">image</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">image</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;minecraft:textures/block/stone.png&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">66</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">z</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">64</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">height</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">64</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">yaw</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">pitch</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>3D ball radius is clamped to a safe range by the renderer. 3D remove uses the
+same <code>pjb.draw_2d.remove(handle)</code> helper: removal clears whichever draw state owns
+the handle.</p>
+<h2>Menus</h2>
+<p>Create a client menu with <code>pjb.<a href="../ui/menu.html" class="filename-reference">menu</a>(title, width, height, modal)</code> and add
+components. Positions and sizes are normalized.</p>
+<div class="callout callout-info">  <span class="callout-icon" aria-hidden="true">    <svg viewBox="0 0 24 24">      <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>    </svg>  </span>  <div class="callout-content">    <p><strong>Early-alpha limitation:</strong> the convenience <code>add_*</code> helpers currently forward to
+<code><a href="client_mod/ui.html" class="filename-reference">ui</a>.create</code> without attaching the component to the already-created menu. They
+do not yet produce a working component in the original menu. Use
+<code>pjb.<a href="client_mod/ui.html" class="filename-reference">ui</a>.create({ components: &#91;...&#93; })</code> below for a working menu, or expect the
+helper signatures to change. <code>pjb.<a href="../ui/menu.html" class="filename-reference">menu</a>(...)</code>, <code>open</code>, <code>close</code>, and <code>destroy</code>
+themselves are valid capability calls.</p>  </div></div>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">menu</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">menu</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;My Menu&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.6</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-boolean">true</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">title</span> <span class="hl-operator">=</span> <span class="hl-variable">menu</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">add_label</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;Settings&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.05</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.05</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-keyword">const</span> <span class="hl-variable">button</span> <span class="hl-operator">=</span> <span class="hl-variable">menu</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">add_button</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;Apply&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.05</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.8</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.25</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.08</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">chat</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">send</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;apply&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">slider</span> <span class="hl-operator">=</span> <span class="hl-variable">menu</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">add_slider</span><span class="hl-punctuation-bracket">(</span><span class="hl-number">0.4</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.3</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">100</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-number">50</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">log</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">`slider=</span><span class="hl-punctuation-special">${</span><span class="hl-variable">payload</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">value</span><span class="hl-punctuation-special">}</span><span class="hl-string">`</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">menu</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">open</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">menu</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">close</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Working menu construction:</p>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">ui</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">create</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">title</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;My Menu&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.6</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">height</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">modal</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">components</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span>
+    <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">id</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;title&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">type</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;label&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">text</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;Settings&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.05</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.05</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">id</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;apply&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">type</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;button&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">text</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;Apply&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.05</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.8</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">w</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.25</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">h</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.08</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-delimiter">,</span>
+    <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">id</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;volume&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">type</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;slider&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">x</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.4</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">y</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.3</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">w</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0.5</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">min</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">0</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">max</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">100</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">value</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">50</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-delimiter">,</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">buttonHandle</span> <span class="hl-operator">=</span> <span class="hl-variable">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">components</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">apply</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">open</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">handle</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;menu_click&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-keyword-conditional">if</span> <span class="hl-punctuation-bracket">(</span><span class="hl-variable">payload</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">comp</span> <span class="hl-operator">===</span> <span class="hl-variable">buttonHandle</span> <span class="hl-operator">||</span> <span class="hl-variable">payload</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">component</span> <span class="hl-operator">===</span> <span class="hl-variable">buttonHandle</span><span class="hl-punctuation-bracket">)</span> <span class="hl-punctuation-bracket">{</span>
+    <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">chat</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">send</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;apply&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+  <span class="hl-punctuation-bracket">}</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-comment">// Later:</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">close</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">handle</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">destroy</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">handle</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p><code><a href="client_mod/ui.html" class="filename-reference">ui</a>.create</code> result fields: <code>handle</code> for the menu and <code>components</code> mapping each
+descriptor <code>id</code> (or generated component handle) to its component handle. Component
+types and fields follow the table below.</p>
+<p>Convenience helper surface (see limitation above):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_button</code></td>
+<td><code>text, x, y, w, h, onClick</code></td>
+</tr>
+<tr>
+<td><code>add_label</code></td>
+<td><code>text, x, y</code></td>
+</tr>
+<tr>
+<td><code>add_checkbox</code></td>
+<td><code>text, x, y, checked, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_slider</code></td>
+<td><code>x, y, w, min, max, value, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_textbox</code></td>
+<td><code>x, y, w, text, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_progress</code></td>
+<td><code>x, y, w, value</code></td>
+</tr>
+<tr>
+<td><code>add_dropdown</code></td>
+<td><code>x, y, w, options, value, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_listbox</code></td>
+<td><code>x, y, w, h, items, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_image</code></td>
+<td><code>x, y, w, h, texture</code></td>
+</tr>
+<tr>
+<td><code>add_icon_button</code></td>
+<td><code>x, y, w, h, icon, onClick</code></td>
+</tr>
+<tr>
+<td><code>add_toggle</code></td>
+<td><code>text, x, y, checked, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_spinner</code></td>
+<td><code>x, y, value, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_colorpicker</code></td>
+<td><code>x, y, color, onChange</code></td>
+</tr>
+<tr>
+<td><code>add_canvas</code></td>
+<td><code>x, y, w, h</code></td>
+</tr>
+<tr>
+<td><code>add_tabs</code></td>
+<td><code>x, y, w, tabs</code></td>
+</tr>
+<tr>
+<td><code>add_panel</code></td>
+<td><code>x, y, w, h</code></td>
+</tr>
+<tr>
+<td><code>add_tooltip</code></td>
+<td><code>component, text</code></td>
+</tr>
+</tbody>
+</table>
+<p><code><a href="../ui/menu.html" class="filename-reference">menu</a>.open()</code>, <code><a href="../ui/menu.html" class="filename-reference">menu</a>.close()</code>, and <code><a href="../ui/menu.html" class="filename-reference">menu</a>.destroy()</code> call the corresponding
+capability. Click handling is delivered as <code>menu_click</code> events; a component
+handler is registered automatically for the convenience methods.</p>
+<p>The lower-level <code>pjb.<a href="client_mod/ui.html" class="filename-reference">ui</a>.create({ title, width, height, modal, components })</code>
+accepts component descriptors with <code>type</code>, <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code>, and type-specific
+fields. Supported types include <code>button</code>, <code>label</code>, <code>checkbox</code>, <code>slider</code>,
+<code>textbox</code>, <code>progress</code>, <code>dropdown</code>, <code>listbox</code>, <code>image</code>, <code>iconbutton</code>, <code>toggle</code>,
+<code>spinner</code>, <code>colorpicker</code>, <code>canvas</code>, <code>tabs</code>, and <code>panel</code>.</p>
+<h3>Confirmation prompt</h3>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">result</span> <span class="hl-operator">=</span> <span class="hl-keyword-coroutine">await</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">ui</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">prompt</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">confirm</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">message</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;Allow this action?&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">remember_option</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">false</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">timeout_ms</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">10000</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-comment">// result: { accepted, remember, timed_out }</span>
+</code></pre>
+<p>The client clamps prompt waits to 30 seconds. Test mode auto-accepts without a UI.</p>
+<h2>Textures</h2>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">tex</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">texture</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">upload</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">handle</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;status&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">image</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-variable">base64Png</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">texture</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">destroy</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;status&quot;</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-keyword">const</span> <span class="hl-variable">atlas</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">texture</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">atlas</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">create</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">handle</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;icons&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">images</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span>
+    <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">width</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">16</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">height</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">16</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">rgba</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-variable">base64OrBytes</span> <span class="hl-punctuation-bracket">}</span>
+  <span class="hl-punctuation-bracket">]</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Texture input follows the image rules above. Atlas creation requires explicit
+raw image maps with width/height/rgba. Destroying a texture also invalidates draw
+components that used it.</p>
+<h2>Animation</h2>
+<pre><code class="language-js"><span class="hl-keyword">const</span> <span class="hl-variable">anim</span> <span class="hl-operator">=</span> <span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">animate</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">start</span><span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">{</span>
+  <span class="hl-variable-member">target</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-variable">label</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">handle</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">property</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;font_size&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">from</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">9</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">to</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">18</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">duration_ms</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">500</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">easing</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;linear&quot;</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">loop</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">false</span><span class="hl-punctuation-delimiter">,</span>
+  <span class="hl-variable-member">pingpong</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">false</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">animate</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">stop</span><span class="hl-punctuation-bracket">(</span><span class="hl-variable">anim</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">animation_id</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p><code>from</code> defaults to the current numeric property value. <code>duration</code> is an accepted
+alias for <code>duration_ms</code>; <code>id</code> is an alias for <code>animation_id</code> on stop.</p>
+<h2>Cleanup rules</h2>
+<ul>
+<li>A script that is stopped or replaced loses its sandbox state.</li>
+<li>Disconnecting destroys menus, draw state, textures, animations, and pending
+  requests.</li>
+<li>Removing a component is explicit; recreating with the same handle replaces the
+  stored primitive.</li>
+<li>Invalid/missing handles return <code>HANDLE_NOT_FOUND</code> (or <code>HANDLE_REQUIRED</code> when a
+  handle is mandatory).</li>
+</ul>
+    </div>
+    <footer class="site-footer">
+      &copy; 2026 Omena0 &middot; PyJavaBridge Documentation
+    </footer>
+  </main>
+
+  <!-- Back to top -->
+  <button class="back-to-top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    
+    <script id="code-refs-data" type="application/json">[]</script>
+    <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
+    <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>
+    <script id="custom-tags-config" type="application/json">{"ext": {"label": "Extensions", "display": "ext", "class": "ext-tag"}}</script>
+    <script src="/PyJavaBridge/script.js" defer></script>
+</body>
+</html>

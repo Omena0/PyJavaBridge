@@ -16,7 +16,7 @@ from bridge import *
 
 @command("Say hello")
 async def hello(event: Event):
-    await event.player.send_message("Hello from Python!")
+    event.player.send_message("Hello from Python!")
 ```
 
 Drop your `.py` file into the server's `scripts/` folder and reload. The bridge discovers your `@command` and `@event` handlers automatically.
@@ -24,7 +24,7 @@ Drop your `.py` file into the server's `scripts/` folder and reload. The bridge 
 ## Key Features
 
 - **Full Bukkit API** — Players, worlds, blocks, entities, inventories, scoreboards, boss bars, advancements, and more.
-- **Async by default** — All Java calls are awaitable. Use `async`/`await` naturally.
+- **Await what returns a value** — Calls that return a result are awaitable: `await` waits for it. Fire-and-forget actions and property setters take no `await`.
 - **Decorator-driven** — Register commands, events, and repeating tasks with simple decorators.
 - **Helper classes** — `ItemBuilder`, `Sidebar`, `Hologram`, `Menu`, `Cooldown`, `Config`, and display entities for common patterns.
 - **Region utilities** — Fill, replace, and shape operations on the world (spheres, cylinders, lines).

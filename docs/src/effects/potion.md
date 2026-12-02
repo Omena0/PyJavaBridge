@@ -14,7 +14,7 @@ The `Potion` class provides a legacy interface for applying potion effects. For 
 ### apply
 
 ```python
-await Potion.apply(player, effect_type=None, duration=0, amplifier=0, ambient=False, particles=True, icon=True)
+Potion.apply(player, effect_type=None, duration=0, amplifier=0, ambient=False, particles=True, icon=True)
 ```
 
 Apply a potion effect to a player. This is functionally identical to [`Effect.apply`](effect.md#apply).
@@ -30,7 +30,7 @@ Apply a potion effect to a player. This is functionally identical to [`Effect.ap
 - **Returns:** `Awaitable[Any]`
 
 ```python
-await Potion.apply(player, "POISON", duration=100, amplifier=0)
+Potion.apply(player, "POISON", duration=100, amplifier=0)
 ```
 
 ---
@@ -57,10 +57,10 @@ Use `Effect` for all new code:
 
 ```python
 # Preferred
-await Effect.apply(player, "SPEED", duration=600, amplifier=1)
+Effect.apply(player, "SPEED", duration=600, amplifier=1)
 
 # Legacy (still works)
-await Potion.apply(player, "SPEED", duration=600, amplifier=1)
+Potion.apply(player, "SPEED", duration=600, amplifier=1)
 ```
 
 Both are equivalent, but `Effect` provides additional methods like `with_duration()` and `with_amplifier()`.

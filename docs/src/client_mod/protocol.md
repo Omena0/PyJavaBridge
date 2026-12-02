@@ -34,7 +34,7 @@ protocol/features, server name, `motd` (a single rich object: `lines`, each a
 drawn behind the whole entry; at most 2 lines), `favicon` (PNG ≤ 512×512), players, advertised `scripts`, and
 advertised `permissions`, the requesting `username`, plus a single-use `nonce`
 for session binding.
-Python `on_status_request` handlers may return a `StatusResponse`/dict whose
+Python `client.status.on_request` handlers may return a `StatusResponse` whose
 fields override the configured status for that response.
 
 The status connection is unauthenticated, short-lived, and rate-limited per
@@ -125,7 +125,7 @@ the operation failed or succeeded.
    Accept/Deny). Remembered grants bypass the UI.
 3. The decision is returned in `PERMISSION_DECISION` with `allowed`, `remember`,
    and `granted_capabilities` (empty when denied).
-4. The server reads the active list with `session.get_permissions()` and must stop
+4. The server reads the active list with `session.permissions.current()` and must stop
    invoking revoked capabilities.
 
 The server is trusted to request only needed capabilities; the client checks every

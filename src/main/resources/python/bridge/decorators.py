@@ -10,7 +10,7 @@ import sys
 from functools import wraps
 from typing import Any, Awaitable, Callable, Dict, List, Optional, ParamSpec, Protocol, TypeVar, cast
 
-__all__ = ["event", "task", "command", "preserve"]
+__all__ = ["event", "task", "on_tick", "TickEvent", "command", "preserve"]
 
 from bridge.utils import _command_signature_params, _parse_command_tokens
 from bridge.connection import BridgeConnection
@@ -87,6 +87,107 @@ def event(
         return decorator
 
     return decorator(func)
+
+
+def on_tick(
+    func: Callable[[object], R] | None = None, *, interval: int = 1, delay: int = 0
+) -> Callable[[Callable[[object], R]], Callable[[object], R]] | Callable[[object], R]:
+    """Register a handler called on every server tick (or every ``interval`` ticks).
+
+    The handler receives a :class:`TickEvent` with the tick counter. It may be sync or
+    async. One error in a handler does not stop the tick loop.
+
+    Args:
+        interval: Ticks between calls. ``1`` is every tick.
+        delay: Ticks to wait before the first call.
+
+    Example::
+
+        @on_tick
+        def tick(event: TickEvent) -> None:
+            if event.tick % 20 == 0:
+                server.broadcast(f"tick {event.tick}")
+    """
+
+    def decorator(handler: Callable[[object], R]) -> Callable[[object], R]:
+        """Register *handler* as a tick callback."""
+        from bridge import server
+
+        counter = {"value": 0}
+        started = False
+
+        async def _loop() -> None:
+            try:
+                if delay > 0:
+                    await server.after(delay)
+                conn = _require_connection()
+                while conn is not None and getattr(conn, "_thread").is_alive():
+                    counter["value"] += 1
+                    try:
+                        result = handler(TickEvent(counter["value"]))
+                        if inspect.isawaitable(result):
+                            await result
+                    except Exception as e:
+                        print(f"[PyJavaBridge] on_tick {handler.__name__} error: {e}")
+                    await server.after(max(1, interval))
+            except Exception:
+                pass
+
+        def _start_loop(_: object = None) -> None:
+            """Start the tick loop once."""
+            nonlocal started
+            if started:
+                return
+            started = True
+            asyncio.ensure_future(_loop())
+
+        conn = _require_connection()
+        async def _on_server_boot(_: object) -> None:
+            """Start the tick loop when the server boots."""
+            _start_loop()
+
+        conn.on("server_boot", cast(Callable[[object], Awaitable[None]], _on_server_boot))
+
+        # Auto-start when the connection is already up (script reload), and
+        # fall back to a delayed start if the boot event was missed.
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            if _connection is not None:
+                _start_loop()
+            else:
+                async def _start_fallback_once() -> None:
+                    await asyncio.sleep(0.25)
+                    _start_loop()
+
+                asyncio.ensure_future(_start_fallback_once())
+
+        setattr(handler, "start", _start_loop)
+        return handler
+
+    if func is None:
+        return decorator
+    return decorator(func)
+
+
+class TickEvent:
+    """The value passed to :func:`on_tick` handlers.
+
+    Attributes:
+        tick: Number of ticks since the handler started.
+    """
+
+    __slots__ = ("tick",)
+
+    def __init__(self, tick: int) -> None:
+        """Create the tick event for tick number ``tick``."""
+        self.tick = tick
+
+    def __repr__(self) -> str:
+        """Show the tick counter."""
+        return f"TickEvent(tick={self.tick})"
 
 
 def task(

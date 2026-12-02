@@ -57,7 +57,7 @@ Current billboard mode.
 display.teleport(location)
 ```
 
-Move the display entity. Fire-and-forget: the returned awaitable completes after the frame is queued.
+Move the display entity. Fire-and-forget: call without `await`; it returns as soon as the frame is queued.
 
 - **Parameters:**
   - `location` (`Location`) — New position.
@@ -68,7 +68,7 @@ Move the display entity. Fire-and-forget: the returned awaitable completes after
 display.remove()
 ```
 
-Despawn and destroy the display entity. Fire-and-forget: the returned awaitable completes after the frame is queued.
+Despawn and destroy the display entity. Fire-and-forget: call without `await`; it returns as soon as the frame is queued.
 
 ---
 
@@ -81,5 +81,5 @@ from bridge import *
 async def reward(player: Player, args: list[str]):
     loc = player.location.add(0, 2, 0)
     display = ItemDisplay(loc, "NETHER_STAR", billboard="CENTER")
-    await player.send_message("§e⭐ Reward available above you!")
+    player.send_message("§e⭐ Reward available above you!")
 ```

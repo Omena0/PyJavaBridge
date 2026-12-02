@@ -74,16 +74,15 @@ async def gui(event: Event):
     """Open a test inventory GUI."""
     # Create a filler pane with a blank name so it looks decorative.
     pane = Item('light_gray_stained_glass_pane')
-    await pane.set_name(" ")
+    pane.name = " "
 
     # Fill all 27 slots (3 rows × 9 columns) with the filler pane.
     inv = Inventory(3 * 9, title="Test GUI", contents=[pane for _ in range(3 * 9)])
 
     # Place a special item in the center slot (row 1, column 4 → slot 13).
     totem = Item('totem_of_undying')
-    await totem.set_name("Bing chilling")
-    inv.set_item(9 + 4, totem)
-
+    totem.name = "Bing chilling"
+    inv.item = 9 + 4, totem
     # Open the inventory for the player who ran the command.
     inv.open(event.player)
 

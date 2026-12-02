@@ -1,376 +1,295 @@
----
-title: Client Mod Server API
-subtitle: Python session API for client capabilities
----
+# Client Mod Python API
 
-# Client Mod Server API
-
-The server-side extension is `bridge.extensions.client_mod`. It exposes a
-per-player session. All methods are awaitable; most support an explicit timeout.
+The server-side Python extension is `bridge.client_mod`. It is the only
+import most scripts need:
 
 ```python
-from bridge import server
-from bridge.extensions.client_mod import client as client_mod
-
-player = await server.get_player("Alice")
-session = client_mod.session(player)
+from bridge.client_mod import client
 ```
 
-`session`, `for_player`, and `player` are equivalent entry points.
+The API has two levels:
 
-## Availability and identity
+- **`client`** is the server-wide entry point. It handles server-list status, client
+  scripts, downloadable resources, request data, and events.
+- **`client.session(player)`** is a per-player handle. It exposes feature namespaces:
+  `permissions`, `audio`, `world`, `ui`, and `prefs`.
+
+## Conventions
+
+- **Async calls** return a `ClientTask`. Await it for the typed result. If you don't
+  await it, the request still runs.
+- **Timeouts** are seconds as `float`, passed as `timeout=`. The default is
+  `client.defaults.timeout` (1.0 s). Prompts default to `client.defaults.prompt_timeout` (60 s).
+- **Errors** raise. Every error derives from `ClientModError`, which derives from
+  `BridgeError`. Use `session.try_call(...)` when you want `Ok`/`Err` values instead.
+- **Typing**: the whole public API is annotated and passes pyright in strict mode.
+  Values from the client are `JsonObject` (a read-only JSON mapping) unless a typed
+  result exists.
+
+### Errors
+
+| Error | When |
+|---|---|
+| `ClientModError` | Base class for everything below |
+| `SessionUnavailableError` | The player has no bound client-mod session |
+| `ClientTimeoutError` | The client did not answer within `timeout` |
+| `InvalidArgumentError` | An argument is wrong. Also a `ValueError`. The message names the argument |
+| `CapabilityError` | The client reported a failure. Has `capability`, `code`, `message`, `detail` |
+| `PermissionDeniedError` | The capability needs a permission the player has not granted. A `CapabilityError` |
 
 ```python
-if not await session.is_available():
-    return
+from bridge.client_mod import client, PermissionDeniedError
+
+try:
+    hit = await client.session(player).world.raycast(max_distance=32)
+except PermissionDeniedError:
+    player.send_message("Grant raycast permission first.")
 ```
 
-`is_available()` returns true when the player's client-mod TCP session is bound.
-It is a direct check and does not poll.
-
-## Capability calls
-
-### `session.command(capability, args=None, handle=None, timeout_ms=1000)`
-
-Invoke any client capability by name. Returns a dictionary containing `status`
-and either `result` or an error code/message.
+## Debugging
 
 ```python
-result = await session.command("draw.2d.text", {
-    "text": "Hello",
-    "pos": [0.5, 0.1],
-    "font_size": 24,
-})
-
-handle = result["result"]["handle"]
+from bridge.client_mod import client
+client.defaults.debug = True
 ```
 
-Use the capability-specific helpers when they exist; use `command` for drawing
-primitives, menus, textures, and other raw operations. Capability names are
-validated before a request is sent; unknown names, invalid permission lists,
-non-dict arguments, and non-positive timeouts raise `ValueError` locally.
+With debug on, every request logs one line on the `bridge.client_mod` logger with a
+request id, the capability, and the latency. Failures log with the same id.
 
-### `session.data(channel, payload=None, timeout_ms=1000)`
+`client.describe()` returns the current timeouts, debug switch, and subscribed events.
 
-Send a custom data payload to the client. The client can receive it only when
-`events.network.custom_recv` is subscribed/granted. The result is the client
-acknowledgement/response.
+## Per-player session
 
 ```python
-await session.data("my_channel", {"action": "refresh"})
+from bridge.client_mod import client
+session = client.session(player)
+await session.is_available()   # bool
+await session.call("raycast.cast", {"max_distance": 8.0}, timeout=2.0)  # escape hatch
+await session.try_call("raycast.cast")                                     # Ok | Err
+await session.send_data("ping", {"n": 1})
+await session.sync_scripts()   # push client scripts registered after the player joined
 ```
 
-### Result and errors
-
-`command`/`data` return a dict shaped like:
-
-```python
-{"status": "ok", "result": {...}}
-# or
-{"status": "fail", "code": "PERMISSION_DENIED", "message": "..."}
-```
-
-Do not treat exceptions or a missing client as success. Check `status` when the
-operation's outcome matters.
+`session.call` is the escape hatch for capabilities without a typed method. Capability
+names are checked before anything is sent.
 
 ## Permissions
 
 ```python
-await session.set_permissions(
-    ["draw.2d.text", "draw.2d.update"],
-    reason="Show the HUD",
-    remember_prompt=True,
-    timeout_ms=60_000,
-)
-granted = await session.get_permissions()
-```
-
-`set_permissions` requests the exact list shown to the player; `get_permissions`
-returns the currently granted list. The custom consent screen may time out; in
-test mode the client auto-accepts, but production always prompts unless the grant
-was persisted with Remember.
-
-Scripts additionally declare required capabilities in metadata. See
-[Capabilities](capabilities.md).
-
-## Script registration
-
-Register scripts once from server initialization. This automatically advertises
-the script in the status response and adds its capabilities to the join
-permission request. The server owns the registry and synchronizes manifests to
-the client on every join:
-
-```python
-await client_mod.register_script(
-    "hud",
-    source,
-    auto_start=True,
-    metadata={
-        "format": "js",
-        "capabilities": ["draw.2d.text", "draw.2d.update"],
-    },
+from bridge.client_mod import client
+session = client.session(player)
+granted = await session.permissions.current()        # list[str]
+ok = await session.permissions.is_granted("chat.send.client")
+await session.permissions.request(
+    ["chat.send.client"],
+    reason="Post your chat through the client",
+    remember=True,
+    timeout=60.0,
 )
 ```
 
-The client caches script source and metadata by hash; matching hashes do not send
-source again. `session.register_script(...)` is retained as a compatibility helper
-and delegates to the same server registry. Force a sync with
-`client_mod.sync_scripts(player)`.
+`request` opens the consent prompt on the client. Scripts that call `script.control.*`
+capabilities are prompted automatically the first time.
 
-For WASM:
+## Audio
 
 ```python
-await session.register_script(
-    "wasm-tool",
-    base64_wasm_source,
-    auto_start=True,
-    metadata={
-        "format": "wasm",
-        "capabilities": ["logger.info"],
-    },
-)
+from bridge.client_mod import client
+session = client.session(player)
+stream_id = await session.audio.play_file("intro.wav")
+stream_id = await session.audio.play_generator(pcm_chunks)   # Iterable or AsyncIterable of bytes
+await session.audio.pause(stream_id)
+await session.audio.resume(stream_id)
+await session.audio.set_volume(stream_id, 0.5)
+await session.audio.stop(stream_id)
 ```
 
-The concrete WASM payload may be supplied through the registration overload used by
-the plugin; metadata `format`/`kind`/`language` selects the sandbox kind. A script
-that lacks a declared capability is registered but not auto-started until the
-grant set includes it.
+`play_file` decodes with `ffmpeg`, except WAV is also passed through ffmpeg. It raises
+`CapabilityError` with code `NO_FFMPEG` when ffmpeg is not installed on the server. Both
+play methods return the stream id after the source ends. Pass `stop_when_done=False` to keep the
+stream open.
 
-## Convenience capabilities
+Sync iterables are read on a worker thread, so a slow generator does not block the event loop.
 
-### Raycast and entities
+## World
 
 ```python
-hit = await session.raycast(max_distance=64.0, include_fluids=False)
-entities = await session.entities_list({"radius": 16, "limit": 32})
-filtered = await session.entities_query({"type": "zombie", "alive": True})
+from bridge.client_mod import client
+session = client.session(player)
+hit = await session.world.raycast(max_distance=64.0, include_fluids=False)
+hit["hit"]                                  # bool
+entities = await session.world.entities()
+nearby = await session.world.query_entities({"type": "player"})
+await session.world.particles("minecraft:flame", at=(0.0, 64.0, 0.0), count=10, spread=0.5)
+stats = await session.world.metrics()
 ```
 
-Raycast result includes `hit`, `type`, `x/y/z`, and either `block` or `entity`
-details; a miss reports `hit: false`, `type: "miss"`.
-
-Entity queries accept `type`, `types`, `name`, `radius`/`max_distance`,
-`min_distance`, `alive`, `include_self`, `sort_distance`, `limit`, and
-`max_checks`. The result includes `count`, `entities`, `checked`, `truncated`, and
-an `origin` position.
-
-### Particles
+## UI
 
 ```python
-await session.particles_spawn(
-    "minecraft:flame",
-    x=100, y=65, z=200,
-    count=10, spread=1.0,
-    vx=0.0, vy=0.1, vz=0.0,
-)
+from bridge.client_mod import client
+session = client.session(player)
+answer = await session.ui.confirm("Join the event?", "Teleport to the arena?", remember_option=True)
+if answer.accepted:
+    ...
+answer.remember    # the player ticked "don't ask again"
+answer.timed_out   # the prompt expired
 ```
 
-Position defaults to the client's view if omitted. The capability returns the
-number of particles spawned.
-
-### Metrics
+## Microphone
 
 ```python
-metrics = await session.metrics_get()
+from bridge.client_mod import client
+
+session = client.session(player)
+stream_id = await session.microphone.start(sample_rate=16000, channels=1)
+await session.microphone.set_mute(True)
+await session.microphone.subscribe_levels(stream_id, interval=0.25)
+await session.microphone.configure_vad(True, threshold=0.02, min_speech=0.2)
+state = await session.microphone.state()   # MicrophoneState
+await session.microphone.unsubscribe_levels(stream_id)
+await session.microphone.stop(stream_id)
 ```
 
-Fields include FPS, ping, JVM memory used/total/max (bytes and MB), memory
-percentage, entity/player counts, and a client timestamp.
+Level reports and voice-activity events arrive as data messages on the
+`microphone.level` and `microphone_vad` channels; register a handler with `client.events.on_data`.
 
-## Runtime capability requests
+## Voice
 
-Request additional capabilities after initialization:
+A player hears another player's microphone with `session.voice.listen`. The speaker's client
+sends mic chunks to the server, which relays them to every listener. Each listener's client plays
+them on the stream `voice:<speaker>`.
 
 ```python
-await client_mod.request_permissions(
-    player,
-    ["audio.play"],
-    reason="Play the notification sound",
-    remember_prompt=True,
-)
+from bridge.client_mod import client
+
+listener = client.session(player)
+await listener.voice.listen("Alice", sample_rate=16000, channels=1)
+await listener.voice.stop_listening("Alice")
 ```
 
-The client opens the custom consent screen; accepted capabilities can be
-remembered per server. Scripts only call this when they need new access—normal
-script metadata is requested automatically on join.
+The sample rate and channel count must match the speaker's `microphone.start`.
 
-## Client preferences
+## Preferences
+
+Preferences are key/value pairs stored on the player's client. Values must be JSON.
 
 ```python
-await session.client_pref_set("hud.scale", 1.25)
-scale = await session.client_pref_get("hud.scale")
+from bridge.client_mod import client
+session = client.session(player)
+await session.prefs.set("hud.scale", 1.5)
+scale = await session.prefs.get("hud.scale")   # None when unset
+await session.prefs.set("hud.scale", None)     # removes the key
 ```
 
-Preferences are stored by the client, scoped to the client's configuration. They
-are not server-side `Config` or `State`.
+## Server-list status
 
-## UI prompt
-
-```python
-decision = await session.ui_prompt_confirm(
-    "Apply changes?",
-    message="This changes your HUD layout.",
-    remember_option=False,
-    timeout_ms=10_000,
-)
-# {"status": "ok", "result": {"accepted": ..., "remember": ..., "timed_out": ...}}
-```
-
-The client clamps the wait to 30 seconds. A timeout returns `timed_out: true` with
-`accepted: false`.
-
-## Audio streams
-
-`stream_audio_file` starts an `audio.stream.start` capability, decodes audio with
-`ffmpeg` unless the file is WAV, and sends PCM chunks:
+Use `client.status` to answer server-list pings. Return a `StatusResponse` from the
+handler to replace the default entry for that ping. Return `None` to keep the default.
 
 ```python
-result = await session.stream_audio_file(
-    "music/theme.wav",
-    stream_id="theme",
-    sample_rate=48000,
-    channels=2,
-    chunk_size=4096,
-    stop_when_done=True,
-)
-```
-
-Non-WAV files require `ffmpeg` on the server; otherwise the method returns
-`NO_FFMPEG`. Use `stream_audio_generator` for an async PCM producer.
-
-Stream controls:
-
-```python
-await session.audio_stream_set_volume("theme", 0.5)
-await session.audio_stream_pause("theme")
-await session.audio_stream_resume("theme")
-```
-
-## Microphone and voice status
-
-The following methods exist for the API surface:
-
-```python
-await session.mic_level_subscribe("mic1", interval_ms=250)
-await session.mic_level_unsubscribe("mic1")
-await session.mic_vad_set(True, threshold=0.02, min_speech_ms=200)
-await session.voice_subscribe("voice1", source_player=None, mix=False)
-await session.voice_unsubscribe("voice1")
-```
-
-**The current client implementation is stubbed:** these calls acknowledge state,
-but there is no microphone capture, level emission, or voice transport yet. Do not
-claim working audio capture/voice from a successful result. See
-[Audio & Voice](audio.md).
-
-## Request data
-
-Register values the client can fetch with `pjb.request(key)`:
-
-```python
-await client_mod.register_request_data("server_name", "My Server")
-# later
-await client_mod.unregister_request_data("server_name")
-```
-
-These operate on the client mod service rather than a single player session.
-
-## Server-list status registration
-
-Register a resource served to client scripts:
-
-```python
-await client_mod.register_resource("config.json", b'{"theme":"dark"}', "application/json")
-```
-
-`register_permissions` and `register_status_permissions` feed the same unified
-permission registry used for join synchronization and the status response:
-
-```python
-await client_mod.register_status_script(
-    "hud",
-    source,
-    capabilities=["draw.2d.text", "draw.2d.update"],
-    metadata={"format": "js"},
+from bridge.client_mod import client
+from bridge.client_mod import (
+    RichGradient, RichLine, RichMotdText, RichSpan, StatusResponse, Event, client,
 )
 
-await client_mod.register_permissions(["chat.send.client"])
-```
+client.status.register_permissions(["chat.send.client"])
+client.scripts.register("hud.js", open("hud.js").read(), capabilities=["logger.info"])
 
-Remove entries with `unregister_status_script(name)`,
-`unregister_permissions(capabilities)`, and `unregister_resource(name)`.
-
-The status response includes `scripts` (name/source/metadata/capabilities) and
-`permissions`. These are advertisements; the scripts still follow the normal
-registration/permission flow on join.
-
-### `@client_mod.on_status_request`
-
-```python
-from bridge.extensions.client_mod import RichMotdText, RichLine, RichSpan, RichGradient, StatusResponse
-
-@client_mod.on_status_request
-def status_ping(event):
+@client.status.on_request
+def answer_ping(event: Event[dict[str, object]]) -> StatusResponse:
     return StatusResponse(
-        server_name="My Server",
         motd=RichMotdText(
             lines=[
                 RichLine(spans=[RichSpan("Welcome", color="gold", bold=True)]),
-                RichLine(text="Rich text line", gradient=RichGradient("#55ffff", "#ff55ff")),
+                RichLine(text="Rich text", gradient=RichGradient("#55ffff", "#ff55ff")),
             ],
-            background=base64_png,
+            background=BANNER_PNG_B64,      # at most 2048x512
         ),
-        favicon=base64_png,
+        favicon=ICON_PNG_B64,               # at most 512x512
+        server_name="My Server",
+        online_players=len(server.players),
+        max_players=20,
+        features=["proto-v2"],
     )
 ```
 
-The handler return value is sent back as the custom status response. Fields
-override the configured defaults for that request; `extra` can supply additional
-status keys. Returning a dict is also accepted. `event.data["remote"]` and
-`event.data["client"]` identify the requester.
+Limits:
 
-Handlers have a short bounded window (default 50 ms,
-`client-mod.server-list.status-event-wait-ms`) to respond. Register advertised
-scripts/permissions with the methods above if they should also appear in the
-response.
+- The MOTD has at most `MAX_MOTD_LINES` (2) lines. More raises `ValueError`.
+- Gradients run horizontally across each line or span. Colours are `#rrggbb`, a named colour, or an RGB int.
+- The banner is a base64 PNG, at most 2048x512 and 4 MB, drawn behind the whole entry.
+- The icon is a base64 PNG, at most 512x512. The client draws it at 32x32.
 
-## Client data events
+`client.status.on_request` receives an `Event` whose `data` has `remote` (the pinging
+address) and `client` (the client's reported info).
+
+### Advertised scripts and permissions
 
 ```python
-@client_mod.on_client_data
-def on_data(event):
-    print(event.channel, event.data)
-    # event.raw contains the original bridge payload
+from bridge.client_mod import client
+client.status.register_script("hud.js", source, capabilities=["logger.info"])
+client.status.unregister_script("hud.js")
+client.status.register_permissions(["chat.send.client"])
+client.status.unregister_permissions(["chat.send.client"])
 ```
 
-The handler receives `channel`, `data`, and `raw`. It is invoked for
-`client_mod_data` events emitted by the client/plugin. Use `session.data()` to
-send replies.
+These are listed in the ping so clients can see what the server will ask for before joining.
 
-## Permission change events
+## Scripts and resources
 
 ```python
-@client_mod.on_permission_change
-def on_permissions(event):
+from bridge.client_mod import client
+client.scripts.register(
+    "hud.js",
+    source,
+    auto_start=True,
+    capabilities=["logger.info"],
+    metadata={"format": "js"},     # "js" (default) or "wasm"
+)
+client.resources.register("config.json", b'{"theme":"dark"}', content_type="application/json")
+client.resources.unregister("config.json")
+```
+
+Scripts registered here are delivered to every client on join. The server sends a hash
+manifest, and the client downloads source only when its cached copy is missing or changed.
+
+## Request data
+
+Values a client can read by key through its request-data channel:
+
+```python
+from bridge.client_mod import client
+client.request_data.set("server_name", "My Server")
+client.request_data.remove("server_name")
+```
+
+## Events
+
+```python
+from bridge.client_mod import client, Event
+
+@client.events.on_data
+def from_client(event: Event[dict[str, object]]) -> None:
+    print(event.channel, event.data)
+
+@client.events.on_permission_change
+def permissions_changed(event: Event[dict[str, object]]) -> None:
     ...
 ```
 
-Use this to react when a player grants/revokes capabilities; re-register or start
-pending scripts as appropriate.
+Handlers are plain functions, sync or async-friendly. They receive an `Event` with
+`channel`, `data`, and `raw`.
 
-## Cleanup expectations
+## Types
 
-- Stop/remove scripts when they are no longer needed.
-- Destroy menus, textures, and draw handles explicitly if they should not persist
-  for the session.
-- On disconnect, client sandboxes and UI state are destroyed; server code must not
-  assume the session survives reconnect.
-- Always gate capability calls on `is_available()` and handle timeout/denied
-  results.
-
-## Related pages
-
-- [Scripting](scripting.md) — client-side JavaScript API
-- [Capabilities](capabilities.md) — permission names
-- [Events](events.md) — client event subscriptions
-- [Protocol & Security](protocol.md) — handshake and frame details
+| Name | Purpose |
+|---|---|
+| `ClientTask[T]` | Awaitable request handle. `await` gives `T` |
+| `Result[T]` = `Ok[T] \| Err` | Returned by `try_call` |
+| `JsonValue`, `JsonObject` | The JSON types used by raw payloads |
+| `Event[T]` | Notification payload with `channel`, `data`, `raw` |
+| `ConfirmResult` | Answer from `ui.confirm` |
+| `RichMotdText`, `RichLine`, `RichSpan`, `RichGradient`, `StatusResponse` | Server-list status |
+| `ClientInfo` | Returned by `client.describe()` |
+| `Defaults` | Type of `client.defaults` |

@@ -12,7 +12,7 @@ async def server_metadata_broadcast(event: Any, data: Dict[str, Any]) -> Any:
     players = sorted(str(player.name) for player in server.players)
     worlds = sorted(str(world.name) for world in server.worlds)
     token = str(data["token"])
-    await server.broadcast(token)
+    server.broadcast(token)
     return {
         "version": str(server.version),
         "motd": str(server.motd),

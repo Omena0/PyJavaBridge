@@ -616,7 +616,7 @@ class Hologram:
     @billboard.setter
     def billboard(self, value: str) -> None:
         """Set the billboard mode."""
-        self._entity._call("setBillboard", value)
+        self._entity._call_sync("setBillboard", value)
 
     @property
     def see_through(self) -> bool:
@@ -626,7 +626,7 @@ class Hologram:
     @see_through.setter
     def see_through(self, value: bool) -> None:
         """Set whether the text is visible through blocks."""
-        self._entity._call("setSeeThrough", value)
+        self._entity._call_sync("setSeeThrough", value)
 
     @property
     def shadowed(self) -> bool:
@@ -636,7 +636,7 @@ class Hologram:
     @shadowed.setter
     def shadowed(self, value: bool) -> None:
         """Set whether the text has a shadow."""
-        self._entity._call("setShadowed", value)
+        self._entity._call_sync("setShadowed", value)
 
     @property
     def alignment(self) -> str:
@@ -646,7 +646,7 @@ class Hologram:
     @alignment.setter
     def alignment(self, value: str) -> None:
         """Set the text alignment."""
-        self._entity._call("setAlignment", value)
+        self._entity._call_sync("setAlignment", value)
 
     @property
     def line_width(self) -> int:
@@ -656,7 +656,7 @@ class Hologram:
     @line_width.setter
     def line_width(self, value: int) -> None:
         """Set the maximum line width."""
-        self._entity._call("setLineWidth", value)
+        self._entity._call_sync("setLineWidth", value)
 
     @property
     def background(self) -> Optional[int]:
@@ -667,10 +667,10 @@ class Hologram:
     def background(self, value: Optional[int]) -> None:
         """Set the background colour, or None for default."""
         if value is None:
-            self._entity._call("setDefaultBackground", True)
+            self._entity._call_sync("setDefaultBackground", True)
         else:
-            self._entity._call("setDefaultBackground", False)
-            self._entity._call("setBackgroundColor", value)
+            self._entity._call_sync("setDefaultBackground", False)
+            self._entity._call_sync("setBackgroundColor", value)
 
 class ActionBarDisplay:
     """Persistent action bar text that auto-refreshes."""
@@ -909,7 +909,7 @@ class BlockDisplay:
     @billboard.setter
     def billboard(self, value: str) -> None:
         """Set the billboard mode of the block display."""
-        self._entity._call("setBillboard", value)
+        self._entity._call_sync("setBillboard", value)
 
 class ItemDisplay:
     """Item display entity wrapper."""
@@ -953,7 +953,7 @@ class ItemDisplay:
     @billboard.setter
     def billboard(self, value: str) -> None:
         """Set the billboard mode of the item display."""
-        self._entity._call("setBillboard", value)
+        self._entity._call_sync("setBillboard", value)
 
 class Menu:
     """Interactive chest GUI menu with click handlers."""
@@ -989,13 +989,22 @@ class Menu:
             if (row == 0 or row == self._rows - 1 or col == 0 or col == 8) and slot not in self._items:
                 self._items[slot] = MenuItem(item)
 
+    @staticmethod
+    def release(player: Any) -> None:
+        """Forget the player's open menu without closing their inventory.
+
+        Use this when a menu session ends on the server side (for example a trade or
+        shop is cancelled) and the menu should no longer receive clicks.
+        """
+        _open_menus.pop(str(player.uuid), None)
+
     def open(self, player: Any) -> None:
         """Open this menu for a player."""
         from bridge import Inventory, Player, Event as WEvent
         _register_menu_events()
         inv = Inventory(size=self._rows * 9, title=self._title)
         for slot, menu_item in self._items.items():
-            inv.set_item(slot, menu_item.item)
+            inv[slot] = menu_item.item
 
         p_uuid = str(player.uuid)
         if p_uuid in _open_menus:

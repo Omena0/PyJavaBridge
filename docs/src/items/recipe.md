@@ -101,7 +101,7 @@ await Recipe.furnace("fast_stone", "COBBLESTONE", "STONE", cook_time=100)
 ### remove
 
 ```python
-await Recipe.remove(key)
+Recipe.remove(key)
 ```
 
 Remove a previously registered custom recipe.
@@ -111,5 +111,5 @@ Remove a previously registered custom recipe.
 - **Returns:** `Awaitable[bool]` — Whether the recipe was found and removed.
 
 ```python
-await Recipe.remove("emerald_sword")
+Recipe.remove("emerald_sword")
 ```

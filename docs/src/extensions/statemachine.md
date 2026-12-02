@@ -125,7 +125,7 @@ Called when an entity enters this state. Receives `(entity, old_state_name)`.
 ```python
 @combat.on_enter
 async def enter_combat(entity, old_state):
-    await entity.set_custom_name("&cAngry!")
+    entity.custom_name = "&cAngry!"
 ```
 
 #### @state.on_exit

@@ -14,7 +14,7 @@ PyJavaBridge uses Python decorators to register event handlers, commands, and re
 ```python
 @event
 async def player_join(e):
-    await e.player.send_message("Welcome!")
+    e.player.send_message("Welcome!")
 ```
 
 Register a function as an event handler. The function name determines the event type — it is converted from `snake_case` to `PascalCase` and `Event` is appended. For example, `player_join` becomes `PlayerJoinEvent`.
@@ -85,7 +85,7 @@ You can use `@event` without parentheses for the default settings:
 ```python
 @event
 async def player_quit(e):
-    await server.broadcast(f"{e.player.name} left!")
+    server.broadcast(f"{e.player.name} left!")
 ```
 
 ---
@@ -95,7 +95,7 @@ async def player_quit(e):
 ```python
 @command("Greet a player", permission="myplugin.greet")
 async def greet(e):
-    await e.player.send_message("Hello!")
+    e.player.send_message("Hello!")
 ```
 
 Register a function as a script command. The command is automatically available as `/functionname` (or as specified via the `name` parameter). Command arguments are parsed from the function's additional parameters after `event`.
@@ -139,7 +139,7 @@ async def teleport_home(e):
 @command("Greet a player")
 async def cmd_greet(e):
     # Registered as /greet, not /cmd_greet
-    await e.player.send_message("Hello!")
+    e.player.send_message("Hello!")
 ```
 
 #### permission
@@ -200,7 +200,7 @@ async def tp(e, target: str):
 @tp.tab_complete
 async def tp_complete(sender, args):
     # args is the list of current arguments being typed
-    players = await server.get_online_players()
+    players = server.players
     names = [p.name for p in players]
     # Filter by what the user has typed so far
     partial = args[-1].lower() if args else ""
@@ -223,7 +223,7 @@ async def give(e, player: str, item: str, amount: str = "1"):
 async def give_complete(sender, args):
     if len(args) <= 1:
         # First arg: player names
-        players = await server.get_online_players()
+        players = server.players
         partial = args[0].lower() if args else ""
         return [p.name for p in players if p.name.lower().startswith(partial)]
     elif len(args) == 2:
@@ -254,8 +254,8 @@ Supported annotations are `str`, `int`, `float`, and `bool`. Unannotated paramet
 ```python
 @command("Set a player's health")
 async def set_health(e, target: str, health: float):
-    player = await server.get_player(target)
-    await player.set_health(health)
+    player = server.get_player(target)
+    player.health = health
 ```
 
 ---
@@ -296,7 +296,7 @@ Initial delay in ticks before the first invocation. Use this to wait for the ser
 @task(interval=20*60, delay=20*5)
 async def auto_save():
     # Runs every 60 seconds, starting 5 seconds after script load
-    await server.execute("save-all")
+    server.execute("save-all")
 ```
 
 ### Notes
@@ -426,5 +426,5 @@ fire_event("quest_complete", {"player": player.name, "quest": "dragon_slayer"})
 # Script B: listen for it
 @event
 async def quest_complete(e):
-    await server.broadcast(f"{e.player} completed {e.quest}!")
+    server.broadcast(f"{e.player} completed {e.quest}!")
 ```

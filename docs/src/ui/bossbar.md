@@ -99,7 +99,7 @@ Hide this bar from a player.
 ### set_title
 
 ```python
-await bar.set_title(title)
+bar.title = title
 ```
 
 Change the bar title.
@@ -111,7 +111,7 @@ Change the bar title.
 ### set_progress
 
 ```python
-await bar.set_progress(value)
+bar.progress = value
 ```
 
 Set the bar progress.
@@ -127,7 +127,7 @@ await bar.set_progress(0.5)  # Half full
 ### set_color
 
 ```python
-await bar.set_color(color)
+bar.color = color
 ```
 
 Change the bar color.
@@ -139,7 +139,7 @@ Change the bar color.
 ### set_style
 
 ```python
-await bar.set_style(style)
+bar.style = style
 ```
 
 Change the bar segmentation style.
@@ -151,7 +151,7 @@ Change the bar segmentation style.
 ### set_visible
 
 ```python
-await bar.set_visible(value)
+bar.visible = value
 ```
 
 Show or hide the bar without removing players.
@@ -198,8 +198,8 @@ async def entity_damage(e: Event):
     entity = e.entity
     if entity.custom_name == "Dragon":
         hp_pct = entity.health / 100
-        await boss_bar.set_progress(hp_pct)
-        await boss_bar.set_title(f"§c§lDragon §7- §c{int(hp_pct * 100)}%")
+        boss_bar.progress = hp_pct
+        boss_bar.title = f"§c§lDragon §7- §c{int(hp_pct * 100)}%"
 ```
 
 > **See also:** `BossBarDisplay` for a higher-level wrapper with cooldown linking.
