@@ -289,15 +289,17 @@ public final class ClientModTcpServer {
                 return false;
             }
 
-            // UUID is mandatory and must parse as a real UUID.
+            // UUID is optional; if present, must parse as a valid UUID.
             Object uuidObj = request.get("uuid");
-            if (!(uuidObj instanceof String uuidStr) || uuidStr.isBlank()) {
-                return false;
-            }
-            try {
-                UUID.fromString(uuidStr);
-            } catch (IllegalArgumentException e) {
-                return false;
+            if (uuidObj != null) {
+                if (!(uuidObj instanceof String uuidStr) || uuidStr.isBlank()) {
+                    return false;
+                }
+                try {
+                    UUID.fromString(uuidStr);
+                } catch (IllegalArgumentException e) {
+                    return false;
+                }
             }
 
             // client.username must be a non-blank string.
