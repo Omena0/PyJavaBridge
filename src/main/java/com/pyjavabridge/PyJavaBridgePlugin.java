@@ -555,19 +555,23 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     }
 
     public void registerScriptCommand(String name, BridgeInstance instance) {
-        ScriptCommand.registerScriptCommand(name, instance, null, null, false, getLogger());
+        registerScriptCommand(name, instance, null, null, false, null);
     }
 
     public void registerScriptCommand(String name, BridgeInstance instance, String permission) {
-        ScriptCommand.registerScriptCommand(name, instance, permission, null, false, getLogger());
+        registerScriptCommand(name, instance, permission, null, false, null);
     }
 
     public void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions) {
-        ScriptCommand.registerScriptCommand(name, instance, permission, completions, false, getLogger());
+        registerScriptCommand(name, instance, permission, completions, false, null);
     }
 
     public void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete) {
-        ScriptCommand.registerScriptCommand(name, instance, permission, completions, hasDynamicTabComplete, getLogger());
+        registerScriptCommand(name, instance, permission, completions, hasDynamicTabComplete, null);
+    }
+
+    public void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description) {
+        ScriptCommand.registerScriptCommand(name, instance, permission, completions, hasDynamicTabComplete, description, getLogger());
     }
 
     /** Remove only the commands owned by one bridge instance (reload/delete). */

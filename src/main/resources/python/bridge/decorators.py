@@ -472,14 +472,14 @@ def command(
         conn = _require_connection()
         event_name = f"command_{command_name}"
         conn.on(event_name, cast(Callable[[object], Awaitable[None]], wrapper))
-        conn.register_command(command_name, permission=permission, completions=tab_complete)
+        conn.register_command(command_name, permission=permission, completions=tab_complete, description=description)
         setattr(wrapper, "__command_args__", [p.name for p in positional_params])
         setattr(wrapper, "__command_desc__", description)
 
         def _tab_complete_decorator(tc_handler: Callable[..., object]) -> Callable[..., object]:
             """Register *tc_handler* as the tab-completion provider for this command."""
             conn.register_tab_complete(command_name, tc_handler)
-            conn.register_command(command_name, permission=permission, has_tab_complete=True)
+            conn.register_command(command_name, permission=permission, has_tab_complete=True, description=description)
             return tc_handler
 
         setattr(wrapper, "tab_complete", _tab_complete_decorator)

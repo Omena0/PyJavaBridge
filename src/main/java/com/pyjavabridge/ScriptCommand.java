@@ -25,9 +25,12 @@ class ScriptCommand extends Command {
     private final Map<Integer, List<String>> completions = new HashMap<>();
     private volatile boolean hasDynamicTabComplete = false;
 
-    ScriptCommand(String name, BridgeInstance instance) {
+    ScriptCommand(String name, BridgeInstance instance, String description) {
         super(name);
         this.instance = instance;
+        if (description != null && !description.isBlank()) {
+            setDescription(description);
+        }
     }
 
     void setInstance(BridgeInstance instance) {
@@ -59,7 +62,7 @@ class ScriptCommand extends Command {
         this.hasDynamicTabComplete = dynamic;
     }
 
-    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, Logger logger) {
+    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, Logger logger) {
         CommandMap map = getCommandMap(logger);
 
         if (map == null) {
@@ -80,7 +83,7 @@ class ScriptCommand extends Command {
             logger.warning("Command /" + commandName + " already registered by another plugin.");
         }
 
-        ScriptCommand cmd = new ScriptCommand(commandName, instance);
+        ScriptCommand cmd = new ScriptCommand(commandName, instance, description);
         cmd.setScriptPermission(permission);
         cmd.setCompletions(completions);
         cmd.setDynamicTabComplete(hasDynamicTabComplete);

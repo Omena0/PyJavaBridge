@@ -244,7 +244,7 @@ class BridgeConnection:
             "non_blocking": non_blocking,
         })
 
-    def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False) -> None:
+    def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None) -> None:
         """Register a command name with the server."""
         msg: Dict[str, Any] = {"type": "register_command", "name": name}
         if permission is not None:
@@ -255,6 +255,9 @@ class BridgeConnection:
 
         if has_tab_complete:
             msg["has_tab_complete"] = True
+
+        if description is not None:
+            msg["description"] = description
 
         self.send(msg)
 

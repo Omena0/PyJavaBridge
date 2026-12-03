@@ -135,7 +135,7 @@ async def spawn(e):
     ...
 ```
 
-> **Note:** The `description` parameter is accepted by the decorator but currently does not reach the Java command registration. It is stored only in Python metadata and not displayed in `/help` or tab completion. This will be fixed in a future version.
+The description appears in `/help` and tab completion.
 
 #### name
 

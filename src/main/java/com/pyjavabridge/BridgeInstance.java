@@ -633,6 +633,7 @@ public class BridgeInstance {
         }
 
         String permission = message.has("permission") ? message.get("permission").getAsString() : null;
+        String description = message.has("description") ? message.get("description").getAsString() : null;
         boolean hasDynamicTabComplete = message.has("has_tab_complete") && message.get("has_tab_complete").getAsBoolean();
 
         Map<Integer, List<String>> completions = null;
@@ -654,8 +655,9 @@ public class BridgeInstance {
         // Must run on main thread to avoid ConcurrentModificationException
         // when the server iterates the command map (e.g. SimpleHelpMap.initializeCommands).
         final Map<Integer, List<String>> finalCompletions = completions;
+        final String finalDescription = description;
         plugin.runOnMainThread(this, () -> {
-            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete);
+            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription);
             return null;
         });
     }
