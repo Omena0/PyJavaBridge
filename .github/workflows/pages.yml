@@ -22,4 +22,4 @@ jobs:
         with:
           fetch-depth: 0
       - name: Build and Deploy fr-docs Site
-        uses: Omena0/fr-docs@9bab2785c010e3414e392a65034736cc9e2101cc # main as of 2026-11-30
+        uses: Omena0/fr-docs@main
