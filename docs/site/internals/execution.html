@@ -309,8 +309,7 @@
 <h3>Non-thread-safe calls (chained)</h3>
 <p>The spin-wait catches follow-up calls within <strong>1–3ms</strong> each.</p>
 <h3>Example timing scenario</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">name</span>           <span class="hl-comment"># Thread-safe → ~0.5ms</span>
+<pre><code class="language-python"><span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">name</span>           <span class="hl-comment"># Thread-safe → ~0.5ms</span>
 <span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-comment"># Main thread → 1-10ms (first call)</span>
 <span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>)        <span class="hl-comment"># Fire-and-forget → ~0ms (no response wait</span>
 <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hi&quot;</span>)    <span class="hl-comment"># Fire-and-forget → ~0ms (no response wait)</span>

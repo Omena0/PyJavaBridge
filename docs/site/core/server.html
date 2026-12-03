@@ -290,8 +290,7 @@
 <hr />
 <h2>Methods</h2>
 <h3>broadcast</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-variable">message</span>: <span class="hl-variable">str</span>)
+<pre><code class="language-python"><span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-variable">message</span>: <span class="hl-variable">str</span>)
 </code></pre>
 <p>Broadcast a message to all online players and the server console. Fire-and-forget; returns immediately.</p>
 <ul>
@@ -301,8 +300,7 @@
 <pre><code class="language-python"><span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;§a[Server]§r Restarting in 10 seconds!&quot;</span>)
 </code></pre>
 <h3>execute</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-variable">command</span>: <span class="hl-variable">str</span>)
+<pre><code class="language-python"><span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-variable">command</span>: <span class="hl-variable">str</span>)
 </code></pre>
 <p>Execute a command as the server console. This runs with full server permissions. Fire-and-forget; returns immediately.</p>
 <ul>
@@ -313,8 +311,7 @@
 <span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-string">&quot;give Steve diamond 64&quot;</span>)
 </code></pre>
 <h3>world</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">w</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">world</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span>)
+<pre><code class="language-python"><span class="hl-variable">w</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">world</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span>)
 </code></pre>
 <p>Get a world by name.</p>
 <ul>
@@ -325,8 +322,7 @@
 <pre><code class="language-python"><span class="hl-variable">nether</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">world</span>(<span class="hl-string">&quot;world_nether&quot;</span>)
 </code></pre>
 <h3>create_boss_bar</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">bar</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">create_boss_bar</span>(<span class="hl-variable">title</span>: <span class="hl-variable">str</span>, <span class="hl-variable">color</span>: <span class="hl-constructor">BarColor</span>, <span class="hl-variable">style</span>: <span class="hl-constructor">BarStyle</span>)
+<pre><code class="language-python"><span class="hl-variable">bar</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">create_boss_bar</span>(<span class="hl-variable">title</span>: <span class="hl-variable">str</span>, <span class="hl-variable">color</span>: <span class="hl-constructor">BarColor</span>, <span class="hl-variable">style</span>: <span class="hl-constructor">BarStyle</span>)
 </code></pre>
 <p>Create a new boss bar.</p>
 <ul>
@@ -339,8 +335,7 @@
 <pre><code class="language-python"><span class="hl-variable">bar</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">create_boss_bar</span>(<span class="hl-string">&quot;Event Timer&quot;</span>, <span class="hl-constructor">BarColor</span>.<span class="hl-property">RED</span>, <span class="hl-constructor">BarStyle</span>.<span class="hl-property">SEGMENTED_6</span>)
 </code></pre>
 <h3>get_advancement</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">adv</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">get_advancement</span>(<span class="hl-variable">key</span>: <span class="hl-variable">str</span>)
+<pre><code class="language-python"><span class="hl-variable">adv</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">get_advancement</span>(<span class="hl-variable">key</span>: <span class="hl-variable">str</span>)
 </code></pre>
 <p>Get an advancement by its namespaced key.</p>
 <ul>
@@ -349,8 +344,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;<a href="../effects/advancement.html" class="filename-reference">Advancement</a>&#93;</code></li>
 </ul>
 <h3>after</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">after</span>(<span class="hl-variable">ticks</span>: <span class="hl-variable">int</span> <span class="hl-operator">=</span> <span class="hl-number">1</span>, <span class="hl-variable">after</span>: <span class="hl-variable">callable</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
+<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">after</span>(<span class="hl-variable">ticks</span>: <span class="hl-variable">int</span> <span class="hl-operator">=</span> <span class="hl-number">1</span>, <span class="hl-variable">after</span>: <span class="hl-variable">callable</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
 </code></pre>
 <p>Pause execution for a number of ticks. Optionally run a callback after the wait.</p>
 <ul>
@@ -431,8 +425,7 @@ The <code>as</code> value is an int-like counter of calls aborted due to an atom
 <hr />
 <h2>World Management</h2>
 <h3>create_world</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">create_world</span>(<span class="hl-variable">name</span>, <span class="hl-operator">*</span>, <span class="hl-variable">environment</span><span class="hl-operator">=</span><span class="hl-string">&quot;NORMAL&quot;</span>, <span class="hl-variable">world_type</span><span class="hl-operator">=</span><span class="hl-string">&quot;NORMAL&quot;</span>, <span class="hl-variable">seed</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">generate_structures</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<pre><code class="language-python"><span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">create_world</span>(<span class="hl-variable">name</span>, <span class="hl-operator">*</span>, <span class="hl-variable">environment</span><span class="hl-operator">=</span><span class="hl-string">&quot;NORMAL&quot;</span>, <span class="hl-variable">world_type</span><span class="hl-operator">=</span><span class="hl-string">&quot;NORMAL&quot;</span>, <span class="hl-variable">seed</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">generate_structures</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
 </code></pre>
 <p>Create a new world.</p>
 <ul>

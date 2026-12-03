@@ -205,8 +205,7 @@
 <p>The <code><a href="world/world.html" class="filename-reference">World</a></code> class provides access to world properties, blocks, entities, weather, time, and advanced utilities for working with regions, particles, and entity spawning.</p>
 <hr />
 <h2>Constructor</h2>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-function">World</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
+<pre><code class="language-python"><span class="hl-function">World</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
 </code></pre>
 <p>Resolve a world by name. You can also get worlds from <code><a href="../core/server.html" class="filename-reference">server</a>.worlds</code> or <code><a href="../core/server.html" class="filename-reference">server</a>.<a href="world/world.html" class="filename-reference">world</a>(&quot;name&quot;)</code>.</p>
 <ul>
@@ -828,14 +827,12 @@
 <h2>WorldTime Class</h2>
 <p>The <code>WorldTime</code> class represents a Minecraft time of day (0–24000 ticks) with utilities for conversion and comparison.</p>
 <h3>Constructor</h3>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-function">WorldTime</span>(<span class="hl-variable">ticks</span>: <span class="hl-variable">int</span>)
+<pre><code class="language-python"><span class="hl-function">WorldTime</span>(<span class="hl-variable">ticks</span>: <span class="hl-variable">int</span>)
 </code></pre>
 <p>Create a <code>WorldTime</code> from a tick value. Automatically wraps to 0–24000.</p>
 <h3>Class Methods</h3>
 <h4>from_hours</h4>
-<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
-<span class="hl-constructor">WorldTime</span>.<span class="hl-property">from_hours</span>(<span class="hl-variable">hours</span>: <span class="hl-variable">float</span>) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constructor">WorldTime</span>
+<pre><code class="language-python"><span class="hl-constructor">WorldTime</span>.<span class="hl-property">from_hours</span>(<span class="hl-variable">hours</span>: <span class="hl-variable">float</span>) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constructor">WorldTime</span>
 </code></pre>
 <p>Create from a 24-hour clock value. <code>6.0</code> = dawn (tick 0), <code>12.0</code> = noon (tick 6000).</p>
 <pre><code class="language-python"><span class="hl-variable">noon</span> <span class="hl-operator">=</span> <span class="hl-constructor">WorldTime</span>.<span class="hl-property">from_hours</span>(<span class="hl-number">12.0</span>)   <span class="hl-comment"># WorldTime(ticks=6000)</span>
