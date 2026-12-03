@@ -1,162 +1,160 @@
 {
     "$schema": "https://raw.githubusercontent.com/Omena0/fr-docs/main/config.schema.json",
     "project_name": "PyJavaBridge",
-    "copyright_holder": "Omena0",
     "project_url": "https://github.com/Omena0/PyJavaBridge",
-    "site_path_prefix": "/PyJavaBridge",
-    "src_dir": "src",
-    "out_dir": "site",
+    "site_url": "https://omena0.dev/PyJavaBridge/",
+    "copyright_holder": "Omena0",
     "docs_dir": ".",
-    "sidebar": [
-        [
-            "Getting Started",
-            [
-                ["getting_started/index", "Home"],
-                ["getting_started/decorators", "Decorators"],
-                ["getting_started/exceptions", "Exceptions"],
-                ["getting_started/examples", "Examples"]
-            ]
-        ],
-        [
-            "Core",
-            [
-                ["core/server", "Server"],
-                ["core/event", "Event"],
-                ["core/entity", "Entity"],
-                ["core/entitysubtypes", "Entity Subtypes"],
-                ["core/player", "Player"]
-            ]
-        ],
-        [
-            "World & Space",
-            [
-                ["world/world", "World"],
-                ["world/location", "Location"],
-                ["world/block", "Block"],
-                ["world/blocksnapshot", "BlockSnapshot"],
-                ["world/chunk", "Chunk"],
-                ["world/vector", "Vector"]
-            ]
-        ],
-        [
-            "Items & Inventory",
-            [
-                ["items/item", "Item"],
-                ["items/itembuilder", "ItemBuilder"],
-                ["items/inventory", "Inventory"],
-                ["items/recipe", "Recipe"]
-            ]
-        ],
-        [
-            "Effects & Attributes",
-            [
-                ["effects/effect", "Effect"],
-                ["effects/potion", "Potion"],
-                ["effects/attribute", "Attribute"],
-                ["effects/advancement", "Advancement"],
-                ["effects/firework", "Firework"],
-                ["effects/textcomponent", "TextComponent"],
-                ["effects/bookbuilder", "BookBuilder"]
-            ]
-        ],
-        [
-            "Scoreboards & UI",
-            [
-                ["ui/menu", "Menu"],
-                ["ui/menuitem", "MenuItem"],
-                ["ui/sidebar", "Sidebar"],
-                ["ui/actionbardisplay", "ActionBarDisplay"],
-                ["ui/bossbardisplay", "BossBarDisplay"],
-                ["ui/bossbar", "BossBar"],
-                ["ui/scoreboard", "Scoreboard"],
-                ["ui/objective", "Objective"],
-                ["ui/team", "Team"]
-            ]
-        ],
-        [
-            "Helpers",
-            [
-                ["helpers/config", "Config"],
-                ["helpers/state", "State"],
-                ["helpers/cooldown", "Cooldown"],
-                ["helpers/paginator", "Paginator"],
-                ["helpers/enums", "Enums"],
-                ["helpers/enumvalue", "EnumValue"]
-            ]
-        ],
-        [
-            "Display Entities",
-            [
-                ["display/hologram", "Hologram"],
-                ["display/blockdisplay", "BlockDisplay"],
-                ["display/itemdisplay", "ItemDisplay"]
-            ]
-        ],
-        [
-            "Extensions",
-            [
-                ["extensions/imagedisplay", "ImageDisplay"],
-                ["extensions/meshdisplay", "MeshDisplay"],
-                ["extensions/npc", "NPC"],
-                ["extensions/quest", "Quest"],
-                ["extensions/dialog", "Dialog"],
-                ["extensions/bank", "Bank"],
-                ["extensions/shop", "Shop"],
-                ["extensions/trade", "TradeWindow"],
-                ["extensions/ability", "Ability"],
-                ["extensions/mana", "ManaStore"],
-                ["extensions/combat", "CombatSystem"],
-                ["extensions/levels", "LevelSystem"],
-                ["extensions/region", "Region"],
-                ["extensions/party", "Party"],
-                ["extensions/guild", "Guild"],
-                ["extensions/customitem", "CustomItem"],
-                ["extensions/leaderboard", "Leaderboard"],
-                ["extensions/visualeffect", "VisualEffect"],
-                ["extensions/playerdatastore", "PlayerDataStore"],
-                ["extensions/dungeon", "Dungeon"],
-                ["extensions/tablist", "TabList"],
-                ["extensions/statemachine", "StateMachine"],
-                ["extensions/scheduler", "Scheduler"],
-                ["extensions/placeholder", "Placeholder"],
-                ["extensions/loottable", "LootTable"],
-                ["extensions/datapack", "Datapack"]
-            ]
-        ],
-        [
-            "Client Mod",
-            [
-                ["client_mod/index", "Overview"],
-                ["client_mod/scripting", "Scripting"],
-                ["client_mod/capabilities", "Capabilities"],
-                ["client_mod/ui", "UI & Rendering"],
-                ["client_mod/events", "Events"],
-                ["client_mod/audio", "Audio & Voice"],
-                ["client_mod/python_api", "Server API"],
-                ["client_mod/protocol", "Protocol & Security"]
-            ]
-        ],
-        [
-            "Utilities",
-            [
-                ["utilities/raycast", "Raycast"],
-                ["utilities/chat", "Chat"],
-                ["utilities/reflect", "Reflect"],
-                ["utilities/interscript", "Inter-Script Communication"]
-            ]
-        ],
-        [
-            "Internals",
-            [
-                ["internals/bridge", "Bridge"],
-                ["internals/events_internal", "Events"],
-                ["internals/execution", "Execution"],
-                ["internals/serialization", "Serialization"],
-                ["internals/lifecycle", "Lifecycle"],
-                ["internals/debugging", "Debugging"]
-            ]
-        ]
-    ],
+    "site_path_prefix": "/PyJavaBridge",
+    "footer_text": "",
+    "header_links": {
+        "Home": "index.html"
+    },
+    "custom_tags": {
+        "ext": {
+            "label": "Extensions",
+            "display": "ext",
+            "class": "ext-tag"
+        }
+    },
+    "sidebar": {
+        "server": {
+            "Getting Started": {
+                "getting_started/index": "Home",
+                "getting_started/decorators": "Decorators",
+                "getting_started/exceptions": "Exceptions",
+                "getting_started/examples": "Examples"
+            },
+            "Core": {
+                "core/server": "Server",
+                "core/event": "Event",
+                "core/entity": "Entity",
+                "core/entitysubtypes": "Entity Subtypes",
+                "core/player": "Player"
+            },
+            "World & Space": {
+                "world/world": "World",
+                "world/location": "Location",
+                "world/block": "Block",
+                "world/blocksnapshot": "BlockSnapshot",
+                "world/chunk": "Chunk",
+                "world/vector": "Vector"
+            },
+            "Items & Inventory": {
+                "items/item": "Item",
+                "items/itembuilder": "ItemBuilder",
+                "items/inventory": "Inventory",
+                "items/recipe": "Recipe"
+            },
+            "Effects & Attributes": {
+                "effects/effect": "Effect",
+                "effects/potion": "Potion",
+                "effects/attribute": "Attribute",
+                "effects/advancement": "Advancement",
+                "effects/firework": "Firework",
+                "effects/textcomponent": "TextComponent",
+                "effects/bookbuilder": "BookBuilder"
+            },
+            "Scoreboards & UI": {
+                "ui/menu": "Menu",
+                "ui/menuitem": "MenuItem",
+                "ui/sidebar": "Sidebar",
+                "ui/actionbardisplay": "ActionBarDisplay",
+                "ui/bossbardisplay": "BossBarDisplay",
+                "ui/bossbar": "BossBar",
+                "ui/scoreboard": "Scoreboard",
+                "ui/objective": "Objective",
+                "ui/team": "Team"
+            },
+            "Helpers": {
+                "helpers/config": "Config",
+                "helpers/state": "State",
+                "helpers/cooldown": "Cooldown",
+                "helpers/paginator": "Paginator",
+                "helpers/enums": "Enums",
+                "helpers/enumvalue": "EnumValue"
+            },
+            "Display Entities": {
+                "display/hologram": "Hologram",
+                "display/blockdisplay": "BlockDisplay",
+                "display/itemdisplay": "ItemDisplay"
+            },
+            "Extensions": {
+                "extensions/imagedisplay": "ImageDisplay",
+                "extensions/meshdisplay": "MeshDisplay",
+                "extensions/npc": "NPC",
+                "extensions/quest": "Quest",
+                "extensions/dialog": "Dialog",
+                "extensions/bank": "Bank",
+                "extensions/shop": "Shop",
+                "extensions/trade": "TradeWindow",
+                "extensions/ability": "Ability",
+                "extensions/mana": "ManaStore",
+                "extensions/combat": "CombatSystem",
+                "extensions/levels": "LevelSystem",
+                "extensions/region": "Region",
+                "extensions/party": "Party",
+                "extensions/guild": "Guild",
+                "extensions/customitem": "CustomItem",
+                "extensions/leaderboard": "Leaderboard",
+                "extensions/visualeffect": "VisualEffect",
+                "extensions/playerdatastore": "PlayerDataStore",
+                "extensions/dungeon": "Dungeon",
+                "extensions/tablist": "TabList",
+                "extensions/statemachine": "StateMachine",
+                "extensions/scheduler": "Scheduler",
+                "extensions/placeholder": "Placeholder",
+                "extensions/loottable": "LootTable",
+                "extensions/datapack": "Datapack"
+            },
+            "Utilities": {
+                "utilities/raycast": "Raycast",
+                "utilities/chat": "Chat",
+                "utilities/reflect": "Reflect",
+                "utilities/interscript": "Inter-Script Communication"
+            },
+            "Internals": {
+                "internals/bridge": "Bridge",
+                "internals/events_internal": "Events",
+                "internals/execution": "Execution",
+                "internals/serialization": "Serialization",
+                "internals/lifecycle": "Lifecycle",
+                "internals/debugging": "Debugging"
+            }
+        },
+        "client": {
+            "Client": {
+                "client/index": "Overview",
+                "client/scripting": "Scripting",
+                "client/capabilities": "Capabilities",
+                "client/ui": "UI & Rendering",
+                "client/events": "Events",
+                "client/audio": "Audio & Voice",
+                "client/python_api": "Server API",
+                "client/protocol": "Protocol & Security"
+            }
+        }
+    },
+    "source_files": {
+        "server": {
+            "patterns": [
+                "docs/src/*.md",
+                "docs/*.js",
+                "docs/*.css",
+                "src/**/*.py",
+                "src/**/*.java"
+            ],
+            "ignore": []
+        },
+        "client": {
+            "patterns": [
+                "docs/src/client/*.md",
+                "client/src/**/*.py",
+                "client/src/**/*.java"
+            ],
+            "ignore": []
+        }
+    },
     "build": {
         "workers": 8,
         "minify_html": true,
@@ -166,27 +164,25 @@
         "git_meta_filename": "git_meta.zst"
     },
     "versioning": {
-        "commit_message_pattern": "^\\s*(\\d+[A-Za-z])\\s*[-:\u2014\u2013]\\s*.*$",
+        "commit_message_pattern": "^\\s*([0-9]+[A-Za-z])\\s*[-:—–]\\s*(.+)",
         "live_label": "Live"
-    },
-    "source_files": {
-        "patterns": [
-            "docs/src/*.md",
-            "docs/*.js",
-            "docs/*.css",
-            "src/**/*.py",
-            "src/**/*.java",
-            "client_mod/src/**/*.py",
-            "client_mod/src/**/*.java"
-        ],
-        "ignore_dirs": []
     },
     "features": {
         "backlinks": true,
         "related": true,
         "auto_link": true,
         "versioning": true,
-        "search": true,
+        "search": {
+            "enabled": true,
+            "include": {
+                "pages": true,
+                "titles": true,
+                "headings": true,
+                "content": true,
+                "symbols": true,
+                "files": true
+            }
+        },
         "code_references": true,
         "link_preview": true,
         "code_highlighting": true,

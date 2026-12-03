@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-site-prefix="/PyJavaBridge/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Events — PyJavaBridge</title>
+  <meta property="og:title" content="Client Events — PyJavaBridge">
+  <meta name="description" content="Event names, payloads, and subscriptions">
+  <meta property="og:description" content="Event names, payloads, and subscriptions">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PyJavaBridge Docs">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/PyJavaBridge/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/PyJavaBridge/style.css">
+  <link rel="stylesheet" href="/PyJavaBridge/fonts.css" media="print" onload="this.media='all'">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <button class="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <div class="header-brand-row">
+      <a href="index.html" class="header-brand">
+          <span class="logo">P</span>
+          PyJavaBridge
+      </a>
+      <div class="version-selector-wrap">  <select id="version-selector" class="version-selector" aria-label="Select version">    {config.get("_version_options", "")}  </select></div>
+    </div>
+    <div class="header-search">
+      <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
+    </div>
+    <nav class="header-nav">
+      <a href="index.html">Docs</a>
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="search-box">
+  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+  </svg>
+  <input type="text" id="sidebar-search" placeholder="Search docs…">
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading" data-section="client">Client</div>
+  <ul class="sidebar-links">
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="scripting.html">Scripting</a></li>
+    <li><a href="capabilities.html">Capabilities</a></li>
+    <li><a href="ui.html">UI & Rendering</a></li>
+    <li><a href="client/events.html" class="active">Events</a></li>
+    <li><a href="audio.html">Audio & Voice</a></li>
+    <li><a href="python_api.html">Server API</a></li>
+    <li><a href="protocol.html">Protocol & Security</a></li>
+  </ul>
+</div>
+  </aside>
+  <div class="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <p class="subtitle">Event names, payloads, and subscriptions</p>
+      <h1>Client Events</h1>
+<p><code>pjb.on(name, handler)</code> registers a local JavaScript handler. Handlers receive a
+single payload object and may be removed with <code>pjb.off(name, handler)</code>.</p>
+<p>Event delivery differs by event:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Delivery</th>
+<th>Requires subscription?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tick</code></td>
+<td>Every client tick</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>frame</code></td>
+<td>Every rendered frame</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code><a href="../utilities/chat.html" class="filename-reference">chat</a></code></td>
+<td>Incoming chat text</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td>Client command dispatch</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>menu_click</code></td>
+<td>Menu component interaction</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>keydown</code> / <code>keyup</code></td>
+<td>Raw key transitions</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>keybind</code></td>
+<td>Registered keybind press</td>
+<td>Yes (register keybind)</td>
+</tr>
+<tr>
+<td><code>mouse_move</code> / <code>mouse_button</code></td>
+<td>Mouse activity</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>network.custom_recv</code></td>
+<td>Server custom data</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>The subscription calls themselves require the corresponding event capabilities;
+see <a href="capabilities.html">Capabilities</a>.</p>
+<h2>Payloads</h2>
+<h3><code>tick</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;tick&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">(</span><span class="hl-punctuation-bracket">)</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// fired once per client tick</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload is an empty object. Use this for animation/game state, not per-frame
+drawing.</p>
+<h3><code>frame</code></h3>
+<p>Payload is an empty object. Fired during HUD rendering; keep handlers cheap.</p>
+<h3><code><a href="../utilities/chat.html" class="filename-reference">chat</a></code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;chat&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.text: plain chat text</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>string</td>
+<td>Incoming chat text</td>
+</tr>
+</tbody>
+</table>
+<h3><code>command</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;command&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.command, payload.args, payload.raw</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>command</code></td>
+<td>string</td>
+<td>Command name</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td>string[]</td>
+<td>Parsed arguments</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td>string</td>
+<td>Original command text</td>
+</tr>
+</tbody>
+</table>
+<p><code>pjb.commands.register(name, handler)</code> filters these to <code>/pjb &lt;name&gt; ...</code> and
+provides the same payload.</p>
+<h3><code>menu_click</code></h3>
+<p>Convenience menu component handlers receive interaction payloads. Common fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>Interaction type, e.g. <code>mousedown</code>, <code>dropdown_select</code></td>
+</tr>
+<tr>
+<td><code><a href="../ui/menu.html" class="filename-reference">menu</a></code></td>
+<td>Menu handle</td>
+</tr>
+<tr>
+<td><code>comp</code> / <code>component</code></td>
+<td>Component handle</td>
+</tr>
+<tr>
+<td><code>x</code>, <code>y</code></td>
+<td>Pointer position</td>
+</tr>
+<tr>
+<td><code><a href="index.html" class="filename-reference">index</a></code>, <code>value</code></td>
+<td>Selection data for dropdown/list interactions</td>
+</tr>
+</tbody>
+</table>
+<p>The convenience <code><a href="../ui/menu.html" class="filename-reference">menu</a>.add_*(..., fn)</code> helpers filter by component handle and call
+<code>fn(payload)</code>.</p>
+<h3><code>keydown</code> / <code>keyup</code></h3>
+<p>Subscribe:</p>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span> <span class="hl-comment">// requires events.keydown</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.keyup&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.key, payload.key_code</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Keys use GLFW names such as <code>key.keyboard.k</code>, or a numeric key code. Unsubscribe
+with <code><a href="../core/event.html" class="filename-reference">event</a>.subscriptions.off</code>:</p>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.off&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Payload: <code>{ <a href="../core/event.html" class="filename-reference">event</a>, key, key_code }</code> for outbound events; unsubscription returns
+<code>{ <a href="../core/event.html" class="filename-reference">event</a>, key_code, subscribed: false }</code>.</p>
+<h3><code>keybind</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-variable-member">keybinds</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">register</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;ability&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-string">&quot;key.keyboard.r&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.bind</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Registered keybinds emit <code>{ <a href="../core/event.html" class="filename-reference">event</a>: "keybind", bind }</code> when pressed. Unregister with
+<code>pjb.keybinds.unregister("<a href="../extensions/ability.html" class="filename-reference">ability</a>")</code> (requires <code>keybinds.unregister</code>).</p>
+<h3><code>mouse_move</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.mouse.move&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">subscribe</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">throttle_ms</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">50</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;mouse_move&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.dx, payload.dy, payload.x, payload.y</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Subscription options: <code>subscribe</code> (default true), <code>throttle_ms</code> (0 or more).
+Unsubscribe with <code><a href="../core/event.html" class="filename-reference">event</a>.subscriptions.off</code> and <code><a href="../core/event.html" class="filename-reference">event</a>: "mouse_move"</code>.</p>
+<h3><code>mouse_button</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;events.mouse.button&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">button</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;left&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">subscribe</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;mouse_button&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.button, payload.pressed, payload.x, payload.y</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Buttons: <code>left</code>, <code>right</code>, <code>middle</code>, or a numeric GLFW button code.</p>
+<h3><code>network.custom_recv</code></h3>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.on&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;network.custom_recv&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">on</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;network.custom_recv&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-parameter">payload</span> <span class="hl-operator">=&gt;</span> <span class="hl-punctuation-bracket">{</span>
+  <span class="hl-comment">// payload.channel, payload.payload</span>
+<span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>The client also handles <code>audio_stream_control</code> and <code>audio_stream_chunk</code> channels
+internally for stream playback; those chunks are not delivered as ordinary custom
+events.</p>
+<h2>Subscriptions</h2>
+<pre><code class="language-js"><span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.on&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+<span class="hl-variable">pjb</span><span class="hl-punctuation-delimiter">.</span><span class="hl-function-method-call">call</span><span class="hl-punctuation-bracket">(</span><span class="hl-string">&quot;event.subscriptions.off&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-punctuation-bracket">{</span> <span class="hl-variable-member">event</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;keydown&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-variable-member">key</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;K&quot;</span> <span class="hl-punctuation-bracket">}</span><span class="hl-punctuation-bracket">)</span><span class="hl-punctuation-delimiter">;</span>
+</code></pre>
+<p>Supported subscription names are <code>keydown</code>, <code>keyup</code>, <code>keybind</code>,
+<code>network.custom_recv</code>, <code>mouse_move</code>, and <code>mouse_button</code>. Unsupported names return
+<code>EVENT_UNSUPPORTED</code>.</p>
+<p>Tick/frame/chat/command/menu events do not have a subscription call; they are
+always dispatched to scripts that registered local handlers.</p>
+<h2>Handler failures</h2>
+<p>Handlers run isolated from each other. An exception is logged and does not cancel
+other handlers or stop the script. Explicit asynchronous work should catch its own
+errors; unhandled promise rejections are not used to drive script lifecycle.</p>
+<h2>Disconnect</h2>
+<p>On disconnect the client destroys sandboxes and pending state. Handlers and
+subscriptions do not survive a reconnect; the server must register scripts and
+request permissions again.</p>
+    </div>
+    <footer class="site-footer">
+      &copy; 2026 Omena0 &middot; PyJavaBridge Documentation
+    </footer>
+  </main>
+
+  <!-- Back to top -->
+  <button class="back-to-top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <script id="zstd-data" type="text/plain">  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</script>
+    <script id="code-refs-data" type="application/json">[]</script>
+    <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
+    <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>
+    <script id="custom-tags-config" type="application/json">{"ext": {"label": "Extensions", "display": "ext", "class": "ext-tag"}}</script>
+    <script src="/PyJavaBridge/script.js" defer></script>
+</body>
+</html>

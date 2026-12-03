@@ -158,15 +158,15 @@ Extensions are imported separately via `from bridge.extensions import ...`.
 | [Placeholder](placeholder.md) | Placeholder string registry |
 | [LootTable](loottable.md) | Loot table generation |
 
-### Client Mod
+### Client
 
-The client mod now has its own documentation category:
+The client mod now has its own documentation page:
 
 | Page | Description |
 | ---- | ----------- |
-| [Client Mod Overview](client_mod/index) | Fabric client capability bridge, permissions, and lifecycle |
-| [Client Scripting](client_mod/scripting) | JavaScript/WASM `pjb` API |
-| [Client Capabilities](client_mod/capabilities) | All capability names and permission mapping |
+| [Client Overview](client/index) | Fabric client capability bridge, permissions, and lifecycle |
+| [Client Scripting](client/scripting) | JavaScript/WASM `pjb` API |
+| [Client Capabilities](client/capabilities) | All capability names and permission mapping |
 
 ### Examples
 
