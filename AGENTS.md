@@ -1,3 +1,4 @@
+
 # Repository Guide for Coding Agents
 
 This file is the entry point for agents working in PyJavaBridge. Read it before changing code. It describes the repository as it exists on the default branch and points to the sources of truth for implementation details.
@@ -28,6 +29,30 @@ Read in this order when entering the project:
 7. Relevant pages under `docs/src/` and the implementation files named below.
 
 The Zen document is the concise statement of direction. The design document is more detailed and may contain unresolved decisions. The TODO is a work list, not proof that a feature exists. Verify implementation claims in source and tests.
+
+## 2.5. How to acquire knowledge
+
+### When you know what you want to know
+
+For quick docs search for a specific API use `./pjb search <query>` or for event names `./pjb events <query>`.
+
+For example, to search for a class, the query is just the name of the class. For a field or method, `class.field`.
+
+Examples:
+
+- Well defined: `./pjb search Player`,
+- Well defined but returns other matches: `./pjb search Player.name`
+- Loosely defined: `./pjb search Player.set`
+- Unscoped search: `./pjb search break`
+
+The pjb script searches the entire public API documentation, and returns well-formatted markdown.
+It is often very accurate when you know what you are looking for.
+
+### When you don't
+
+You can search the documentation manually at `docs/src/**` or look at the source code.
+
+You can also use web search for questions about something that isn't about PyJavaBridge.
 
 ## 3. Product principles and design constraints
 
