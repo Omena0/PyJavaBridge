@@ -158,6 +158,7 @@
     <li><a href="extensions/scheduler.html" class="active">Scheduler</a></li>
     <li><a href="placeholder.html">Placeholder</a></li>
     <li><a href="loottable.html">LootTable</a></li>
+    <li><a href="datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -247,7 +249,7 @@
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-variable">sched</span><span class="hl-function">.</span><span class="hl-property">every</span><span class="hl-function">(</span><span class="hl-number">30</span><span class="hl-function">, </span><span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;heal&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">heal_all</span>():
     <span class="hl-keyword">for</span> <span class="hl-variable">p</span> <span class="hl-operator">in</span> <span class="hl-variable">bridge</span>.<span class="hl-property">server</span>.<span class="hl-property">players</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">p</span>.<span class="hl-property">set_health</span>(<span class="hl-number">20</span>)
+        <span class="hl-variable">p</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>
 </code></pre>
 <h4>@sched.after(seconds, name=None)</h4>
 <p>Schedule a function to run <strong>once</strong> after <code>seconds</code> seconds.</p>
@@ -359,19 +361,19 @@
 
 <span class="hl-function">@</span><span class="hl-variable">sched</span><span class="hl-function">.</span><span class="hl-property">every</span><span class="hl-function">(</span><span class="hl-number">300</span><span class="hl-function">, </span><span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;save_warning&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">save_warning</span>():
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;&amp;eSaving world in 10 seconds...&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;&amp;eSaving world in 10 seconds...&quot;</span>)
     <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">after</span>(<span class="hl-number">200</span>)  <span class="hl-comment"># 10 seconds</span>
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-string">&quot;save-all&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-string">&quot;save-all&quot;</span>)
 
 <span class="hl-function">@</span><span class="hl-variable">sched</span><span class="hl-function">.</span><span class="hl-property">every</span><span class="hl-function">(</span><span class="hl-number">60</span><span class="hl-function">, </span><span class="hl-variable">delay</span><span class="hl-operator">=</span><span class="hl-number">5</span><span class="hl-function">, </span><span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;tip&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">random_tip</span>():
     <span class="hl-keyword">import</span> <span class="hl-variable">random</span>
     <span class="hl-variable">tips</span> <span class="hl-operator">=</span> [<span class="hl-string">&quot;Use /help for commands&quot;</span>, <span class="hl-string">&quot;Join our Discord!&quot;</span>, <span class="hl-string">&quot;Vote for rewards!&quot;</span>]
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">f&quot;&amp;b[Tip] &amp;7</span><span class="hl-punctuation-special">{</span><span class="hl-variable">random</span><span class="hl-string">.</span><span class="hl-property">choice</span><span class="hl-string">(</span><span class="hl-variable">tips</span><span class="hl-string">)</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">f&quot;&amp;b[Tip] &amp;7</span><span class="hl-punctuation-special">{</span><span class="hl-variable">random</span><span class="hl-string">.</span><span class="hl-property">choice</span><span class="hl-string">(</span><span class="hl-variable">tips</span><span class="hl-string">)</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
 
 <span class="hl-function">@</span><span class="hl-variable">sched</span><span class="hl-function">.</span><span class="hl-property">after</span><span class="hl-function">(</span><span class="hl-number">0.5</span><span class="hl-function">, </span><span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;startup&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">on_start</span>():
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;&amp;aAll systems online!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;&amp;aAll systems online!&quot;</span>)
 
 <span class="hl-variable">sched</span>.<span class="hl-property">start</span>()
 </code></pre>

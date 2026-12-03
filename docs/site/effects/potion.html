@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -204,7 +206,7 @@
 <hr />
 <h2>Class Methods</h2>
 <h3>apply</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-constructor">Potion</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-variable">effect_type</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">ambient</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-variable">particles</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-variable">icon</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<pre><code class="language-python"><span class="hl-constructor">Potion</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-variable">effect_type</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">ambient</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-variable">particles</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-variable">icon</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
 </code></pre>
 <p>Apply a potion effect to a player. This is functionally identical to <a href="effect.html"><code><a href="effect.html" class="filename-reference">Effect</a>.apply</code></a>.</p>
 <ul>
@@ -218,7 +220,7 @@
 <li><code>icon</code> (<code>bool</code>) — Show HUD icon. Default <code>True</code>.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;Any&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-constructor">Potion</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;POISON&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">100</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">0</span>)
+<pre><code class="language-python"><span class="hl-constructor">Potion</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;POISON&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">100</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">0</span>)
 </code></pre>
 <hr />
 <h2>Attributes</h2>
@@ -236,10 +238,10 @@
 <h2>Recommendation</h2>
 <p>Use <code><a href="effect.html" class="filename-reference">Effect</a></code> for all new code:</p>
 <pre><code class="language-python"><span class="hl-comment"># Preferred</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">600</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+<span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">600</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
 
 <span class="hl-comment"># Legacy (still works)</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Potion</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">600</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+<span class="hl-constructor">Potion</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">600</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
 </code></pre>
 <p>Both are equivalent, but <code><a href="effect.html" class="filename-reference">Effect</a></code> provides additional methods like <code>with_duration()</code> and <code>with_amplifier()</code>.</p>
     </div>

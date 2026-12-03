@@ -158,6 +158,7 @@
     <li><a href="scheduler.html">Scheduler</a></li>
     <li><a href="placeholder.html">Placeholder</a></li>
     <li><a href="loottable.html">LootTable</a></li>
+    <li><a href="datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -218,7 +220,7 @@ All fluent builder methods (<code>name()</code>, <code>lore()</code>, <code>ench
 <h2>Methods</h2>
 <p>All <code><a href="../items/itembuilder.html" class="filename-reference">ItemBuilder</a></code> methods are available, plus:</p>
 <h3>give(player, amount=1)</h3>
-<p>Build and give copies to a player. Returns an awaitable <code>BridgeCall</code>; await it when the caller must know the insertion has been sent.</p>
+<p>Build and give copies to a player. Await it when the caller must know the insertion has been sent.</p>
 <pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">sword</span>.<span class="hl-property">give</span>(<span class="hl-variable">event</span>.<span class="hl-property">player</span>, <span class="hl-number">2</span>)
 </code></pre>
 <hr />

@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -210,7 +212,7 @@
 <p>The player involved in the event. Available for all player-related events (<code>player_join</code>, <code>player_chat</code>, <code>player_interact</code>, etc.).</p>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_join</span>(<span class="hl-variable">e</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Welcome, </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-string">.</span><span class="hl-property">name</span><span class="hl-punctuation-special">}</span><span class="hl-string">!&quot;</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Welcome, </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-string">.</span><span class="hl-property">name</span><span class="hl-punctuation-special">}</span><span class="hl-string">!&quot;</span>)
 </code></pre>
 <h3>entity</h3>
 <ul>
@@ -334,8 +336,8 @@
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">block_break</span>(<span class="hl-variable">e</span>):
     <span class="hl-keyword">if</span> <span class="hl-variable">e</span>.<span class="hl-property">block</span>.<span class="hl-property">type</span>.<span class="hl-property">name</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;BEDROCK&quot;</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">cancel</span>()
-        <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;You can't break bedrock!&quot;</span>)
+        <span class="hl-variable">e</span>.<span class="hl-property">cancel</span>()
+        <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;You can't break bedrock!&quot;</span>)
 </code></pre>
 <hr />
 <h2>Damage Override</h2>
@@ -362,6 +364,18 @@
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_respawn</span>(<span class="hl-variable">e</span>):
     <span class="hl-keyword">return</span> <span class="hl-function">Location</span>(<span class="hl-number">0</span>, <span class="hl-number">100</span>, <span class="hl-number">0</span>, <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">world</span>)  <span class="hl-comment"># Custom spawn point</span>
 </code></pre>
+<hr />
+<h2>Entity Target Override</h2>
+<p>For <code>entity_target</code> events (fired when an entity selects a new target, e.g., a mob targeting a player), returning an <code><a href="entity.html" class="filename-reference">Entity</a></code> replaces the chosen target. This lets you redirect mob aggression.</p>
+<pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">entity_target</span>(<span class="hl-variable">e</span>):
+    <span class="hl-comment"># Make zombies target the nearest player instead of their current choice</span>
+    <span class="hl-keyword">if</span> <span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">type</span>.<span class="hl-property">name</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;ZOMBIE&quot;</span> <span class="hl-operator">and</span> <span class="hl-variable">e</span>.<span class="hl-property">target</span> <span class="hl-operator">is</span> <span class="hl-constant-builtin">None</span>:
+        <span class="hl-variable">nearest</span> <span class="hl-operator">=</span> <span class="hl-function-builtin">min</span>(<span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">world</span>.<span class="hl-property">players</span>, <span class="hl-variable">key</span><span class="hl-operator">=</span><span class="hl-keyword">lambda</span> <span class="hl-variable">p</span>: <span class="hl-variable">p</span>.<span class="hl-property">location</span>.<span class="hl-property">distance</span>(<span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">location</span>), <span class="hl-variable">default</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>)
+        <span class="hl-keyword">if</span> <span class="hl-variable">nearest</span>:
+            <span class="hl-keyword">return</span> <span class="hl-variable">nearest</span>  <span class="hl-comment"># Force this player as the target</span>
+</code></pre>
+<p>Returning <code>None</code> or not returning leaves the target unchanged.</p>
 <hr />
 <h2>Event Type Mapping</h2>
 <p>Events are resolved from handler function names: <code>snake_case</code> → <code>PascalCase</code> + <code><a href="core/event.html" class="filename-reference">Event</a></code>.</p>

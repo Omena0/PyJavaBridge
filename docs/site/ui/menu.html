@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -261,7 +263,7 @@
 <h3>open</h3>
 <pre><code class="language-python"><span class="hl-variable">menu</span>.<span class="hl-property">open</span>(<span class="hl-variable">player</span>)
 </code></pre>
-<p>Open this menu for a player. Fire-and-forget: the returned awaitable completes after the frame is queued.</p>
+<p>Open this menu for a player. Fire-and-forget: call without <code>await</code>; it returns as soon as the frame is queued.</p>
 <ul>
 <li><strong>Parameters:</strong></li>
 <li><code><a href="../core/player.html" class="filename-reference">player</a></code> (<code><a href="../core/player.html" class="filename-reference">Player</a></code>) — Player to show the menu to.</li>

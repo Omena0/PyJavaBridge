@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -236,7 +238,7 @@
 <h2>Tips for Writing Scripts</h2>
 <ol>
 <li><strong>Always import from bridge:</strong> <code>from <a href="../internals/bridge.html" class="filename-reference">bridge</a> import *</code></li>
-<li><strong>Use async/await:</strong> Most bridge methods return awaitables</li>
+<li><strong>Use async/await:</strong> Methods that return a value are awaitable, while fire-and-forget actions are plain calls</li>
 <li><strong>Name your event handlers after the event:</strong> <code>async def block_break(<a href="../core/event.html" class="filename-reference">event</a>)</code> handles <code>block_break</code> events</li>
 <li><strong>Commands auto-register:</strong> The function name becomes the command name</li>
 <li><strong>Cancel events to prevent default behavior:</strong> <code><a href="../core/event.html" class="filename-reference">event</a>.cancel()</code></li>

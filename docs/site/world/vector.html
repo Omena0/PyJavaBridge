@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -236,7 +238,7 @@
 <h2>Common Uses</h2>
 <h3>Setting entity velocity</h3>
 <pre><code class="language-python"><span class="hl-comment"># Launch a player upward</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_velocity</span>(<span class="hl-function">Vector</span>(<span class="hl-number">0</span>, <span class="hl-number">2.0</span>, <span class="hl-number">0</span>))
+<span class="hl-variable">player</span>.<span class="hl-property">velocity</span> <span class="hl-operator">=</span> <span class="hl-function">Vector</span>(<span class="hl-number">0</span>, <span class="hl-number">2.0</span>, <span class="hl-number">0</span>)
 </code></pre>
 <h3>Spawning projectiles with velocity</h3>
 <pre><code class="language-python"><span class="hl-variable">arrow</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">spawn_projectile</span>(
@@ -272,7 +274,7 @@
 <h2>Common Uses</h2>
 <h3>Setting entity velocity</h3>
 <pre><code class="language-python"><span class="hl-comment"># Launch a player upward</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_velocity</span>(<span class="hl-function">Vector</span>(<span class="hl-number">0</span>, <span class="hl-number">2.0</span>, <span class="hl-number">0</span>))
+<span class="hl-variable">player</span>.<span class="hl-property">velocity</span> <span class="hl-operator">=</span> <span class="hl-function">Vector</span>(<span class="hl-number">0</span>, <span class="hl-number">2.0</span>, <span class="hl-number">0</span>)
 </code></pre>
 <h3>Spawning projectiles with velocity</h3>
 <pre><code class="language-python"><span class="hl-comment"># Shoot a fireball in the player's look direction</span>

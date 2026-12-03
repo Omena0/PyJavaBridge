@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -213,7 +215,7 @@ in this repository is <code>client_mod/</code> and is not a Git submodule.</p>
 as an extension of the server API, not as a trusted environment.</p>
 <h2>Architecture</h2>
 <pre><code class="language-text">Python script
-    └── bridge.extensions.client_mod (server-side session)
+    └── bridge.client_mod (server-side session)
             └── Paper plugin client_mod service
                     └── TCP transport (server-port + 1, MessagePack)
                             └── Fabric client mod
@@ -234,7 +236,7 @@ as an extension of the server API, not as a trusted environment.</p>
 <ul>
 <li>A Paper server running PyJavaBridge.</li>
 <li>A Fabric client with the matching PJBClient build installed.</li>
-<li>The server-side Python extension <code><a href="../internals/bridge.html" class="filename-reference">bridge</a>.extensions.client_mod</code>.</li>
+<li>The server-side Python extension <code><a href="../internals/bridge.html" class="filename-reference">bridge</a>.client_mod</code>.</li>
 <li>Client script sources supplied by the server (not loaded from the player's
   filesystem). Scripts and accepted permissions persist locally per server.</li>
 <li>TCP <code>server-port + 1</code> exposed by the server firewall/NAT (or an explicit
@@ -249,7 +251,7 @@ missing clients are simply unavailable.</p>
 <h2>Quick start</h2>
 <p>Register client scripts once from server script initialization; the server syncs
 them automatically on every join:</p>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">extensions</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
 
 <span class="hl-constant">SOURCE</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;&quot;&quot;
 pjb.capabilities([&quot;draw.2d.text&quot;, &quot;draw.2d.update&quot;]);
@@ -282,7 +284,7 @@ for permission names, and <a href="python_api.html">Server API</a> for the Pytho
 <h2>Custom status and advertised scripts</h2>
 <p>The TCP endpoint also serves a proto-v2 status response. Python can advertise
 scripts/permissions and react to status requests:</p>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">extensions</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
 <span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">status</span><span class="hl-function">.</span><span class="hl-property">on_request</span>
 <span class="hl-keyword">def</span> <span class="hl-function">status</span>(<span class="hl-variable">event</span>):
     ...
@@ -299,14 +301,14 @@ they never authorize capability traffic.</p>
 <li>The server requests/sets the active capability set.</li>
 <li>The client opens a full-screen consent UI with the requested names and optional
    reason. A “Remember” toggle persists accepted grants for that server.</li>
-<li>The player accepts or denies. <code>/pjbperm &lt;id&gt; accept|deny</code> remains a fallback.</li>
+<li>The player accepts or denies on the permission screen. The answer is sent as a <code>PERMISSION_DECISION</code> packet.</li>
 <li>The decision and active granted list are returned to the server.</li>
 <li>The server can query the active list with <code>session.permissions.current()</code>.</li>
 </ol>
 <p>The server is trusted to request only the capabilities it needs and to honor the
 player's decision. Revoking a capability removes it from the active set for
 subsequent calls; the server must not continue invoking a revoked capability.</p>
-<p>The consent screen and <code>/pjbperm</code> are client features. Remembered grants bypass
+<p>The consent screen is a client feature. Remembered grants bypass
 the screen on later joins and can be revoked by requesting a different set. In automated test mode
 (<code>-Dpjb.testMode</code> / <code>PJB_TEST_MODE=1</code>) the client auto-accepts permission requests;
 normal gameplay never does.</p>

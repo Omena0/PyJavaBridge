@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -206,7 +208,7 @@
 <p>When you use <code>@<a href="../core/event.html" class="filename-reference">event</a></code> in Python, the bridge registers a Bukkit event listener on the Java side:</p>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_join</span>(<span class="hl-variable">event</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">event</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Welcome!&quot;</span>)
+    <span class="hl-variable">event</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Welcome!&quot;</span>)
 </code></pre>
 <p><strong>Wire message (Python → Java):</strong></p>
 <pre><code class="language-json"><span class="hl-punctuation-bracket">{</span>
@@ -331,7 +333,7 @@
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_chat</span>(<span class="hl-variable">event</span>):
     <span class="hl-keyword">if</span> <span class="hl-string">&quot;bad_word&quot;</span> <span class="hl-operator">in</span> <span class="hl-variable">event</span>.<span class="hl-property">message</span>.<span class="hl-property">lower</span>():
         <span class="hl-variable">event</span>.<span class="hl-property">cancel</span>()
-        <span class="hl-keyword">await</span> <span class="hl-variable">event</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§cWatch your language!&quot;</span>)
+        <span class="hl-variable">event</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§cWatch your language!&quot;</span>)
 </code></pre>
 <p>Python sends <code>{&quot;type&quot;: &quot;event_cancel&quot;, &quot;id&quot;: 42}</code> before <code>event_done</code>. Java sets <code><a href="../core/event.html" class="filename-reference">event</a>.setCancelled(true)</code> on the Bukkit event.</p>
 <p>Not all Bukkit events are cancellable. Non-cancellable events (like <code>player_join</code>) ignore cancel requests.</p>
@@ -370,7 +372,7 @@
 <p>Each payload gets dispatched individually on the Python side. Cancelled blocks are removed from the explosion's block list — you can selectively protect blocks:</p>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">block_explode</span>(<span class="hl-variable">event</span>):
-    <span class="hl-keyword">if</span> <span class="hl-keyword">await</span> <span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">get_type</span>() <span class="hl-operator">==</span> <span class="hl-string">&quot;DIAMOND_ORE&quot;</span>:
+    <span class="hl-keyword">if</span> <span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">type</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;DIAMOND_ORE&quot;</span>:
         <span class="hl-variable">event</span>.<span class="hl-property">cancel</span>()  <span class="hl-comment"># Protect diamond ore from explosions</span>
 </code></pre>
 <hr />

@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -313,7 +315,7 @@
 <p><strong>Cause:</strong> The proxy refers to an entity that has been removed from the world (died, despawned, unloaded).</p>
 <p><strong>Fix:</strong> Check <code><a href="../core/entity.html" class="filename-reference">entity</a>.is_valid()</code> before operating, or catch <code>BridgeError</code>:</p>
 <pre><code class="language-python"><span class="hl-keyword">try</span>:
-    <span class="hl-variable">entity</span>.<span class="hl-property">set_health</span>(<span class="hl-number">20</span>)
+    <span class="hl-variable">entity</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>
 <span class="hl-keyword">except</span> <span class="hl-constructor">BridgeError</span>:
     <span class="hl-keyword">pass</span>  <span class="hl-comment"># Entity was removed</span>
 </code></pre>
@@ -324,8 +326,8 @@
 <p><strong>Fix:</strong> Ensure all operations in the atomic block are valid:</p>
 <pre><code class="language-python"><span class="hl-keyword">async</span> <span class="hl-keyword">with</span> <span class="hl-function">atomic</span>():
     <span class="hl-comment"># Every operation here must succeed</span>
-    <span class="hl-variable">player</span>.<span class="hl-property">set_health</span>(<span class="hl-number">20</span>)
-    <span class="hl-variable">player</span>.<span class="hl-property">set_food_level</span>(<span class="hl-number">20</span>)
+    <span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>
+    <span class="hl-variable">player</span>.<span class="hl-property">food_level</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>
 </code></pre>
 <h3>TIMEOUT</h3>
 <pre><code class="language-text">BridgeError: TIMEOUT - Call did not complete within timeout
@@ -347,23 +349,23 @@
 <h3>Use batching for related operations</h3>
 <pre><code class="language-python"><span class="hl-comment"># Bad: 20 round-trips</span>
 <span class="hl-keyword">for</span> <span class="hl-variable">i</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">20</span>):
-    <span class="hl-variable">player</span>.<span class="hl-property">get_inventory</span>().<span class="hl-property">set_item</span>(<span class="hl-variable">i</span>, <span class="hl-variable">item</span>)
-
+    <span class="hl-variable">player</span>.<span class="hl-property">inventory</span>.<span class="hl-property">item</span> <span class="hl-operator">=</span> <span class="hl-variable">i</span>, <span class="hl-variable">item</span>
 <span class="hl-comment"># Good: 1 round-trip with frame batching</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">with</span> <span class="hl-function">frame</span>():
     <span class="hl-keyword">for</span> <span class="hl-variable">i</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">20</span>):
-        <span class="hl-variable">player</span>.<span class="hl-property">get_inventory</span>().<span class="hl-property">set_item</span>(<span class="hl-variable">i</span>, <span class="hl-variable">item</span>)
+        <span class="hl-variable">player</span>.<span class="hl-property">inventory</span>.<span class="hl-property">item</span> <span class="hl-operator">=</span> <span class="hl-variable">i</span>, <span class="hl-variable">item</span>
 </code></pre>
-<h3>Fire-and-forget for void calls</h3>
-<p>Most setters and void methods (like <code>send_message</code>, <code>set_health</code>, <code>teleport</code>) are fire-and-forget — Python doesn't wait for a response. They return an already-completed awaitable, so <code>await</code> is valid but adds no round-trip delay:</p>
-<pre><code class="language-python"><span class="hl-comment"># These are fire-and-forget (instant, no round-trip):</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello&quot;</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_health</span>(<span class="hl-number">20</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
+<h3>Setters wait, action calls may not</h3>
+<p>Property setters (<code><a href="../core/player.html" class="filename-reference">player</a>.health = 20</code>) wait for the server to apply the value before
+returning, so code after the assignment can rely on it. Action methods with no return
+value (like <code>send_message</code> or <code>teleport</code>) are fire-and-forget: Python does not wait for
+a response. <code>await</code> is still valid for them and adds no round-trip delay:</p>
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>                   <span class="hl-comment"># acknowledged: applied before the next line runs</span>
+<span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello&quot;</span>)   <span class="hl-comment"># fire-and-forget action</span>
+<span class="hl-variable">player</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)      <span class="hl-comment"># fire-and-forget action</span>
 
-<span class="hl-comment"># These still need a round-trip (they return data):</span>
-<span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_health</span>()
-<span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_world</span>()
+<span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">health</span>   <span class="hl-comment"># returns data: round-trip</span>
+<span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">world</span>
 </code></pre>
 <h3>Install msgpack for faster serialization</h3>
 <p>The bridge supports msgpack as an alternative wire format. Install it in your Python environment for smaller payloads and faster serialization:</p>
@@ -373,13 +375,13 @@
 <h3>Use thread-safe APIs when possible</h3>
 <p>Calls that are <a href="execution.html">thread-safe</a> skip main thread scheduling and execute immediately:</p>
 <pre><code class="language-python"><span class="hl-comment"># These are thread-safe and fire-and-forget (fastest):</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello&quot;</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(...)
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">kick</span>(<span class="hl-string">&quot;reason&quot;</span>)
+<span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello&quot;</span>)
+<span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(...)
+<span class="hl-variable">player</span>.<span class="hl-property">kick</span>(<span class="hl-string">&quot;reason&quot;</span>)
 
 <span class="hl-comment"># These need main thread (slower):</span>
-<span class="hl-variable">world</span>.<span class="hl-property">get_block_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">y</span>, <span class="hl-variable">z</span>)
-<span class="hl-variable">entity</span>.<span class="hl-property">get_passengers</span>()
+<span class="hl-variable">world</span>.<span class="hl-property">block_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">y</span>, <span class="hl-variable">z</span>)
+<span class="hl-variable">entity</span>.<span class="hl-property">passengers</span>
 </code></pre>
 <h3>Keep event handlers fast</h3>
 <p>Event handlers block the server's main thread while waiting for your Python code to respond:</p>
@@ -398,26 +400,26 @@
 <span class="hl-variable">chunks</span> <span class="hl-operator">=</span> []
 <span class="hl-keyword">for</span> <span class="hl-variable">x</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">10</span>):
     <span class="hl-keyword">for</span> <span class="hl-variable">z</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">10</span>):
-        <span class="hl-variable">chunks</span>.<span class="hl-property">append</span>(<span class="hl-variable">world</span>.<span class="hl-property">get_chunk_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">z</span>))
+        <span class="hl-variable">chunks</span>.<span class="hl-property">append</span>(<span class="hl-variable">world</span>.<span class="hl-property">chunk_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">z</span>))
 
 <span class="hl-comment"># GOOD: process and discard</span>
 <span class="hl-keyword">for</span> <span class="hl-variable">x</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">10</span>):
     <span class="hl-keyword">for</span> <span class="hl-variable">z</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">10</span>):
-        <span class="hl-variable">chunk</span> <span class="hl-operator">=</span> <span class="hl-variable">world</span>.<span class="hl-property">get_chunk_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">z</span>)
+        <span class="hl-variable">chunk</span> <span class="hl-operator">=</span> <span class="hl-variable">world</span>.<span class="hl-property">chunk_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">z</span>)
         <span class="hl-function">process</span>(<span class="hl-variable">chunk</span>)
         <span class="hl-comment"># chunk goes out of scope, handle released on next GC</span>
 </code></pre>
 <h3>Use <code>asyncio.gather</code> for independent calls</h3>
 <pre><code class="language-python"><span class="hl-comment"># Sequential: 3 round-trips</span>
-<span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_health</span>()
-<span class="hl-variable">food</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_food_level</span>()
-<span class="hl-variable">level</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_level</span>()
+<span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">health</span>
+<span class="hl-variable">food</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">food_level</span>
+<span class="hl-variable">level</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">level</span>
 
 <span class="hl-comment"># Parallel: 1 round-trip (all sent together)</span>
 <span class="hl-variable">health</span>, <span class="hl-variable">food</span>, <span class="hl-variable">level</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">asyncio</span>.<span class="hl-property">gather</span>(
-    <span class="hl-variable">player</span>.<span class="hl-property">get_health</span>(),
-    <span class="hl-variable">player</span>.<span class="hl-property">get_food_level</span>(),
-    <span class="hl-variable">player</span>.<span class="hl-property">get_level</span>()
+    <span class="hl-variable">player</span>.<span class="hl-property">health</span>,
+    <span class="hl-variable">player</span>.<span class="hl-property">food_level</span>,
+    <span class="hl-variable">player</span>.<span class="hl-property">level</span>
 )
 </code></pre>
 <h3>Monitor with metrics</h3>

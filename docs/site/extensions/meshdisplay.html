@@ -158,6 +158,7 @@
     <li><a href="scheduler.html">Scheduler</a></li>
     <li><a href="placeholder.html">Placeholder</a></li>
     <li><a href="loottable.html">LootTable</a></li>
+    <li><a href="datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -269,7 +271,7 @@
 <h3>remove</h3>
 <pre><code class="language-python"><span class="hl-variable">mesh</span>.<span class="hl-property">remove</span>()
 </code></pre>
-<p>Despawn and destroy all mesh entities. Fire-and-forget: the returned awaitable completes after the frame is queued.</p>
+<p>Despawn and destroy all mesh entities. Fire-and-forget: call without <code>await</code>; it returns as soon as the frame is queued.</p>
 <hr />
 <h2>Notes</h2>
 <ul>

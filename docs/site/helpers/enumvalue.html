@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -203,7 +205,8 @@
 <p><code><a href="helpers/enumvalue.html" class="filename-reference">EnumValue</a></code> is the base class for all Minecraft enum types exposed by the bridge: <code>Material</code>, <code>EntityType</code>, <code>Biome</code>, <code>EffectType</code>, <code>GameMode</code>, <code>Sound</code>, <code>Particle</code>, <code>Difficulty</code>, <code>BarColor</code>, <code>BarStyle</code>, and <code>AttributeType</code>.</p>
 <hr />
 <h2>Constructor</h2>
-<pre><code class="language-python"><span class="hl-function">EnumValue</span>(<span class="hl-variable">type</span>: <span class="hl-variable">str</span>, <span class="hl-variable">name</span>: <span class="hl-variable">str</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-function">EnumValue</span>(<span class="hl-variable">type</span>: <span class="hl-variable">str</span>, <span class="hl-variable">name</span>: <span class="hl-variable">str</span>)
 </code></pre>
 <p>Create an enum value with a specific type and name. You rarely need this directly — use the subclass attribute syntax instead.</p>
 <h3>Parameters</h3>
@@ -220,7 +223,8 @@
 <hr />
 <h2>Class Methods</h2>
 <h3>from_name</h3>
-<pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">classmethod</span>
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-function">@</span><span class="hl-function">classmethod</span>
 <span class="hl-constructor">EnumValue</span>.<span class="hl-property">from_name</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span>) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constructor">EnumValue</span>
 </code></pre>
 <p>Create an enum value from a name string. The type is inferred from the subclass. Lookup is case-insensitive and canonicalizes the name to uppercase, so repeated lookups return the same cached value. <code>Material.from_name()</code> additionally strips an optional <code>minecraft:</code> namespace prefix.</p>

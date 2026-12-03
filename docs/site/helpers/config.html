@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -355,7 +357,7 @@
 <span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;Ban a player&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">ban</span>(<span class="hl-variable">player</span>: <span class="hl-type">Player</span>, <span class="hl-variable">args</span>: <span class="hl-variable">list</span>[<span class="hl-type">str</span>]):
     <span class="hl-keyword">if</span> <span class="hl-operator">not</span> <span class="hl-variable">args</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§cUsage: /ban &lt;player&gt; [reason]&quot;</span>)
+        <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§cUsage: /ban &lt;player&gt; [reason]&quot;</span>)
         <span class="hl-keyword">return</span>
 
     <span class="hl-variable">target</span> <span class="hl-operator">=</span> <span class="hl-variable">args</span>[<span class="hl-number">0</span>]
@@ -366,13 +368,13 @@
         <span class="hl-string">&quot;banned_by&quot;</span>: <span class="hl-variable">player</span>.<span class="hl-property">name</span>,
     })
     <span class="hl-variable">bans</span>.<span class="hl-property">save</span>()
-    <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;§aBanned </span><span class="hl-punctuation-special">{</span><span class="hl-variable">target</span><span class="hl-punctuation-special">}</span><span class="hl-string">: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">reason</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+    <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;§aBanned </span><span class="hl-punctuation-special">{</span><span class="hl-variable">target</span><span class="hl-punctuation-special">}</span><span class="hl-string">: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">reason</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
 
 <span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_login</span>(<span class="hl-variable">e</span>: <span class="hl-type">Event</span>):
     <span class="hl-variable">ban_info</span> <span class="hl-operator">=</span> <span class="hl-variable">bans</span>.<span class="hl-property">get</span>(<span class="hl-string">f&quot;banned_players.</span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-string">.</span><span class="hl-property">name</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
     <span class="hl-keyword">if</span> <span class="hl-variable">ban_info</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">kick</span>(<span class="hl-string">f&quot;§cBanned: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">ban_info</span><span class="hl-string">[</span><span class="hl-string">'reason'</span><span class="hl-string">]</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+        <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">kick</span>(<span class="hl-string">f&quot;§cBanned: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">ban_info</span><span class="hl-string">[</span><span class="hl-string">'reason'</span><span class="hl-string">]</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
 </code></pre>
     </div>
     <footer class="site-footer">

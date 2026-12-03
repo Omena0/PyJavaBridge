@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -222,7 +224,7 @@
 <hr />
 <h2>Class Methods</h2>
 <h3>apply</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-variable">effect_type</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">ambient</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-variable">particles</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-variable">icon</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<pre><code class="language-python"><span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-variable">effect_type</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">ambient</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-variable">particles</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-variable">icon</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
 </code></pre>
 <p>Create and apply an effect to a player in one call.</p>
 <ul>
@@ -236,7 +238,7 @@
 <li><code>icon</code> (<code>bool</code>) — Show icon. Default <code>True</code>.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;Any&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">600</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+<pre><code class="language-python"><span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">600</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
 </code></pre>
 <hr />
 <h2>Attributes</h2>
@@ -273,7 +275,7 @@
 <hr />
 <h2>Methods</h2>
 <h3>with_duration</h3>
-<pre><code class="language-python"><span class="hl-variable">new_effect</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">effect</span>.<span class="hl-property">with_duration</span>(<span class="hl-variable">duration</span>)
+<pre><code class="language-python"><span class="hl-variable">new_effect</span> <span class="hl-operator">=</span> <span class="hl-variable">effect</span>.<span class="hl-property">with_duration</span>(<span class="hl-variable">duration</span>)
 </code></pre>
 <p>Create a copy of this effect with a different duration.</p>
 <ul>
@@ -282,10 +284,10 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;</code><code><a href="effects/effect.html" class="filename-reference">Effect</a></code><code>&#93;</code></li>
 </ul>
 <pre><code class="language-python"><span class="hl-variable">base</span> <span class="hl-operator">=</span> <span class="hl-function">Effect</span>(<span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-number">100</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">2</span>)
-<span class="hl-variable">long_speed</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">base</span>.<span class="hl-property">with_duration</span>(<span class="hl-number">6000</span>)  <span class="hl-comment"># 5 minutes</span>
+<span class="hl-variable">long_speed</span> <span class="hl-operator">=</span> <span class="hl-variable">base</span>.<span class="hl-property">with_duration</span>(<span class="hl-number">6000</span>)  <span class="hl-comment"># 5 minutes</span>
 </code></pre>
 <h3>with_amplifier</h3>
-<pre><code class="language-python"><span class="hl-variable">new_effect</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">effect</span>.<span class="hl-property">with_amplifier</span>(<span class="hl-variable">amplifier</span>)
+<pre><code class="language-python"><span class="hl-variable">new_effect</span> <span class="hl-operator">=</span> <span class="hl-variable">effect</span>.<span class="hl-property">with_amplifier</span>(<span class="hl-variable">amplifier</span>)
 </code></pre>
 <p>Create a copy of this effect with a different amplifier.</p>
 <ul>
@@ -297,14 +299,14 @@
 <h2>Applying to Players</h2>
 <p>You can apply effects in two ways:</p>
 <pre><code class="language-python"><span class="hl-comment"># 1. Using the class method shortcut</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">200</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+<span class="hl-constructor">Effect</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">200</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
 
 <span class="hl-comment"># 2. Construct then apply via Player</span>
 <span class="hl-variable">speed</span> <span class="hl-operator">=</span> <span class="hl-function">Effect</span>(<span class="hl-string">&quot;SPEED&quot;</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">200</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">add_effect</span>(<span class="hl-variable">speed</span>)
+<span class="hl-variable">player</span>.<span class="hl-property">add_effect</span>(<span class="hl-variable">speed</span>)
 </code></pre>
 <p>To remove an effect:</p>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">remove_effect</span>(<span class="hl-constructor">EffectType</span>.<span class="hl-property">SPEED</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">remove_effect</span>(<span class="hl-constructor">EffectType</span>.<span class="hl-property">SPEED</span>)
 </code></pre>
 <p>To list active effects:</p>
 <pre><code class="language-python"><span class="hl-keyword">for</span> <span class="hl-variable">effect</span> <span class="hl-operator">in</span> <span class="hl-variable">player</span>.<span class="hl-property">effects</span>:

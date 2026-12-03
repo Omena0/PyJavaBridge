@@ -158,6 +158,7 @@
     <li><a href="scheduler.html">Scheduler</a></li>
     <li><a href="placeholder.html">Placeholder</a></li>
     <li><a href="loottable.html">LootTable</a></li>
+    <li><a href="datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -225,10 +227,10 @@
 
 <span class="hl-function">@</span><span class="hl-variable">vfx</span><span class="hl-function">.</span><span class="hl-property">step</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">sound</span>(<span class="hl-variable">loc</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">play_sound</span>(<span class="hl-variable">loc</span>, <span class="hl-string">&quot;ENTITY_GENERIC_EXPLODE&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">play_sound</span>(<span class="hl-variable">loc</span>, <span class="hl-string">&quot;ENTITY_GENERIC_EXPLODE&quot;</span>)
 </code></pre>
 <p>Then trigger it:</p>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">vfx</span>.<span class="hl-property">trigger</span>(<span class="hl-variable">some_location</span>)
+<pre><code class="language-python"><span class="hl-variable">vfx</span>.<span class="hl-property">trigger</span>(<span class="hl-variable">some_location</span>)
 </code></pre>
     </div>
     <footer class="site-footer">

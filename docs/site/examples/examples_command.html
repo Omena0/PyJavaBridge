@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -266,16 +268,15 @@ creating inventory-based GUIs, and handling inventory click/drag events.</p>
     <span class="hl-string">&quot;&quot;&quot;Open a test inventory GUI.&quot;&quot;&quot;</span>
     <span class="hl-comment"># Create a filler pane with a blank name so it looks decorative.</span>
     <span class="hl-variable">pane</span> <span class="hl-operator">=</span> <span class="hl-function">Item</span>(<span class="hl-string">'light_gray_stained_glass_pane'</span>)
-    <span class="hl-keyword">await</span> <span class="hl-variable">pane</span>.<span class="hl-property">set_name</span>(<span class="hl-string">&quot; &quot;</span>)
+    <span class="hl-variable">pane</span>.<span class="hl-property">name</span> <span class="hl-operator">=</span> <span class="hl-string">&quot; &quot;</span>
 
     <span class="hl-comment"># Fill all 27 slots (3 rows × 9 columns) with the filler pane.</span>
     <span class="hl-variable">inv</span> <span class="hl-operator">=</span> <span class="hl-function">Inventory</span>(<span class="hl-number">3</span> <span class="hl-operator">*</span> <span class="hl-number">9</span>, <span class="hl-variable">title</span><span class="hl-operator">=</span><span class="hl-string">&quot;Test GUI&quot;</span>, <span class="hl-variable">contents</span><span class="hl-operator">=</span>[<span class="hl-variable">pane</span> <span class="hl-keyword">for</span> <span class="hl-variable">_</span> <span class="hl-operator">in</span> <span class="hl-function-builtin">range</span>(<span class="hl-number">3</span> <span class="hl-operator">*</span> <span class="hl-number">9</span>)])
 
     <span class="hl-comment"># Place a special item in the center slot (row 1, column 4 → slot 13).</span>
     <span class="hl-variable">totem</span> <span class="hl-operator">=</span> <span class="hl-function">Item</span>(<span class="hl-string">'totem_of_undying'</span>)
-    <span class="hl-keyword">await</span> <span class="hl-variable">totem</span>.<span class="hl-property">set_name</span>(<span class="hl-string">&quot;Bing chilling&quot;</span>)
-    <span class="hl-variable">inv</span>.<span class="hl-property">set_item</span>(<span class="hl-number">9</span> <span class="hl-operator">+</span> <span class="hl-number">4</span>, <span class="hl-variable">totem</span>)
-
+    <span class="hl-variable">totem</span>.<span class="hl-property">name</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;Bing chilling&quot;</span>
+    <span class="hl-variable">inv</span>.<span class="hl-property">item</span> <span class="hl-operator">=</span> <span class="hl-number">9</span> <span class="hl-operator">+</span> <span class="hl-number">4</span>, <span class="hl-variable">totem</span>
     <span class="hl-comment"># Open the inventory for the player who ran the command.</span>
     <span class="hl-variable">inv</span>.<span class="hl-property">open</span>(<span class="hl-variable">event</span>.<span class="hl-property">player</span>)
 

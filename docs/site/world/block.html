@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -316,19 +318,18 @@
 <ul>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_type</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_type</span>(<span class="hl-variable">material</span>)
+<h3>type</h3>
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">type</span> <span class="hl-operator">=</span> <span class="hl-variable">material</span>
 </code></pre>
-<p>Change the block's material.</p>
+<p>Change the block's material. The setter is synchronous: the value is applied before the next line runs.</p>
 <ul>
 <li><strong>Parameters:</strong></li>
 <li><code>material</code> (<code>Material</code>) — The new material.</li>
-<li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_type</span>(<span class="hl-constructor">Material</span>.<span class="hl-property">AIR</span>)  <span class="hl-comment"># Delete the block</span>
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">type</span> <span class="hl-operator">=</span> <span class="hl-constructor">Material</span>.<span class="hl-property">AIR</span>  <span class="hl-comment"># Delete the block</span>
 </code></pre>
 <h3>set_data</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_data</span>(<span class="hl-variable">data</span>)
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">data</span> <span class="hl-operator">=</span> <span class="hl-variable">data</span>
 </code></pre>
 <p>Set the block's data state. You can also use property syntax: <code><a href="world/block.html" class="filename-reference">block</a>.data = value</code>.</p>
 <ul>
@@ -403,7 +404,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_sign_lines</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_sign_lines</span>(<span class="hl-variable">lines</span>)
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">sign_lines</span> <span class="hl-operator">=</span> <span class="hl-variable">lines</span>
 </code></pre>
 <p>Set all front sign lines at once. You can also use property syntax: <code><a href="world/block.html" class="filename-reference">block</a>.sign_lines = &#91;...&#93;</code>.</p>
 <ul>
@@ -411,12 +412,12 @@
 <li><code>lines</code> (<code>list&#91;str&#93;</code>) — Up to 4 lines.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">sign</span>.<span class="hl-property">set_sign_lines</span>([<span class="hl-string">&quot;Welcome&quot;</span>, <span class="hl-string">&quot;to the&quot;</span>, <span class="hl-string">&quot;shop!&quot;</span>, <span class="hl-string">&quot;&quot;</span>])
+<pre><code class="language-python"><span class="hl-variable">sign</span>.<span class="hl-property">sign_lines</span> <span class="hl-operator">=</span> [<span class="hl-string">&quot;Welcome&quot;</span>, <span class="hl-string">&quot;to the&quot;</span>, <span class="hl-string">&quot;shop!&quot;</span>, <span class="hl-string">&quot;&quot;</span>]
 </code></pre>
 <h3>set_sign_back_line / set_sign_back_lines</h3>
 <p>Same as front-side methods, but for the back of the sign. Property syntax: <code><a href="world/block.html" class="filename-reference">block</a>.sign_back_lines = &#91;...&#93;</code>.</p>
 <h3>set_sign_glowing</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_sign_glowing</span>(<span class="hl-variable">glowing</span>)
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">is_sign_glowing</span> <span class="hl-operator">=</span> <span class="hl-variable">glowing</span>
 </code></pre>
 <p>Set whether the front sign text glows. You can also use property syntax: <code><a href="world/block.html" class="filename-reference">block</a>.is_sign_glowing = True</code>.</p>
 <ul>
@@ -451,7 +452,7 @@
     <span class="hl-variable">inv</span> <span class="hl-operator">=</span> <span class="hl-variable">furnace</span>.<span class="hl-property">inventory</span>
 </code></pre>
 <h3>set_biome</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_biome</span>(<span class="hl-variable">biome</span>)
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">biome</span> <span class="hl-operator">=</span> <span class="hl-variable">biome</span>
 </code></pre>
 <p>Change the biome at this block's position. Property syntax: <code><a href="world/block.html" class="filename-reference">block</a>.biome = Biome.DESERT</code>.</p>
 <ul>
@@ -470,7 +471,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;dict&#93;</code></li>
 </ul>
 <h3>set_persistent_data</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-variable">key</span>, <span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-variable">key</span>, <span class="hl-variable">value</span>)
 </code></pre>
 <p>Set a persistent data key.</p>
 <ul>
@@ -488,7 +489,7 @@
 <li><code>key</code> (<code>str</code>) — The key to remove.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-string">&quot;owner&quot;</span>, <span class="hl-variable">player</span>.<span class="hl-property">name</span>)
+<pre><code class="language-python"><span class="hl-variable">block</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-string">&quot;owner&quot;</span>, <span class="hl-variable">player</span>.<span class="hl-property">name</span>)
 <span class="hl-variable">data</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">block</span>.<span class="hl-property">get_persistent_data</span>()
 <span class="hl-function-builtin">print</span>(<span class="hl-variable">data</span>[<span class="hl-string">&quot;owner&quot;</span>])  <span class="hl-comment"># &quot;Steve&quot;</span>
 </code></pre>

@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -204,7 +206,7 @@
 <hr />
 <h2>Class Methods</h2>
 <h3>apply</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-variable">attribute_type</span>, <span class="hl-variable">base_value</span>)
+<pre><code class="language-python"><span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-variable">attribute_type</span>, <span class="hl-variable">base_value</span>)
 </code></pre>
 <p>Set an attribute's base value for a player.</p>
 <ul>
@@ -215,10 +217,10 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;Any&#93;</code></li>
 </ul>
 <pre><code class="language-python"><span class="hl-comment"># Set max health to 40 (20 hearts)</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_MAX_HEALTH&quot;</span>, <span class="hl-number">40.0</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_MAX_HEALTH&quot;</span>, <span class="hl-number">40.0</span>)
 
 <span class="hl-comment"># Double movement speed</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-constructor">AttributeType</span>.<span class="hl-property">GENERIC_MOVEMENT_SPEED</span>, <span class="hl-number">0.2</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-constructor">AttributeType</span>.<span class="hl-property">GENERIC_MOVEMENT_SPEED</span>, <span class="hl-number">0.2</span>)
 </code></pre>
 <hr />
 <h2>Attributes</h2>
@@ -240,7 +242,7 @@
 <hr />
 <h2>Methods</h2>
 <h3>set_base_value</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">attribute</span>.<span class="hl-property">set_base_value</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">attribute</span>.<span class="hl-property">base_value</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Change the base value of this attribute.</p>
 <ul>
@@ -307,13 +309,13 @@
 </tbody>
 </table>
 <pre><code class="language-python"><span class="hl-comment"># Tank build</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_MAX_HEALTH&quot;</span>, <span class="hl-number">40.0</span>)
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_ARMOR&quot;</span>, <span class="hl-number">20.0</span>)
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_KNOCKBACK_RESISTANCE&quot;</span>, <span class="hl-number">0.5</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_MAX_HEALTH&quot;</span>, <span class="hl-number">40.0</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_ARMOR&quot;</span>, <span class="hl-number">20.0</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_KNOCKBACK_RESISTANCE&quot;</span>, <span class="hl-number">0.5</span>)
 
 <span class="hl-comment"># Speed runner build</span>
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_MOVEMENT_SPEED&quot;</span>, <span class="hl-number">0.2</span>)
-<span class="hl-keyword">await</span> <span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_ATTACK_SPEED&quot;</span>, <span class="hl-number">8.0</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_MOVEMENT_SPEED&quot;</span>, <span class="hl-number">0.2</span>)
+<span class="hl-constructor">Attribute</span>.<span class="hl-property">apply</span>(<span class="hl-variable">player</span>, <span class="hl-string">&quot;GENERIC_ATTACK_SPEED&quot;</span>, <span class="hl-number">8.0</span>)
 </code></pre>
     </div>
     <footer class="site-footer">

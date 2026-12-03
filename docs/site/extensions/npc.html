@@ -158,6 +158,7 @@
     <li><a href="scheduler.html">Scheduler</a></li>
     <li><a href="placeholder.html">Placeholder</a></li>
     <li><a href="loottable.html">LootTable</a></li>
+    <li><a href="datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -248,7 +250,7 @@
 
 <span class="hl-function">@</span><span class="hl-variable">guard</span><span class="hl-function">.</span><span class="hl-property">on_right_click</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">greet</span>(<span class="hl-variable">player</span>, <span class="hl-variable">npc</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§eHalt! State your business.&quot;</span>)
+    <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§eHalt! State your business.&quot;</span>)
 </code></pre>
 <hr />
 <h2>Dialog Trees</h2>
@@ -280,7 +282,7 @@
 <li><code>speed</code> (<code>float</code>) — Speed multiplier. Default <code>1.0</code>.</li>
 </ul>
 <h3>follow_path</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">npc</span>.<span class="hl-property">follow_path</span>(<span class="hl-variable">waypoints</span>, <span class="hl-variable">loop</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-variable">speed</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>, <span class="hl-variable">delay</span><span class="hl-operator">=</span><span class="hl-number">0.5</span>)
+<pre><code class="language-python"><span class="hl-variable">npc</span>.<span class="hl-property">follow_path</span>(<span class="hl-variable">waypoints</span>, <span class="hl-variable">loop</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>, <span class="hl-variable">speed</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>, <span class="hl-variable">delay</span><span class="hl-operator">=</span><span class="hl-number">0.5</span>)
 </code></pre>
 <p>Make the NPC walk through a list of waypoints.</p>
 <ul>
@@ -295,7 +297,7 @@
 </code></pre>
 <p>Stop the current movement and disable AI.</p>
 <pre><code class="language-python"><span class="hl-variable">path</span> <span class="hl-operator">=</span> [<span class="hl-function">Location</span>(<span class="hl-number">0</span>, <span class="hl-number">64</span>, <span class="hl-number">0</span>, <span class="hl-string">&quot;world&quot;</span>), <span class="hl-function">Location</span>(<span class="hl-number">10</span>, <span class="hl-number">64</span>, <span class="hl-number">0</span>, <span class="hl-string">&quot;world&quot;</span>), <span class="hl-function">Location</span>(<span class="hl-number">10</span>, <span class="hl-number">64</span>, <span class="hl-number">10</span>, <span class="hl-string">&quot;world&quot;</span>)]
-<span class="hl-keyword">await</span> <span class="hl-variable">npc</span>.<span class="hl-property">follow_path</span>(<span class="hl-variable">path</span>, <span class="hl-variable">loop</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-variable">speed</span><span class="hl-operator">=</span><span class="hl-number">0.8</span>)
+<span class="hl-variable">npc</span>.<span class="hl-property">follow_path</span>(<span class="hl-variable">path</span>, <span class="hl-variable">loop</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>, <span class="hl-variable">speed</span><span class="hl-operator">=</span><span class="hl-number">0.8</span>)
 
 <span class="hl-comment"># Later...</span>
 <span class="hl-variable">npc</span>.<span class="hl-property">stop_path</span>()
@@ -303,7 +305,7 @@
 <hr />
 <h2>Removing</h2>
 <h3>remove</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">npc</span>.<span class="hl-property">remove</span>()
+<pre><code class="language-python"><span class="hl-variable">npc</span>.<span class="hl-property">remove</span>()
 </code></pre>
 <p>Remove the NPC entity from the world and unregister all handlers.</p>
     </div>

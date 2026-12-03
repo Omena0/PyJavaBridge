@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -326,7 +328,7 @@
 <hr />
 <h2>Methods</h2>
 <h3>set_amount</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">item</span>.<span class="hl-property">set_amount</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">item</span>.<span class="hl-property">amount</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Set the stack size. Property syntax: <code><a href="items/item.html" class="filename-reference">item</a>.amount = 32</code>.</p>
 <ul>
@@ -334,8 +336,8 @@
 <li><code>value</code> (<code>int</code>) — New amount.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_name</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">item</span>.<span class="hl-property">set_name</span>(<span class="hl-variable">name</span>)
+<h3>name (setter)</h3>
+<pre><code class="language-python"><span class="hl-variable">item</span>.<span class="hl-property">name</span> <span class="hl-operator">=</span> <span class="hl-variable">name</span>
 </code></pre>
 <p>Set the display name.</p>
 <ul>
@@ -343,8 +345,8 @@
 <li><code>name</code> (<code>str</code>) — Name text. Supports <code>§</code> color codes.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_lore</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">item</span>.<span class="hl-property">set_lore</span>(<span class="hl-variable">lore</span>)
+<h3>lore (setter)</h3>
+<pre><code class="language-python"><span class="hl-variable">item</span>.<span class="hl-property">lore</span> <span class="hl-operator">=</span> <span class="hl-variable">lore</span>
 </code></pre>
 <p>Set the lore lines.</p>
 <ul>
@@ -353,7 +355,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_custom_model_data</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">item</span>.<span class="hl-property">set_custom_model_data</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">item</span>.<span class="hl-property">custom_model_data</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Set custom model data. Property syntax: <code><a href="items/item.html" class="filename-reference">item</a>.custom_model_data = 100</code>.</p>
 <ul>
@@ -362,7 +364,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_attributes</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">item</span>.<span class="hl-property">set_attributes</span>(<span class="hl-variable">attributes</span>)
+<pre><code class="language-python"><span class="hl-variable">item</span>.<span class="hl-property">attributes</span> <span class="hl-operator">=</span> <span class="hl-variable">attributes</span>
 </code></pre>
 <p>Set attribute modifiers. Property syntax: <code><a href="items/item.html" class="filename-reference">item</a>.attributes = &#91;...&#93;</code>.</p>
 <ul>
@@ -371,7 +373,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_nbt</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">item</span>.<span class="hl-property">set_nbt</span>(<span class="hl-variable">nbt</span>)
+<pre><code class="language-python"><span class="hl-variable">item</span>.<span class="hl-property">nbt</span> <span class="hl-operator">=</span> <span class="hl-variable">nbt</span>
 </code></pre>
 <p>Set raw NBT data. Property syntax: <code><a href="items/item.html" class="filename-reference">item</a>.nbt = {...}</code>.</p>
 <ul>

@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -322,7 +324,8 @@
 <hr />
 <h2>Python-Side Deserialization</h2>
 <p>The <code>BridgeConnection._deserialize()</code> method reconstructs Python objects from deserialized wire data (msgpack dicts/lists or JSON):</p>
-<pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">_deserialize</span>(<span class="hl-variable">self</span>, <span class="hl-variable">value</span>):
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">def</span> <span class="hl-function">_deserialize</span>(<span class="hl-variable">self</span>, <span class="hl-variable">value</span>):
     <span class="hl-keyword">if</span> <span class="hl-function-builtin">isinstance</span>(<span class="hl-variable">value</span>, <span class="hl-variable">dict</span>):
         <span class="hl-keyword">if</span> <span class="hl-string">&quot;__handle__&quot;</span> <span class="hl-operator">in</span> <span class="hl-variable">value</span>:
             <span class="hl-keyword">return</span> <span class="hl-function">_proxy_from</span>(<span class="hl-variable">value</span>)      <span class="hl-comment"># ProxyBase or subclass</span>
@@ -393,7 +396,8 @@
 <hr />
 <h2>ProxyBase Internals</h2>
 <p><code>ProxyBase</code> is the Python wrapper for remote Java objects:</p>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">ProxyBase</span>:
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">ProxyBase</span>:
     <span class="hl-keyword">def</span> <span class="hl-function">__init__</span>(<span class="hl-variable">self</span>, <span class="hl-variable">handle</span>, <span class="hl-variable">type_name</span>, <span class="hl-variable">fields</span>, <span class="hl-variable">target</span>, ...):
         <span class="hl-variable">self</span>.<span class="hl-property">_handle</span> <span class="hl-operator">=</span> <span class="hl-variable">handle</span>        <span class="hl-comment"># Java ObjectRegistry ID</span>
         <span class="hl-variable">self</span>.<span class="hl-property">_type_name</span> <span class="hl-operator">=</span> <span class="hl-variable">type_name</span>  <span class="hl-comment"># &quot;Player&quot;, &quot;Entity&quot;, etc.</span>
@@ -406,11 +410,12 @@
 <li>Otherwise, return a <code>BridgeMethod</code> wrapper that will dispatch an RPC when called</li>
 </ol>
 <pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">name</span>         <span class="hl-comment"># → fields[&quot;name&quot;] (cached, instant)</span>
-<span class="hl-variable">player</span>.<span class="hl-property">get_health</span>() <span class="hl-comment"># → BridgeMethod → RPC call (round trip)</span>
+<span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-comment"># → BridgeMethod → RPC call (round trip)</span>
 </code></pre>
 <h3>Fire-and-forget calls (<code>_call_ff</code>)</h3>
 <p>Void methods and setters use <code>_call_ff()</code> to skip waiting for a response:</p>
-<pre><code class="language-python"><span class="hl-keyword">def</span> <span class="hl-function">_call_ff</span>(<span class="hl-variable">self</span>, <span class="hl-variable">method</span>, <span class="hl-operator">*</span><span class="hl-variable">args</span>, <span class="hl-operator">**</span><span class="hl-variable">kwargs</span>) <span class="hl-operator">-&gt;</span> <span class="hl-type">BridgeCall</span>:
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">def</span> <span class="hl-function">_call_ff</span>(<span class="hl-variable">self</span>, <span class="hl-variable">method</span>, <span class="hl-operator">*</span><span class="hl-variable">args</span>, <span class="hl-operator">**</span><span class="hl-variable">kwargs</span>) <span class="hl-operator">-&gt;</span> <span class="hl-type">BridgeCall</span>:
     <span class="hl-string">&quot;&quot;&quot;Queue a fire-and-forget call; return an already-resolved awaitable.&quot;&quot;&quot;</span>
     <span class="hl-variable">_connection</span>.<span class="hl-property">call_fire_forget</span>(<span class="hl-variable">method</span><span class="hl-operator">=</span><span class="hl-variable">method</span>, <span class="hl-variable">args</span><span class="hl-operator">=</span><span class="hl-function-builtin">list</span>(<span class="hl-variable">args</span>), <span class="hl-variable">handle</span><span class="hl-operator">=</span><span class="hl-variable">self</span>.<span class="hl-property">_handle</span>, ...)
     <span class="hl-keyword">return</span> <span class="hl-variable">_connection</span>.<span class="hl-property">completed_call</span>(<span class="hl-constant-builtin">None</span>)
@@ -473,7 +478,7 @@
 </code></pre>
 <h3>Method dispatch</h3>
 <p>When you call a method on a proxy:</p>
-<pre><code class="language-python"><span class="hl-variable">result</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_health</span>()
+<pre><code class="language-python"><span class="hl-variable">result</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">health</span>
 </code></pre>
 <p>This goes through:</p>
 <ol>

@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -203,7 +205,8 @@
 <p><code><a href="core/entity.html" class="filename-reference">Entity</a></code> is the base class for all entities in the game — mobs, animals, projectiles, dropped items, etc. <code><a href="player.html" class="filename-reference">Player</a></code> extends this class.</p>
 <hr />
 <h2>Constructor</h2>
-<pre><code class="language-python"><span class="hl-function">Entity</span>(<span class="hl-variable">uuid</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-function">Entity</span>(<span class="hl-variable">uuid</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
 </code></pre>
 <p>Resolve an existing entity by its UUID.</p>
 <ul>
@@ -278,7 +281,7 @@
 <pre><code class="language-python"><span class="hl-comment"># Spawn a fireball 2 blocks ahead of the player</span>
 <span class="hl-variable">direction</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">look_direction</span> <span class="hl-operator">*</span> <span class="hl-number">2</span>
 <span class="hl-variable">fireball</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-constructor">Entity</span>.<span class="hl-property">spawn</span>(<span class="hl-string">&quot;FIREBALL&quot;</span>, <span class="hl-variable">player</span>.<span class="hl-property">location</span> <span class="hl-operator">+</span> <span class="hl-variable">direction</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">fireball</span>.<span class="hl-property">set_velocity</span>(<span class="hl-variable">direction</span>)
+<span class="hl-variable">fireball</span>.<span class="hl-property">velocity</span> <span class="hl-operator">=</span> <span class="hl-variable">direction</span>
 </code></pre>
 <h3>velocity</h3>
 <ul>
@@ -378,11 +381,11 @@
     <span class="hl-variable">damager</span> <span class="hl-operator">=</span> <span class="hl-variable">e</span>.<span class="hl-property">damager</span>
     <span class="hl-keyword">if</span> <span class="hl-variable">damager</span>.<span class="hl-property">is_projectile</span> <span class="hl-operator">and</span> <span class="hl-variable">damager</span>.<span class="hl-property">owner</span>:
         <span class="hl-variable">owner</span> <span class="hl-operator">=</span> <span class="hl-variable">damager</span>.<span class="hl-property">owner</span>
-        <span class="hl-keyword">await</span> <span class="hl-variable">owner</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;You hit </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">entity</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string">!&quot;</span>)
+        <span class="hl-variable">owner</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;You hit </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">entity</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string">!&quot;</span>)
 
     <span class="hl-comment"># Check if a tamed wolf attacked something</span>
     <span class="hl-keyword">if</span> <span class="hl-variable">damager</span>.<span class="hl-property">is_tamed</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">damager</span>.<span class="hl-property">owner</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Your </span><span class="hl-punctuation-special">{</span><span class="hl-variable">damager</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string"> attacked </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">entity</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+        <span class="hl-variable">damager</span>.<span class="hl-property">owner</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Your </span><span class="hl-punctuation-special">{</span><span class="hl-variable">damager</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string"> attacked </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">entity</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
 </code></pre>
 <h3>gravity</h3>
 <ul>
@@ -468,12 +471,12 @@
 <h3><code><strong>bool</strong></code></h3>
 <p>Entity implements <code><strong>bool</strong></code> returning <code>is_valid</code>, so you can use:</p>
 <pre><code class="language-python"><span class="hl-keyword">if</span> <span class="hl-variable">entity</span>:  <span class="hl-comment"># equivalent to entity.is_valid</span>
-    <span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">remove</span>()
+    <span class="hl-variable">entity</span>.<span class="hl-property">remove</span>()
 </code></pre>
 <hr />
 <h2>Methods</h2>
 <h3>teleport</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
 </code></pre>
 <p>Teleport the entity to a new location.</p>
 <ul>
@@ -481,17 +484,17 @@
 <li><code><a href="../world/location.html" class="filename-reference">location</a></code> (<code><a href="../world/location.html" class="filename-reference">Location</a></code>) — Destination.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">teleport</span>(<span class="hl-function">Location</span>(<span class="hl-number">0</span>, <span class="hl-number">100</span>, <span class="hl-number">0</span>, <span class="hl-string">&quot;world&quot;</span>))
+<pre><code class="language-python"><span class="hl-variable">zombie</span>.<span class="hl-property">teleport</span>(<span class="hl-function">Location</span>(<span class="hl-number">0</span>, <span class="hl-number">100</span>, <span class="hl-number">0</span>, <span class="hl-string">&quot;world&quot;</span>))
 </code></pre>
 <h3>remove</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">remove</span>()
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">remove</span>()
 </code></pre>
 <p>Remove the entity from the world permanently.</p>
 <ul>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_velocity</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_velocity</span>(<span class="hl-variable">vector</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">velocity</span> <span class="hl-operator">=</span> <span class="hl-variable">vector</span>
 </code></pre>
 <p>Set the entity's velocity. Useful for launching entities, knockback effects, etc.</p>
 <ul>
@@ -500,10 +503,10 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <pre><code class="language-python"><span class="hl-comment"># Launch entity upward</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_velocity</span>(<span class="hl-function">Vector</span>(<span class="hl-number">0</span>, <span class="hl-number">1.5</span>, <span class="hl-number">0</span>))
+<span class="hl-variable">entity</span>.<span class="hl-property">velocity</span> <span class="hl-operator">=</span> <span class="hl-function">Vector</span>(<span class="hl-number">0</span>, <span class="hl-number">1.5</span>, <span class="hl-number">0</span>)
 </code></pre>
 <h3>set_fire_ticks</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_fire_ticks</span>(<span class="hl-variable">ticks</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">fire_ticks</span> <span class="hl-operator">=</span> <span class="hl-variable">ticks</span>
 </code></pre>
 <p>Set the entity on fire for a duration.</p>
 <ul>
@@ -511,11 +514,11 @@
 <li><code>ticks</code> (<code>int</code>) — Duration in ticks (20 ticks = 1 second). Set to 0 to extinguish.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_fire_ticks</span>(<span class="hl-number">100</span>)  <span class="hl-comment"># 5 seconds of fire</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_fire_ticks</span>(<span class="hl-number">0</span>)    <span class="hl-comment"># Extinguish</span>
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">fire_ticks</span> <span class="hl-operator">=</span> <span class="hl-number">100</span>  <span class="hl-comment"># 5 seconds of fire</span>
+<span class="hl-variable">entity</span>.<span class="hl-property">fire_ticks</span> <span class="hl-operator">=</span> <span class="hl-number">0</span>    <span class="hl-comment"># Extinguish</span>
 </code></pre>
 <h3>add_passenger</h3>
-<pre><code class="language-python"><span class="hl-variable">success</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">add_passenger</span>(<span class="hl-variable">entity</span>)
+<pre><code class="language-python"><span class="hl-variable">success</span> <span class="hl-operator">=</span> <span class="hl-variable">entity</span>.<span class="hl-property">add_passenger</span>(<span class="hl-variable">entity</span>)
 </code></pre>
 <p>Make another entity ride on top of this one.</p>
 <ul>
@@ -524,7 +527,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;bool&#93;</code> — <code>True</code> if the passenger was added successfully.</li>
 </ul>
 <h3>remove_passenger</h3>
-<pre><code class="language-python"><span class="hl-variable">success</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">remove_passenger</span>(<span class="hl-variable">entity</span>)
+<pre><code class="language-python"><span class="hl-variable">success</span> <span class="hl-operator">=</span> <span class="hl-variable">entity</span>.<span class="hl-property">remove_passenger</span>(<span class="hl-variable">entity</span>)
 </code></pre>
 <p>Remove a riding entity.</p>
 <ul>
@@ -533,7 +536,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;bool&#93;</code></li>
 </ul>
 <h3>set_custom_name</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_custom_name</span>(<span class="hl-variable">name</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">custom_name</span> <span class="hl-operator">=</span> <span class="hl-variable">name</span>
 </code></pre>
 <p>Set the entity's custom name tag. You can also use property syntax: <code><a href="core/entity.html" class="filename-reference">entity</a>.custom_name = &quot;§cBoss Zombie&quot;</code>.</p>
 <ul>
@@ -541,13 +544,13 @@
 <li><code>name</code> (<code>str</code>) — The name to display. Supports <code>§</code> color codes.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">set_custom_name</span>(<span class="hl-string">&quot;§cBoss Zombie&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">zombie</span>.<span class="hl-property">custom_name</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;§cBoss Zombie&quot;</span>
 <span class="hl-comment"># or</span>
 <span class="hl-variable">zombie</span>.<span class="hl-property">custom_name</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;§cBoss Zombie&quot;</span>
 <span class="hl-keyword">del</span> <span class="hl-variable">zombie</span>.<span class="hl-property">custom_name</span>  <span class="hl-comment"># clears name</span>
 </code></pre>
 <h3>set_custom_name_visible</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_custom_name_visible</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">custom_name_visible</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Show or hide the custom name tag. When <code>True</code>, the name is visible through walls and at a distance. You can also use property syntax: <code><a href="core/entity.html" class="filename-reference">entity</a>.custom_name_visible = True</code>.</p>
 <ul>
@@ -556,7 +559,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>damage</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">damage</span>(<span class="hl-variable">amount</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">damage</span>(<span class="hl-variable">amount</span>)
 </code></pre>
 <p>Deal damage to the entity.</p>
 <ul>
@@ -564,7 +567,7 @@
 <li><code>amount</code> (<code>float</code>) — Damage amount in half-hearts (1.0 = half a heart).</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">damage</span>(<span class="hl-number">10.0</span>)  <span class="hl-comment"># 5 hearts of damage</span>
+<pre><code class="language-python"><span class="hl-variable">zombie</span>.<span class="hl-property">damage</span>(<span class="hl-number">10.0</span>)  <span class="hl-comment"># 5 hearts of damage</span>
 </code></pre>
 <hr />
 <h2>Mob AI</h2>
@@ -579,7 +582,7 @@
 <li><strong>Deletable:</strong> <code>del <a href="core/entity.html" class="filename-reference">entity</a>.target</code> (clears target)</li>
 </ul>
 <h3>set_target</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_target</span>(<span class="hl-variable">target</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">target</span> <span class="hl-operator">=</span> <span class="hl-variable">target</span>
 </code></pre>
 <p>Set the mob's attack target. Pass <code>None</code> to clear. You can also use property syntax.</p>
 <ul>
@@ -587,7 +590,7 @@
 <li><code>target</code> (<code><a href="core/entity.html" class="filename-reference">Entity</a></code> <code>| None</code>) — The entity to target.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">set_target</span>(<span class="hl-variable">player</span>)
+<pre><code class="language-python"><span class="hl-variable">zombie</span>.<span class="hl-property">target</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>
 <span class="hl-comment"># or</span>
 <span class="hl-variable">zombie</span>.<span class="hl-property">target</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>
 <span class="hl-keyword">del</span> <span class="hl-variable">zombie</span>.<span class="hl-property">target</span>  <span class="hl-comment"># clear target</span>
@@ -601,7 +604,7 @@
 <li><strong>Settable:</strong> <code><a href="core/entity.html" class="filename-reference">entity</a>.is_aware = False</code></li>
 </ul>
 <h3>set_aware</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">set_aware</span>(<span class="hl-variable">aware</span>)
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">is_aware</span> <span class="hl-operator">=</span> <span class="hl-variable">aware</span>
 </code></pre>
 <p>Enable or disable AI awareness. When disabled, the mob won't move or react. You can also use property syntax: <code><a href="core/entity.html" class="filename-reference">entity</a>.is_aware = False</code>.</p>
 <ul>
@@ -609,7 +612,7 @@
 <li><code>aware</code> (<code>bool</code>) — Whether AI should be active.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">set_aware</span>(<span class="hl-constant-builtin">False</span>)  <span class="hl-comment"># freeze the mob</span>
+<pre><code class="language-python"><span class="hl-variable">zombie</span>.<span class="hl-property">is_aware</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">False</span>  <span class="hl-comment"># freeze the mob</span>
 </code></pre>
 <h3>pathfind_to</h3>
 <pre><code class="language-python"><span class="hl-variable">result</span> <span class="hl-operator">=</span> <span class="hl-variable">entity</span>.<span class="hl-property">pathfind_to</span>(<span class="hl-variable">location</span>, <span class="hl-variable">speed</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>)
@@ -624,7 +627,7 @@
 <pre><code class="language-python"><span class="hl-variable">found</span> <span class="hl-operator">=</span> <span class="hl-variable">zombie</span>.<span class="hl-property">pathfind_to</span>(<span class="hl-variable">player</span>.<span class="hl-property">location</span>, <span class="hl-variable">speed</span><span class="hl-operator">=</span><span class="hl-number">1.5</span>)
 </code></pre>
 <h3>stop_pathfinding</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">stop_pathfinding</span>()
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">stop_pathfinding</span>()
 </code></pre>
 <p>Stop the mob's current pathfinding. The mob will stand still.</p>
 <ul>
@@ -640,7 +643,7 @@
 <li><strong>Returns:</strong> <code>bool</code></li>
 </ul>
 <pre><code class="language-python"><span class="hl-keyword">if</span> <span class="hl-variable">zombie</span>.<span class="hl-property">has_line_of_sight</span>(<span class="hl-variable">player</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">set_target</span>(<span class="hl-variable">player</span>)
+    <span class="hl-variable">zombie</span>.<span class="hl-property">target</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>
 </code></pre>
 <h3>look_at</h3>
 <pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">look_at</span>(<span class="hl-variable">location</span>)
@@ -673,15 +676,15 @@
 <li><strong>Returns:</strong> <code>bool</code></li>
 </ul>
 <h3>remove_all_goals</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">remove_all_goals</span>()
+<pre><code class="language-python"><span class="hl-variable">entity</span>.<span class="hl-property">remove_all_goals</span>()
 </code></pre>
 <p>Remove all AI goals from the mob.</p>
 <ul>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <pre><code class="language-python"><span class="hl-comment"># Create a &quot;dummy&quot; mob that won't do anything</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">remove_all_goals</span>()
-<span class="hl-keyword">await</span> <span class="hl-variable">zombie</span>.<span class="hl-property">set_aware</span>(<span class="hl-constant-builtin">False</span>)
+<span class="hl-variable">zombie</span>.<span class="hl-property">remove_all_goals</span>()
+<span class="hl-variable">zombie</span>.<span class="hl-property">is_aware</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">False</span>
 </code></pre>
 <hr />
 <h2>Tags</h2>
@@ -723,7 +726,7 @@
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">entity_damage</span>(<span class="hl-variable">e</span>):
     <span class="hl-keyword">if</span> <span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">is_tagged</span>(<span class="hl-string">&quot;boss&quot;</span>):
-        <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">set_custom_name</span>(<span class="hl-string">f&quot;§c Boss HP: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">entity</span><span class="hl-string">.</span><span class="hl-property">health</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+        <span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">custom_name</span> <span class="hl-operator">=</span> <span class="hl-string">f&quot;§c Boss HP: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">entity</span><span class="hl-string">.</span><span class="hl-property">health</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>
 </code></pre>
 <hr />
 <h2>Entity Subtypes</h2>

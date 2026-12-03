@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -205,7 +207,7 @@
 <h2>@event</h2>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_join</span>(<span class="hl-variable">e</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Welcome!&quot;</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Welcome!&quot;</span>)
 </code></pre>
 <p>Register a function as an event handler. The function name determines the event type — it is converted from <code>snake_case</code> to <code>PascalCase</code> and <code><a href="../core/event.html" class="filename-reference">Event</a></code> is appended. For example, <code>player_join</code> becomes <code>PlayerJoinEvent</code>.</p>
 <h3>Signature</h3>
@@ -222,6 +224,17 @@
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_move</span>(<span class="hl-variable">e</span>):
     <span class="hl-comment"># Called at most once per tick per event, not every micro-movement</span>
     <span class="hl-keyword">pass</span>
+</code></pre>
+<h4>non_blocking</h4>
+<ul>
+<li><strong>Type:</strong> <code>bool</code></li>
+<li><strong>Default:</strong> <code>False</code></li>
+</ul>
+<p>When <code>True</code>, the server does not wait for the handler to complete before continuing. Use for fire-and-forget handlers that perform slow I/O (database, HTTP, etc.) and should not block the main thread. The handler's return value is ignored.</p>
+<pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span><span class="hl-function">(</span><span class="hl-variable">non_blocking</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span><span class="hl-function">)</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_chat</span>(<span class="hl-variable">e</span>):
+    <span class="hl-comment"># This runs asynchronously; chat is not delayed</span>
+    <span class="hl-keyword">await</span> <span class="hl-function">http_post</span>(<span class="hl-string">&quot;https://discord.example.com/log&quot;</span>, {<span class="hl-string">&quot;msg&quot;</span>: <span class="hl-variable">e</span>.<span class="hl-property">message</span>})
 </code></pre>
 <h4>priority</h4>
 <ul>
@@ -283,13 +296,13 @@
 <p>You can use <code>@<a href="../core/event.html" class="filename-reference">event</a></code> without parentheses for the default settings:</p>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_quit</span>(<span class="hl-variable">e</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">f&quot;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-string">.</span><span class="hl-property">name</span><span class="hl-punctuation-special">}</span><span class="hl-string"> left!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">f&quot;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-string">.</span><span class="hl-property">name</span><span class="hl-punctuation-special">}</span><span class="hl-string"> left!&quot;</span>)
 </code></pre>
 <hr />
 <h2>@command</h2>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;Greet a player&quot;</span><span class="hl-function">, </span><span class="hl-variable">permission</span><span class="hl-operator">=</span><span class="hl-string">&quot;myplugin.greet&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">greet</span>(<span class="hl-variable">e</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello!&quot;</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello!&quot;</span>)
 </code></pre>
 <p>Register a function as a script command. The command is automatically available as <code>/functionname</code> (or as specified via the <code>name</code> parameter). Command arguments are parsed from the function's additional parameters after <code><a href="../core/event.html" class="filename-reference">event</a></code>.</p>
 <h3>Signature</h3>
@@ -306,6 +319,7 @@
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">spawn</span>(<span class="hl-variable">e</span>):
     ...
 </code></pre>
+<div class="callout callout-info">  <span class="callout-icon" aria-hidden="true">    <svg viewBox="0 0 24 24">      <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>    </svg>  </span>  <div class="callout-content">    <p><strong>Note:</strong> The <code>description</code> parameter is accepted by the decorator but currently does not reach the Java command registration. It is stored only in Python metadata and not displayed in <code>/help</code> or tab completion. This will be fixed in a future version.</p>  </div></div>
 <h4>name</h4>
 <ul>
 <li><strong>Type:</strong> <code>str | None</code></li>
@@ -320,7 +334,7 @@
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;Greet a player&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">cmd_greet</span>(<span class="hl-variable">e</span>):
     <span class="hl-comment"># Registered as /greet, not /cmd_greet</span>
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello!&quot;</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hello!&quot;</span>)
 </code></pre>
 <h4>permission</h4>
 <ul>
@@ -366,7 +380,7 @@
 <span class="hl-function">@</span><span class="hl-variable">tp</span><span class="hl-function">.</span><span class="hl-property">tab_complete</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">tp_complete</span>(<span class="hl-variable">sender</span>, <span class="hl-variable">args</span>):
     <span class="hl-comment"># args is the list of current arguments being typed</span>
-    <span class="hl-variable">players</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">get_online_players</span>()
+    <span class="hl-variable">players</span> <span class="hl-operator">=</span> <span class="hl-variable">server</span>.<span class="hl-property">players</span>
     <span class="hl-variable">names</span> <span class="hl-operator">=</span> [<span class="hl-variable">p</span>.<span class="hl-property">name</span> <span class="hl-keyword">for</span> <span class="hl-variable">p</span> <span class="hl-operator">in</span> <span class="hl-variable">players</span>]
     <span class="hl-comment"># Filter by what the user has typed so far</span>
     <span class="hl-variable">partial</span> <span class="hl-operator">=</span> <span class="hl-variable">args</span>[<span class="hl-operator">-</span><span class="hl-number">1</span>].<span class="hl-property">lower</span>() <span class="hl-keyword">if</span> <span class="hl-variable">args</span> <span class="hl-keyword">else</span> <span class="hl-string">&quot;&quot;</span>
@@ -386,7 +400,7 @@
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">give_complete</span>(<span class="hl-variable">sender</span>, <span class="hl-variable">args</span>):
     <span class="hl-keyword">if</span> <span class="hl-function-builtin">len</span>(<span class="hl-variable">args</span>) <span class="hl-operator">&lt;=</span> <span class="hl-number">1</span>:
         <span class="hl-comment"># First arg: player names</span>
-        <span class="hl-variable">players</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">get_online_players</span>()
+        <span class="hl-variable">players</span> <span class="hl-operator">=</span> <span class="hl-variable">server</span>.<span class="hl-property">players</span>
         <span class="hl-variable">partial</span> <span class="hl-operator">=</span> <span class="hl-variable">args</span>[<span class="hl-number">0</span>].<span class="hl-property">lower</span>() <span class="hl-keyword">if</span> <span class="hl-variable">args</span> <span class="hl-keyword">else</span> <span class="hl-string">&quot;&quot;</span>
         <span class="hl-keyword">return</span> [<span class="hl-variable">p</span>.<span class="hl-property">name</span> <span class="hl-keyword">for</span> <span class="hl-variable">p</span> <span class="hl-operator">in</span> <span class="hl-variable">players</span> <span class="hl-keyword">if</span> <span class="hl-variable">p</span>.<span class="hl-property">name</span>.<span class="hl-property">lower</span>().<span class="hl-property">startswith</span>(<span class="hl-variable">partial</span>)]
     <span class="hl-keyword">elif</span> <span class="hl-function-builtin">len</span>(<span class="hl-variable">args</span>) <span class="hl-operator">==</span> <span class="hl-number">2</span>:
@@ -410,9 +424,71 @@
 <p>Supported annotations are <code>str</code>, <code>int</code>, <code>float</code>, and <code>bool</code>. Unannotated parameters and parameters annotated with <code>str</code> receive strings. Boolean tokens accept <code>1/0</code>, <code>true/false</code>, <code>yes/no</code>, and <code>on/off</code>. If a token cannot be converted, the command is not executed and the sender receives an <code>Invalid argument</code> message.</p>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;Set a player's health&quot;</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">set_health</span>(<span class="hl-variable">e</span>, <span class="hl-variable">target</span>: <span class="hl-type">str</span>, <span class="hl-variable">health</span>: <span class="hl-type">float</span>):
-    <span class="hl-variable">player</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">get_player</span>(<span class="hl-variable">target</span>)
-    <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_health</span>(<span class="hl-variable">health</span>)
+    <span class="hl-variable">player</span> <span class="hl-operator">=</span> <span class="hl-variable">server</span>.<span class="hl-property">get_player</span>(<span class="hl-variable">target</span>)
+    <span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-variable">health</span>
 </code></pre>
+<hr />
+<h2>Console command senders</h2>
+<p>When a command is run from the server console (not by a player), the <code><a href="../core/event.html" class="filename-reference">event</a>.<a href="../core/player.html" class="filename-reference">player</a></code> passed to the handler is a <strong>ConsolePlayer</strong> — a lightweight wrapper that mimics the Player API for common operations.</p>
+<h3>ConsolePlayer properties and methods</h3>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>str</code></td>
+<td>Always <code>&quot;CONSOLE&quot;</code></td>
+</tr>
+<tr>
+<td><code>uuid</code></td>
+<td><code>UUID</code></td>
+<td>All-zero UUID (<code>00000000-0000-0000-0000-000000000000</code>)</td>
+</tr>
+<tr>
+<td><code>is_op()</code></td>
+<td><code>bool</code></td>
+<td>Always <code>True</code></td>
+</tr>
+<tr>
+<td><code>has_permission(permission)</code></td>
+<td><code>bool</code></td>
+<td>Always <code>True</code></td>
+</tr>
+<tr>
+<td><code>send_message(message)</code></td>
+<td><code>None</code></td>
+<td>Prints to server console (no player chat)</td>
+</tr>
+<tr>
+<td><code>play_sound(...)</code></td>
+<td><code>None</code></td>
+<td>No-op (console has no audio)</td>
+</tr>
+<tr>
+<td><code>kick(reason)</code></td>
+<td><code>None</code></td>
+<td>No-op (console cannot be kicked)</td>
+</tr>
+</tbody>
+</table>
+<h3>Checking for real players</h3>
+<p>If your command handler needs to distinguish between players and console:</p>
+<pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;Teleport to player&quot;</span><span class="hl-function">)</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">tp</span>(<span class="hl-variable">e</span>, <span class="hl-variable">target</span>: <span class="hl-type">str</span>):
+    <span class="hl-comment"># Only works for real players; console has no location</span>
+    <span class="hl-keyword">if</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">name</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;CONSOLE&quot;</span>:
+        <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§cOnly players can teleport.&quot;</span>)
+        <span class="hl-keyword">return</span>
+    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">server</span>.<span class="hl-property">get_player</span>(<span class="hl-variable">target</span>).<span class="hl-property">location</span>)
+</code></pre>
+<h3>Automatic wrapping</h3>
+<p>The <code>@command</code> decorator automatically wraps non-player command senders (console, command blocks, RCON) with ConsolePlayer. You don't need to handle them differently unless you access player-only properties like <code><a href="../world/location.html" class="filename-reference">location</a></code>, <code><a href="../items/inventory.html" class="filename-reference">inventory</a></code>, or <code>health</code>.</p>
 <hr />
 <h2>@task</h2>
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">task</span><span class="hl-function">(</span><span class="hl-variable">interval</span><span class="hl-operator">=</span><span class="hl-number">20</span><span class="hl-function">, </span><span class="hl-variable">delay</span><span class="hl-operator">=</span><span class="hl-number">0</span><span class="hl-function">)</span>
@@ -439,7 +515,7 @@
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">task</span><span class="hl-function">(</span><span class="hl-variable">interval</span><span class="hl-operator">=</span><span class="hl-number">20</span><span class="hl-operator">*</span><span class="hl-number">60</span><span class="hl-function">, </span><span class="hl-variable">delay</span><span class="hl-operator">=</span><span class="hl-number">20</span><span class="hl-operator">*</span><span class="hl-number">5</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">auto_save</span>():
     <span class="hl-comment"># Runs every 60 seconds, starting 5 seconds after script load</span>
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-string">&quot;save-all&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">execute</span>(<span class="hl-string">&quot;save-all&quot;</span>)
 </code></pre>
 <h3>Notes</h3>
 <ul>
@@ -532,7 +608,7 @@
 <span class="hl-comment"># Script B: listen for it</span>
 <span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">quest_complete</span>(<span class="hl-variable">e</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">f&quot;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-punctuation-special">}</span><span class="hl-string"> completed </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">quest</span><span class="hl-punctuation-special">}</span><span class="hl-string">!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">f&quot;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">player</span><span class="hl-punctuation-special">}</span><span class="hl-string"> completed </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-string">.</span><span class="hl-property">quest</span><span class="hl-punctuation-special">}</span><span class="hl-string">!&quot;</span>)
 </code></pre>
     </div>
     <footer class="site-footer">

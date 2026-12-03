@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -203,17 +205,19 @@
 <p>The bridge defines a small exception hierarchy for errors that originate from the Java side.</p>
 <hr />
 <h2>BridgeError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">BridgeError</span>(<span class="hl-constructor">Exception</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">BridgeError</span>(<span class="hl-constructor">Exception</span>)
 </code></pre>
 <p>Base exception for all bridge-related errors. Catch this to handle any error that comes from the Java ↔ Python communication layer.</p>
 <pre><code class="language-python"><span class="hl-keyword">try</span>:
-    <span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
+    <span class="hl-variable">entity</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
 <span class="hl-keyword">except</span> <span class="hl-constructor">BridgeError</span> <span class="hl-keyword">as</span> <span class="hl-variable">e</span>:
     <span class="hl-function-builtin">print</span>(<span class="hl-string">f&quot;Bridge call failed: </span><span class="hl-punctuation-special">{</span><span class="hl-variable">e</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
 </code></pre>
 <hr />
 <h2>EntityGoneException</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">EntityGoneException</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">EntityGoneException</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when you try to interact with an entity that no longer exists on the server. This happens when:</p>
 <ul>
@@ -227,7 +231,7 @@
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">entity_damage</span>(<span class="hl-variable">e</span>):
     <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">after</span>(<span class="hl-number">20</span>)  <span class="hl-comment"># Wait 1 second</span>
     <span class="hl-keyword">try</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">set_fire_ticks</span>(<span class="hl-number">100</span>)
+        <span class="hl-variable">e</span>.<span class="hl-property">entity</span>.<span class="hl-property">fire_ticks</span> <span class="hl-operator">=</span> <span class="hl-number">100</span>
     <span class="hl-keyword">except</span> <span class="hl-constructor">EntityGoneException</span>:
         <span class="hl-comment"># Entity died or despawned during the wait</span>
         <span class="hl-keyword">pass</span>
@@ -241,97 +245,116 @@
 </ul>
 <hr />
 <h2>ConnectionError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">ConnectionError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">ConnectionError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when the bridge connection is lost or unavailable. This happens during shutdown or if the Java side crashes.</p>
 <hr />
 <h2>TimeoutError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">TimeoutError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">TimeoutError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a call to Java doesn't respond within the timeout period. Usually indicates the server is badly lagging.</p>
 <hr />
 <h2>AtomicAbortError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">AtomicAbortError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">AtomicAbortError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when an <code>atomic()</code> batch is aborted because one of its operations failed. All operations in the batch are rolled back.</p>
 <hr />
 <h2>PlayerOfflineException</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">PlayerOfflineException</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">PlayerOfflineException</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when targeting a player who has disconnected.</p>
 <hr />
 <h2>WorldNotLoadedException</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">WorldNotLoadedException</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">WorldNotLoadedException</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when accessing a world that isn't loaded.</p>
 <hr />
 <h2>ChunkNotLoadedException</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">ChunkNotLoadedException</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">ChunkNotLoadedException</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when accessing a chunk that isn't loaded.</p>
 <hr />
 <h2>InvalidLocationError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">InvalidLocationError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">InvalidLocationError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a location is invalid or missing required fields (e.g. no world).</p>
 <hr />
 <h2>InvalidMaterialError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">InvalidMaterialError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">InvalidMaterialError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a material name doesn't match any known Minecraft material.</p>
 <hr />
 <h2>InvalidItemError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">InvalidItemError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">InvalidItemError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when an item operation is invalid.</p>
 <hr />
 <h2>MethodNotFoundError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">MethodNotFoundError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">MethodNotFoundError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when calling a method that doesn't exist on the target Java object.</p>
 <hr />
 <h2>ClassNotFoundError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">ClassNotFoundError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">ClassNotFoundError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a Java class cannot be found (e.g. in <code><a href="../utilities/reflect.html" class="filename-reference">reflect</a>.clazz()</code>).</p>
 <hr />
 <h2>AccessDeniedError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">AccessDeniedError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">AccessDeniedError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when the bridge cannot access a method or field due to Java access controls.</p>
 <hr />
 <h2>InvalidEventError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">InvalidEventError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">InvalidEventError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when subscribing to an event name that doesn't correspond to a valid Bukkit event.</p>
 <hr />
 <h2>CommandRegistrationError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">CommandRegistrationError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">CommandRegistrationError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when command registration fails.</p>
 <hr />
 <h2>ConfigError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">ConfigError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">ConfigError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a config read/write operation fails.</p>
 <hr />
 <h2>UnsupportedFormatError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">UnsupportedFormatError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">UnsupportedFormatError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a file format is not supported (e.g. unknown config file extension).</p>
 <hr />
 <h2>InvalidEnumError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">InvalidEnumError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">InvalidEnumError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when an enum value doesn't match any known constant.</p>
 <hr />
 <h2>SlotOutOfRangeError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">SlotOutOfRangeError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">SlotOutOfRangeError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when an inventory slot index is out of range.</p>
 <hr />
 <h2>PermissionError</h2>
-<pre><code class="language-python"><span class="hl-keyword">class</span> <span class="hl-constructor">PermissionError</span>(<span class="hl-constructor">BridgeError</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-keyword">class</span> <span class="hl-constructor">PermissionError</span>(<span class="hl-constructor">BridgeError</span>)
 </code></pre>
 <p>Raised when a permission check fails.</p>
 <hr />
@@ -346,7 +369,7 @@
 <h3>Best practice</h3>
 <p>If you need to use an entity reference after a delay, check <code>is_valid</code> first or wrap the call in a try/except:</p>
 <pre><code class="language-python"><span class="hl-keyword">if</span> <span class="hl-variable">entity</span>.<span class="hl-property">is_valid</span>:
-    <span class="hl-keyword">await</span> <span class="hl-variable">entity</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
+    <span class="hl-variable">entity</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
 </code></pre>
     </div>
     <footer class="site-footer">

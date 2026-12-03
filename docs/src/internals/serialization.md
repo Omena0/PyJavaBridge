@@ -150,7 +150,6 @@ The reflective fallback (`invokeReflective`) automatically converts arguments to
 The `BridgeConnection._deserialize()` method reconstructs Python objects from deserialized wire data (msgpack dicts/lists or JSON):
 
 ```python
-# pseudo-code
 def _deserialize(self, value):
     if isinstance(value, dict):
         if "__handle__" in value:
@@ -193,7 +192,6 @@ Each proxy has pre-populated `fields` from the serialized data. Accessing a know
 `ProxyBase` is the Python wrapper for remote Java objects:
 
 ```python
-# pseudo-code
 class ProxyBase:
     def __init__(self, handle, type_name, fields, target, ...):
         self._handle = handle        # Java ObjectRegistry ID
@@ -217,7 +215,6 @@ player.health # → BridgeMethod → RPC call (round trip)
 Void methods and setters use `_call_ff()` to skip waiting for a response:
 
 ```python
-# pseudo-code
 def _call_ff(self, method, *args, **kwargs) -> BridgeCall:
     """Queue a fire-and-forget call; return an already-resolved awaitable."""
     _connection.call_fire_forget(method=method, args=list(args), handle=self._handle, ...)

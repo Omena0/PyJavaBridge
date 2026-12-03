@@ -22,7 +22,6 @@ from bridge import chat
 ### broadcast
 
 ```python
-# pseudo-code
 chat.broadcast(message)
 ```
 

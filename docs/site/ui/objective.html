@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -237,7 +239,7 @@
 <hr />
 <h2>Methods</h2>
 <h3>set_display_name</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">obj</span>.<span class="hl-property">set_display_name</span>(<span class="hl-variable">name</span>)
+<pre><code class="language-python"><span class="hl-variable">obj</span>.<span class="hl-property">display_name</span> <span class="hl-operator">=</span> <span class="hl-variable">name</span>
 </code></pre>
 <p>Change the display name.</p>
 <ul>
@@ -246,7 +248,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_display_slot</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">obj</span>.<span class="hl-property">set_display_slot</span>(<span class="hl-variable">slot</span>)
+<pre><code class="language-python"><span class="hl-variable">obj</span>.<span class="hl-property">display_slot</span> <span class="hl-operator">=</span> <span class="hl-variable">slot</span>
 </code></pre>
 <p>Set where this objective is displayed.</p>
 <ul>
@@ -254,14 +256,14 @@
 <li><code>slot</code> (<code>Any</code>) — Display slot. Common values: <code>&quot;<a href="sidebar.html" class="filename-reference">SIDEBAR</a>&quot;</code>, <code>&quot;BELOW_NAME&quot;</code>, <code>&quot;PLAYER_LIST&quot;</code>.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">obj</span>.<span class="hl-property">set_display_slot</span>(<span class="hl-string">&quot;SIDEBAR&quot;</span>)     <span class="hl-comment"># Right side of screen</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">obj</span>.<span class="hl-property">set_display_slot</span>(<span class="hl-string">&quot;BELOW_NAME&quot;</span>)  <span class="hl-comment"># Under name tags</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">obj</span>.<span class="hl-property">set_display_slot</span>(<span class="hl-string">&quot;PLAYER_LIST&quot;</span>) <span class="hl-comment"># In tab list</span>
+<pre><code class="language-python"><span class="hl-variable">obj</span>.<span class="hl-property">display_slot</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;SIDEBAR&quot;</span>     <span class="hl-comment"># Right side of screen</span>
+<span class="hl-variable">obj</span>.<span class="hl-property">display_slot</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;BELOW_NAME&quot;</span>  <span class="hl-comment"># Under name tags</span>
+<span class="hl-variable">obj</span>.<span class="hl-property">display_slot</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;PLAYER_LIST&quot;</span> <span class="hl-comment"># In tab list</span>
 </code></pre>
 <h3>get_score</h3>
 <pre><code class="language-python"><span class="hl-variable">score</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">obj</span>.<span class="hl-property">get_score</span>(<span class="hl-variable">entry</span>)
 </code></pre>
-<p>Get the score tracker for a player. The score object exposes awaitable <code>getScore()</code> / <code>setScore(value)</code> methods; the <code>score</code> attribute can also be assigned.</p>
+<p>Get the score tracker for a player. The score object exposes <code>getScore()</code> (awaitable) and <code>setScore(value)</code> (plain call); the <code>score</code> attribute can also be assigned.</p>
 <ul>
 <li><strong>Parameters:</strong></li>
 <li><code>entry</code> (<code>str</code>) — Player name.</li>
@@ -323,8 +325,7 @@
 
 <span class="hl-variable">board</span> <span class="hl-operator">=</span> <span class="hl-constructor">Scoreboard</span>.<span class="hl-property">create</span>()
 <span class="hl-variable">sidebar</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">board</span>.<span class="hl-property">register_objective</span>(<span class="hl-string">&quot;display&quot;</span>, <span class="hl-string">&quot;dummy&quot;</span>, <span class="hl-string">&quot;§6§lMy Server&quot;</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">sidebar</span>.<span class="hl-property">set_display_slot</span>(<span class="hl-string">&quot;SIDEBAR&quot;</span>)
-
+<span class="hl-variable">sidebar</span>.<span class="hl-property">display_slot</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;SIDEBAR&quot;</span>
 <span class="hl-comment"># Set lines (higher score = higher position)</span>
 <span class="hl-keyword">await</span> (<span class="hl-keyword">await</span> <span class="hl-variable">sidebar</span>.<span class="hl-property">get_score</span>(<span class="hl-string">&quot;§7───────────&quot;</span>)).<span class="hl-property">setScore</span>(<span class="hl-number">10</span>)
 <span class="hl-keyword">await</span> (<span class="hl-keyword">await</span> <span class="hl-variable">sidebar</span>.<span class="hl-property">get_score</span>(<span class="hl-string">&quot;§fKills: §a0&quot;</span>)).<span class="hl-property">setScore</span>(<span class="hl-number">9</span>)
@@ -334,7 +335,7 @@
 
 <span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_join</span>(<span class="hl-variable">e</span>: <span class="hl-type">Event</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">set_scoreboard</span>(<span class="hl-variable">board</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">scoreboard</span> <span class="hl-operator">=</span> <span class="hl-variable">board</span>
 </code></pre>
 <div class="callout callout-info">  <span class="callout-icon" aria-hidden="true">    <svg viewBox="0 0 24 24">      <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>    </svg>  </span>  <div class="callout-content">    <p><strong>Tip:</strong> For a simpler sidebar API that handles line management automatically, see <code><a href="sidebar.html" class="filename-reference">Sidebar</a></code>.</p>  </div></div>
     </div>

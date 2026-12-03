@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -203,7 +205,8 @@
 <p>The <code><a href="world/world.html" class="filename-reference">World</a></code> class provides access to world properties, blocks, entities, weather, time, and advanced utilities for working with regions, particles, and entity spawning.</p>
 <hr />
 <h2>Constructor</h2>
-<pre><code class="language-python"><span class="hl-function">World</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-function">World</span>(<span class="hl-variable">name</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
 </code></pre>
 <p>Resolve a world by name. You can also get worlds from <code><a href="../core/server.html" class="filename-reference">server</a>.worlds</code> or <code><a href="../core/server.html" class="filename-reference">server</a>.<a href="world/world.html" class="filename-reference">world</a>(&quot;name&quot;)</code>.</p>
 <ul>
@@ -243,7 +246,7 @@
 <li><strong>Settable:</strong> <code><a href="world/world.html" class="filename-reference">world</a>.time = 6000</code></li>
 </ul>
 <p>Current world time (0–24000). 0 = dawn, 6000 = noon, 12000 = dusk, 18000 = midnight.</p>
-<h3>world_time</h3>
+<h3>time</h3>
 <ul>
 <li><strong>Type:</strong> <a href="#worldtime-class"><code>WorldTime</code></a></li>
 </ul>
@@ -315,7 +318,7 @@
 <h3><code><strong>contains</strong></code></h3>
 <p>Supports <code><a href="../core/entity.html" class="filename-reference">entity</a> in <a href="world/world.html" class="filename-reference">world</a></code> operator:</p>
 <pre><code class="language-python"><span class="hl-keyword">if</span> <span class="hl-variable">player</span> <span class="hl-operator">in</span> <span class="hl-variable">world</span>:
-    <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;You're in this world!&quot;</span>)
+    <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;You're in this world!&quot;</span>)
 </code></pre>
 <hr />
 <h2>Methods</h2>
@@ -387,7 +390,7 @@
 <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">spawn_particle</span>(<span class="hl-constructor">Particle</span>.<span class="hl-property">END_ROD</span>, <span class="hl-variable">loc</span>, <span class="hl-variable">count</span><span class="hl-operator">=</span><span class="hl-number">10</span>, <span class="hl-variable">force</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
 </code></pre>
 <h3>play_sound</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">play_sound</span>(<span class="hl-variable">location</span>, <span class="hl-variable">sound</span>, <span class="hl-variable">volume</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>, <span class="hl-variable">pitch</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>)
+<pre><code class="language-python"><span class="hl-variable">world</span>.<span class="hl-property">play_sound</span>(<span class="hl-variable">location</span>, <span class="hl-variable">sound</span>, <span class="hl-variable">volume</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>, <span class="hl-variable">pitch</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>)
 </code></pre>
 <p>Play a sound at a location, audible to nearby players.</p>
 <ul>
@@ -437,15 +440,15 @@
 
 <span class="hl-function">@</span><span class="hl-variable">world</span><span class="hl-function">.</span><span class="hl-property">at_time</span><span class="hl-function">(</span><span class="hl-constructor">WorldTime</span><span class="hl-function">.</span><span class="hl-property">NOON</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">high_noon</span>(<span class="hl-variable">w</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;It's high noon!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;It's high noon!&quot;</span>)
 
 <span class="hl-function">@</span><span class="hl-variable">world</span><span class="hl-function">.</span><span class="hl-property">at_time</span><span class="hl-function">(</span><span class="hl-constructor">WorldTime</span><span class="hl-function">.</span><span class="hl-property">DUSK</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">sunset</span>(<span class="hl-variable">w</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;Night is falling...&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;Night is falling...&quot;</span>)
 
 <span class="hl-function">@</span><span class="hl-variable">world</span><span class="hl-function">.</span><span class="hl-property">at_time</span><span class="hl-function">(</span><span class="hl-number">0</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">dawn</span>(<span class="hl-variable">w</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;A new day begins!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;A new day begins!&quot;</span>)
 </code></pre>
 <h3>set_full_time</h3>
 <div class="callout callout-info">  <span class="callout-icon" aria-hidden="true">    <svg viewBox="0 0 24 24">      <circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>    </svg>  </span>  <div class="callout-content">    <p><strong>Deprecated setter method.</strong> Use property syntax instead: <code><a href="world/world.html" class="filename-reference">world</a>.full_time = 100000</code></p>  </div></div>
@@ -508,7 +511,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;bool&#93;</code></li>
 </ul>
 <h3>get_chunk_at_async</h3>
-<pre><code class="language-python"><span class="hl-variable">chunk</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">get_chunk_at_async</span>(<span class="hl-variable">x</span>, <span class="hl-variable">z</span>)
+<pre><code class="language-python"><span class="hl-variable">chunk</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">chunk_at</span>(<span class="hl-variable">x</span>, <span class="hl-variable">z</span>)
 </code></pre>
 <p>Asynchronously load a chunk at chunk coordinates.</p>
 <ul>
@@ -519,8 +522,8 @@
 </ul>
 <hr />
 <h2>Advanced Entity Queries</h2>
-<h3>get_nearby_entities</h3>
-<pre><code class="language-python"><span class="hl-variable">entities</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">get_nearby_entities</span>(<span class="hl-variable">location</span>, <span class="hl-variable">dx</span>, <span class="hl-variable">dy</span>, <span class="hl-variable">dz</span>)
+<h3>entities_in_box</h3>
+<pre><code class="language-python"><span class="hl-variable">entities</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">entities_in_box</span>(<span class="hl-variable">location</span>, <span class="hl-variable">dx</span>, <span class="hl-variable">dy</span>, <span class="hl-variable">dz</span>)
 </code></pre>
 <p>Get entities within a bounding box centered on a location.</p>
 <ul>
@@ -565,8 +568,8 @@
 </ul>
 <hr />
 <h2>Async Bulk Operations</h2>
-<h3>async_fill</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">async_fill</span>(<span class="hl-variable">x1</span>, <span class="hl-variable">y1</span>, <span class="hl-variable">z1</span>, <span class="hl-variable">x2</span>, <span class="hl-variable">y2</span>, <span class="hl-variable">z2</span>, <span class="hl-variable">material</span>, <span class="hl-variable">blocks_per_tick</span><span class="hl-operator">=</span><span class="hl-number">256</span>)
+<h3>fill_over_ticks</h3>
+<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">fill_over_ticks</span>(<span class="hl-variable">x1</span>, <span class="hl-variable">y1</span>, <span class="hl-variable">z1</span>, <span class="hl-variable">x2</span>, <span class="hl-variable">y2</span>, <span class="hl-variable">z2</span>, <span class="hl-variable">material</span>, <span class="hl-variable">blocks_per_tick</span><span class="hl-operator">=</span><span class="hl-number">256</span>)
 </code></pre>
 <p>Fill a region asynchronously over multiple ticks to avoid lag spikes.</p>
 <ul>
@@ -577,8 +580,8 @@
 <li><code>blocks_per_tick</code> (<code>int</code>) — Blocks to process per tick. Default <code>256</code>.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>async_replace</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">async_replace</span>(<span class="hl-variable">x1</span>, <span class="hl-variable">y1</span>, <span class="hl-variable">z1</span>, <span class="hl-variable">x2</span>, <span class="hl-variable">y2</span>, <span class="hl-variable">z2</span>, <span class="hl-variable">from_material</span>, <span class="hl-variable">to_material</span>, <span class="hl-variable">blocks_per_tick</span><span class="hl-operator">=</span><span class="hl-number">256</span>)
+<h3>replace_over_ticks</h3>
+<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">replace_over_ticks</span>(<span class="hl-variable">x1</span>, <span class="hl-variable">y1</span>, <span class="hl-variable">z1</span>, <span class="hl-variable">x2</span>, <span class="hl-variable">y2</span>, <span class="hl-variable">z2</span>, <span class="hl-variable">from_material</span>, <span class="hl-variable">to_material</span>, <span class="hl-variable">blocks_per_tick</span><span class="hl-operator">=</span><span class="hl-number">256</span>)
 </code></pre>
 <p>Replace blocks asynchronously over multiple ticks.</p>
 <ul>
@@ -792,7 +795,7 @@
 </ul>
 <pre><code class="language-python"><span class="hl-variable">nearby</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">world</span>.<span class="hl-property">entities_near</span>(<span class="hl-variable">player</span>.<span class="hl-property">location</span>, <span class="hl-number">10</span>)
 <span class="hl-keyword">for</span> <span class="hl-variable">e</span> <span class="hl-operator">in</span> <span class="hl-variable">nearby</span>:
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">set_fire_ticks</span>(<span class="hl-number">100</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">fire_ticks</span> <span class="hl-operator">=</span> <span class="hl-number">100</span>
 </code></pre>
 <h3>blocks_near</h3>
 <pre><code class="language-python"><span class="hl-variable">blocks</span> <span class="hl-operator">=</span> <span class="hl-variable">world</span>.<span class="hl-property">blocks_near</span>(<span class="hl-variable">location</span>, <span class="hl-variable">radius</span>)
@@ -806,7 +809,7 @@
 </ul>
 <pre><code class="language-python"><span class="hl-keyword">for</span> <span class="hl-variable">block</span> <span class="hl-operator">in</span> <span class="hl-variable">world</span>.<span class="hl-property">blocks_near</span>(<span class="hl-variable">player</span>.<span class="hl-property">location</span>, <span class="hl-number">3</span>):
     <span class="hl-keyword">if</span> <span class="hl-variable">block</span>.<span class="hl-property">type</span>.<span class="hl-property">name</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;DIAMOND_ORE&quot;</span>:
-        <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Diamond nearby!&quot;</span>)
+        <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Diamond nearby!&quot;</span>)
 </code></pre>
 <hr />
 <h2>Dimension</h2>
@@ -825,12 +828,14 @@
 <h2>WorldTime Class</h2>
 <p>The <code>WorldTime</code> class represents a Minecraft time of day (0–24000 ticks) with utilities for conversion and comparison.</p>
 <h3>Constructor</h3>
-<pre><code class="language-python"><span class="hl-function">WorldTime</span>(<span class="hl-variable">ticks</span>: <span class="hl-variable">int</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-function">WorldTime</span>(<span class="hl-variable">ticks</span>: <span class="hl-variable">int</span>)
 </code></pre>
 <p>Create a <code>WorldTime</code> from a tick value. Automatically wraps to 0–24000.</p>
 <h3>Class Methods</h3>
 <h4>from_hours</h4>
-<pre><code class="language-python"><span class="hl-constructor">WorldTime</span>.<span class="hl-property">from_hours</span>(<span class="hl-variable">hours</span>: <span class="hl-variable">float</span>) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constructor">WorldTime</span>
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-constructor">WorldTime</span>.<span class="hl-property">from_hours</span>(<span class="hl-variable">hours</span>: <span class="hl-variable">float</span>) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constructor">WorldTime</span>
 </code></pre>
 <p>Create from a 24-hour clock value. <code>6.0</code> = dawn (tick 0), <code>12.0</code> = noon (tick 6000).</p>
 <pre><code class="language-python"><span class="hl-variable">noon</span> <span class="hl-operator">=</span> <span class="hl-constructor">WorldTime</span>.<span class="hl-property">from_hours</span>(<span class="hl-number">12.0</span>)   <span class="hl-comment"># WorldTime(ticks=6000)</span>
@@ -895,18 +900,18 @@
 <span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-function">World</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;world&quot;</span>)
 
 <span class="hl-comment"># Check time of day</span>
-<span class="hl-variable">t</span> <span class="hl-operator">=</span> <span class="hl-variable">world</span>.<span class="hl-property">world_time</span>
+<span class="hl-variable">t</span> <span class="hl-operator">=</span> <span class="hl-variable">world</span>.<span class="hl-property">time</span>
 <span class="hl-keyword">if</span> <span class="hl-variable">t</span>.<span class="hl-property">is_night</span>:
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;It's dark outside!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;It's dark outside!&quot;</span>)
 
 <span class="hl-comment"># Schedule events at specific times</span>
 <span class="hl-function">@</span><span class="hl-variable">world</span><span class="hl-function">.</span><span class="hl-property">at_time</span><span class="hl-function">(</span><span class="hl-constructor">WorldTime</span><span class="hl-function">.</span><span class="hl-property">NOON</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">noon_event</span>(<span class="hl-variable">w</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;The sun is at its peak!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;The sun is at its peak!&quot;</span>)
 
 <span class="hl-function">@</span><span class="hl-variable">world</span><span class="hl-function">.</span><span class="hl-property">at_time</span><span class="hl-function">(</span><span class="hl-constructor">WorldTime</span><span class="hl-function">.</span><span class="hl-property">MIDNIGHT</span><span class="hl-function">)</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">midnight_event</span>(<span class="hl-variable">w</span>):
-    <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;Beware the creatures of the night!&quot;</span>)
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;Beware the creatures of the night!&quot;</span>)
 </code></pre>
     </div>
     <footer class="site-footer">

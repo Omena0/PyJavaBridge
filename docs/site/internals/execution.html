@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -203,7 +205,7 @@
 <p>How method calls travel from Python to Java, get executed, and return results. Covers threading, the thread-safety allowlist, timing characteristics, and call batching.</p>
 <hr />
 <h2>Call Flow</h2>
-<p>When Python calls a Java method (e.g. <code><a href="../core/player.html" class="filename-reference">player</a>.get_health()</code>):</p>
+<p>When Python calls a Java method (e.g. <code><a href="../core/player.html" class="filename-reference">player</a>.health</code>):</p>
 <h3>1. Python sends the call</h3>
 <pre><code class="language-python"><span class="hl-comment"># Inside BridgeConnection.call()</span>
 <span class="hl-variable">message</span> <span class="hl-operator">=</span> {<span class="hl-string">&quot;type&quot;</span>: <span class="hl-string">&quot;call&quot;</span>, <span class="hl-string">&quot;id&quot;</span>: <span class="hl-number">1</span>, <span class="hl-string">&quot;method&quot;</span>: <span class="hl-string">&quot;getHealth&quot;</span>, <span class="hl-string">&quot;handle&quot;</span>: <span class="hl-number">42</span>, <span class="hl-string">&quot;args_list&quot;</span>: []}
@@ -307,10 +309,11 @@
 <h3>Non-thread-safe calls (chained)</h3>
 <p>The spin-wait catches follow-up calls within <strong>1–3ms</strong> each.</p>
 <h3>Example timing scenario</h3>
-<pre><code class="language-python"><span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">name</span>           <span class="hl-comment"># Thread-safe → ~0.5ms</span>
-<span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_health</span>() <span class="hl-comment"># Main thread → 1-10ms (first call)</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_health</span>(<span class="hl-number">20</span>)        <span class="hl-comment"># Fire-and-forget → ~0ms (no response wait)</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hi&quot;</span>)    <span class="hl-comment"># Fire-and-forget → ~0ms (no response wait)</span>
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">server</span>.<span class="hl-property">name</span>           <span class="hl-comment"># Thread-safe → ~0.5ms</span>
+<span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-comment"># Main thread → 1-10ms (first call)</span>
+<span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>)        <span class="hl-comment"># Fire-and-forget → ~0ms (no response wait</span>
+<span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Hi&quot;</span>)    <span class="hl-comment"># Fire-and-forget → ~0ms (no response wait)</span>
 </code></pre>
 <p>Without fire-and-forget, each void call would pay a full round-trip. With it, setters and void methods return instantly.</p>
 <h3>Why the first call is slower</h3>
@@ -318,7 +321,7 @@
 <hr />
 <h2>Sync vs Async Calls</h2>
 <h3>Async (default)</h3>
-<pre><code class="language-python"><span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_name</span>()  <span class="hl-comment"># Returns BridgeCall wrapping asyncio.Future</span>
+<pre><code class="language-python"><span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">name</span>  <span class="hl-comment"># Returns BridgeCall wrapping asyncio.Future</span>
 </code></pre>
 <ul>
 <li>Response dispatched via <code>call_soon_threadsafe()</code> to the event loop</li>
@@ -341,9 +344,9 @@
 <h3><code><a href="../core/server.html" class="filename-reference">server</a>.frame()</code> — Non-atomic batch</h3>
 <p>Each call is independent. If one fails, the rest still execute.</p>
 <pre><code class="language-python"><span class="hl-keyword">async</span> <span class="hl-keyword">with</span> <span class="hl-variable">server</span>.<span class="hl-property">frame</span>():
-    <span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_name</span>()        <span class="hl-comment"># Queued</span>
-    <span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_health</span>()    <span class="hl-comment"># Queued</span>
-    <span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_world</span>()      <span class="hl-comment"># Queued</span>
+    <span class="hl-variable">name</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">name</span>        <span class="hl-comment"># Queued</span>
+    <span class="hl-variable">health</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">health</span>    <span class="hl-comment"># Queued</span>
+    <span class="hl-variable">world</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">world</span>      <span class="hl-comment"># Queued</span>
 <span class="hl-comment"># All 3 sent as one call_batch, results awaited together</span>
 </code></pre>
 <p><strong>Wire message:</strong></p>
@@ -361,7 +364,7 @@
 <h3><code><a href="../core/server.html" class="filename-reference">server</a>.atomic()</code> — Atomic batch (best-effort)</h3>
 <p>If any call fails, all subsequent calls are <strong>skipped</strong> (not rolled back — already-executed calls are not undone).</p>
 <pre><code class="language-python"><span class="hl-keyword">async</span> <span class="hl-keyword">with</span> <span class="hl-variable">server</span>.<span class="hl-property">atomic</span>():
-    <span class="hl-variable">inv</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_inventory</span>()
+    <span class="hl-variable">inv</span> <span class="hl-operator">=</span> <span class="hl-variable">player</span>.<span class="hl-property">inventory</span>
     <span class="hl-keyword">await</span> <span class="hl-variable">inv</span>.<span class="hl-property">clear</span>()
     <span class="hl-keyword">for</span> <span class="hl-variable">item</span> <span class="hl-operator">in</span> <span class="hl-variable">items</span>:
         <span class="hl-keyword">await</span> <span class="hl-variable">inv</span>.<span class="hl-property">add_item</span>(<span class="hl-variable">item</span>)
@@ -373,10 +376,10 @@
 <h3>Nesting</h3>
 <p>Batches can nest. The outermost context manager triggers the flush. If any level is <code>atomic</code>, the entire batch becomes atomic:</p>
 <pre><code class="language-python"><span class="hl-keyword">async</span> <span class="hl-keyword">with</span> <span class="hl-variable">server</span>.<span class="hl-property">frame</span>():
-    <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_name</span>()
+    <span class="hl-variable">player</span>.<span class="hl-property">name</span>
     <span class="hl-keyword">async</span> <span class="hl-keyword">with</span> <span class="hl-variable">server</span>.<span class="hl-property">atomic</span>():
-        <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_health</span>(<span class="hl-number">20</span>)
-        <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_food_level</span>(<span class="hl-number">20</span>)
+        <span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>
+        <span class="hl-variable">player</span>.<span class="hl-property">food_level</span> <span class="hl-operator">=</span> <span class="hl-number">20</span>
     <span class="hl-comment"># Inner atomic doesn't flush yet</span>
 <span class="hl-comment"># Everything flushes here as atomic=true (because inner was atomic)</span>
 </code></pre>
@@ -396,7 +399,7 @@
 <li>Python sends the call with <code>&quot;no_response&quot;: true</code></li>
 <li>Java executes the method normally</li>
 <li>Java <strong>skips</strong> serializing the result and sending a response</li>
-<li>Python does not wait for a response. It returns an already-completed awaitable, so documented <code>await <a href="../core/player.html" class="filename-reference">player</a>.send_message(...)</code> usage remains valid while adding no round-trip delay</li>
+<li>Python does not wait for a response. It returns <code>None</code> immediately, so <code><a href="../core/player.html" class="filename-reference">player</a>.send_message(...)</code> is called without <code>await</code> while adding no round-trip delay</li>
 </ol>
 <h3>Wire message</h3>
 <pre><code class="language-json"><span class="hl-punctuation-bracket">{</span><span class="hl-property">&quot;type&quot;</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;call&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">&quot;id&quot;</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">1</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">&quot;method&quot;</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-string">&quot;setHealth&quot;</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">&quot;handle&quot;</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-number">42</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">&quot;args_list&quot;</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-punctuation-bracket">[</span><span class="hl-number">20.0</span><span class="hl-punctuation-bracket">]</span><span class="hl-punctuation-delimiter">,</span> <span class="hl-property">&quot;no_response&quot;</span><span class="hl-punctuation-delimiter">:</span> <span class="hl-boolean">true</span><span class="hl-punctuation-bracket">}</span>

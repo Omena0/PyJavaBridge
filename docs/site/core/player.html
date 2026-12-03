@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -203,7 +205,8 @@
 <p><code><a href="core/player.html" class="filename-reference">Player</a></code> extends <code><a href="entity.html" class="filename-reference">Entity</a></code> with player-specific functionality: health, hunger, experience, permissions, inventory, tab list, game mode, and more.</p>
 <hr />
 <h2>Constructor</h2>
-<pre><code class="language-python"><span class="hl-function">Player</span>(<span class="hl-variable">uuid</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>, <span class="hl-variable">name</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
+<pre><code class="language-python"><span class="hl-comment"># pseudo-code</span>
+<span class="hl-function">Player</span>(<span class="hl-variable">uuid</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>, <span class="hl-variable">name</span>: <span class="hl-variable">str</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>)
 </code></pre>
 <p>Resolve a player by UUID or name. At least one must be provided. The player must be online.</p>
 <ul>
@@ -269,7 +272,7 @@
 <pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">event</span>
 <span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">player_item_held</span>(<span class="hl-variable">e</span>):
     <span class="hl-variable">slot</span> <span class="hl-operator">=</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">selected_slot</span>
-    <span class="hl-keyword">await</span> <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Switched to slot </span><span class="hl-punctuation-special">{</span><span class="hl-variable">slot</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Switched to slot </span><span class="hl-punctuation-special">{</span><span class="hl-variable">slot</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
 </code></pre>
 <h3>level</h3>
 <ul>
@@ -440,7 +443,7 @@
 <hr />
 <h2>Methods</h2>
 <h3>send_message</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-variable">message</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-variable">message</span>)
 </code></pre>
 <p>Send a chat message to the player.</p>
 <ul>
@@ -448,10 +451,10 @@
 <li><code>message</code> (<code>str</code>) — The message. Supports <code>§</code> color codes.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§aYou found a secret!&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§aYou found a secret!&quot;</span>)
 </code></pre>
 <h3>chat</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">chat</span>(<span class="hl-variable">message</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">chat</span>(<span class="hl-variable">message</span>)
 </code></pre>
 <p>Make the player send a chat message (as if they typed it).</p>
 <ul>
@@ -460,7 +463,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>kick</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">kick</span>(<span class="hl-variable">reason</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">kick</span>(<span class="hl-variable">reason</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>)
 </code></pre>
 <p>Kick the player from the server.</p>
 <ul>
@@ -468,10 +471,10 @@
 <li><code>reason</code> (<code>str</code>) — Kick reason shown to the player. Default empty.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">kick</span>(<span class="hl-string">&quot;§cYou have been banned!&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">kick</span>(<span class="hl-string">&quot;§cYou have been banned!&quot;</span>)
 </code></pre>
 <h3>teleport</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
 </code></pre>
 <p>Teleport the player. Inherited from <code><a href="entity.html" class="filename-reference">Entity</a></code>.</p>
 <ul>
@@ -480,7 +483,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>give_exp</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">give_exp</span>(<span class="hl-variable">amount</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">give_exp</span>(<span class="hl-variable">amount</span>)
 </code></pre>
 <p>Give raw experience points to the player.</p>
 <ul>
@@ -489,7 +492,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_exp</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_exp</span>(<span class="hl-variable">exp</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">exp</span> <span class="hl-operator">=</span> <span class="hl-variable">exp</span>
 </code></pre>
 <p>Set the experience progress bar within the current level.</p>
 <ul>
@@ -498,7 +501,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_level</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_level</span>(<span class="hl-variable">level</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">level</span> <span class="hl-operator">=</span> <span class="hl-variable">level</span>
 </code></pre>
 <p>Set the player's experience level.</p>
 <ul>
@@ -506,8 +509,8 @@
 <li><code>level</code> (<code>int</code>) — The level number.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_health</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_health</span>(<span class="hl-variable">health</span>)
+<h3>health (setter)</h3>
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">health</span> <span class="hl-operator">=</span> <span class="hl-variable">health</span>
 </code></pre>
 <p>Set the player's health.</p>
 <ul>
@@ -515,8 +518,8 @@
 <li><code>health</code> (<code>float</code>) — Health from 0.0 to 20.0 (default max).</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_food_level</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_food_level</span>(<span class="hl-variable">level</span>)
+<h3>food_level (setter)</h3>
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">food_level</span> <span class="hl-operator">=</span> <span class="hl-variable">level</span>
 </code></pre>
 <p>Set the player's hunger level.</p>
 <ul>
@@ -524,8 +527,8 @@
 <li><code>level</code> (<code>int</code>) — Food level from 0 to 20.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_game_mode</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_game_mode</span>(<span class="hl-variable">mode</span>)
+<h3>game_mode (setter)</h3>
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">game_mode</span> <span class="hl-operator">=</span> <span class="hl-variable">mode</span>
 </code></pre>
 <p>Set the player's game mode.</p>
 <ul>
@@ -533,10 +536,10 @@
 <li><code>mode</code> (<code>GameMode</code>) — The game mode.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_game_mode</span>(<span class="hl-constructor">GameMode</span>.<span class="hl-property">CREATIVE</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">game_mode</span> <span class="hl-operator">=</span> <span class="hl-constructor">GameMode</span>.<span class="hl-property">CREATIVE</span>
 </code></pre>
 <h3>set_op</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_op</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_op</span>(<span class="hl-variable">value</span>)
 </code></pre>
 <p>Set operator status.</p>
 <ul>
@@ -545,7 +548,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_flying</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_flying</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">is_flying</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Set flying state. The player must be allowed to fly (creative mode or flight allowed).</p>
 <ul>
@@ -554,7 +557,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_sneaking</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_sneaking</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">is_sneaking</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Force the sneaking state.</p>
 <ul>
@@ -563,7 +566,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_sprinting</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_sprinting</span>(<span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">is_sprinting</span> <span class="hl-operator">=</span> <span class="hl-variable">value</span>
 </code></pre>
 <p>Force the sprinting state.</p>
 <ul>
@@ -572,7 +575,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_walk_speed</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_walk_speed</span>(<span class="hl-variable">speed</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_walk_speed</span>(<span class="hl-variable">speed</span>)
 </code></pre>
 <p>Set walking speed.</p>
 <ul>
@@ -581,7 +584,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_fly_speed</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_fly_speed</span>(<span class="hl-variable">speed</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_fly_speed</span>(<span class="hl-variable">speed</span>)
 </code></pre>
 <p>Set flying speed.</p>
 <ul>
@@ -589,8 +592,8 @@
 <li><code>speed</code> (<code>float</code>) — Speed multiplier. Default is 0.1. Range: -1.0 to 1.0.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<h3>set_scoreboard</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_scoreboard</span>(<span class="hl-variable">scoreboard</span>)
+<h3>scoreboard (setter)</h3>
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">scoreboard</span> <span class="hl-operator">=</span> <span class="hl-variable">scoreboard</span>
 </code></pre>
 <p>Set the player's active scoreboard.</p>
 <ul>
@@ -599,7 +602,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>hide_player</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">hide_player</span>(<span class="hl-variable">other</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">hide_player</span>(<span class="hl-variable">other</span>)
 </code></pre>
 <p>Hide another player from this player.</p>
 <ul>
@@ -608,7 +611,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>show_player</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">show_player</span>(<span class="hl-variable">other</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">show_player</span>(<span class="hl-variable">other</span>)
 </code></pre>
 <p>Show a previously hidden player to this player.</p>
 <ul>
@@ -626,7 +629,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;bool&#93;</code></li>
 </ul>
 <h3>open_book</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">open_book</span>(<span class="hl-variable">item</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">open_book</span>(<span class="hl-variable">item</span>)
 </code></pre>
 <p>Open a written book for the player.</p>
 <ul>
@@ -635,7 +638,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>send_block_change</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_block_change</span>(<span class="hl-variable">location</span>, <span class="hl-variable">material</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_block_change</span>(<span class="hl-variable">location</span>, <span class="hl-variable">material</span>)
 </code></pre>
 <p>Send a fake block change to the player (client-side only).</p>
 <ul>
@@ -645,7 +648,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>send_particle</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_particle</span>(<span class="hl-variable">particle</span>, <span class="hl-variable">location</span>, <span class="hl-variable">count</span><span class="hl-operator">=</span><span class="hl-number">1</span>, <span class="hl-variable">offset_x</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">offset_y</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">offset_z</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">extra</span><span class="hl-operator">=</span><span class="hl-number">0</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_particle</span>(<span class="hl-variable">particle</span>, <span class="hl-variable">location</span>, <span class="hl-variable">count</span><span class="hl-operator">=</span><span class="hl-number">1</span>, <span class="hl-variable">offset_x</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">offset_y</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">offset_z</span><span class="hl-operator">=</span><span class="hl-number">0</span>, <span class="hl-variable">extra</span><span class="hl-operator">=</span><span class="hl-number">0</span>)
 </code></pre>
 <p>Send a particle effect to the player.</p>
 <ul>
@@ -671,7 +674,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;int&#93;</code> — Remaining ticks.</li>
 </ul>
 <h3>set_cooldown</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_cooldown</span>(<span class="hl-variable">material</span>, <span class="hl-variable">ticks</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_cooldown</span>(<span class="hl-variable">material</span>, <span class="hl-variable">ticks</span>)
 </code></pre>
 <p>Set a cooldown on a material.</p>
 <ul>
@@ -705,7 +708,7 @@
 <span class="hl-variable">blocks_mined</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_statistic</span>(<span class="hl-string">&quot;MINE_BLOCK&quot;</span>, <span class="hl-string">&quot;DIAMOND_ORE&quot;</span>)
 </code></pre>
 <h3>set_statistic</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_statistic</span>(<span class="hl-variable">stat</span>, <span class="hl-variable">value</span>, <span class="hl-variable">material_or_entity</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_statistic</span>(<span class="hl-variable">stat</span>, <span class="hl-variable">value</span>, <span class="hl-variable">material_or_entity</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>)
 </code></pre>
 <p>Set a player statistic value.</p>
 <ul>
@@ -726,7 +729,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;dict&#93;</code></li>
 </ul>
 <h3>set_persistent_data</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-variable">key</span>, <span class="hl-variable">value</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-variable">key</span>, <span class="hl-variable">value</span>)
 </code></pre>
 <p>Set a persistent data key.</p>
 <ul>
@@ -753,7 +756,7 @@
 <li><code>key</code> (<code>str</code>) — The key to check.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;bool&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-string">&quot;quest_stage&quot;</span>, <span class="hl-string">&quot;3&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_persistent_data</span>(<span class="hl-string">&quot;quest_stage&quot;</span>, <span class="hl-string">&quot;3&quot;</span>)
 <span class="hl-keyword">if</span> <span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">has_persistent_data</span>(<span class="hl-string">&quot;quest_stage&quot;</span>):
     <span class="hl-variable">stage</span> <span class="hl-operator">=</span> (<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">get_persistent_data</span>())[<span class="hl-string">&quot;quest_stage&quot;</span>]
 </code></pre>
@@ -770,7 +773,7 @@
     <span class="hl-function-builtin">print</span>(<span class="hl-string">f&quot;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">effect</span><span class="hl-string">.</span><span class="hl-property">type</span><span class="hl-punctuation-special">}</span><span class="hl-string">: amplifier </span><span class="hl-punctuation-special">{</span><span class="hl-variable">effect</span><span class="hl-string">.</span><span class="hl-property">amplifier</span><span class="hl-punctuation-special">}</span><span class="hl-string">, </span><span class="hl-punctuation-special">{</span><span class="hl-variable">effect</span><span class="hl-string">.</span><span class="hl-property">duration</span><span class="hl-punctuation-special">}</span><span class="hl-string"> ticks left&quot;</span>)
 </code></pre>
 <h3>add_effect</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">add_effect</span>(<span class="hl-variable">effect</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">add_effect</span>(<span class="hl-variable">effect</span>)
 </code></pre>
 <p>Apply a potion effect to the player.</p>
 <ul>
@@ -778,10 +781,10 @@
 <li><code><a href="../effects/effect.html" class="filename-reference">effect</a></code> (<code><a href="../effects/effect.html" class="filename-reference">Effect</a></code>) — The effect to apply.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">add_effect</span>(<span class="hl-function">Effect</span>(<span class="hl-constructor">EffectType</span>.<span class="hl-property">SPEED</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">200</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>))
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">add_effect</span>(<span class="hl-function">Effect</span>(<span class="hl-constructor">EffectType</span>.<span class="hl-property">SPEED</span>, <span class="hl-variable">duration</span><span class="hl-operator">=</span><span class="hl-number">200</span>, <span class="hl-variable">amplifier</span><span class="hl-operator">=</span><span class="hl-number">1</span>))
 </code></pre>
 <h3>remove_effect</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">remove_effect</span>(<span class="hl-variable">effect_type</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">remove_effect</span>(<span class="hl-variable">effect_type</span>)
 </code></pre>
 <p>Remove an active potion effect.</p>
 <ul>
@@ -792,7 +795,7 @@
 <hr />
 <h2>Sounds &amp; UI</h2>
 <h3>play_sound</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(<span class="hl-variable">sound</span>, <span class="hl-variable">volume</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>, <span class="hl-variable">pitch</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(<span class="hl-variable">sound</span>, <span class="hl-variable">volume</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>, <span class="hl-variable">pitch</span><span class="hl-operator">=</span><span class="hl-number">1.0</span>)
 </code></pre>
 <p>Play a sound to the player at their location.</p>
 <ul>
@@ -802,11 +805,11 @@
 <li><code>pitch</code> (<code>float</code>) — Pitch. Default 1.0.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(<span class="hl-constructor">Sound</span>.<span class="hl-property">ENTITY_EXPERIENCE_ORB_PICKUP</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(<span class="hl-string">'block_note_block_bass'</span>, <span class="hl-variable">volume</span><span class="hl-operator">=</span><span class="hl-number">0.5</span>, <span class="hl-variable">pitch</span><span class="hl-operator">=</span><span class="hl-number">2.0</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(<span class="hl-constructor">Sound</span>.<span class="hl-property">ENTITY_EXPERIENCE_ORB_PICKUP</span>)
+<span class="hl-variable">player</span>.<span class="hl-property">play_sound</span>(<span class="hl-string">'block_note_block_bass'</span>, <span class="hl-variable">volume</span><span class="hl-operator">=</span><span class="hl-number">0.5</span>, <span class="hl-variable">pitch</span><span class="hl-operator">=</span><span class="hl-number">2.0</span>)
 </code></pre>
 <h3>set_resource_pack</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_resource_pack</span>(<span class="hl-variable">url</span>, <span class="hl-variable">hash</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>, <span class="hl-variable">prompt</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">required</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_resource_pack</span>(<span class="hl-variable">url</span>, <span class="hl-variable">hash</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>, <span class="hl-variable">prompt</span><span class="hl-operator">=</span><span class="hl-constant-builtin">None</span>, <span class="hl-variable">required</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>)
 </code></pre>
 <p>Send a resource pack to the player.</p>
 <ul>
@@ -817,7 +820,7 @@
 <li><code>required</code> (<code>bool</code>) — Whether the pack is required to stay on the server (default <code>False</code>).</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_resource_pack</span>(
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_resource_pack</span>(
     <span class="hl-string">&quot;https://example.com/pack.zip&quot;</span>,
     <span class="hl-variable">hash</span><span class="hl-operator">=</span><span class="hl-string">&quot;a1b2c3d4e5f6...&quot;</span>,
     <span class="hl-variable">prompt</span><span class="hl-operator">=</span><span class="hl-string">&quot;Download our custom textures!&quot;</span>,
@@ -825,7 +828,7 @@
 )
 </code></pre>
 <h3>send_action_bar</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_action_bar</span>(<span class="hl-variable">message</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_action_bar</span>(<span class="hl-variable">message</span>)
 </code></pre>
 <p>Display a message in the action bar (above the hotbar).</p>
 <ul>
@@ -843,7 +846,7 @@
 <pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">close_inventory</span>()
 </code></pre>
 <h3>send_title</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_title</span>(<span class="hl-variable">title</span>, <span class="hl-variable">subtitle</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>, <span class="hl-variable">fade_in</span><span class="hl-operator">=</span><span class="hl-number">10</span>, <span class="hl-variable">stay</span><span class="hl-operator">=</span><span class="hl-number">70</span>, <span class="hl-variable">fade_out</span><span class="hl-operator">=</span><span class="hl-number">20</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_title</span>(<span class="hl-variable">title</span>, <span class="hl-variable">subtitle</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>, <span class="hl-variable">fade_in</span><span class="hl-operator">=</span><span class="hl-number">10</span>, <span class="hl-variable">stay</span><span class="hl-operator">=</span><span class="hl-number">70</span>, <span class="hl-variable">fade_out</span><span class="hl-operator">=</span><span class="hl-number">20</span>)
 </code></pre>
 <p>Display a title and subtitle on the player's screen.</p>
 <ul>
@@ -855,12 +858,12 @@
 <li><code>fade_out</code> (<code>int</code>) — Fade-out time in ticks. Default 20 (1s).</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">send_title</span>(<span class="hl-string">&quot;§6Victory!&quot;</span>, <span class="hl-string">&quot;§eYou won the game&quot;</span>, <span class="hl-variable">fade_in</span><span class="hl-operator">=</span><span class="hl-number">5</span>, <span class="hl-variable">stay</span><span class="hl-operator">=</span><span class="hl-number">40</span>, <span class="hl-variable">fade_out</span><span class="hl-operator">=</span><span class="hl-number">10</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">send_title</span>(<span class="hl-string">&quot;§6Victory!&quot;</span>, <span class="hl-string">&quot;§eYou won the game&quot;</span>, <span class="hl-variable">fade_in</span><span class="hl-operator">=</span><span class="hl-number">5</span>, <span class="hl-variable">stay</span><span class="hl-operator">=</span><span class="hl-number">40</span>, <span class="hl-variable">fade_out</span><span class="hl-operator">=</span><span class="hl-number">10</span>)
 </code></pre>
 <hr />
 <h2>Tab List</h2>
 <h3>set_tab_list_header</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_tab_list_header</span>(<span class="hl-variable">header</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">tab_list_header</span> <span class="hl-operator">=</span> <span class="hl-variable">header</span>
 </code></pre>
 <p>Set the header text shown above the player list in the tab screen.</p>
 <ul>
@@ -869,7 +872,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_tab_list_footer</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_tab_list_footer</span>(<span class="hl-variable">footer</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">tab_list_footer</span> <span class="hl-operator">=</span> <span class="hl-variable">footer</span>
 </code></pre>
 <p>Set the footer text shown below the player list.</p>
 <ul>
@@ -878,7 +881,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_tab_list_header_footer</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_tab_list_header_footer</span>(<span class="hl-variable">header</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>, <span class="hl-variable">footer</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">set_tab_list_header_footer</span>(<span class="hl-variable">header</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>, <span class="hl-variable">footer</span><span class="hl-operator">=</span><span class="hl-string">&quot;&quot;</span>)
 </code></pre>
 <p>Set both header and footer in a single call.</p>
 <ul>
@@ -888,7 +891,7 @@
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
 <h3>set_tab_list_name</h3>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_tab_list_name</span>(<span class="hl-variable">name</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">tab_list_name</span> <span class="hl-operator">=</span> <span class="hl-variable">name</span>
 </code></pre>
 <p>Set the player's display name in the tab list.</p>
 <ul>
@@ -896,7 +899,7 @@
 <li><code>name</code> (<code>str</code>) — Display name. Supports <code>§</code> color codes.</li>
 <li><strong>Returns:</strong> <code>Awaitable&#91;None&#93;</code></li>
 </ul>
-<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">player</span>.<span class="hl-property">set_tab_list_name</span>(<span class="hl-string">&quot;§c[Admin]§r Steve&quot;</span>)
+<pre><code class="language-python"><span class="hl-variable">player</span>.<span class="hl-property">tab_list_name</span> <span class="hl-operator">=</span> <span class="hl-string">&quot;§c[Admin]§r Steve&quot;</span>
 </code></pre>
 <hr />
 <h2>Permissions</h2>

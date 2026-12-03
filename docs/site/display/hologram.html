@@ -158,6 +158,7 @@
     <li><a href="../extensions/scheduler.html">Scheduler</a></li>
     <li><a href="../extensions/placeholder.html">Placeholder</a></li>
     <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -179,6 +180,7 @@
     <li><a href="../utilities/raycast.html">Raycast</a></li>
     <li><a href="../utilities/chat.html">Chat</a></li>
     <li><a href="../utilities/reflect.html">Reflect</a></li>
+    <li><a href="../utilities/interscript.html">Inter-Script Communication</a></li>
   </ul>
 </div>
 <div class="sidebar-section">
@@ -306,7 +308,7 @@
 <h3>teleport</h3>
 <pre><code class="language-python"><span class="hl-variable">holo</span>.<span class="hl-property">teleport</span>(<span class="hl-variable">location</span>)
 </code></pre>
-<p>Move the hologram to a new location. Fire-and-forget: the returned awaitable completes after the frame is queued.</p>
+<p>Move the hologram to a new location. Fire-and-forget: call without <code>await</code>; it returns as soon as the frame is queued.</p>
 <ul>
 <li><strong>Parameters:</strong></li>
 <li><code><a href="../world/location.html" class="filename-reference">location</a></code> (<code><a href="../world/location.html" class="filename-reference">Location</a></code>) — New position.</li>
@@ -316,7 +318,7 @@
 <h3>remove</h3>
 <pre><code class="language-python"><span class="hl-variable">holo</span>.<span class="hl-property">remove</span>()
 </code></pre>
-<p>Despawn and destroy the hologram. Fire-and-forget: the returned awaitable completes after the frame is queued.</p>
+<p>Despawn and destroy the hologram. Fire-and-forget: call without <code>await</code>; it returns as soon as the frame is queued.</p>
 <hr />
 <h2>Example: Welcome hologram</h2>
 <pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span> <span class="hl-keyword">import</span> <span class="hl-operator">*</span>

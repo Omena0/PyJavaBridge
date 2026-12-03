@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-site-prefix="/PyJavaBridge/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inter-Script Communication — PyJavaBridge</title>
+  <meta property="og:title" content="Inter-Script Communication — PyJavaBridge">
+  <meta name="description" content="Send messages between scripts">
+  <meta property="og:description" content="Send messages between scripts">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PyJavaBridge Docs">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/PyJavaBridge/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/PyJavaBridge/style.css">
+  <link rel="stylesheet" href="/PyJavaBridge/fonts.css" media="print" onload="this.media='all'">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <button class="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <div class="header-brand-row">
+      <a href="index.html" class="header-brand">
+          <span class="logo">P</span>
+          PyJavaBridge
+      </a>
+      <div class="version-selector-wrap">  <select id="version-selector" class="version-selector" aria-label="Select version">    {config.get("_version_options", "")}  </select></div>
+    </div>
+    <div class="header-search">
+      <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
+    </div>
+    <nav class="header-nav">
+      <a href="index.html">Docs</a>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="search-box">
+  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+  </svg>
+  <input type="text" id="sidebar-search" placeholder="Search docs…">
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="getting-started">Getting Started</div>
+  <ul class="sidebar-links">
+    <li><a href="../getting_started/index.html">Home</a></li>
+    <li><a href="../getting_started/decorators.html">Decorators</a></li>
+    <li><a href="../getting_started/exceptions.html">Exceptions</a></li>
+    <li><a href="../getting_started/examples.html">Examples</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="core">Core</div>
+  <ul class="sidebar-links">
+    <li><a href="../core/server.html">Server</a></li>
+    <li><a href="../core/event.html">Event</a></li>
+    <li><a href="../core/entity.html">Entity</a></li>
+    <li><a href="../core/entitysubtypes.html">Entity Subtypes</a></li>
+    <li><a href="../core/player.html">Player</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="world-space">World & Space</div>
+  <ul class="sidebar-links">
+    <li><a href="../world/world.html">World</a></li>
+    <li><a href="../world/location.html">Location</a></li>
+    <li><a href="../world/block.html">Block</a></li>
+    <li><a href="../world/blocksnapshot.html">BlockSnapshot</a></li>
+    <li><a href="../world/chunk.html">Chunk</a></li>
+    <li><a href="../world/vector.html">Vector</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="items-inventory">Items & Inventory</div>
+  <ul class="sidebar-links">
+    <li><a href="../items/item.html">Item</a></li>
+    <li><a href="../items/itembuilder.html">ItemBuilder</a></li>
+    <li><a href="../items/inventory.html">Inventory</a></li>
+    <li><a href="../items/recipe.html">Recipe</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="effects-attributes">Effects & Attributes</div>
+  <ul class="sidebar-links">
+    <li><a href="../effects/effect.html">Effect</a></li>
+    <li><a href="../effects/potion.html">Potion</a></li>
+    <li><a href="../effects/attribute.html">Attribute</a></li>
+    <li><a href="../effects/advancement.html">Advancement</a></li>
+    <li><a href="../effects/firework.html">Firework</a></li>
+    <li><a href="../effects/textcomponent.html">TextComponent</a></li>
+    <li><a href="../effects/bookbuilder.html">BookBuilder</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="scoreboards-ui">Scoreboards & UI</div>
+  <ul class="sidebar-links">
+    <li><a href="../ui/menu.html">Menu</a></li>
+    <li><a href="../ui/menuitem.html">MenuItem</a></li>
+    <li><a href="../ui/sidebar.html">Sidebar</a></li>
+    <li><a href="../ui/actionbardisplay.html">ActionBarDisplay</a></li>
+    <li><a href="../ui/bossbardisplay.html">BossBarDisplay</a></li>
+    <li><a href="../ui/bossbar.html">BossBar</a></li>
+    <li><a href="../ui/scoreboard.html">Scoreboard</a></li>
+    <li><a href="../ui/objective.html">Objective</a></li>
+    <li><a href="../ui/team.html">Team</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="helpers">Helpers</div>
+  <ul class="sidebar-links">
+    <li><a href="../helpers/config.html">Config</a></li>
+    <li><a href="../helpers/state.html">State</a></li>
+    <li><a href="../helpers/cooldown.html">Cooldown</a></li>
+    <li><a href="../helpers/paginator.html">Paginator</a></li>
+    <li><a href="../helpers/enums.html">Enums</a></li>
+    <li><a href="../helpers/enumvalue.html">EnumValue</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="display-entities">Display Entities</div>
+  <ul class="sidebar-links">
+    <li><a href="../display/hologram.html">Hologram</a></li>
+    <li><a href="../display/blockdisplay.html">BlockDisplay</a></li>
+    <li><a href="../display/itemdisplay.html">ItemDisplay</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="extensions">Extensions</div>
+  <ul class="sidebar-links">
+    <li><a href="../extensions/imagedisplay.html">ImageDisplay</a></li>
+    <li><a href="../extensions/meshdisplay.html">MeshDisplay</a></li>
+    <li><a href="../extensions/npc.html">NPC</a></li>
+    <li><a href="../extensions/quest.html">Quest</a></li>
+    <li><a href="../extensions/dialog.html">Dialog</a></li>
+    <li><a href="../extensions/bank.html">Bank</a></li>
+    <li><a href="../extensions/shop.html">Shop</a></li>
+    <li><a href="../extensions/trade.html">TradeWindow</a></li>
+    <li><a href="../extensions/ability.html">Ability</a></li>
+    <li><a href="../extensions/mana.html">ManaStore</a></li>
+    <li><a href="../extensions/combat.html">CombatSystem</a></li>
+    <li><a href="../extensions/levels.html">LevelSystem</a></li>
+    <li><a href="../extensions/region.html">Region</a></li>
+    <li><a href="../extensions/party.html">Party</a></li>
+    <li><a href="../extensions/guild.html">Guild</a></li>
+    <li><a href="../extensions/customitem.html">CustomItem</a></li>
+    <li><a href="../extensions/leaderboard.html">Leaderboard</a></li>
+    <li><a href="../extensions/visualeffect.html">VisualEffect</a></li>
+    <li><a href="../extensions/playerdatastore.html">PlayerDataStore</a></li>
+    <li><a href="../extensions/dungeon.html">Dungeon</a></li>
+    <li><a href="../extensions/tablist.html">TabList</a></li>
+    <li><a href="../extensions/statemachine.html">StateMachine</a></li>
+    <li><a href="../extensions/scheduler.html">Scheduler</a></li>
+    <li><a href="../extensions/placeholder.html">Placeholder</a></li>
+    <li><a href="../extensions/loottable.html">LootTable</a></li>
+    <li><a href="../extensions/datapack.html">Datapack</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="client-mod">Client Mod</div>
+  <ul class="sidebar-links">
+    <li><a href="../client_mod/index.html">Overview</a></li>
+    <li><a href="../client_mod/scripting.html">Scripting</a></li>
+    <li><a href="../client_mod/capabilities.html">Capabilities</a></li>
+    <li><a href="../client_mod/ui.html">UI & Rendering</a></li>
+    <li><a href="../client_mod/events.html">Events</a></li>
+    <li><a href="../client_mod/audio.html">Audio & Voice</a></li>
+    <li><a href="../client_mod/python_api.html">Server API</a></li>
+    <li><a href="../client_mod/protocol.html">Protocol & Security</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading" data-section="utilities">Utilities</div>
+  <ul class="sidebar-links">
+    <li><a href="raycast.html">Raycast</a></li>
+    <li><a href="chat.html">Chat</a></li>
+    <li><a href="reflect.html">Reflect</a></li>
+    <li><a href="utilities/interscript.html" class="active">Inter-Script Communication</a></li>
+  </ul>
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading collapsed" data-section="internals">Internals</div>
+  <ul class="sidebar-links">
+    <li><a href="../internals/bridge.html">Bridge</a></li>
+    <li><a href="../internals/events_internal.html">Events</a></li>
+    <li><a href="../internals/execution.html">Execution</a></li>
+    <li><a href="../internals/serialization.html">Serialization</a></li>
+    <li><a href="../internals/lifecycle.html">Lifecycle</a></li>
+    <li><a href="../internals/debugging.html">Debugging</a></li>
+  </ul>
+</div>
+  </aside>
+  <div class="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <p class="subtitle">Send messages between scripts</p>
+      <h1>Inter-Script Communication</h1>
+<p>Scripts can exchange data and trigger actions in other scripts using the built-in messaging API. This is useful for coordinating multiple scripts that share state or respond to each other's events.</p>
+<hr />
+<h2>script_send</h2>
+<pre><code class="language-python"><span class="hl-function">script_send</span>(<span class="hl-variable">target</span>: <span class="hl-variable">str</span>, <span class="hl-variable">data</span>: <span class="hl-variable">dict</span> <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">None</span>) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constant-builtin">None</span>
+</code></pre>
+<p>Send a message to another script (or all scripts).</p>
+<h3>Parameters</h3>
+<h4>target</h4>
+<ul>
+<li><strong>Type:</strong> <code>str</code></li>
+</ul>
+<p>The target script name, or <code>&quot;*&quot;</code> to broadcast to all running scripts.</p>
+<h4>data</h4>
+<ul>
+<li><strong>Type:</strong> <code>dict | None</code></li>
+<li><strong>Default:</strong> <code>None</code></li>
+</ul>
+<p>Optional payload passed to the receiving script's handler.</p>
+<h3>Usage</h3>
+<pre><code class="language-python"><span class="hl-comment"># Send to a specific script by name</span>
+<span class="hl-function">script_send</span>(<span class="hl-string">&quot;economy&quot;</span>, {<span class="hl-string">&quot;action&quot;</span>: <span class="hl-string">&quot;deposit&quot;</span>, <span class="hl-string">&quot;player&quot;</span>: <span class="hl-string">&quot;Steve&quot;</span>, <span class="hl-string">&quot;amount&quot;</span>: <span class="hl-number">100</span>})
+
+<span class="hl-comment"># Broadcast to all scripts</span>
+<span class="hl-function">script_send</span>(<span class="hl-string">&quot;*&quot;</span>, {<span class="hl-string">&quot;event&quot;</span>: <span class="hl-string">&quot;server_restart&quot;</span>, <span class="hl-string">&quot;seconds&quot;</span>: <span class="hl-number">30</span>})
+</code></pre>
+<h3>Notes</h3>
+<ul>
+<li>Fire-and-forget: the call returns immediately and does not wait for a response.</li>
+<li>If the target script is not running, the message is silently dropped.</li>
+<li>The message is delivered asynchronously on the next tick.</li>
+</ul>
+<hr />
+<h2>on_script_message</h2>
+<pre><code class="language-python"><span class="hl-function">on_script_message</span>(<span class="hl-variable">handler</span>: <span class="hl-constructor">Callable</span>[[<span class="hl-constructor">ScriptMessage</span>], <span class="hl-constructor">Awaitable</span>[<span class="hl-constant-builtin">None</span>] <span class="hl-operator">|</span> <span class="hl-constant-builtin">None</span>]) <span class="hl-operator">-</span><span class="hl-operator">&gt;</span> <span class="hl-constant-builtin">None</span>
+</code></pre>
+<p>Register a handler for incoming inter-script messages.</p>
+<h3>Handler signature</h3>
+<pre><code class="language-python"><span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">handler</span>(<span class="hl-variable">message</span>: <span class="hl-type">ScriptMessage</span>) <span class="hl-operator">-&gt;</span> <span class="hl-constant-builtin">None</span>:
+    ...
+</code></pre>
+<h3>ScriptMessage attributes</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td><code>str</code></td>
+<td>Name of the script that sent the message</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>dict</td>
+<td>None</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Usage</h3>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span> <span class="hl-keyword">import</span> <span class="hl-variable">on_script_message</span>
+
+<span class="hl-function">@</span><span class="hl-function">on_script_message</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">handle_msg</span>(<span class="hl-variable">msg</span>):
+    <span class="hl-keyword">if</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span> <span class="hl-operator">and</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span>.<span class="hl-property">get</span>(<span class="hl-string">&quot;action&quot;</span>) <span class="hl-operator">==</span> <span class="hl-string">&quot;deposit&quot;</span>:
+        <span class="hl-variable">economy</span>[<span class="hl-variable">msg</span>.<span class="hl-property">data</span>[<span class="hl-string">&quot;player&quot;</span>]] <span class="hl-operator">+=</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span>[<span class="hl-string">&quot;amount&quot;</span>]
+        <span class="hl-variable">msg</span>.<span class="hl-property">sender</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Deposited </span><span class="hl-punctuation-special">{</span><span class="hl-variable">msg</span><span class="hl-string">.</span><span class="hl-property">data</span><span class="hl-string">[</span><span class="hl-string">'amount'</span><span class="hl-string">]</span><span class="hl-punctuation-special">}</span><span class="hl-string"> to </span><span class="hl-punctuation-special">{</span><span class="hl-variable">msg</span><span class="hl-string">.</span><span class="hl-property">data</span><span class="hl-string">[</span><span class="hl-string">'player'</span><span class="hl-string">]</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+</code></pre>
+<hr />
+<h2>get_scripts</h2>
+<pre><code class="language-python"><span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-variable">get_scripts</span>() <span class="hl-operator">-&gt;</span> <span class="hl-variable">list</span>[<span class="hl-type">str</span>]
+</code></pre>
+<p>Return the names of all currently running scripts.</p>
+<h3>Usage</h3>
+<pre><code class="language-python"><span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;List running scripts&quot;</span><span class="hl-function">)</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">scripts</span>(<span class="hl-variable">e</span>):
+    <span class="hl-variable">names</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-function">get_scripts</span>()
+    <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;Running scripts: </span><span class="hl-punctuation-special">{</span><span class="hl-string">', '</span><span class="hl-string">.</span><span class="hl-property">join</span><span class="hl-string">(</span><span class="hl-variable">names</span><span class="hl-string">) </span><span class="hl-keyword">if</span><span class="hl-string"> </span><span class="hl-variable">names</span><span class="hl-string"> </span><span class="hl-keyword">else</span><span class="hl-string"> </span><span class="hl-string">'(none)'</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+</code></pre>
+<hr />
+<h2>Example: Request/Response pattern</h2>
+<p>Although <code>script_send</code> is fire-and-forget, you can build request/response by including a correlation ID and having the receiver send a reply back:</p>
+<pre><code class="language-python"><span class="hl-comment"># Script A (client)</span>
+<span class="hl-keyword">import</span> <span class="hl-variable">uuid</span>
+<span class="hl-keyword">from</span> <span class="hl-variable">bridge</span> <span class="hl-keyword">import</span> <span class="hl-variable">on_script_message</span>, <span class="hl-variable">script_send</span>
+
+<span class="hl-variable">pending</span> <span class="hl-operator">=</span> {}
+
+<span class="hl-function">@</span><span class="hl-function">on_script_message</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">handle_reply</span>(<span class="hl-variable">msg</span>):
+    <span class="hl-keyword">if</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span> <span class="hl-operator">and</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span>.<span class="hl-property">get</span>(<span class="hl-string">&quot;correlation_id&quot;</span>) <span class="hl-operator">in</span> <span class="hl-variable">pending</span>:
+        <span class="hl-variable">fut</span> <span class="hl-operator">=</span> <span class="hl-variable">pending</span>.<span class="hl-property">pop</span>(<span class="hl-variable">msg</span>.<span class="hl-property">data</span>[<span class="hl-string">&quot;correlation_id&quot;</span>])
+        <span class="hl-variable">fut</span>.<span class="hl-property">set_result</span>(<span class="hl-variable">msg</span>.<span class="hl-property">data</span>)
+
+<span class="hl-function">@</span><span class="hl-function">command</span><span class="hl-function">(</span><span class="hl-string">&quot;Ask economy for balance&quot;</span><span class="hl-function">)</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">balance</span>(<span class="hl-variable">e</span>, <span class="hl-variable">target</span>: <span class="hl-type">str</span>):
+    <span class="hl-variable">corr_id</span> <span class="hl-operator">=</span> <span class="hl-function-builtin">str</span>(<span class="hl-variable">uuid</span>.<span class="hl-property">uuid4</span>())
+    <span class="hl-variable">fut</span> <span class="hl-operator">=</span> <span class="hl-variable">asyncio</span>.<span class="hl-property">get_event_loop</span>().<span class="hl-property">create_future</span>()
+    <span class="hl-variable">pending</span>[<span class="hl-variable">corr_id</span>] <span class="hl-operator">=</span> <span class="hl-variable">fut</span>
+    <span class="hl-function">script_send</span>(<span class="hl-string">&quot;economy&quot;</span>, {<span class="hl-string">&quot;action&quot;</span>: <span class="hl-string">&quot;get_balance&quot;</span>, <span class="hl-string">&quot;player&quot;</span>: <span class="hl-variable">target</span>, <span class="hl-string">&quot;correlation_id&quot;</span>: <span class="hl-variable">corr_id</span>})
+    <span class="hl-keyword">try</span>:
+        <span class="hl-variable">reply</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">asyncio</span>.<span class="hl-property">wait_for</span>(<span class="hl-variable">fut</span>, <span class="hl-variable">timeout</span><span class="hl-operator">=</span><span class="hl-number">5.0</span>)
+        <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">f&quot;</span><span class="hl-punctuation-special">{</span><span class="hl-variable">target</span><span class="hl-punctuation-special">}</span><span class="hl-string"> has $</span><span class="hl-punctuation-special">{</span><span class="hl-variable">reply</span><span class="hl-string">[</span><span class="hl-string">'balance'</span><span class="hl-string">]</span><span class="hl-punctuation-special">}</span><span class="hl-string">&quot;</span>)
+    <span class="hl-keyword">except</span> <span class="hl-variable">asyncio</span>.<span class="hl-property">TimeoutError</span>:
+        <span class="hl-variable">e</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;§cEconomy script did not respond&quot;</span>)
+
+<span class="hl-comment"># Script B (economy)</span>
+<span class="hl-variable">economy</span> <span class="hl-operator">=</span> {<span class="hl-string">&quot;Steve&quot;</span>: <span class="hl-number">100</span>, <span class="hl-string">&quot;Alex&quot;</span>: <span class="hl-number">50</span>}
+
+<span class="hl-function">@</span><span class="hl-function">on_script_message</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">handle_request</span>(<span class="hl-variable">msg</span>):
+    <span class="hl-variable">action</span> <span class="hl-operator">=</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span>.<span class="hl-property">get</span>(<span class="hl-string">&quot;action&quot;</span>)
+    <span class="hl-keyword">if</span> <span class="hl-variable">action</span> <span class="hl-operator">==</span> <span class="hl-string">&quot;get_balance&quot;</span>:
+        <span class="hl-variable">player</span> <span class="hl-operator">=</span> <span class="hl-variable">msg</span>.<span class="hl-property">data</span>[<span class="hl-string">&quot;player&quot;</span>]
+        <span class="hl-variable">balance</span> <span class="hl-operator">=</span> <span class="hl-variable">economy</span>.<span class="hl-property">get</span>(<span class="hl-variable">player</span>, <span class="hl-number">0</span>)
+        <span class="hl-function">script_send</span>(<span class="hl-variable">msg</span>.<span class="hl-property">source</span>, {<span class="hl-string">&quot;correlation_id&quot;</span>: <span class="hl-variable">msg</span>.<span class="hl-property">data</span>[<span class="hl-string">&quot;correlation_id&quot;</span>], <span class="hl-string">&quot;balance&quot;</span>: <span class="hl-variable">balance</span>})
+</code></pre>
+    </div>
+    <footer class="site-footer">
+      &copy; 2026 Omena0 &middot; PyJavaBridge Documentation
+    </footer>
+  </main>
+
+  <!-- Back to top -->
+  <button class="back-to-top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    
+    <script id="code-refs-data" type="application/json">[]</script>
+    <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
+    <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>
+    <script id="custom-tags-config" type="application/json">{"ext": {"label": "Extensions", "display": "ext", "class": "ext-tag"}}</script>
+    <script src="/PyJavaBridge/script.js" defer></script>
+</body>
+</html>
