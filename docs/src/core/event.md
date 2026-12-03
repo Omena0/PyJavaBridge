@@ -220,6 +220,24 @@ async def player_respawn(e):
 
 ---
 
+## Entity Target Override
+
+For `entity_target` events (fired when an entity selects a new target, e.g., a mob targeting a player), returning an `Entity` replaces the chosen target. This lets you redirect mob aggression.
+
+```python
+@event
+async def entity_target(e):
+    # Make zombies target the nearest player instead of their current choice
+    if e.entity.type.name == "ZOMBIE" and e.target is None:
+        nearest = min(e.entity.world.players, key=lambda p: p.location.distance(e.entity.location), default=None)
+        if nearest:
+            return nearest  # Force this player as the target
+```
+
+Returning `None` or not returning leaves the target unchanged.
+
+---
+
 ## Event Type Mapping
 
 Events are resolved from handler function names: `snake_case` → `PascalCase` + `Event`.

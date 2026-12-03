@@ -41,6 +41,20 @@ async def player_move(e):
     pass
 ```
 
+#### non_blocking
+
+- **Type:** `bool`
+- **Default:** `False`
+
+When `True`, the server does not wait for the handler to complete before continuing. Use for fire-and-forget handlers that perform slow I/O (database, HTTP, etc.) and should not block the main thread. The handler's return value is ignored.
+
+```python
+@event(non_blocking=True)
+async def player_chat(e):
+    # This runs asynchronously; chat is not delayed
+    await http_post("https://discord.example.com/log", {"msg": e.message})
+```
+
 #### priority
 
 - **Type:** `str`
@@ -120,6 +134,8 @@ A human-readable description of the command. This is the first positional argume
 async def spawn(e):
     ...
 ```
+
+> **Note:** The `description` parameter is accepted by the decorator but currently does not reach the Java command registration. It is stored only in Python metadata and not displayed in `/help` or tab completion. This will be fixed in a future version.
 
 #### name
 
@@ -257,6 +273,42 @@ async def set_health(e, target: str, health: float):
     player = server.get_player(target)
     player.health = health
 ```
+
+---
+
+## Console command senders
+
+When a command is run from the server console (not by a player), the `event.player` passed to the handler is a **ConsolePlayer** — a lightweight wrapper that mimics the Player API for common operations.
+
+### ConsolePlayer properties and methods
+
+| Member | Type | Notes |
+|--------|------|-------|
+| `name` | `str` | Always `"CONSOLE"` |
+| `uuid` | `UUID` | All-zero UUID (`00000000-0000-0000-0000-000000000000`) |
+| `is_op()` | `bool` | Always `True` |
+| `has_permission(permission)` | `bool` | Always `True` |
+| `send_message(message)` | `None` | Prints to server console (no player chat) |
+| `play_sound(...)` | `None` | No-op (console has no audio) |
+| `kick(reason)` | `None` | No-op (console cannot be kicked) |
+
+### Checking for real players
+
+If your command handler needs to distinguish between players and console:
+
+```python
+@command("Teleport to player")
+async def tp(e, target: str):
+    # Only works for real players; console has no location
+    if e.player.name == "CONSOLE":
+        e.player.send_message("§cOnly players can teleport.")
+        return
+    await e.player.teleport(server.get_player(target).location)
+```
+
+### Automatic wrapping
+
+The `@command` decorator automatically wraps non-player command senders (console, command blocks, RCON) with ConsolePlayer. You don't need to handle them differently unless you access player-only properties like `location`, `inventory`, or `health`.
 
 ---
 
