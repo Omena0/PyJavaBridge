@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "critical": "^9.1.0"
+  }
+}

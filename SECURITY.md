@@ -39,8 +39,6 @@ server files.
 
 ### Client-reported capabilities are consent, not authorization
 
-`grantedCapabilities` reflects what a player consented to on **their own
-client**. It is advisory state only. It must never be treated as proof that the
-client is trustworthy or as authorization for server-side privileged actions.
-Server-side operations must independently check real Bukkit permissions and
-online player state.
+`grantedCapabilities` reflects what a player consented to on **their own client**.
+It is what the **server is allowed** to do, it doesn't give the client permissions
+to do anything on the server.

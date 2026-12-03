@@ -1,3 +1,4 @@
+
 PJB PUBLIC API — MISSING / INCOMPLETE
 Target: High-level coverage of Bukkit, Spigot and Paper APIs.
 Reflection is an escape hatch, NOT feature coverage.
@@ -33,21 +34,23 @@ Reflection is an escape hatch, NOT feature coverage.
   - Suggestion providers.
   - Redirects and forks.
   - Rich command execution context.
-- Command aliases.
-- Full command metadata and descriptions.
+- Command aliases. (via @alias("name"))
+- Full command metadata and descriptions. (add to existing decorator)
 - Native Paper Commands / BasicCommand integration.
 - Better command argument parsers and typed argument objects.
 
 Existing @command is considerably more limited than Brigadier.
-Also: @command(description="...") currently accepts descriptions
-but does not actually register them with the Java command.
+
+@command is supposed to be a simplified version of the full Brigadier.
+For full API create classes for nodes and make it ergonomic to use.
+Use decorators for the actual code execution instead of passing in function as arg.
 
 [EVENTS]
-- Complete Bukkit, Spigot and Paper event discovery.
+- Complete Bukkit, Spigot and Paper event discovery. (some are missing. update ./pjb script with added events)
 - Subscription directly by event class, not only function-name mapping.
 - Third-party plugin and custom event registration.
 - ignoreCancelled option.
-- Better event-specific payloads and typed event wrappers.
+- Better event-specific payloads and typed event wrappers. (better enums too)
 - Generalized event modification mechanism.
 - More event return-value overrides.
 - Typed event-specific mutation APIs.
