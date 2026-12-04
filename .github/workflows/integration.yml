@@ -102,6 +102,10 @@ jobs:
         working-directory: pyjavabridge
         run: ./gradlew shadowJar --console=plain
 
+      - name: Run server unit tests
+        working-directory: pyjavabridge
+        run: ./gradlew test --console=plain
+
       - name: Build PJBClient mod
         working-directory: pyjavabridge/client_mod
         run: ./gradlew shadowJar --console=plain
