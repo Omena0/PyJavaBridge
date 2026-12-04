@@ -39,7 +39,6 @@ KNOWN_CAPABILITIES: frozenset[str] = frozenset({
     "texture.atlas.create", "texture.destroy", "texture.upload",
     "ui.close", "ui.create", "ui.destroy", "ui.open", "ui.prompt.confirm",
     "voice.subscribe", "voice.unsubscribe",
-    # Sandbox-only permissions
     "inventory.clear", "inventory.get", "inventory.list", "inventory.set",
     "menu.close", "menu.create", "menu.open", "menu.add", "menu.addTooltip", "menu.add_tooltip",
     "server.request", "storage.delete", "storage.get", "storage.list", "storage.set",
