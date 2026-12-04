@@ -127,6 +127,10 @@ class EventCatalogTest {
                 "com.destroystokyo.paper.event.server.GS4QueryEvent",
                 EventSubscription.resolveEventClass("gs4_query").getName()
         );
+        assertEquals(
+                "org.bukkit.event.world.ChunkPopulateEvent",
+                EventSubscription.resolveEventClass("chunk_generate").getName()
+        );
     }
 
     private static Set<String> readCliEvents() throws Exception {
@@ -197,7 +201,8 @@ class EventCatalogTest {
         return path.startsWith("org/bukkit/event/")
                 || path.startsWith("org/spigotmc/event/")
                 || path.startsWith("io/papermc/paper/event/")
-                || path.startsWith("com/destroystokyo/paper/event/");
+                || path.startsWith("com/destroystokyo/paper/event/")
+                || path.startsWith("com/destroystokyo/paper/loottable/");
     }
 
     private static String toSnakeCase(String className) {

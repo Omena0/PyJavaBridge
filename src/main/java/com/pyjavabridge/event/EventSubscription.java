@@ -27,7 +27,8 @@ public class EventSubscription implements Listener {
             "player_channel_register", "PlayerRegisterChannelEvent",
             "player_channel_unregister", "PlayerUnregisterChannelEvent",
             "tnt_prime", "TNTPrimeEvent",
-            "gs4_query", "GS4QueryEvent"
+            "gs4_query", "GS4QueryEvent",
+            "chunk_generate", "ChunkPopulateEvent"
     );
 
     private final PyJavaBridgePlugin pluginRef;
@@ -99,7 +100,11 @@ public class EventSubscription implements Listener {
             return org.bukkit.event.server.ServerLoadEvent.class;
         }
 
-        String eventClassName = EVENT_CLASS_ALIASES.getOrDefault(key, toPascalCase(key) + "Event");
+        String classKey = key.endsWith("_event") ? key.substring(0, key.length() - "_event".length()) : key;
+        String eventClassName = EVENT_CLASS_ALIASES.getOrDefault(
+                key,
+                EVENT_CLASS_ALIASES.getOrDefault(classKey, toPascalCase(classKey) + "Event")
+        );
         String[] packages = new String[] {
                 // Bukkit / Spigot API packages.
                 "org.bukkit.event.player.",
@@ -134,6 +139,7 @@ public class EventSubscription implements Listener {
                 // Legacy Paper package names remain part of the 1.21.11 API.
                 "com.destroystokyo.paper.event.brigadier.",
                 "com.destroystokyo.paper.event.profile.",
+                "com.destroystokyo.paper.loottable.",
                 "com.destroystokyo.paper.event.block.",
                 "com.destroystokyo.paper.event.entity.",
                 "com.destroystokyo.paper.event.inventory.",
