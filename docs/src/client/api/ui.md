@@ -132,8 +132,8 @@ Closing a menu keeps its event handlers when the menu may be reopened.
 Destroying it invalidates its component handles and removes callbacks tied
 to those components.
 
-A stopped script cannot leave an invisible but active menu behind. Cleanup
-must destroy all surfaces owned by that execution.
+When a script stops, PJB destroys the surfaces owned by that execution.
+A menu can't remain active after its owning script has stopped.
 
 ## Mouse capture and modal surfaces
 
@@ -141,8 +141,8 @@ A modal surface may take focus while it is open. The API should make mouse
 capture behavior explicit so that a feature does not unexpectedly leave the
 player unable to look around.
 
-Use modal UI only when the player must complete an interaction before
-continuing. Non-modal HUD controls should not capture input unnecessarily.
+Use modal UI for interactions that temporarily block normal play. Non-modal
+HUD controls leave ordinary input available.
 
 When the menu closes, the input state returns to what it was before the
 surface opened.

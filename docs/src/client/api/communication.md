@@ -171,8 +171,8 @@ Delivery and ordering depend on the message type. State updates use the
 reliability and ordering guarantees documented for that channel; backpressure
 is reported rather than silently dropping important changes.
 
-High-frequency telemetry may opt into an explicitly lossy policy, but the
-policy must be visible to the caller. A feature should not rely on every
+High-frequency telemetry can opt into an explicitly lossy policy. The
+caller can see which policy is active; a feature shouldn't rely on every
 individual frame update being delivered.
 
 For state synchronization, prefer sequence numbers or monotonically increasing

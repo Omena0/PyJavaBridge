@@ -45,9 +45,8 @@ A WebAssembly script requests the same conceptual capability set as a
 JavaScript script. Permission checks do not become weaker because the source
 language is different.
 
-The server registration should declare the required capabilities. The
-module must also declare or use the host's supported declaration mechanism
-so that the client can validate the actual requirements.
+The server registration declares the required capabilities. The client
+checks those grants when the module invokes host operations.
 
 Do not create a second permission registry specifically for WebAssembly.
 

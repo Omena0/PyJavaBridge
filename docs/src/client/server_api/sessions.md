@@ -90,8 +90,8 @@ feature needs the requested capabilities and handle a refusal as a normal
 user choice.
 
 The result of `current()` is a snapshot. The player may change permissions
-after it has been returned, so the client must still enforce each protected
-operation.
+after it has been returned, and the client checks permissions again
+for each protected operation.
 
 ## Custom data
 

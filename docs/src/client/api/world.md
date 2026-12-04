@@ -17,9 +17,9 @@ validates consequential actions against its own authoritative state.
 A client-side query reports the state available to that player. It may be
 limited by render distance, visibility, loaded chunks, or client prediction.
 
-Use a server-side Python API for authoritative game rules, inventory changes,
-permissions, and world mutations. Use a client API when the feature needs
-client-local information or presentation.
+Use the server-side Python API for authoritative game rules, inventory
+changes, permissions, and world mutations. Use the client API for
+client-local information and presentation.
 
 ## Raycasting
 

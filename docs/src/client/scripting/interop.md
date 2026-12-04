@@ -83,8 +83,7 @@ pjb.network.send("example:settings", {
 });
 ~~~
 
-The server receives the message as a custom-data event. A matching channel
-and payload contract must be implemented on both sides.
+The server receives the message as a custom-data event. Both sides use the same channel name and payload contract.
 
 PJB transports the message but does not infer a Python function name from
 the channel or impose a single application RPC format.

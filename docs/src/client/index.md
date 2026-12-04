@@ -79,7 +79,7 @@ These runtimes have different languages, permissions, and lifetimes:
   host interfaces granted to that server.
 - Python registers and manages client scripts, but does not execute their
   source code.
-- A player must have a compatible PJBClient installation to run client code.
+- Client code only runs when the player has a compatible PJBClient installation.
 - Unloading the Python script that registered a client script does not
   implicitly unregister that client script.
 

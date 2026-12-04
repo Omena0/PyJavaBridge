@@ -114,7 +114,7 @@ client should also discard the associated cached identity and execution
 resources according to the registration's ownership rules.
 
 Unregister is not a synonym for stop. A server that wants a script to remain
-available but temporarily inactive must stop it instead.
+available but temporarily inactive, stop the script instead.
 
 ## Reconnect behavior
 
@@ -154,9 +154,9 @@ A script can fail during initialization or later while handling an event.
 PJB should attribute the failure to that script and stop or mark only the
 affected execution.
 
-Unrelated client scripts must continue running. A dependency may fail because
-the script it depends on is unavailable, but that relationship must be
-explicit and attributable.
+Unrelated client scripts continue running when one script fails. When a
+script depends on another, the dependency is identified so that failures can
+be attributed to the right script.
 
 Do not make one script's exception terminate the entire client scripting
 runtime.

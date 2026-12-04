@@ -81,8 +81,8 @@ Avoid relying on accidental conversion rules or the physical resolution of
 the monitor. UI scaling and window resizing can't make a component jump to
 an unrelated location.
 
-Colors should accept a documented color form, such as a hexadecimal RGB or
-RGBA value. Alpha handling must be consistent across component types.
+Colors accept documented forms such as hexadecimal RGB or RGBA values.
+Alpha is handled consistently across component types.
 
 ## Text components
 
@@ -133,8 +133,8 @@ pjb.draw_3d.text({
 ~~~
 
 Objects outside the camera view should not produce invalid coordinates or
-large render loops. The renderer must clip or discard geometry that cannot be
-drawn safely.
+large render loops. The renderer clips or discards geometry that
+can't be drawn safely.
 
 A 3D component is an overlay, not a world entity. It does not change blocks,
 collision, lighting, or server world state.
@@ -174,7 +174,7 @@ A texture and an image component are different resources. Removing the
 component does not necessarily destroy a texture that another component uses.
 Destroy textures when they are no longer referenced.
 
-Texture decoding and upload must have input-size and dimension limits. Avoid
+Texture decoding and upload use input-size and dimension limits. Avoid
 creating a new texture every frame.
 
 ## Texture atlases

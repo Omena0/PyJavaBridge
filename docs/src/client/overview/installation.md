@@ -73,13 +73,13 @@ The server advertises the capabilities its features require. The player can
 review and grant those permissions for that server.
 
 A denied permission does not automatically mean that the player cannot
-join. A feature that requires a denied capability must remain unavailable,
-and the server may choose to refuse or end the session when a permission is
-genuinely mandatory.
+join. The client keeps a feature unavailable when its required permission is denied.
+The server can also refuse or end a session when a permission is essential
+for that game mode.
 
 Runtime permission requests are additive. They ask for capabilities that are
-not already granted and must not silently revoke permissions the player
-previously accepted.
+not already granted and don't revoke permissions the player previously
+accepted.
 
 Read [Permissions](../security/permissions.md) before designing a client
 feature that reads player data, captures input, accesses the microphone, or

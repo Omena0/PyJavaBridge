@@ -97,11 +97,11 @@ pjb.on("tick", () => {
 });
 ~~~
 
-Tick and frame handlers must be lightweight. Do not synchronously perform
-large scans, decode images, or send a server request on every callback.
+Ticks and frames are high-frequency events, so keep their handlers lightweight.
+Move large scans, image decoding, and server requests out of those callbacks.
 
-If the host exposes separate start/end phases, the event name must identify
-the phase. A script should not infer a phase from callback order.
+When the host exposes separate start and end phases, the event name identifies
+which phase fired. A script doesn't need to infer the phase from callback order.
 
 ## Keybinds
 
@@ -182,8 +182,8 @@ pjb.on("custom_recv", event => {
 });
 ~~~
 
-The timer remains execution-owned. It must be cancelled or discarded when
-the script stops.
+The timer belongs to the current execution. PJB cancels or discards it
+when the script stops.
 
 ## Cleanup
 

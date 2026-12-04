@@ -131,9 +131,8 @@ When a resource changes, register the new content under the same stable name.
 The changed hash signals that the old cached bytes should be replaced on the
 next synchronization or revalidation.
 
-Unregistering a resource removes it from future manifests. The client must
-not treat a resource that is no longer registered as permanently available
-server data.
+Unregistering a resource removes it from future manifests. Once removed,
+it is no longer available as a server-provided resource.
 
 Do not reuse one resource name for unrelated data formats. Use a stable
 namespace such as `feature-name/config.json` or

@@ -293,9 +293,9 @@ a valid zero value to mean permission denial.
 
 ## Permission enforcement
 
-The client checks the grant immediately before the protected action. It must
-not rely solely on validation performed by the Python package or on a script's
-self-declared list.
+The client checks the grant immediately before each protected action.
+Python-side validation and a script's declared capability list do not replace
+that client-side check.
 
 Every capability registration needs a security review that identifies:
 
