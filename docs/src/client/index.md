@@ -129,8 +129,8 @@ Permission is managed per client session, not globally:
 5. The server can query the active list with `session.permissions.current()`.
 
 The server is trusted to request only the capabilities it needs and to honor the
-player's decision. Revoking a capability removes it from the active set for
-subsequent calls; the server must not continue invoking a revoked capability.
+player's decision. A granted capability remains active until the player changes
+their grant; the client will not respond to capabilities the player has not granted.
 
 The consent screen is a client feature. Remembered grants bypass
 the screen on later joins and can be revoked by requesting a different set. In automated test mode

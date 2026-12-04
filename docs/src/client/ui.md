@@ -1,14 +1,15 @@
 ---
 title: Client UI & Rendering
-subtitle: 2D/3D drawing, menus, textures, animation
+subtitle: 2D/3D drawing, menus, textures, animation reference
 ---
 
 # Client UI & Rendering
 
-All rendering is client-local and requires permissions. 2D coordinates are
-normalized to the current scaled window (`0.0`–`1.0`); 3D coordinates are world
-coordinates. Colors accept ARGB integers or `#RRGGBB` / `#AARRGGBB` strings.
-Numeric strings are coerced where the capability accepts a number.
+All rendering is client-local and requires permissions. 2D coordinates are normalized to the current scaled window (`0.0`–`1.0`); 3D coordinates are world coordinates. Colors accept ARGB integers or `#RRGGBB` / `#AARRGGBB` strings. Numeric strings are coerced where the capability accepts a number.
+
+See [Capabilities](capabilities.md) for the full capability/entry-point mapping.
+
+---
 
 ## 2D drawing
 
@@ -31,7 +32,7 @@ const circle = pjb.draw_2d.circle({
 ```
 
 | Capability | Fields | Defaults |
-| --- | --- | --- |
+|---|---|---|
 | `draw.2d.line` | `x`, `y`, `x2`, `y2`, `width`, `color`, optional `handle` | width 1, color white |
 | `draw.2d.rect` | `x`, `y`, `x2`, `y2`, `width`, `corner_radius`, `color` | width 0, radius 0, white |
 | `draw.2d.circle` | `x`, `y`, `radius`, `color` | white |
@@ -43,8 +44,7 @@ pjb.draw_2d.remove(line);
 pjb.draw_2d.remove(rect.handle);
 ```
 
-Handles are strings. Passing a handle object is accepted by the JavaScript
-helpers. Reusing a handle replaces that primitive.
+Handles are strings. Passing a handle object is accepted by the JavaScript helpers. Reusing a handle replaces that primitive.
 
 ### Text and HUD
 
@@ -61,18 +61,16 @@ label.remove();
 ```
 
 | Field | Meaning |
-| --- | --- |
+|---|---|
 | `text` | Display text |
 | `pos` | `[x, y]` or `{x, y}`; alternatively `x`/`y` |
 | `font_size` | Font units; minimum 1, default 9 |
 | `color` | ARGB/string color |
 | `handle` | Reuse an existing handle |
 
-`update` preserves omitted fields. `width`/`height` are returned in normalized
-window units when the window/text renderer is available.
+`update` preserves omitted fields. `width`/`height` are returned in normalized window units when the window/text renderer is available.
 
-`pjb.hud.text/update/remove` are compatibility aliases for the same 2D text
-operations.
+`pjb.hud.text/update/remove` are compatibility aliases for the same 2D text operations.
 
 ### 2D images
 
@@ -88,9 +86,9 @@ img.update({ width: 96 });
 img.remove();
 ```
 
-`image` may be an existing texture identifier, a base64 PNG, or raw image bytes.
-The client registers dynamic textures under `pjb:`. `width`/`height` default to
-64 and are clamped to at least 1.
+`image` may be an existing texture identifier, a base64 PNG, or raw image bytes. The client registers dynamic textures under `pjb:`. `width`/`height` default to 64 and are clamped to at least 1.
+
+---
 
 ## 3D drawing
 
@@ -110,21 +108,15 @@ pjb.draw_3d.image({
 });
 ```
 
-3D ball radius is clamped to a safe range by the renderer. 3D remove uses the
-same `pjb.draw_2d.remove(handle)` helper: removal clears whichever draw state owns
-the handle.
+3D ball radius is clamped to a safe range by the renderer. 3D remove uses the same `pjb.draw_2d.remove(handle)` helper: removal clears whichever draw state owns the handle.
+
+---
 
 ## Menus
 
-Create a client menu with `pjb.menu(title, width, height, modal)` and add
-components. Positions and sizes are normalized.
+Create a client menu with `pjb.menu(title, width, height, modal)` and add components. Positions and sizes are normalized.
 
-> **Early-alpha limitation:** the convenience `add_*` helpers currently forward to
-> `ui.create` without attaching the component to the already-created menu. They
-> do not yet produce a working component in the original menu. Use
-> `pjb.ui.create({ components: [...] })` below for a working menu, or expect the
-> helper signatures to change. `pjb.menu(...)`, `open`, `close`, and `destroy`
-> themselves are valid capability calls.
+> **Early-alpha limitation:** the convenience `add_*` helpers currently forward to `ui.create` without attaching the component to the already-created menu. They do not yet produce a working component in the original menu. Use `pjb.ui.create({ components: [...] })` below for a working menu, or expect the helper signatures to change. `pjb.menu(...)`, `open`, `close`, and `destroy` themselves are valid capability calls.
 
 ```js
 const menu = pjb.menu("My Menu", 0.6, 0.5, true);
@@ -170,14 +162,33 @@ pjb.ui.close(ui.handle);
 pjb.ui.destroy(ui.handle);
 ```
 
-`ui.create` result fields: `handle` for the menu and `components` mapping each
-descriptor `id` (or generated component handle) to its component handle. Component
-types and fields follow the table below.
+`ui.create` result fields: `handle` for the menu and `components` mapping each descriptor `id` (or generated component handle) to its component handle. Component types and fields follow the table below.
+
+### Component types and fields
+
+| Type | Fields |
+|---|---|
+| `label` | `text`, `x`, `y` |
+| `button` | `text`, `x`, `y`, `w`, `h`, `onClick` |
+| `checkbox` | `text`, `x`, `y`, `checked`, `onChange` |
+| `slider` | `x`, `y`, `w`, `min`, `max`, `value`, `onChange` |
+| `textbox` | `x`, `y`, `w`, `text`, `onChange` |
+| `progress` | `x`, `y`, `w`, `value` |
+| `dropdown` | `x`, `y`, `w`, `options`, `value`, `onChange` |
+| `listbox` | `x`, `y`, `w`, `h`, `items`, `onChange` |
+| `image` | `x`, `y`, `w`, `h`, `texture` |
+| `iconbutton` | `x`, `y`, `w`, `h`, `icon`, `onClick` |
+| `toggle` | `text`, `x`, `y`, `checked`, `onChange` |
+| `spinner` | `x`, `y`, `value`, `onChange` |
+| `colorpicker` | `x`, `y`, `color`, `onChange` |
+| `canvas` | `x`, `y`, `w`, `h` |
+| `tabs` | `x`, `y`, `w`, `tabs` |
+| `panel` | `x`, `y`, `w`, `h` |
 
 Convenience helper surface (see limitation above):
 
 | Method | Arguments |
-| --- | --- |
+|---|---|
 | `add_button` | `text, x, y, w, h, onClick` |
 | `add_label` | `text, x, y` |
 | `add_checkbox` | `text, x, y, checked, onChange` |
@@ -196,15 +207,9 @@ Convenience helper surface (see limitation above):
 | `add_panel` | `x, y, w, h` |
 | `add_tooltip` | `component, text` |
 
-`menu.open()`, `menu.close()`, and `menu.destroy()` call the corresponding
-capability. Click handling is delivered as `menu_click` events; a component
-handler is registered automatically for the convenience methods.
+The lower-level `pjb.ui.create({ title, width, height, modal, components })` accepts component descriptors with `type`, `x`, `y`, `w`, `h`, and type-specific fields. Supported types include `button`, `label`, `checkbox`, `slider`, `textbox`, `progress`, `dropdown`, `listbox`, `image`, `iconbutton`, `toggle`, `spinner`, `colorpicker`, `canvas`, `tabs`, and `panel`.
 
-The lower-level `pjb.ui.create({ title, width, height, modal, components })`
-accepts component descriptors with `type`, `x`, `y`, `w`, `h`, and type-specific
-fields. Supported types include `button`, `label`, `checkbox`, `slider`,
-`textbox`, `progress`, `dropdown`, `listbox`, `image`, `iconbutton`, `toggle`,
-`spinner`, `colorpicker`, `canvas`, `tabs`, and `panel`.
+`menu.open()`, `menu.close()`, and `menu.destroy()` call the corresponding capability. Click handling is delivered as `menu_click` events; a component handler is registered automatically for the convenience methods.
 
 ### Confirmation prompt
 
@@ -218,6 +223,8 @@ const result = await pjb.ui.prompt.confirm({
 ```
 
 The client clamps prompt waits to 30 seconds. Test mode auto-accepts without a UI.
+
+---
 
 ## Textures
 
@@ -233,9 +240,9 @@ const atlas = pjb.texture.atlas.create({
 });
 ```
 
-Texture input follows the image rules above. Atlas creation requires explicit
-raw image maps with width/height/rgba. Destroying a texture also invalidates draw
-components that used it.
+Texture input follows the image rules above. Atlas creation requires explicit raw image maps with width/height/rgba. Destroying a texture also invalidates draw components that used it.
+
+---
 
 ## Animation
 
@@ -254,15 +261,24 @@ const anim = pjb.animate.start({
 pjb.animate.stop(anim.animation_id);
 ```
 
-`from` defaults to the current numeric property value. `duration` is an accepted
-alias for `duration_ms`; `id` is an alias for `animation_id` on stop.
+| Field | Default | Meaning |
+|---|---|---|
+| `target` | required | Component handle to animate |
+| `property` | required | Numeric property name (e.g. `font_size`) |
+| `from` | current value | Starting value |
+| `to` | required | Ending value |
+| `duration_ms` | 0 | Animation duration in milliseconds |
+| `easing` | `"linear"` | Easing curve |
+| `loop` | false | Repeat when complete |
+| `pingpong` | false | Reverse direction on repeat |
+
+`from` defaults to the current numeric property value. `duration` is an accepted alias for `duration_ms`; `id` is an alias for `animation_id` on stop.
+
+---
 
 ## Cleanup rules
 
 - A script that is stopped or replaced loses its sandbox state.
-- Disconnecting destroys menus, draw state, textures, animations, and pending
-  requests.
-- Removing a component is explicit; recreating with the same handle replaces the
-  stored primitive.
-- Invalid/missing handles return `HANDLE_NOT_FOUND` (or `HANDLE_REQUIRED` when a
-  handle is mandatory).
+- Disconnecting destroys menus, draw state, textures, animations, and pending requests.
+- Removing a component is explicit; recreating with the same handle replaces the stored primitive.
+- Invalid/missing handles return `HANDLE_NOT_FOUND` (or `HANDLE_REQUIRED` when a handle is mandatory).

@@ -31,7 +31,8 @@
                 "core/event": "Event",
                 "core/entity": "Entity",
                 "core/entitysubtypes": "Entity Subtypes",
-                "core/player": "Player"
+                "core/player": "Player",
+                "client/python_api": "Python API"
             },
             "World & Space": {
                 "world/world": "World",
@@ -131,7 +132,6 @@
                 "client/ui": "UI & Rendering",
                 "client/events": "Events",
                 "client/audio": "Audio & Voice",
-                "client/python_api": "Server API",
                 "client/protocol": "Protocol & Security"
             }
         }

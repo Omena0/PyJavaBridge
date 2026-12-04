@@ -125,8 +125,7 @@ the operation failed or succeeded.
    Accept/Deny). Remembered grants bypass the UI.
 3. The decision is returned in `PERMISSION_DECISION` with `allowed`, `remember`,
    and `granted_capabilities` (empty when denied).
-4. The server reads the active list with `session.permissions.current()` and must stop
-   invoking revoked capabilities.
+4. The server reads the active list with `session.permissions.current()`; the client will not respond to capabilities the player has not granted.
 
 The server is trusted to request only needed capabilities; the client checks every
 call against the active set. Capabilities are session-scoped and must be
@@ -202,7 +201,7 @@ checks, not account credentials.
 - **Server trust boundary:** the server chooses script sources and requested
   capabilities. Do not request capabilities your server does not need.
 - **Player consent:** the permission prompt exposes exactly what is requested;
-  the server must honor the decision and not invoke revoked capabilities.
+  the server cannot invoke permissions the client has not granted.
 - **Sandbox isolation:** scripts run in a separate host process with a SES
   compartment. No Node.js, filesystem, arbitrary network, Java reflection, or
   module loading is exposed.
