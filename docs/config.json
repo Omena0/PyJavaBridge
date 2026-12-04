@@ -125,30 +125,7 @@
             }
         },
         "client": {
-            "Client": {
-                "client/overview": "Overview",
-                "client/scripting": "Scripting"
-            },
-            "Capabilities": {
-                "client/capabilities": "Capabilities"
-            },
-            "Drawing": {
-                "client/drawing": "Drawing",
-                "client/drawing/ui/menus": "UI Menus",
-                "client/drawing/ui/prompts": "UI Prompts"
-            },
-            "Events": {
-                "client/events": "Events"
-            },
-            "Audio": {
-                "client/audio": "Audio"
-            },
-            "Protocol & Security": {
-                "client/protocol": "Protocol & Security"
-            },
-            "Python API": {
-                "client/python_api": "Python API"
-            }
+            // TODO
         }
     },
     "source_files": {
