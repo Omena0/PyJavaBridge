@@ -505,6 +505,13 @@ EVENTS = {
     "vehicle_block_collision": {"fields": [], "cancellable": None, "desc": "A vehicle collides with a block"},
     "vehicle_collision": {"fields": [], "cancellable": None, "desc": "A vehicle collides"},
     "vehicle_entity_collision": {"fields": [], "cancellable": None, "desc": "A vehicle collides with an entity"},
+    # Explicit aliases for duplicate Bukkit and Paper event class names
+    "bukkit_tnt_prime": {"fields": [], "cancellable": None, "desc": "Bukkit API counterpart of the same-named Paper event"},
+    "bukkit_entity_knockback_by_entity": {"fields": [], "cancellable": None, "desc": "Bukkit API counterpart of the same-named Paper event"},
+    "bukkit_prepare_grindstone": {"fields": [], "cancellable": None, "desc": "Bukkit API counterpart of the same-named Paper event"},
+    "bukkit_player_recipe_book_click": {"fields": [], "cancellable": None, "desc": "Bukkit API counterpart of the same-named Paper event"},
+    "bukkit_bell_ring": {"fields": [], "cancellable": None, "desc": "Bukkit API counterpart of the same-named Paper event"},
+    "bukkit_entity_knockback": {"fields": [], "cancellable": None, "desc": "Bukkit API counterpart of the same-named Paper event"},
 }
 
 def find_docs_dir():

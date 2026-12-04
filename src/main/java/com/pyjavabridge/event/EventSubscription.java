@@ -26,9 +26,26 @@ public class EventSubscription implements Listener {
     private static final Map<String, String> EVENT_CLASS_ALIASES = Map.of(
             "player_channel_register", "PlayerRegisterChannelEvent",
             "player_channel_unregister", "PlayerUnregisterChannelEvent",
-            "tnt_prime", "TNTPrimeEvent",
             "gs4_query", "GS4QueryEvent",
             "chunk_generate", "ChunkPopulateEvent"
+    );
+
+    // Paper and Bukkit sometimes publish concrete event classes with the same
+    // simple name. Resolve those names to an explicit class so package-search
+    // order cannot silently select the wrong event type.
+    private static final Map<String, String> EVENT_CLASS_FQCN_ALIASES = Map.ofEntries(
+            Map.entry("tnt_prime", "com.destroystokyo.paper.event.block.TNTPrimeEvent"),
+            Map.entry("bukkit_tnt_prime", "org.bukkit.event.block.TNTPrimeEvent"),
+            Map.entry("entity_knockback_by_entity", "com.destroystokyo.paper.event.entity.EntityKnockbackByEntityEvent"),
+            Map.entry("bukkit_entity_knockback_by_entity", "org.bukkit.event.entity.EntityKnockbackByEntityEvent"),
+            Map.entry("prepare_grindstone", "com.destroystokyo.paper.event.inventory.PrepareGrindstoneEvent"),
+            Map.entry("bukkit_prepare_grindstone", "org.bukkit.event.inventory.PrepareGrindstoneEvent"),
+            Map.entry("player_recipe_book_click", "com.destroystokyo.paper.event.player.PlayerRecipeBookClickEvent"),
+            Map.entry("bukkit_player_recipe_book_click", "org.bukkit.event.player.PlayerRecipeBookClickEvent"),
+            Map.entry("bell_ring", "io.papermc.paper.event.block.BellRingEvent"),
+            Map.entry("bukkit_bell_ring", "org.bukkit.event.block.BellRingEvent"),
+            Map.entry("entity_knockback", "io.papermc.paper.event.entity.EntityKnockbackEvent"),
+            Map.entry("bukkit_entity_knockback", "org.bukkit.event.entity.EntityKnockbackEvent")
     );
 
     private final PyJavaBridgePlugin pluginRef;
@@ -105,6 +122,25 @@ public class EventSubscription implements Listener {
                 key,
                 EVENT_CLASS_ALIASES.getOrDefault(classKey, toPascalCase(classKey) + "Event")
         );
+
+        String fullyQualifiedName = EVENT_CLASS_FQCN_ALIASES.get(key);
+        if (fullyQualifiedName != null) {
+            try {
+                Class<?> clazz = Class.forName(fullyQualifiedName);
+                if (!Event.class.isAssignableFrom(clazz)) {
+                    throw new ClassNotFoundException(fullyQualifiedName + " is not a Bukkit event");
+                }
+                @SuppressWarnings("unchecked")
+                Class<? extends Event> resolved = (Class<? extends Event>) clazz;
+                eventClassCache.put(key, resolved);
+                return resolved;
+            } catch (ClassNotFoundException exception) {
+                throw new ClassNotFoundException(
+                        "Event class " + fullyQualifiedName + " for alias " + eventName + " was not found",
+                        exception
+                );
+            }
+        }
         String[] packages = new String[] {
                 // Bukkit / Spigot API packages.
                 "org.bukkit.event.player.",

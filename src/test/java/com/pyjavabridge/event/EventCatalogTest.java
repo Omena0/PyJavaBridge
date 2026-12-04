@@ -38,7 +38,12 @@ class EventCatalogTest {
     private static final Map<String, String> EVENT_NAME_ALIASES = Map.of(
             "org.bukkit.event.player.PlayerRegisterChannelEvent", "player_channel_register",
             "org.bukkit.event.player.PlayerUnregisterChannelEvent", "player_channel_unregister",
-            "org.bukkit.event.block.TNTPrimeEvent", "tnt_prime",
+            "org.bukkit.event.block.TNTPrimeEvent", "bukkit_tnt_prime",
+            "org.bukkit.event.entity.EntityKnockbackByEntityEvent", "bukkit_entity_knockback_by_entity",
+            "org.bukkit.event.inventory.PrepareGrindstoneEvent", "bukkit_prepare_grindstone",
+            "org.bukkit.event.player.PlayerRecipeBookClickEvent", "bukkit_player_recipe_book_click",
+            "org.bukkit.event.block.BellRingEvent", "bukkit_bell_ring",
+            "org.bukkit.event.entity.EntityKnockbackEvent", "bukkit_entity_knockback",
             "com.destroystokyo.paper.event.server.GS4QueryEvent", "gs4_query"
     );
 
@@ -120,8 +125,12 @@ class EventCatalogTest {
                 EventSubscription.resolveEventClass("player_channel_unregister").getName()
         );
         assertEquals(
-                "org.bukkit.event.block.TNTPrimeEvent",
+                "com.destroystokyo.paper.event.block.TNTPrimeEvent",
                 EventSubscription.resolveEventClass("tnt_prime").getName()
+        );
+        assertEquals(
+                "org.bukkit.event.block.TNTPrimeEvent",
+                EventSubscription.resolveEventClass("bukkit_tnt_prime").getName()
         );
         assertEquals(
                 "com.destroystokyo.paper.event.server.GS4QueryEvent",
