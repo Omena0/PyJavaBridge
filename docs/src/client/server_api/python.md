@@ -85,7 +85,7 @@ hit = await pending
 A caller may await immediately, retain the task and await it later, or
 intentionally discard it for fire-and-forget behavior. Discarding a task does
 not convert a failing operation into a successful one; the configured
-diagnostics path must keep actual failures observable without routine noise.
+diagnostics path reports actual failures without flooding routine logs.
 
 Properties such as `session.player` are synchronous local references. Do not
 design a property that returns an awaitable for a remote operation. Use a

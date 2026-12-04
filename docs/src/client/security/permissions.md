@@ -39,8 +39,7 @@ Client enforces the decision for that server
 ~~~
 
 Declaring a capability does not grant it. Registering a script does not grant
-it. A server-side Python call does not grant it. A feature must remain
-unavailable until the player's decision permits it.
+it. A server-side Python call does not grant it. The client keeps the feature unavailable until the player grants its required permissions.
 
 ## Server-scoped grants
 
