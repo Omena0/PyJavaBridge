@@ -160,13 +160,20 @@ Extensions are imported separately via `from bridge.extensions import ...`.
 
 ### Client
 
-The client mod now has its own documentation page:
+Client features use PJBClient to run JavaScript or WebAssembly on a player's
+Minecraft client. Python controls registrations and communication; the player
+controls permission grants.
 
 | Page | Description |
 | ---- | ----------- |
-| [Client Overview](client/index) | Fabric client capability bridge, permissions, and lifecycle |
-| [Client Scripting](client/scripting) | JavaScript/WASM `pjb` API |
-| [Client Capabilities](client/capabilities) | All capability names and permission mapping |
+| [Client Overview](client/index) | Start here: architecture, installation, scripting, security, and API |
+| [Client Architecture](client/overview/architecture) | Server/client responsibilities and trust boundary |
+| [First Client Script](client/overview/first_script) | Register and run a JavaScript client feature |
+| [Client Lifecycle](client/scripting/lifecycle) | Registration, stop, unregister, and reconnect semantics |
+| [Client Permissions](client/security/permissions) | Server-scoped capability grants and consent |
+| [Client Capabilities](client/security/capabilities) | Permission-checked host operations |
+| [Client API](client/api/events) | Events, world queries, rendering, UI, audio, and communication |
+| [Server-side Client API](client/server_api/index) | Python sessions, registries, and status |
 
 ### Examples
 

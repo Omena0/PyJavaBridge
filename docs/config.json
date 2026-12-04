@@ -125,7 +125,40 @@
             }
         },
         "client": {
-            // TODO
+            "Introduction": {
+                "client/index": "Client Overview",
+                "client/overview/architecture": "Architecture",
+                "client/overview/installation": "Installation",
+                "client/overview/first_script": "First Script"
+            },
+            "Scripting": {
+                "client/scripting/authoring": "Authoring",
+                "client/scripting/lifecycle": "Lifecycle",
+                "client/scripting/wasm": "WebAssembly",
+                "client/scripting/interop": "Interop"
+            },
+            "Security": {
+                "client/security/permissions": "Permissions",
+                "client/security/capabilities": "Capabilities",
+                "client/security/sandbox": "Sandbox"
+            },
+            "Client API": {
+                "client/api/events": "Events",
+                "client/api/world": "World & Player",
+                "client/api/rendering": "Rendering",
+                "client/api/ui": "UI",
+                "client/api/audio": "Audio & Voice",
+                "client/api/storage": "Storage & Resources",
+                "client/api/communication": "Communication"
+            },
+            "Server Python API": {
+                "client/server_api/index": "Overview",
+                "client/server_api/python": "Python API",
+                "client/server_api/sessions": "Sessions",
+                "client/server_api/registries": "Registries",
+                "client/server_api/events": "Events",
+                "client/server_api/status": "Server Status"
+            }
         }
     },
     "source_files": {
@@ -138,14 +171,17 @@
                 "src/**/*.java"
             ],
             "ignore": [
-                "docs/src/client/*.md"
+                "docs/src/client/*.md",
+                "docs/src/client/**/*.md"
             ]
         },
         "client": {
             "patterns": [
-                "docs/src/client/*.md",
-                "client/src/**/*.py",
-                "client/src/**/*.java"
+                "docs/src/client/**/*.md",
+                "src/main/resources/python/bridge/client_mod/**/*.py",
+                "client_mod/src/**/*.java",
+                "client_mod/sandbox/src/**/*.ts",
+                "client_mod/src/main/resources/**/*.js"
             ],
             "ignore": []
         }

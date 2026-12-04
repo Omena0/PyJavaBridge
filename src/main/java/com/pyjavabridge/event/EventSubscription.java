@@ -11,12 +11,24 @@ import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.RegisteredListener;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class EventSubscription implements Listener {
-    // Cache resolved event classes to avoid repeated Class.forName() across 13 packages
+    // Cache resolved event classes to avoid repeated Class.forName() calls.
     private static final ConcurrentHashMap<String, Class<? extends Event>> eventClassCache = new ConcurrentHashMap<>();
+
+    // Historical event names and acronym-heavy names do not always follow the
+    // normal snake_case -> PascalCase conversion. Keep their compatibility
+    // aliases explicit instead of leaking those irregularities into callers.
+    private static final Map<String, String> EVENT_CLASS_ALIASES = Map.of(
+            "player_channel_register", "PlayerRegisterChannelEvent",
+            "player_channel_unregister", "PlayerUnregisterChannelEvent",
+            "tnt_prime", "TNTPrimeEvent",
+            "gs4_query", "GS4QueryEvent"
+    );
 
     private final PyJavaBridgePlugin pluginRef;
     private final Class<?> eventClass;
@@ -78,15 +90,18 @@ public class EventSubscription implements Listener {
     }
 
     static Class<? extends Event> resolveEventClass(String eventName) throws ClassNotFoundException {
-        Class<? extends Event> cached = eventClassCache.get(eventName);
+        String key = eventName.toLowerCase(Locale.ROOT);
+        Class<? extends Event> cached = eventClassCache.get(key);
         if (cached != null) return cached;
 
-        if (eventName.equalsIgnoreCase("server_boot")) {
-            eventClassCache.put(eventName, org.bukkit.event.server.ServerLoadEvent.class);
+        if (key.equals("server_boot")) {
+            eventClassCache.put(key, org.bukkit.event.server.ServerLoadEvent.class);
             return org.bukkit.event.server.ServerLoadEvent.class;
         }
-        String pascal = toPascalCase(eventName) + "Event";
+
+        String eventClassName = EVENT_CLASS_ALIASES.getOrDefault(key, toPascalCase(key) + "Event");
         String[] packages = new String[] {
+                // Bukkit / Spigot API packages.
                 "org.bukkit.event.player.",
                 "org.bukkit.event.block.",
                 "org.bukkit.event.entity.",
@@ -97,21 +112,44 @@ public class EventSubscription implements Listener {
                 "org.bukkit.event.vehicle.",
                 "org.bukkit.event.hanging.",
                 "org.bukkit.event.enchantment.",
+                "org.bukkit.event.command.",
+                "org.bukkit.event.raid.",
                 "org.bukkit.event.",
+                "org.spigotmc.event.player.",
+
+                // Paper API packages. More specific packages precede their parents.
+                "io.papermc.paper.event.connection.configuration.",
+                "io.papermc.paper.event.connection.",
+                "io.papermc.paper.event.packet.",
                 "io.papermc.paper.event.player.",
                 "io.papermc.paper.event.block.",
                 "io.papermc.paper.event.entity.",
+                "io.papermc.paper.event.inventory.",
+                "io.papermc.paper.event.server.",
+                "io.papermc.paper.event.world.border.",
                 "io.papermc.paper.event.world.",
                 "io.papermc.paper.event.",
+                "io.papermc.paper.threadedregions.",
+
+                // Legacy Paper package names remain part of the 1.21.11 API.
+                "com.destroystokyo.paper.event.brigadier.",
+                "com.destroystokyo.paper.event.profile.",
+                "com.destroystokyo.paper.event.block.",
+                "com.destroystokyo.paper.event.entity.",
+                "com.destroystokyo.paper.event.inventory.",
+                "com.destroystokyo.paper.event.player.",
+                "com.destroystokyo.paper.event.server.",
+                "com.destroystokyo.paper.event."
         };
+
         for (String pkg : packages) {
             try {
-                Class<?> clazz = Class.forName(pkg + pascal);
+                Class<?> clazz = Class.forName(pkg + eventClassName);
                 if (Event.class.isAssignableFrom(clazz)) {
                     @SuppressWarnings("unchecked")
-                    Class<? extends Event> eventClass = (Class<? extends Event>) clazz;
-                    eventClassCache.put(eventName, eventClass);
-                    return eventClass;
+                    Class<? extends Event> resolved = (Class<? extends Event>) clazz;
+                    eventClassCache.put(key, resolved);
+                    return resolved;
                 }
             } catch (ClassNotFoundException ignored) { }
         }
@@ -142,7 +180,7 @@ public class EventSubscription implements Listener {
             if (part.isEmpty()) {
                 continue;
             }
-            builder.append(part.substring(0, 1).toUpperCase()).append(part.substring(1));
+            builder.append(part.substring(0, 1).toUpperCase(Locale.ROOT)).append(part.substring(1));
         }
         return builder.toString();
     }
