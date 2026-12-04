@@ -5,9 +5,8 @@ subtitle: Custom data channels, request data, and application protocols
 
 # Server and client communication
 
-PJB provides a communication path between server-side Python and client
-scripts. The transport carries structured data; the feature author defines
-what the data means.
+PJB carries structured data between server-side Python and client scripts.
+The feature author defines what each message means.
 
 Not every communication need should become a remote procedure call. Use a
 named capability for a standard client operation and a custom channel for
@@ -99,7 +98,7 @@ If a channel's schema may evolve, include an explicit version field. The
 receiver should reject or ignore unsupported versions rather than attempting
 to interpret an unknown payload.
 
-## Define the payload contract
+## Document the payload
 
 A message contract should document:
 
@@ -145,12 +144,14 @@ Remove keys when the feature no longer needs them:
 await client.request_data.remove("example:welcome")
 ~~~
 
-## Capabilities are not application channels
+## Choose between a wrapper and a data channel
 
-Use a capability call when the operation is part of the PJB API:
+Use the feature wrapper for a standard PJB operation:
 
 ~~~javascript
-const hit = pjb.call("raycast.cast", { max_distance: 32 });
+pjb.capabilities(["raycast.cast"]);
+
+const hit = pjb.raycast({ max_distance: 32 });
 ~~~
 
 Use a custom channel when the application defines its own message:
@@ -164,11 +165,11 @@ pjb.network.send("example:target_selected", {
 Do not create a custom protocol merely to invoke an existing capability.
 Likewise, do not add every application message as a new global capability.
 
-## Ordering and delivery
+## Delivery and ordering
 
-The API must define which message classes are reliable and what ordering they
-preserve. Important state changes must not be silently dropped to hide
-backpressure.
+Delivery and ordering depend on the message type. State updates use the
+reliability and ordering guarantees documented for that channel; backpressure
+is reported rather than silently dropping important changes.
 
 High-frequency telemetry may opt into an explicitly lossy policy, but the
 policy must be visible to the caller. A feature should not rely on every

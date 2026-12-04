@@ -5,9 +5,9 @@ subtitle: Capabilities are granted by the player to one particular server
 
 # Permissions and consent
 
-PJBClient runs server-provided programs on a player's computer. A server must
-not treat the ability to send a script as permission to use every client
-feature. The player is the authority that grants access.
+PJBClient runs server-provided programs on the player's computer. Sending a
+script does not grant access to client features; the player grants each
+permission to the connected server.
 
 Permissions are capability grants scoped to the server the player is using.
 They are not global approvals for every server, nor are they a substitute for
@@ -48,13 +48,13 @@ Each grant belongs to the identity of the server that requested it. A player
 may grant `microphone.start` to a trusted voice server without granting that
 permission to another server they later join.
 
-The server identity used for persistence must be stable and sufficiently
-specific to distinguish unrelated servers. A permission decision must never
-be keyed only by a display name supplied in an untrusted message.
+Saved grants are keyed to the connected server's identity, not just a
+display name from an untrusted message. A display name can't identify a
+permission grant on its own.
 
-When the player changes servers, the active grant set changes with the active
-server. A script from the previous server must not retain access merely
-because the client runtime remains open.
+When the player changes servers, the active grants change with the active
+server. A script from the previous server can't keep its grants just because
+the client runtime remains open.
 
 ## Initial requirements
 
@@ -92,8 +92,8 @@ else:
     player.send_message("Voice chat was not enabled.")
 ~~~
 
-Runtime requests are additive. A request asks for permissions that are not
-already granted; it must not silently remove or replace an existing grant.
+Runtime requests are additive. They ask for missing permissions and can't
+silently remove or replace an existing grant.
 
 Avoid prompting repeatedly after a player declines. Record the denial for the
 current feature flow and let the player choose when to reconsider.
@@ -125,26 +125,25 @@ The player may choose to remember accepted grants for the current server.
 Remembering a grant affects future sessions with that same server; it does not
 grant the same capability to other servers.
 
-A remembered grant is not permanent ownership by the server. The player must
-be able to review and revoke stored grants.
+A remembered grant does not give the server permanent ownership of that
+permission. The player can review and revoke saved grants.
 
-When a registration begins requiring a new capability, the new requirement
-must be presented to the player. A changed script hash is not permission to
-expand its access silently.
+When a registration begins requiring a new capability, the client presents
+that new requirement to the player. A changed script hash can't silently
+expand the script's access.
 
 ## Revocation
 
 Revoking a permission takes effect at the client enforcement boundary. Future
 operations using the capability fail with a permission-denied error.
 
-Revocation must also trigger cleanup of resources whose continued existence
-depends on the revoked permission. For example, revoking microphone capture
-must stop capture and prevent later chunks from being sent.
+Revocation also cleans up resources that depend on the permission. Revoking
+microphone access stops capture and prevents later audio chunks from being
+sent.
 
-A running script must not retain an already-created privileged handle as a
-way to bypass a newly revoked grant. Re-check permission when protected
-operations occur, and invalidate dependent resources when a grant is
-withdrawn.
+A running script can't keep using a privileged handle after its grant is
+revoked. The client checks permission when protected operations occur and
+invalidates dependent resources when access is withdrawn.
 
 ## Capability denial is not a script crash
 
@@ -153,7 +152,7 @@ A script can handle it and disable the affected feature:
 
 ~~~javascript
 try {
-    pjb.call("microphone.start", { sample_rate: 16000, channels: 1 });
+    pjb.microphone.start({ sample_rate: 16000, channels: 1 });
 } catch (error) {
     if (error.code === "PERMISSION_DENIED") {
         pjb.logger("voice").warn("Microphone permission is required");
@@ -185,7 +184,7 @@ A permission snapshot is useful for deciding which optional features to
 offer. It is not a replacement for the client's enforcement check: grants
 can change after the snapshot is read.
 
-## Design rules
+## Permission checklist
 
 - The player grants permissions to a particular server.
 - Requirements are declared clearly and requested deliberately.

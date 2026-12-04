@@ -14,7 +14,7 @@ Stopping that execution removes its handlers and subscriptions.
 
 ## Registering a handler
 
-Use `pjb.on` to subscribe and `pjb.off` to remove a particular handler:
+Use `pjb.on` to attach a local handler and `pjb.off` to remove it:
 
 ~~~javascript
 function onKeyDown(event) {
@@ -32,7 +32,7 @@ pjb.off("keydown", onKeyDown);
 Handlers receive a structured payload. The payload is data owned by the
 event; it is not a live Minecraft object reference.
 
-## Event catalogue
+## Available event families
 
 The target event families include:
 
@@ -42,8 +42,6 @@ The target event families include:
 | `frame` | Render-frame notification | Lightweight animation or frame-synchronized work |
 | `chat` | A message shown in client chat | Local notifications or message parsing |
 | `command` | A locally observed command event | Feature-specific command handling |
-| `keydown` | A configured key was pressed | Hotkeys and input actions |
-| `keyup` | A configured key was released | Hold-to-use controls |
 | `keybind` | A PJB keybind was activated | Named feature controls |
 | `mouse_move` | Pointer position changed | Cursor-aware UI |
 | `mouse_button` | A mouse button changed state | Custom interactions |
@@ -56,24 +54,26 @@ An event family is only generated when its source is available and the script
 has the corresponding capability. Do not assume every client emits every
 event on every screen.
 
-## Subscribing to event sources
+## Keyboard shortcuts
 
-Some events require a source subscription in addition to a local handler.
+## Keyboard shortcuts
+
+Use the keybind wrapper when a feature needs a named keyboard shortcut:
 
 ~~~javascript
-pjb.capabilities(["events.keydown"]);
-pjb.call("events.keydown", { key: "K" });
+pjb.capabilities(["keybinds.register", "keybinds.unregister", "events.keybind"]);
 
-pjb.on("keydown", event => {
-    pjb.logger("hotkey").info("Detected " + event.key);
+pjb.keybinds.register("toggle-hud", "H", () => {
+    toggleHud();
 });
+
+// Remove the keybind when the feature is disabled.
+pjb.keybinds.unregister("toggle-hud");
 ~~~
 
-For mouse movement, configure the subscription with a throttle suitable for
-the feature. A cursor highlight does not need every raw device sample.
-
-When a script no longer needs the source, remove the subscription. Stopping
-the script must also release subscriptions owned by that execution.
+The keybind is registered with the client controls and delivered to the
+script as a `keybind` event. This is the supported high-level input API;
+`pjb.on` alone only attaches a handler to events the host already emits.
 
 ## Event payloads
 
@@ -87,7 +87,7 @@ may provide the rendered message text.
 Do not depend on an undocumented payload field merely because a particular
 client build happens to include it.
 
-## Ticks and frames
+## Tick and frame events
 
 Use `tick` when work is tied to the game update lifecycle. Use `frame` only
 for work that must follow rendering cadence.
@@ -135,22 +135,13 @@ removed when that execution ends.
 
 ## Mouse input
 
-Mouse movement and button events are separate subscriptions. Avoid broad
-input observation where a named UI callback or keybind is sufficient.
+Mouse movement and button notifications are host events. A script can attach
+a handler with `pjb.on("mouse_move", ...)` when the connected PJBClient
+release emits that event. The local handler does not itself enable low-level
+mouse observation.
 
-~~~javascript
-pjb.capabilities(["events.mouse.move"]);
-
-pjb.call("events.mouse.move", { subscribe: true, throttle_ms: 50 });
-
-pjb.on("mouse_move", event => {
-    // Use logical client GUI coordinates.
-    pjb.draw_2d.update(cursorHandle, { x: event.x, y: event.y });
-});
-~~~
-
-A high-frequency pointer handler should avoid allocating large objects or
-issuing multiple host calls per sample.
+For ordinary interactive controls, use [Client UI](ui.md) rather than
+tracking raw pointer movement.
 
 ## Server messages
 
@@ -173,13 +164,13 @@ pjb.on("custom_recv", event => {
 The channel and payload schema are chosen by the feature author. Validate
 fields before using them. See [Communication](communication.md).
 
-## Handler ordering and failures
+## Handler ordering and errors
 
 PJB should deliver every event to every registered handler unless that
 registration explicitly opts into documented rate limiting. Silent dropping
 is not an overload strategy.
 
-An exception in one handler is attributed to its owning script. It must not
+An exception in one handler is attributed to its owning script. It can't
 prevent unrelated scripts from receiving the same event.
 
 The host should preserve the event's ordering contract for a given source.

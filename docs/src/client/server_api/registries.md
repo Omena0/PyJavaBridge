@@ -9,7 +9,7 @@ The module-level `client` object owns server-side registries for programs and
 data made available to PJBClient. Registries are process-wide; they are not
 attached to a particular Python player wrapper.
 
-Use stable names and treat registration as an explicit ownership operation.
+Use stable names. Registrations belong to the server's client integration, not to the Python file that created them.
 
 ## Client scripts
 
@@ -31,7 +31,7 @@ client.scripts.register(
 )
 ~~~
 
-The name must be unique within the server's script registry. A registration
+The name is unique within the server's script registry. A registration
 contains its source identity, format, startup policy, capabilities, and
 metadata.
 
@@ -39,9 +39,9 @@ The server distributes registrations to joining clients. A hash manifest
 lets the client reuse a cached source revision and fetch only missing or
 changed content.
 
-## Static and dynamic registration
+## Ways to register scripts
 
-The target supports both static and dynamic script distribution.
+Scripts can be distributed statically or registered dynamically from Python.
 
 **Static scripts** live under the server's `scripts/client/` directory.
 They are appropriate for features shipped as part of the server's deployment.
@@ -49,8 +49,8 @@ They are appropriate for features shipped as part of the server's deployment.
 **Dynamic scripts** are registered from Python at runtime. They are useful
 when source is generated, configured, or selected by a server-side feature.
 
-Both paths must use the same registration model. They have the same
-capability rules, cache behavior, naming rules, and stop/unregister lifecycle.
+Both paths use the same registration model, capability rules, cache behavior,
+naming rules, and stop/unregister lifecycle.
 
 ## Startup policy
 
@@ -58,7 +58,7 @@ Set `auto_start=True` when a script should start after its requirements are
 satisfied. Set it to `False` when another client script or an explicit
 server/client action will start it later.
 
-A script that is waiting for permissions remains registered but must not
+A script that is waiting for permissions remains registered but can't
 partially execute. The player may grant the missing capabilities later, at
 which point eligible auto-start scripts can start.
 
@@ -70,13 +70,13 @@ Unregistering removes a registration from the server's distribution registry:
 client.scripts.unregister("welcome")
 ~~~
 
-The client must remove the matching registration and its persistent source
-identity. The script must not be restored on a later join.
+The client removes the matching registration and its persistent source
+identity. The script isn't restored on a later join.
 
 Unregister is not a synonym for stop. Use the script control API to stop the
 current execution while keeping the registration available.
 
-Reloading the Python module that created a registration must not unregister
+Reloading the Python module that created a registration can't unregister
 the client script. Its lifetime is deliberately independent from the Python
 module's lifetime.
 
@@ -132,17 +132,16 @@ Do not publish player-private or security-sensitive information under a
 globally accessible key. For per-player information, use the corresponding
 player session and a targeted message.
 
-## Registration ownership
+## Who owns registrations?
 
 A registry entry is owned by the server's client integration, not by the
 Python file that happened to create it. This matters when Python modules are
 reloaded, stopped, or fail.
 
-The server must provide explicit removal operations. It must not infer that a
-registration should be removed merely because the Python module that
-registered it no longer exists.
+The server provides explicit removal operations. A registration stays in
+the registry when the Python module that created it is reloaded or removed.
 
-## Resource and script cache separation
+## Separate script and resource caches
 
 The client stores scripts and reusable resources in separate caches. A new
 script source hash should not invalidate unrelated image or configuration

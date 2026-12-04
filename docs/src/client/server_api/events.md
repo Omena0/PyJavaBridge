@@ -73,7 +73,7 @@ Python script removes the handler according to the normal Python script
 lifecycle.
 
 The client script itself has an independent lifetime. Unloading a Python
-module must not implicitly unregister client programs that it previously
+module can't implicitly unregister client programs that it previously
 registered.
 
 Do not register the same event handler repeatedly from a per-tick callback.

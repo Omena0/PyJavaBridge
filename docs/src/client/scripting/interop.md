@@ -35,7 +35,7 @@ for commonly used features and a generic capability-call path:
 ~~~javascript
 pjb.capabilities(["logger.info", "raycast.cast"]);
 
-const hit = pjb.call("raycast.cast", {
+const hit = pjb.raycast({
     max_distance: 24
 });
 
@@ -91,17 +91,13 @@ the channel or impose a single application RPC format.
 
 ## Communicating between client scripts
 
-The design contract allows client scripts to share a common sandbox and to
-communicate with, start, or stop other registered client scripts. A failure
-in one script must not terminate unrelated scripts.
+Client scripts have separate execution state. One script can't read or
+change another script's local variables, event handlers, or private storage.
 
-The exact cross-script addressing and message API is intentionally not
-specified here. It must be defined as a PJB-owned public abstraction rather
-than exposed through private sandbox-manager objects or process identifiers.
-
-Until that API is finalized, use explicit server-mediated channels for
-communication between independently registered features. Do not depend on
-private host internals to reach another script.
+Use server-mediated channels when independent features need to exchange
+application data. The `pjb.script.control` wrapper provides the documented
+start, stop, and reload operations for registered scripts. It does not expose
+private runtime objects or process identifiers.
 
 ## Cross-language compatibility
 
@@ -137,7 +133,7 @@ A change to the client transport should not force client scripts to change
 their feature logic. A change to the WebAssembly host ABI should be versioned
 separately from capability semantics.
 
-## Designing a new cross-runtime feature
+## Choosing where code runs
 
 Start by defining the capability or message contract. Decide which side owns
 the authoritative state and which side needs to react to changes.

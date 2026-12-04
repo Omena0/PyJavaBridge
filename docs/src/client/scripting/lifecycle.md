@@ -6,8 +6,8 @@ subtitle: Registration, execution, persistence, updates, and cleanup
 # Script lifecycle
 
 A client script has a registration lifetime and an execution lifetime. They
-are related, but they are not the same object and must not be managed as if
-they were interchangeable.
+have different jobs: registration records what the server distributes,
+while execution is one running instance.
 
 This distinction is central to the PJB client design.
 
@@ -24,9 +24,9 @@ created by the current run.
 Stopping an execution does not remove its registration. Unregistering
 removes the registration itself.
 
-## Registration sources
+## Ways to provide scripts
 
-The target design supports two first-class ways to provide a client script.
+There are two ways to provide a client script.
 
 **Static distribution** places script files under the server's
 `scripts/client/` directory. This is appropriate for scripts that are part
@@ -63,8 +63,8 @@ the correct source revision and whether it may start.
 | Capabilities | Permissions the script requires |
 | Metadata | Descriptive and runtime-specific registration information |
 
-The exact serialization of the registration record is not a public wire
-contract. The server and client must agree on its meaning.
+The registration's wire encoding is an internal detail; scripts use
+the Python registration API. The server and client use the same registration fields and meanings.
 
 Names should be stable across server restarts. Registering the same feature
 under a fresh random name each time defeats caching and cleanup.
@@ -76,7 +76,7 @@ another authorized client script can start it later.
 
 A start is eligible only when the client has the permissions required by the
 registration. If permission is missing, the script remains registered and
-waiting; it must not partially execute protected operations.
+waiting; it does not partially execute protected operations.
 
 A start creates a fresh execution state. Top-level JavaScript initialization
 runs again, event handlers are installed again, and timers begin from the
@@ -87,12 +87,13 @@ new execution.
 Stop the current execution while preserving the registration:
 
 ~~~javascript
-pjb.call("script.control.stop", { name: "hud" });
+pjb.capabilities(["script.control.stop"]);
+pjb.script.control.stop("hud");
 ~~~
 
-Stopping must release execution-owned resources. In particular, handlers,
-input subscriptions, timers, and transient rendering components must not
-survive as active work after the execution has ended.
+Stopping releases execution-owned resources. Event handlers, subscriptions,
+timers, and temporary rendering components do not remain active after the
+execution ends.
 
 A stopped registration can be started again later. Its source and declared
 requirements remain available.
@@ -108,7 +109,7 @@ from bridge.client_mod import client
 client.scripts.unregister("hud")
 ~~~
 
-After unregistering, the script must not be restored on the next join. The
+After unregistering, the script is not restored on the next join. The
 client should also discard the associated cached identity and execution
 resources according to the registration's ownership rules.
 
@@ -130,16 +131,16 @@ join, the server and client reconcile the current registration manifest:
 5. The client evaluates permission requirements.
 6. Eligible auto-start scripts begin a new execution.
 
-This is why a server-side Python reload must not implicitly unregister
+This is why a server-side Python reload can't implicitly unregister
 client scripts. The registration is not owned by the Python module's process.
 
-## Updating source
+## Updating a script
 
 A changed source revision is not hot-swapped into a running execution. The
 new revision is applied on a later client rejoin, after the client observes
 the changed source identity and fetches the new content.
 
-This rule keeps update behavior predictable. A feature must not have half of
+This rule keeps update behavior predictable. A feature can't have half of
 its event handlers running old code while a new version replaces only part of
 its state.
 
@@ -147,7 +148,7 @@ An explicit stop followed by start is different: it restarts the currently
 registered revision. It does not mean that an unseen server-side source
 change has been downloaded.
 
-## Failure isolation
+## What happens when a script fails
 
 A script can fail during initialization or later while handling an event.
 PJB should attribute the failure to that script and stop or mark only the
@@ -174,7 +175,7 @@ This gives the following behavior:
 - Disconnect ends active execution but retains registered source.
 - A client script's failure does not invalidate unrelated registrations.
 
-## Cleanup checklist
+## Resource cleanup
 
 When implementing a new client capability, classify its resources as either
 registration-owned or execution-owned.

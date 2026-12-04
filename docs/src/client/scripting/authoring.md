@@ -28,9 +28,8 @@ const log = pjb.logger("my-feature");
 log.info("script initialized");
 ~~~
 
-Treat module-level state as belonging to this execution. Stopping and
-starting the script creates a fresh execution state; persistent values must
-be stored through an explicit persistence API.
+Module-level variables belong to the current execution. A restart creates
+fresh JavaScript state; use `pjb.storage` for values that need to persist.
 
 ## Declaring capabilities
 
@@ -55,29 +54,38 @@ client decide whether an auto-start script is eligible to run.
 See [Capabilities](../security/capabilities.md) and
 [Permissions](../security/permissions.md).
 
-## Calling a capability
+## Use the feature wrappers
 
-Use `pjb.call` when a typed convenience wrapper does not exist:
+The JavaScript API exposes focused helpers for common operations. These are
+the normal way to use the client API.
+
+| Task | Wrapper |
+| --- | --- |
+| Raycast | `pjb.raycast(options)` |
+| Nearby entities | `pjb.entities.list(options)` or `pjb.entities.query(options)` |
+| 2D and 3D drawing | `pjb.draw_2d` and `pjb.draw_3d` |
+| Client metrics | `pjb.metrics.get()` |
+| Audio and microphone | `pjb.audio`, `pjb.audioStream`, and `pjb.microphone` |
+| Script lifecycle | `pjb.script.control.start/stop/reload(name)` |
+| UI and textures | `pjb.ui` and `pjb.texture` |
+
+For example, a raycast uses the dedicated wrapper:
 
 ~~~javascript
-const hit = pjb.call("raycast.cast", {
+pjb.capabilities(["raycast.cast"]);
+
+const hit = pjb.raycast({
     max_distance: 32,
     include_fluids: false
 });
 
 if (hit.hit) {
-    pjb.log("Hit " + hit.type);
+    pjb.logger("target").info("Hit " + hit.type);
 }
 ~~~
 
-A successful call returns the capability's result. A failed call raises an
-error carrying diagnostic information. Handle expected failures at the
-feature boundary instead of hiding every error with an empty result.
-
-Prefer a focused helper such as `pjb.raycast`, `pjb.entities`, or
-`pjb.draw_2d` when one exists. The generic call method is an escape hatch
-for capabilities that do not yet have a convenience wrapper, not a reason to
-recreate the entire capability API in every script.
+Wrapper calls return the operation result. A denied capability or failed
+operation raises an error with a diagnostic code and message.
 
 ## Event handlers
 
@@ -117,26 +125,23 @@ Handlers should be short. Move expensive work out of a high-frequency tick
 or frame callback, and avoid sending a capability request for every rendered
 frame unless the operation genuinely belongs there.
 
-## Subscribing to input
+## Keyboard shortcuts
 
-Some event types require an explicit subscription capability before the
-runtime can generate them:
+Use the keybind wrapper for a named shortcut. It registers the client control
+and invokes the callback when the player activates it.
 
 ~~~javascript
-pjb.capabilities(["events.keydown"]);
+pjb.capabilities(["keybinds.register", "keybinds.unregister", "events.keybind"]);
 
-pjb.call("events.keydown", { key: "K" });
-
-pjb.on("keydown", event => {
-    pjb.log("Key pressed: " + event.key);
+pjb.keybinds.register("toggle-hud", "H", () => {
+    pjb.logger("hud").info("HUD toggled");
 });
+
+// Remove the keybind when the feature is disabled.
+pjb.keybinds.unregister("toggle-hud");
 ~~~
 
-Unsubscribe when the feature no longer needs the input. The script lifecycle
-must also remove subscriptions owned by a stopped execution.
-
-For keybinds that should appear as named client controls, use the keybind
-capability rather than polling every key each tick.
+A named keybind avoids polling all keyboard input on every tick.
 
 ## Keybinds
 
@@ -150,7 +155,7 @@ pjb.capabilities([
     "events.keybind"
 ]);
 
-pjb.keybinds.register("toggle-hud", "H", event => {
+pjb.keybinds.register("toggle-hud", "H", () => {
     pjb.logger("hud").info("HUD toggled");
 });
 
@@ -180,8 +185,8 @@ pjb.clearTimeout(timeout);
 pjb.clearInterval(interval);
 ~~~
 
-Timers belong to the script execution that created them. They must not
-continue firing after that execution has stopped.
+Timers belong to the execution that created them. Stopping that execution
+cancels its timers.
 
 Do not use a timer as a substitute for a game event when a real client tick,
 frame, or input event exists.
@@ -253,7 +258,7 @@ world is unavailable, an argument is invalid, or the feature cannot complete:
 
 ~~~javascript
 try {
-    const result = pjb.call("raycast.cast", { max_distance: 24 });
+    const result = pjb.raycast({ max_distance: 24 });
     pjb.log("Raycast result: " + JSON.stringify(result));
 } catch (error) {
     pjb.logger("raycast").warn(
@@ -266,7 +271,7 @@ Handle failures at feature boundaries. Do not catch and ignore errors around
 the entire script body: doing so makes a partially initialized script look
 healthy.
 
-## Keep the script maintainable
+## A maintainable script
 
 A client script should declare only the capabilities it uses, give event
 handlers names, retain timer and component handles for cleanup, and keep

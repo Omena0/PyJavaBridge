@@ -22,7 +22,7 @@ executed remotely.
 | [Installation](overview/installation.md) | Installing PJBClient and preparing the server |
 | [First script](overview/first_script.md) | A complete JavaScript script registered from Python |
 
-## Documentation categories
+## API reference
 
 ### Scripting
 
@@ -63,7 +63,7 @@ executed remotely.
 | [Events](server_api/events.md) | Incoming client data and permission changes |
 | [Server-list status](server_api/status.md) | Pre-join advertisements and rich server status |
 
-## The two scripting environments
+## Where code runs
 
 Server scripts run as Python modules in the server-side PJB runtime. They own
 server-side registrations and use the Python API.
@@ -90,15 +90,14 @@ A client script uses the global `pjb` object provided by PJBClient:
 ~~~javascript
 pjb.capabilities([
     "logger.info",
-    "events.keydown"
+    "keybinds.register",
+    "events.keybind"
 ]);
 
 const log = pjb.logger("example");
 
-pjb.call("events.keydown", { key: "K" });
-
-pjb.on("keydown", event => {
-    log.info("Pressed " + event.key);
+pjb.keybinds.register("example-hotkey", "K", () => {
+    log.info("Pressed K");
 });
 ~~~
 
@@ -142,26 +141,20 @@ The client mod supplies the scripting runtime, sandbox, permission UI,
 capability implementations, and connection to the server. Individual servers
 do not need to publish a separate Fabric mod for every client-side feature.
 
-## Design contract
+## How the client API is organised
 
-These pages describe the intended client contract, not a feature-by-feature
-inventory of the current Java implementation. This distinction is deliberate:
-the public docs should remain useful while the transport and runtime are being
-redesigned.
+Client scripts run in the player's game through PJBClient. Python registers
+and manages them from the server; it does not execute the client source.
 
-The key contracts are:
+| Area | Public interface |
+| --- | --- |
+| JavaScript | The global `pjb` object and its feature-specific wrappers |
+| WebAssembly | The host imports described in [WebAssembly](scripting/wasm.md) |
+| Server Python | The `bridge.client_mod` package and per-player `ClientSession` |
+| Permissions | Player grants scoped to the connected server |
+| Application data | Named channels with feature-defined payloads |
 
-- Client scripts are JavaScript or WebAssembly, not Python.
-- The player grants capabilities to a particular server.
-- A registration survives reconnects until it is explicitly unregistered.
-- Stopping execution preserves the registration; unregistering removes it.
-- Client-script lifetimes are independent of server Python module lifetimes.
-- Script failures are isolated from unrelated client scripts.
-- Server/client messages carry developer-defined data; PJB does not impose a
-  universal RPC schema on application messages.
-
-Known implementation differences are tracked in
-`design_docs/CLIENTMOD_GAP.md`. The implementation task should use that gap
-document alongside the [Zen of PyJavaBridge](../../../design_docs/zen.md) and
-[the design specification](../../../design_docs/design.md).
+The client API pages describe the public interfaces and how to use them.
+Implementation differences are tracked separately in
+`design_docs/CLIENTMOD_GAP.md`.
 

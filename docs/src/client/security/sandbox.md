@@ -23,7 +23,7 @@ There are three distinct parties:
 - PJBClient enforces the host API, permission checks, and execution boundary.
 
 The server is not trusted simply because the player joined it. A client script
-must not inherit the server's authority over the player's computer.
+can't inherit the server's authority over the player's computer.
 
 ## Allowed interaction
 
@@ -49,7 +49,7 @@ Fabric entry points, class loaders, or reflection APIs.
 
 ## Disallowed ambient authority
 
-A normal client script must not gain unrestricted access to:
+A normal client script can't access these resources directly:
 
 - The host filesystem.
 - Arbitrary process creation or command execution.
@@ -64,7 +64,7 @@ resource internally. That does not grant the script general access to the
 underlying operating-system facility.
 
 For example, `resources.fetch` reads a resource registered by the connected
-server. It must not be implemented as arbitrary filesystem or URL access.
+server. It can't be implemented as arbitrary filesystem or URL access.
 
 ## A shared runtime with script-owned state
 
@@ -75,7 +75,7 @@ The common host provides consistency: capability names, permission checks,
 event semantics, and data conversion do not depend on which script language
 was used.
 
-Script-owned state remains distinct. One script must not be able to mutate
+Script-owned state remains distinct. One script can't be able to mutate
 another script's globals, timers, handlers, or private storage merely by
 guessing a name.
 
@@ -105,9 +105,9 @@ input subscriptions, audio streams, and event handlers.
 A permission check at script startup is not sufficient. A player's grant may
 change while the script is running.
 
-When access is revoked, the host must invalidate dependent resources and
-reject future operations. A script cannot keep an active privileged handle
-after the player removes the permission that authorizes it.
+When access is revoked, the host invalidates dependent resources and rejects
+future operations. A script can't keep using a privileged handle after the
+player removes its permission.
 
 See [Permissions and consent](permissions.md) for the player-facing model.
 
@@ -128,15 +128,15 @@ Execution-owned resources include:
 Stopping a script releases its execution-owned resources. Unregistering the
 script additionally removes its persistent registration and cache identity.
 
-A cleanup failure must be visible in diagnostics, but it must not prevent
-unrelated scripts from continuing.
+A cleanup failure appears in diagnostics, but it can't prevent unrelated
+scripts from continuing.
 
 ## Runtime failures
 
 A script may throw during initialization or when processing an event. The
 host attributes the failure to the owning script.
 
-An unexpected exception must not crash the entire PJBClient runtime or other
+An unexpected exception can't crash the entire PJBClient runtime or other
 scripts. The failed execution transitions to a stopped/failed state, and its
 resources are cleaned up.
 
@@ -146,14 +146,13 @@ pretending that unrelated features succeeded.
 
 ## Resource and execution limits
 
-The sandbox must bound memory, queued messages, pending host calls, and
-resource counts. Expensive operations such as image decoding, large payload
-conversion, and repeated world queries must have explicit limits.
+The sandbox bounds memory, queued messages, pending host calls, and resource
+counts. Expensive operations such as image decoding, large payload
+conversion, and repeated world queries have explicit limits.
 
-The public API should not promise a specific memory ceiling or CPU quota until
-the selected runtime can enforce it consistently across supported platforms.
-A WebAssembly memory limit alone does not bound JavaScript heap use or time
-spent inside a host call.
+There is no single memory ceiling or CPU quota shared by all supported
+runtimes. A WebAssembly memory limit does not bound JavaScript heap use or
+time spent inside a host call.
 
 Scripts must be written to avoid unbounded loops and high-frequency work that
 has no game-loop purpose. The host should expose diagnostic information when
@@ -169,10 +168,10 @@ authorization. Permission checks govern protected client operations; an
 application message schema governs feature behavior.
 
 The PJB host must keep transport parsing separate from script execution.
-Malformed frames or oversized payloads must be rejected before they enter the
-script runtime.
+The transport rejects malformed frames and oversized payloads before they
+enter the script runtime.
 
-## Sandbox review checklist
+## Sandbox checklist
 
 When adding a host operation, ask:
 

@@ -5,11 +5,18 @@ subtitle: Play sound, stream PCM, and capture microphone audio
 
 # Client audio and voice
 
-PJB separates one-shot client sounds, continuous audio streams, and
-microphone capture. They have different permission and resource lifetimes.
+PJB separates one-shot sounds, continuous audio streams, and microphone
+capture. Each has its own permission and resource controls.
 
-Audio features should be explicit about format, ownership, and cleanup.
-Microphone capture must also make its active state clear to the player.
+| Feature | JavaScript wrapper | Typical capability |
+| --- | --- | --- |
+| One-shot sound | `pjb.audio.play()` / `pjb.audio.stop()` | `audio.play` |
+| PCM playback | `pjb.audioStream.start()` and stream controls | `audio.stream.*` |
+| Microphone | `pjb.microphone.start()` and `stop()` | `microphone.*` |
+| Voice activity | `pjb.microphone.vad.set()` | `microphone.vad.set` |
+
+Microphone capture shows an active state to the player and has an explicit
+mute and stop control.
 
 ## One-shot audio
 
@@ -28,7 +35,7 @@ pjb.audio.play({
 
 The sound identifier comes from the client's sound registry. Optional
 position and maximum-distance arguments can be used for attenuated playback.
-A script must not use a raw filesystem path to play arbitrary files from the
+A script can't use a raw filesystem path to play arbitrary files from the
 player's computer.
 
 The one-shot `audio.stop` operation stops active one-shot sound playback. It
@@ -121,7 +128,7 @@ const state = pjb.microphone.getState();
 The player must explicitly grant microphone access. The client should show
 when capture is active and provide a reliable mute and stop action.
 
-Muted capture must not transmit audio data. Muting is different from closing
+Muted capture does not transmit audio data. Muting is different from closing
 the input device: the script can preserve the stream configuration while
 discarding captured samples.
 
@@ -197,17 +204,17 @@ authorization to hear another player's microphone. Voice routing policy,
 speaker consent, listener membership, and moderation controls belong to the
 server feature.
 
-## Ownership and cleanup
+## Resource ownership and cleanup
 
 Audio resources belong to the script or session that created them. Stop
 streams when a source ends, a listener leaves, a user mutes, or the feature
 closes.
 
-Microphone capture must stop on script stop, script failure, disconnect, or
-permission revocation. A voice listener must unsubscribe and close its local
+Microphone capture stops when the script stops or fails, the client
+disconnects, or its permission is revoked. A voice listener must unsubscribe and close its local
 playback stream when it no longer has a route to the speaker.
 
-A stream must not continue after the server-side feature has removed its
+A stream can't continue after the server-side feature removes its
 authorization.
 
 ## Errors and platform limitations

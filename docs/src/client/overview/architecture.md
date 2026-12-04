@@ -65,12 +65,11 @@ environment.
 
 PJB enforces permissions at the client capability boundary. Declaring a
 capability in a script describes what it needs; it does not grant that
-capability. A call without a grant must fail before the protected action is
-performed.
+capability. Without a grant, the client rejects an operation before
+performing the protected action.
 
-Permission identity is the server to which the player granted access. A grant
-for one server must not become a grant for another merely because both use the
-same capability name.
+Permission identity is tied to the server that received the grant. A grant for
+one server can't authorize the same capability on another server.
 
 The sandbox is also a boundary. Client scripts receive the PJB host API, not
 unrestricted access to the operating system, filesystem, or network. See
@@ -97,7 +96,7 @@ A registered script has a registration lifetime and an execution lifetime.
 Registration describes the source and its requirements. Execution is one
 running instance of that source.
 
-The target lifecycle is:
+The lifecycle looks like this:
 
 1. The server registers the source and metadata.
 2. The client stores the registration and its content identity.
@@ -127,7 +126,7 @@ principle, with a server-provided revalidation lifetime.
 These are public lifecycle rules. Packet numbers, socket framing, and
 serialization are implementation details and may change independently.
 
-## What must remain independent
+## Independent state
 
 The server Python runtime and the client runtime do not share process state.
 They communicate only through supported PJB interfaces.
@@ -140,7 +139,7 @@ In particular:
 - Client-side local state is not automatically a live Python object.
 - A copied message payload is data, not a shared mutable object.
 
-Keep ownership explicit when designing a feature that spans both runtimes.
+Keep ownership explicit when a feature spans both runtimes.
 
 ## Where to go next
 
@@ -148,6 +147,5 @@ Read [Installation and connection](installation.md) before testing on a
 server. Use [Your first client script](first_script.md) for a complete
 registration example.
 
-For the implementation model and open engineering decisions, read
-`design_docs/design.md` and `design_docs/zen.md`. Source differences are
-tracked separately in `design_docs/CLIENTMOD_GAP.md`.
+Implementation notes and source differences are tracked separately in
+`design_docs/CLIENTMOD_GAP.md`.

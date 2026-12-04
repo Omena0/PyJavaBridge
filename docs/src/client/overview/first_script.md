@@ -5,13 +5,15 @@ subtitle: Register a small JavaScript feature from a Python server script
 
 # Your first client script
 
-This walkthrough creates a client script from a normal server-side Python
-module. The Python module registers the JavaScript source; the JavaScript
-executes on each eligible player's client.
+This walkthrough creates a client script from a server-side Python module.
+Python registers the source; PJBClient runs it on the player's machine.
+
+> **Execution flow:** Python registers the script → the server distributes it
+> → PJBClient checks permissions → the client starts the JavaScript.
 
 The example deliberately uses a narrow permission set and a simple event.
 
-## 1. Write the client source
+## 1. Create the client script
 
 The client runtime exposes a global object named `pjb`. Use it for capability
 declarations, event handlers, logging, and client features.
@@ -19,16 +21,13 @@ declarations, event handlers, logging, and client features.
 ~~~javascript
 pjb.capabilities([
     "logger.info",
-    "events.keydown"
+    "keybinds.register",
+    "events.keybind"
 ]);
 
 const log = pjb.logger("key-demo");
 
-// Subscribe the client runtime to this key.
-pjb.call("events.keydown", { key: "K" });
-
-// Receive the local event in this script.
-pjb.on("keydown", event => {
+pjb.keybinds.register("key-demo", "K", () => {
     log.info("K was pressed");
 });
 ~~~
@@ -39,7 +38,7 @@ input observation. The final handler receives the event locally.
 The player still has to grant the required capabilities. Calling
 `pjb.capabilities()` does not bypass the consent screen.
 
-## 2. Register the source from Python
+## 2. Register it from Python
 
 Place this code in a server-side Python script:
 
@@ -81,7 +80,7 @@ required capabilities should be declared both in registration metadata and
 in the client source so the server can advertise requirements and the client
 can validate actual calls.
 
-## 3. Check the player's session
+## 3. Check the client session
 
 A player may be online without a usable PJBClient session. Check before
 performing optional work that depends on a response from the client.
@@ -101,7 +100,7 @@ Scripts registered before a player joins are synchronized as part of the
 normal join flow. Synchronize again when a script is registered while the
 player is already connected.
 
-## 4. Understand the lifecycle
+## 4. Know what survives a restart
 
 The server registration and the currently running client process are
 different things.
@@ -117,7 +116,7 @@ this Python file must not implicitly remove the client registration.
 
 See [Script lifecycle](../scripting/lifecycle.md) for the full state model.
 
-## 5. Handle players without the capability
+## 5. Handle unavailable or denied access
 
 A feature should degrade cleanly when the player declines a permission or has
 not installed PJBClient. Do not keep retrying a denied operation on every
@@ -134,10 +133,7 @@ session = client.session(player)
 
 try:
     if await session.is_available():
-        result = await session.call(
-            "raycast.cast",
-            {"max_distance": 32.0},
-        )
+        result = await session.world.raycast(max_distance=32.0)
         player.send_message(
             f"Client hit: {result.get('type', 'unknown')}"
         )
@@ -150,7 +146,7 @@ except PermissionDeniedError:
 For optional features, an unavailable or denied capability should usually
 disable only that feature. It should not break unrelated server gameplay.
 
-## 6. Keep application data separate
+## 6. Send feature-specific data
 
 A capability call is appropriate when a client operation already has a PJB
 capability. For feature-specific state, use a custom message channel with an
@@ -167,7 +163,7 @@ The client can receive the message through its custom-data event. The channel
 name and payload schema belong to the feature author. See
 [Communication](../api/communication.md).
 
-## 7. Move beyond the example
+## 7. Explore the rest of the API
 
 Once the first script works, explore:
 

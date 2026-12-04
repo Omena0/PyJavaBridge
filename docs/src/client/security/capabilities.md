@@ -13,41 +13,41 @@ player's grant, and performs the operation.
 The client host is the security boundary. Operations are dispatched through
 an explicit capability registry or through dedicated sandbox host handlers
 for script storage, player state, inventory, menus, logging, and request data.
-Both paths must enforce the same player grant before performing the operation.
-A wrapper function is a convenience layer; it must not bypass that check.
+Both paths check the same player grant before performing an operation.
+JavaScript wrappers call into that permission-checked host; they do not
+provide a bypass.
 
-## Calling a capability
+## Use the typed wrappers
 
-JavaScript uses the generic call interface:
+JavaScript uses a focused method for each feature:
 
 ~~~javascript
 pjb.capabilities(["raycast.cast"]);
 
-const hit = pjb.call("raycast.cast", {
+const hit = pjb.raycast({
     max_distance: 32,
     include_fluids: false
 });
 ~~~
 
-Python uses a typed method when one exists, or the session's generic call
-method:
+The server-side Python API exposes matching feature namespaces:
 
 ~~~python
 session = client.session(player)
-
-hit = await session.world.raycast(max_distance=32)
-raw = await session.call("raycast.cast", {"max_distance": 32})
+hit = await session.world.raycast(
+    max_distance=32,
+    include_fluids=False,
+)
 ~~~
 
-Both paths must enforce the same permission. A convenience wrapper must not
-change the meaning of the underlying capability.
+Both wrappers reach the same permission-checked operation. The wrapper
+provides the argument shape; the capability grant controls access.
 
 ## Capability groups
 
-The following groups describe the target API organization. The exact grant
-names are listed in each subsection. A capability name is not a wildcard:
-granting one operation must not grant an unrelated operation merely because
-their names share a prefix.
+The capability names are grouped by feature below. A capability name is
+not a wildcard: granting one operation does not grant another operation just
+because the names share a prefix.
 
 ### Script and diagnostics
 
@@ -98,7 +98,7 @@ narrow subscription can satisfy the feature.
 
 Player fields use explicit field-level permissions. Reading a player's
 position is not the same grant as changing the player's position. A script
-must not infer access to every player field from a single broad
+can't infer access to every player field from a single broad
 `player.*` string.
 
 Inventory access is separately permissioned:
@@ -270,7 +270,7 @@ Subscriptions that reveal user input should be independently permissioned.
 Capability names form part of the server/client API contract. Renaming one is
 a compatibility change even when its Java implementation has not changed.
 
-## Argument and result conventions
+## Arguments, results, and errors
 
 Capability arguments and results are structured values. Use plain objects,
 arrays, strings, numbers, booleans, and null where the capability contract
@@ -281,7 +281,7 @@ machine-readable error code and a human-readable message.
 
 ~~~javascript
 try {
-    const metrics = pjb.call("metrics.get", {});
+    const metrics = pjb.metrics.get();
     pjb.logger("metrics").info(JSON.stringify(metrics));
 } catch (error) {
     pjb.logger("metrics").warn(error.code + ": " + error.message);
@@ -312,6 +312,6 @@ codes, required permission, JavaScript wrapper where appropriate, WebAssembly
 host support, and Python-facing wrapper where the operation is useful from
 the server.
 
-The new operation must be included in the documented registry and tested for
-both allowed and denied calls. Do not add a capability only to a Java switch
-statement and assume the public API is complete.
+The capability reference lists each public operation, its arguments, result,
+and required permission. A Java implementation alone does not make an
+operation part of the script API.

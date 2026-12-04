@@ -33,14 +33,14 @@ const keys = pjb.storage.list();
 pjb.storage.delete("hud-visible");
 ~~~
 
-Storage is namespaced by server and script identity. One server must not read
-or overwrite another server's values, and one script must not gain access to
-another script's private storage by guessing a key.
+Storage is namespaced by server and script identity. A server can't read or
+overwrite another server's values, and a script can't access another
+script's private values by guessing a key.
 
 Keep values small and serializable. Storage is not a substitute for a database
 or an unbounded cache.
 
-## Persistence behavior
+## What persists?
 
 Script storage survives client disconnects and reconnects. Stopping a script
 does not delete it. Unregistering the script follows the registration's
@@ -59,8 +59,8 @@ if (version < 2) {
 }
 ~~~
 
-A storage operation must either succeed or return an observable error. Do not
-silently report success after a failed write.
+A storage operation either succeeds or returns an observable error. A failed
+write is not reported as successful.
 
 ## Client preferences
 
@@ -81,8 +81,8 @@ await session.prefs.set("theme", "dark")
 theme = await session.prefs.get("theme")
 ~~~
 
-The preference namespace and server scope must be documented. Do not use
-preferences to store secrets or server authorization tokens.
+Client preferences are separate from script-private storage. They are intended
+for player-facing settings, not secrets or server authorization tokens.
 
 ## Server resources
 
@@ -111,7 +111,7 @@ The response includes the resource identity, content hash, content type, and
 data representation. Binary data should be decoded according to the response
 format rather than treated as arbitrary UTF-8 text.
 
-## Content hashes and cache validation
+## Cache validation
 
 Resources are owned and registered by the server. Cached resource instances
 are stored and managed by the client.
@@ -139,19 +139,19 @@ Do not reuse one resource name for unrelated data formats. Use a stable
 namespace such as `feature-name/config.json` or
 `feature-name/textures/icons.png`.
 
-## Size and validation
+## Resource size and validation
 
 Resources are server-provided input. Validate names, lengths, content types,
 and decoded dimensions before using them.
 
-The client should enforce resource-size limits before allocating large
-buffers or decoding image data. Scripts should handle a missing or invalid
-resource without crashing the entire runtime.
+The client checks resource size before allocating large buffers or decoding
+image data. A missing or invalid resource can be handled without crashing the
+script runtime.
 
 Do not use resource fetching as a generic URL loader. A named resource is
 available only because the connected server registered it.
 
-## Choose the correct storage surface
+## Which storage should I use?
 
 | Need | Use |
 | --- | --- |

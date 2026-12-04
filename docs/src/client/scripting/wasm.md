@@ -12,15 +12,15 @@ A WebAssembly module is not a separate native Minecraft mod. It runs inside
 the client scripting environment and reaches Minecraft functionality
 through the same permission-checked PJB capability interface.
 
-## The programming model
+## How a module runs
 
 The module owns its application logic. PJB owns the host environment and
 provides controlled imports for capabilities, logging, time, randomness, and
 the module's memory interface.
 
-The module must not assume that it can import arbitrary operating-system
-functions. Filesystem access, unrestricted sockets, process creation, and
-direct Minecraft Java access are not part of the WebAssembly contract.
+A module can't import arbitrary operating-system functions. Filesystem access,
+unrestricted sockets, process creation, and direct Minecraft Java access are
+outside the WebAssembly host interface.
 
 ~~~text
 Compiled program
@@ -67,11 +67,10 @@ handling. The adapter exposes operations equivalent to:
 | Time | Read host time |
 | Randomness | Obtain host-provided random values |
 
-The exact import module names, function signatures, memory limits, and entry
-point names are ABI details. They must be versioned and documented alongside
-the toolchain for the PJBClient release being targeted. Do not assume that a
-WASM binary compiled for one runtime ABI is automatically compatible with
-a different release.
+Import names, function signatures, memory limits, and entry-point names
+form the WebAssembly ABI. Build against the ABI for the PJBClient release
+being used; a module compiled for one ABI is not automatically compatible
+with another release.
 
 The current adapter recognizes common exported entry points such as
 `pjb_main`, `main`, `run`, and `_start`. Treat that as compatibility
@@ -137,18 +136,16 @@ This keeps language choice independent of the client implementation.
 WebAssembly linear memory is bounded by the runtime. Modules must handle
 allocation failure and avoid retaining buffers that are no longer needed.
 
-The public design does not currently define a universal CPU-time quota or a
-hard preemption guarantee for arbitrary client code. Do not write a program
-that assumes the host can interrupt an infinite loop safely. Keep entry
-points bounded and yield through supported event-driven work rather than
-blocking the host.
+PJBClient does not expose a universal CPU-time quota or a hard preemption
+guarantee for arbitrary client code. An infinite loop can block the runtime;
+keep entry points bounded and move ongoing work into event handlers.
 
 Numeric memory limits are runtime-version details, not a promise that every
 release permits the same maximum allocation.
 
 ## Errors
 
-A failed host call must be surfaced as a result or error that the module can
+A failed host call is returned as a result or error the module can
 inspect. Permission denial, invalid input, unavailable client state, and
 capability execution failure should remain distinguishable.
 

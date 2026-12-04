@@ -8,9 +8,15 @@ subtitle: Build menus and player-facing controls inside Minecraft
 Client UI capabilities let a client script present interactive controls without
 requiring a separate Fabric mod for each server feature.
 
-A UI surface is a resource owned by the script that created it. The script
-creates it, populates it, opens or closes it, and destroys it when it is no
-longer needed.
+A UI surface belongs to the script that creates it. The script creates,
+populates, opens, closes, and eventually destroys it.
+
+| Operation | Wrapper |
+| --- | --- |
+| Create a surface | `pjb.ui.create(options)` |
+| Show or hide it | `pjb.ui.open(handle)` / `pjb.ui.close(handle)` |
+| Remove it | `pjb.ui.destroy(handle)` |
+| Ask for confirmation | `pjb.ui.prompt.confirm(options)` |
 
 ## Create a UI surface
 
@@ -49,11 +55,11 @@ pjb.ui.open(menu.handle);
 Creation returns a handle for the surface and identities for its components.
 Retain these identities rather than searching internal renderer state.
 
-## Layout units
+## Positioning and layout
 
 A menu uses a parent rectangle and child components positioned relative to it.
-The public API must define the coordinate unit explicitly and behave
-consistently across GUI scale changes and window resizing.
+Coordinates use the units defined by the component API. Keep proportional
+coordinates separate from logical GUI units when converting layouts.
 
 Prefer proportional layout for controls that should preserve their relative
 position. Use logical GUI units for exact spacing where supported.
@@ -84,11 +90,11 @@ The target UI component set includes:
 | `panel` | Group related content |
 | `canvas` | Provide a custom drawing surface |
 
-Each component type has its own documented fields and interaction result.
-Unknown component types should produce a useful validation error rather than
-silently creating a different component.
+Each component type has its own fields and interaction result. An unknown
+component type produces a validation error rather than silently creating a
+different control.
 
-## Handle interactions
+## Handling interactions
 
 Use the menu event to react to player interaction:
 
@@ -122,9 +128,9 @@ pjb.ui.open(menu.handle);
 pjb.ui.destroy(menu.handle);
 ~~~
 
-Closing a menu must not implicitly unregister its event handlers if the menu
-will be reopened. Destroying it must invalidate its component handles and
-remove callbacks tied to those components.
+Closing a menu keeps its event handlers when the menu may be reopened.
+Destroying it invalidates its component handles and removes callbacks tied
+to those components.
 
 A stopped script cannot leave an invisible but active menu behind. Cleanup
 must destroy all surfaces owned by that execution.
@@ -138,8 +144,8 @@ player unable to look around.
 Use modal UI only when the player must complete an interaction before
 continuing. Non-modal HUD controls should not capture input unnecessarily.
 
-When closing, restore the input state that was active before the surface
-opened. Do not assume the player was using the default mouse state.
+When the menu closes, the input state returns to what it was before the
+surface opened.
 
 ## Confirmation prompts
 
@@ -178,7 +184,7 @@ A timeout is distinct from an explicit denial. The UI result should preserve
 whether the prompt timed out and whether the player selected a remember
 option.
 
-## UI state and synchronization
+## Sharing UI state
 
 A component's state is owned by the client. If the server needs the current
 value, send it through a defined application message or a capability result.
@@ -187,7 +193,7 @@ Do not assume the server can read arbitrary local UI state without a request.
 For settings that need to survive client reconnects, use the appropriate
 storage or preference API. See [Storage](storage.md).
 
-## Accessibility and usability
+## Usability
 
 A custom surface should have clear labels, predictable focus order, and a
 usable close action. Do not communicate state only through color.
@@ -198,9 +204,9 @@ HUD indicator.
 
 ## Cleanup and errors
 
-A failed component creation must not leave a partially registered surface.
-Invalid handles should fail clearly. UI errors should be attributed to the
-script that owns the surface.
+A failed component creation doesn't leave a partially registered surface.
+Invalid handles fail clearly, and UI errors are attributed to the script that
+owns the surface.
 
 Destroy UI resources on script stop, failure, unregister, disconnect, and
 when the permission that authorizes their creation is revoked.

@@ -78,7 +78,7 @@ pjb.draw_2d.circle({
 
 The target API uses client GUI coordinates and explicitly documented units.
 Avoid relying on accidental conversion rules or the physical resolution of
-the monitor. UI scaling and window resizing must not make a component jump to
+the monitor. UI scaling and window resizing can't make a component jump to
 an unrelated location.
 
 Colors should accept a documented color form, such as a hexadecimal RGB or
@@ -102,9 +102,9 @@ label.update({ text: "Health: 18" });
 ~~~
 
 Text updates should preserve unspecified fields. A caller that changes only
-the text must not accidentally reset position, color, or font size.
+the text can't accidentally reset position, color, or font size.
 
-## 3D projected drawing
+## 3D world overlays
 
 The 3D drawing API places geometry in world coordinates and projects it into
 the player's view.
@@ -185,9 +185,8 @@ the original entries to their regions.
 Atlases are useful when a HUD displays many small icons. Reuse an atlas rather
 than uploading duplicate images for each component.
 
-The atlas builder should document image format, dimensions, packing behavior,
-and the coordinate system of its returned regions. A caller should not need
-to inspect a renderer implementation to draw one region.
+An atlas describes its source image format, dimensions, packing behavior,
+and the coordinate system of each returned region.
 
 ## Animation
 
@@ -211,13 +210,13 @@ const animation = pjb.animate.start({
 pjb.animate.stop(animation.animation_id);
 ~~~
 
-An animation is execution-owned. It must stop when its target is destroyed,
-when the script stops, or when the author explicitly ends it.
+An animation belongs to the script execution. It stops when the target is
+destroyed, the script stops, or the script explicitly ends the animation.
 
 Invalid target handles or unsupported properties should fail clearly rather
 than silently animating an unrelated value.
 
-## Performance
+## Keep rendering lightweight
 
 Rendering code runs on a latency-sensitive client path. Avoid large nested
 loops, repeated image decoding, and high-volume geometry updates.
@@ -229,13 +228,12 @@ the feature, and remove components that are no longer visible or useful.
 A render callback should not wait for a server response. Fetch data earlier,
 store the result in script state, and render the most recent available snapshot.
 
-## Cleanup and failure
+## Cleanup and errors
 
 Stop and unregister both remove the execution's render resources. A script
-exception must not leave a permanent overlay behind.
+exception can't leave a permanent overlay behind.
 
-The renderer must handle invalid or stale handles safely and expose a useful
-diagnostic to the owning script. It must not crash the whole client render
-pipeline because one script supplied invalid geometry.
+Invalid or stale handles produce a useful diagnostic for the owning script.
+An invalid geometry update from one script doesn't crash the client renderer.
 
 For interactive menus and controls, see [Client UI](ui.md).

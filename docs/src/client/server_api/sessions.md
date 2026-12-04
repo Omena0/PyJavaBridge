@@ -34,7 +34,7 @@ A request made while the client is unavailable raises
 `SessionUnavailableError`. Do not use a raw TCP connection or a successful
 player lookup as proof that the PJB session is ready.
 
-## Session structure
+## Session namespaces
 
 Feature areas hang from the session:
 
@@ -51,9 +51,10 @@ Feature areas hang from the session:
 The session also exposes generic methods for capability calls, custom data,
 and script synchronization.
 
-## Capability calls
+## Feature methods
 
-Use a typed method when one exists:
+Use the session's feature namespaces rather than dispatching capability names
+as strings:
 
 ~~~python
 hit = await session.world.raycast(
@@ -62,38 +63,16 @@ hit = await session.world.raycast(
 )
 ~~~
 
-Use `call` for other documented capabilities:
+The session also provides focused methods for audio, microphone, voice,
+permissions, preferences, UI prompts, and messages. Handles returned by a
+session belong to that player's session and resource lifetime.
 
-~~~python
-result = await session.call(
-    "chat.send",
-    {"message": "Hello from the server"},
-)
-~~~
+## Handling failures
 
-Pass an optional `handle` when the capability operates on an existing
-client-side resource. The handle must belong to the correct player session
-and resource lifetime.
-
-## Non-raising calls
-
-Use `try_call` when the caller wants to branch on a typed result instead of
-handling an exception:
-
-~~~python
-result = await session.try_call(
-    "raycast.cast",
-    {"max_distance": 16},
-)
-
-if result.is_ok:
-    show_target(result.value)
-else:
-    show_unavailable_reason(result.error)
-~~~
-
-The result type preserves the underlying error. It does not turn a failure
-into an empty result.
+Client operations raise specific exceptions when the session is unavailable,
+the request times out, or the client rejects an operation. Catch only the
+errors a feature can handle and let unexpected failures reach normal
+diagnostics.
 
 ## Permissions
 
@@ -177,7 +156,7 @@ A timeout means the response did not arrive before the deadline. It does not
 prove that the operation was never performed. Retry only when the operation
 is safe to repeat or uses an idempotency key.
 
-## Disconnect behavior
+## When the client disconnects
 
 A session can become unavailable between an availability check and the next
 operation. Treat that transition as normal.

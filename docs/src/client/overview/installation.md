@@ -8,10 +8,9 @@ subtitle: Preparing a player client and a PyJavaBridge server
 Client scripts require PJBClient on the player's Minecraft installation. The
 server plugin alone cannot execute code on a vanilla client.
 
-This page describes the installation relationship and the checks to make
-before debugging a script.
+Use this checklist before debugging a client script.
 
-## Player requirements
+## Player installation
 
 The player needs:
 
@@ -20,23 +19,23 @@ The player needs:
 - The matching PJBClient Fabric mod in that installation's `mods` directory.
 - A connection to a server running a compatible PyJavaBridge release.
 
-Use a PJBClient build intended for the same project release as the server
-plugin. Do not assume that any arbitrary client-mod build is wire-compatible
-with any server-plugin build.
+Use matching PJBClient and PyJavaBridge releases. Builds from unrelated
+releases may use incompatible protocol versions.
+
+> **Note:** Players install PJBClient themselves. The server does not install
+> Fabric mods for them.
 
 The client mod is installed once by the player. A server does not distribute
 or install Fabric mods automatically.
 
-## Server requirements
+## Server installation
 
-The server needs PyJavaBridge installed and its client-mod integration
-enabled. The server must be able to establish the configured client
-connection to players.
+The server needs PyJavaBridge with client-mod integration enabled, plus the
+configured client connection endpoint.
 
-The exact transport and endpoint configuration are deployment details. Use
-the server configuration reference and release notes for the release you have
-installed. Do not copy a port or protocol value from an older deployment
-guide into a newer release without checking it.
+Transport and endpoint settings depend on the installed release. Use that
+release's configuration reference; older port and protocol values may not
+apply.
 
 A server can continue to run ordinary Python scripts when a particular player
 does not have PJBClient. Client functionality is available only when that
@@ -115,7 +114,7 @@ if not available:
 A successful registration call alone does not prove that the client accepted
 the grant or that the script reached its ready state.
 
-## Common failure categories
+## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |

@@ -103,7 +103,7 @@ explicit byte or encoded-resource path rather than arbitrary Python objects.
 Keep messages small and purpose-built. Large assets belong in the resource
 registry; audio belongs in the audio streaming API.
 
-## Results and exceptions
+## Errors and results
 
 Expected failures are represented by a stable exception hierarchy:
 
@@ -119,48 +119,30 @@ Expected failures are represented by a stable exception hierarchy:
 All client API errors derive from `ClientModError`, which derives from
 `BridgeError`.
 
-Use `try_call` when a caller prefers an explicit result type instead of an
-exception:
+Client operations raise typed exceptions when a request
+fails. Handle expected cases separately: an unavailable session, a denied
+permission, a timeout, and an operation error have different meanings.
+
+## Feature namespaces
+
+Use the typed namespace that matches the operation:
+
+| Feature | Python interface |
+| --- | --- |
+| World queries and particles | `session.world` |
+| Audio playback | `session.audio` |
+| Microphone capture | `session.microphone` |
+| Voice playback | `session.voice` |
+| Confirmation prompts | `session.ui` |
+| Permissions | `session.permissions` |
+| Player preferences | `session.prefs` |
+| Client messages | `session.send_data()` |
+
+For example, a raycast uses the world namespace:
 
 ~~~python
-from bridge.client_mod import Err, Ok
-
-result = await session.try_call(
-    "raycast.cast",
-    {"max_distance": 32},
-)
-
-if isinstance(result, Ok):
-    use_hit(result.value)
-elif isinstance(result, Err):
-    log_client_error(result.error)
+hit = await session.world.raycast(max_distance=32)
 ~~~
-
-Do not catch `ClientModError` and silently convert every failure to an empty
-mapping. Distinguish an unavailable client from a denied capability and an
-operation failure.
-
-## Generic capability calls
-
-Typed session namespaces cover common operations. `session.call` is the
-escape hatch for a capability that does not yet have a convenience method.
-
-~~~python
-result = await session.call(
-    "particles.spawn",
-    {
-        "particle": "minecraft:flame",
-        "x": 10,
-        "y": 65,
-        "z": -4,
-        "count": 12,
-    },
-)
-~~~
-
-Capability names are validated before dispatch. Invalid names should fail
-locally with `InvalidArgumentError`; valid but ungranted operations fail
-with `PermissionDeniedError`.
 
 ## Diagnostics
 
@@ -172,7 +154,7 @@ Avoid logging full payloads that contain user data or large binary content.
 Include the player identity and feature context in diagnostics so a timeout
 can be associated with the relevant session.
 
-## Design boundaries
+## Public API boundaries
 
 The Python package owns the public API shape, argument validation, useful
 typing, and error conversion. The Java server adapter and client transport

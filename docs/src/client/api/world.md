@@ -10,9 +10,9 @@ useful for overlays, target selection, local effects, and features that depend
 on what the player can currently see.
 
 They are not a replacement for server-authoritative game logic. The server
-must validate any consequential action using its own authoritative state.
+validates consequential actions against its own authoritative state.
 
-## Client and server state are different
+## Client state and server state
 
 A client-side query reports the state available to that player. It may be
 limited by render distance, visibility, loaded chunks, or client prediction.
@@ -71,9 +71,8 @@ Entity results are snapshots. Do not retain them as if they were live Java
 entity objects. A later event or another client tick can invalidate the
 observation.
 
-The public result should expose documented identifiers, type information,
-positions, and relevant properties. It must not expose arbitrary Java
-references to the script.
+Entity results contain documented identifiers, type information, positions,
+and relevant properties. They don't expose Java object references.
 
 ## Player state
 
@@ -88,7 +87,7 @@ const heading = { yaw: player.yaw, pitch: player.pitch };
 ~~~
 
 Protected fields require field-specific capability grants. Reading health
-must not implicitly grant permission to change position. A client property
+can't implicitly grant permission to change position. A client property
 read represents the current value at the time of access; a value copied into
 a local variable is a snapshot.
 
@@ -161,7 +160,7 @@ about hardware performance.
 Do not upload detailed client metrics to a server without a clear feature
 purpose and player-facing explanation.
 
-## Freshness and caching
+## Freshness of query results
 
 World and player values are time-sensitive. A raycast from one tick does not
 remain valid indefinitely, and an entity can leave the client's loaded area.
@@ -173,7 +172,7 @@ Do not invent a long-lived cache for a value whose freshness matters to the
 feature. Subscribe to an event or perform a new bounded query when a fresh
 observation is required.
 
-## Error handling
+## Errors
 
 A query may fail because the player is not in a world, the requested
 capability is not granted, the arguments are invalid, or the local client
@@ -183,7 +182,7 @@ A normal miss is not an error. An unavailable world is not a normal miss.
 Keep those cases separate so the user interface can explain the result
 accurately.
 
-## Security and authority
+## Security and server authority
 
 Never accept a client-side observation as proof that the player is entitled
 to perform a server-side action. The client can report useful information, but
