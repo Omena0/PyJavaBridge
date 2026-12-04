@@ -209,9 +209,8 @@ class EventCatalogTest {
     private static boolean isPaperEventPackage(String path) {
         return path.startsWith("org/bukkit/event/")
                 || path.startsWith("org/spigotmc/event/")
-                || path.startsWith("io/papermc/paper/event/")
-                || path.startsWith("com/destroystokyo/paper/event/")
-                || path.startsWith("com/destroystokyo/paper/loottable/");
+                || path.startsWith("io/papermc/paper/")
+                || path.startsWith("com/destroystokyo/paper/");
     }
 
     private static String toSnakeCase(String className) {
