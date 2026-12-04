@@ -10,8 +10,11 @@ appropriate, to server-side Python. Capability names are stable API
 identifiers. The host resolves the name, validates arguments, checks the
 player's grant, and performs the operation.
 
-The capability registry is the security boundary. A wrapper function is a
-convenience layer; it must not be able to bypass the registry.
+The client host is the security boundary. Operations are dispatched through
+an explicit capability registry or through dedicated sandbox host handlers
+for script storage, player state, inventory, menus, logging, and request data.
+Both paths must enforce the same player grant before performing the operation.
+A wrapper function is a convenience layer; it must not bypass that check.
 
 ## Calling a capability
 
@@ -159,6 +162,101 @@ the owning execution or permission ends.
 
 A custom data message is not a capability RPC. The channel and payload schema
 belong to the feature author. See [Communication](../api/communication.md).
+
+## Sandbox host operations
+
+Not every supported operation is dispatched through the Java
+`CapabilityRegistry`. The client host also provides dedicated handlers for
+common sandbox operations. They are still permission-checked capabilities:
+the different dispatch path is an implementation detail, not a weaker
+security model.
+
+### Script execution and diagnostics
+
+| Capability | Purpose |
+| --- | --- |
+| `script.run` | Allow the client to execute a server-provided script |
+| `logger.info` | Write informational diagnostics |
+| `logger.warn` | Write warning diagnostics |
+| `logger.error` | Write error diagnostics |
+| `script.control.start` | Start another registered client script |
+| `script.control.stop` | Stop another registered client script |
+| `script.control.reload` | Restart another registered client script |
+
+`script.run` is a prerequisite for executing a server-provided registration.
+The `script.control.*` capabilities are separate because they allow one
+script to change the execution state of another registration.
+
+### Player fields
+
+Player state uses a field-specific read grant. A write uses the separate
+`player._rw.` namespace.
+
+| Capability form | Purpose |
+| --- | --- |
+| `player.pos` | Read the local player's position |
+| `player.velocity` | Read the local player's velocity |
+| `player.name` | Read the local player's name |
+| `player.health` | Read the local player's health |
+| `player.uuid` | Read the local player's UUID |
+| `player.yaw` | Read the local player's yaw |
+| `player.pitch` | Read the local player's pitch |
+| `player._rw.pos` | Change the local player's position |
+| `player._rw.velocity` | Change the local player's velocity |
+| `player._rw.yaw` | Change the local player's yaw |
+| `player._rw.pitch` | Change the local player's pitch |
+
+The player helper and property accessors are convenience wrappers over these
+operations. A read grant does not imply the corresponding write grant.
+
+### Inventory and script storage
+
+| Capability | Purpose |
+| --- | --- |
+| `inventory.list` | List the visible local inventory |
+| `inventory.get` | Read one inventory slot |
+| `inventory.set` | Set a slot through the supported inventory host operation |
+| `inventory.clear` | Clear one or all local inventory slots |
+| `storage.get` | Read a value from the current script's storage |
+| `storage.set` | Store a value in the current script's storage |
+| `storage.list` | List keys in the current script's storage |
+| `storage.delete` | Delete a value from the current script's storage |
+
+Storage is scoped to the script execution/registration rather than being a
+server-wide shared key/value store. The target storage contract also isolates
+values by server identity. See [Storage](../api/storage.md).
+
+Inventory operations read or mutate the client's local view. They are not a
+server-authoritative inventory transaction.
+
+### Menus and request data
+
+| Capability | Purpose |
+| --- | --- |
+| `menu.create` | Create a menu surface |
+| `menu.add` | Add a component using a component type in the arguments |
+| `menu.add_button` | Compatibility form for adding a button |
+| `menu.add_<type>` | Add a supported menu component type |
+| `menu.addTooltip` | Attach a tooltip to a component |
+| `menu.add_tooltip` | Permission name for tooltip attachment |
+| `menu.open` | Open a created menu |
+| `menu.close` | Close a menu |
+| `server.request` | Request a server-registered value by key |
+
+The component-specific `menu.add_<type>` form supports the component names
+accepted by the menu host, including `button`, `label`, `checkbox`,
+`slider`, `textbox`, `progress`, `dropdown`, `listbox`, `image`,
+`iconbutton`, `toggle`, `spinner`, `colorpicker`, `canvas`, `tabs`,
+and `panel`.
+
+The generic `ui.*` capability family and the menu compatibility operations
+are distinct public names. A grant for `ui.create` can authorize component
+creation through the supported generic path; it does not implicitly grant
+menu opening, closing, or tooltip operations.
+
+`server.request` is a keyed request for a value registered by the server.
+It is not an arbitrary method call or a general-purpose database query. See
+[Communication](../api/communication.md).
 
 ## Capability naming
 

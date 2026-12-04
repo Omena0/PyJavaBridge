@@ -273,6 +273,37 @@ Execution-owned resources include event subscriptions, timers, keybind observers
 - Verify ordering and delivery behavior under load.
 - Test that an exception in one handler does not prevent unrelated handlers or scripts from receiving the event.
 
+### 5.3 Direct sandbox host operations
+
+**Target:** Every operation accepted by the Python capability validator and
+the JavaScript wrapper has one documented permission, an explicit argument
+contract, and a tested host implementation. Not every operation must route
+through `CapabilityRegistry`; dedicated sandbox handlers are acceptable as
+long as they enforce the same permission semantics.
+
+**Current:** The Python `KNOWN_CAPABILITIES` list includes direct host
+operations for `logger.*`, `player.*`, `inventory.*`, `storage.*`,
+`menu.*`, and `server.request`. `SandboxManager.invokeOp()` dispatches
+these before reaching `CapabilityRegistry.invoke()`. The capability
+documentation previously described the general categories but omitted
+several of these exact names and the menu component aliases.
+
+**Work:**
+
+- Keep the Python capability allowlist, JavaScript wrappers, direct host
+  handlers, and public capability reference synchronized.
+- Document script storage, request-data lookup, player field reads/writes,
+  and menu component operations as host capabilities.
+- Preserve one grant decision regardless of whether an operation uses the
+  explicit registry or a dedicated host handler.
+- Add allow/deny tests for every direct host operation.
+
+**Specific implementation defect — `inventory.set`:** The current direct
+host handler checks `inventory.set` permission but returns an `ok` result
+without changing any slot. This is a false-success API and must be fixed
+before the operation is considered implemented. Until then, scripts must not
+treat the returned success as evidence that the local inventory changed.
+
 ## 6. UI and rendering
 
 ### 6.1 Menu API and component creation
