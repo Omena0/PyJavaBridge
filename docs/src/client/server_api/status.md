@@ -23,7 +23,8 @@ from bridge.client_mod import client
 client.status.register_permissions([
     "script.run",
     "draw.2d.text",
-    "events.keydown",
+    "keybinds.register",
+    "events.keybind",
 ])
 ~~~
 
@@ -98,7 +99,7 @@ solid color for that run.
 
 The server-list response supports two PNG images:
 
-| Image | Maximum dimensions (width × height) | Maximum encoded PNG size |
+| Image | Maximum dimensions (height × width) | Maximum encoded PNG size |
 | --- | ---: | ---: |
 | MOTD background banner | **512 × 2048 px** | 4,000,000 bytes |
 | Server-list icon (favicon) | **512 × 512 px** | 2,000,000 bytes |
@@ -107,8 +108,8 @@ The banner is drawn behind the server-list entry; the favicon occupies the
 server-list icon slot. Send base64-encoded PNG data (a `data:image/png;base64,`
 prefix is also accepted).
 
-> **Image limits:** The first number is the maximum width; the second is the
-> maximum height. Images above either dimension or encoded-size limit are
+> **Image limits:** The first number is the maximum height; the second is the
+> maximum width. Images above either dimension or encoded-size limit are
 > rejected and the vanilla server-list presentation remains visible.
 
 ## Available status fields
