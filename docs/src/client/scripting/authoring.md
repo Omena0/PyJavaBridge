@@ -137,30 +137,6 @@ pjb.keybinds.unregister("toggle-hud");
 
 A named keybind avoids polling all keyboard input on every tick.
 
-## Keybinds
-
-A keybind gives a feature a named control rather than requiring it to observe
-all keyboard input:
-
-~~~javascript
-pjb.capabilities([
-    "keybinds.register",
-    "keybinds.unregister",
-    "events.keybind"
-]);
-
-pjb.keybinds.register("toggle-hud", "H", () => {
-    pjb.logger("hud").info("HUD toggled");
-});
-
-// During cleanup:
-pjb.keybinds.unregister("toggle-hud");
-~~~
-
-A registration should use a stable identifier and document the action it
-performs. A keybind belongs to the script that registered it. Stopping that execution
-removes the keybind.
-
 ## Timers
 
 The client host exposes timer helpers for delayed and repeated work:

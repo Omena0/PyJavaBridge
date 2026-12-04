@@ -6,8 +6,8 @@ subtitle: React to the player's local game, input, and server messages
 # Client events
 
 Client events let a script react to game state changes without repeatedly
-polling a capability. Use them for input, chat, client commands, ticks, frames,
-and application messages from the server.
+polling a capability. Use them for named keybinds, chat, commands, ticks,
+frames, and application messages from the server.
 
 An event handler belongs to the client script execution that registered it.
 Stopping that execution removes its handlers and subscriptions.
@@ -74,9 +74,9 @@ host already emits.
 Payloads are plain structured data. Prefer documented fields and validate
 optional values.
 
-A key event may provide a key name, key code, and modifier state. A mouse
-event may provide button state or logical pointer coordinates. A chat event
-may provide the rendered message text.
+A keybind event identifies the registered shortcut. A chat event may
+provide rendered message text, while a menu event identifies the activated
+component.
 
 Do not depend on an undocumented payload field merely because a particular
 client build happens to include it.
@@ -102,28 +102,6 @@ Move large scans, image decoding, and server requests out of those callbacks.
 
 When the host exposes separate start and end phases, the event name identifies
 which phase fired. A script doesn't need to infer the phase from callback order.
-
-## Keybinds
-
-A keybind gives a feature a named control rather than requiring it to observe
-all keyboard input.
-
-~~~javascript
-pjb.capabilities([
-    "keybinds.register",
-    "keybinds.unregister",
-    "events.keybind"
-]);
-
-pjb.keybinds.register("toggle-hud", "H", event => {
-    pjb.logger("hud").info("HUD toggled");
-});
-
-// During cleanup:
-pjb.keybinds.unregister("toggle-hud");
-~~~
-
-A keybind uses a stable identifier and belongs to the script that registered it. Stopping that execution removes the keybind.
 
 ## Pointer interaction
 
@@ -154,16 +132,15 @@ fields before using them. See [Communication](communication.md).
 
 ## Handler ordering and errors
 
-PJB should deliver every event to every registered handler unless that
-registration explicitly opts into documented rate limiting. Silent dropping
-is not an overload strategy.
+Handlers registered for an event receive the same event notification.
+Rate-limited events are identified by their source; events aren't silently
+dropped as a general overload strategy.
 
 An exception in one handler is attributed to its owning script. It can't
 prevent unrelated scripts from receiving the same event.
 
-The host should preserve the event's ordering contract for a given source.
-Do not assume global ordering between independent sources unless the event
-specification explicitly guarantees it.
+Events from one source preserve that source's documented order. Independent
+event sources don't imply a shared global order.
 
 ## Asynchronous work
 

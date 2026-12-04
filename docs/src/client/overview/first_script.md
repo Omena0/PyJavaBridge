@@ -115,7 +115,7 @@ different things.
 - A new source revision is picked up on a later client join.
 
 The Python module does not own the lifetime of the client script. Reloading
-reloading this Python file doesn't remove the client registration.
+this Python file doesn't remove the client registration.
 
 See [Script lifecycle](../scripting/lifecycle.md) for the full state model.
 
