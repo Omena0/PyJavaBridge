@@ -84,7 +84,7 @@ client build happens to include it.
 ## Tick and frame events
 
 Use `tick` when work is tied to the game update lifecycle. Use `frame` only
-for work that must follow rendering cadence.
+for work tied to rendering cadence.
 
 ~~~javascript
 let ticks = 0;
@@ -123,9 +123,7 @@ pjb.keybinds.register("toggle-hud", "H", event => {
 pjb.keybinds.unregister("toggle-hud");
 ~~~
 
-A registration should use a stable identifier and document the action it
-performs. A keybind belongs to the script that registered it and must be
-removed when that execution ends.
+A keybind uses a stable identifier and belongs to the script that registered it. Stopping that execution removes the keybind.
 
 ## Pointer interaction
 
@@ -187,9 +185,7 @@ when the script stops.
 
 ## Cleanup
 
-Retain the identities needed to unsubscribe handlers and sources. Cleanup
-must run on normal stop, script failure, unregister, disconnect, and
-permission revocation.
+Retain the identities needed to unsubscribe handlers and sources. PJB removes handlers and subscriptions on normal stop, script failure, unregister, disconnect, and permission revocation.
 
 A handler that remains attached after its script has stopped is a lifecycle
 bug: it can run stale code, hold resources, or observe data the player no

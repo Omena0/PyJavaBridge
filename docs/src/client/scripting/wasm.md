@@ -77,8 +77,7 @@ behavior until the versioned ABI is published as a formal compiler target.
 
 ## Value exchange
 
-Arguments and results cross the host boundary as structured values. A module
-must validate lengths and bounds before reading data from its linear memory.
+Arguments and results cross the host boundary as structured values. Validate lengths and bounds before reading data from linear memory.
 
 A typical call follows this conceptual sequence:
 

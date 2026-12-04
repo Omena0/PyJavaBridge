@@ -64,7 +64,7 @@ the feature requirements before establishing a session.
 
 Denying a permission does not automatically deny the Minecraft connection.
 The server may decide that a specific permission is mandatory for a feature or
-for participation in a particular game mode, but that policy must be explicit.
+for participation in a particular game mode, and the server states that requirement clearly.
 
 A server should request only what its advertised features actually need.
 Avoid requesting every capability at first join and then using only a small

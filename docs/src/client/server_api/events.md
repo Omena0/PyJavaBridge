@@ -96,8 +96,7 @@ Client-originated payloads are untrusted input. Validate data types, string
 lengths, numeric ranges, and expected versions before using the payload.
 
 Never trust a client event to prove that a transaction, inventory change, or
-gameplay action succeeded. The server must validate authoritative state using
-its own APIs.
+gameplay action succeeded. The server validates authoritative state using its own APIs.
 
 ## Timeouts and handler cost
 
