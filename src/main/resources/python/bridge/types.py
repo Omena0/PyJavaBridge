@@ -28,12 +28,12 @@ class RaycastResult:
 
 class _EnumMeta(type):
     """Metaclass enabling class-level attribute access (e.g., Material.DIAMOND)."""
-    def __getattr__(cls, name: str) -> "EnumValue":
+    def __getattr__(self, name: str) -> "EnumValue":
         """Resolve an uppercase attribute as an enum value."""
         if name.startswith("_") or not name.isupper():
             raise AttributeError(name)
 
-        return cls.from_name(name)  # type: ignore[attr-defined]
+        return self.from_name(name)  # type: ignore[attr-defined]
 
 @dataclass
 class EnumValue(metaclass=_EnumMeta):
@@ -65,7 +65,7 @@ class EnumValue(metaclass=_EnumMeta):
     @classmethod
     def from_name(cls: type[_EV], name: str) -> _EV:
         """Look up or create an enum value by name."""
-        canonical_name = str(name).upper()
+        canonical_name = name.upper()
         key = (cls, canonical_name)
         cached = EnumValue._from_name_cache.get(key)
         if cached is not None:
@@ -327,8 +327,8 @@ class NamespacedKey:
 
     def __init__(self, namespace: str, key: str) -> None:
         """Create a namespaced key from a namespace and key string."""
-        self.namespace = str(namespace)
-        self.key = str(key)
+        self.namespace = namespace
+        self.key = key
         self._value = f"{self.namespace}:{self.key}"
 
     @classmethod
@@ -349,9 +349,7 @@ class NamespacedKey:
     def __eq__(self, other: Any) -> bool:
         if isinstance(other, NamespacedKey):
             return self.namespace == other.namespace and self.key == other.key
-        if isinstance(other, str):
-            return self._value == other
-        return NotImplemented
+        return self._value == other if isinstance(other, str) else NotImplemented
 
     def __hash__(self) -> int:
         return hash((self.namespace, self.key))
@@ -501,7 +499,7 @@ class PersistentDataContainer:
             return None
         value = self._data[k]
         if data_type is not None:
-            return data_type.as_type(value) if hasattr(data_type, "as_type") else value
+            return data_type.as_type(value) if hasattr(data_type, "as_type") else value # type: ignore
         return value
 
     def set(self, key: NamespacedKey | str, value: Any, data_type: PersistentDataType | None = None) -> None:
@@ -514,7 +512,7 @@ class PersistentDataContainer:
         """
         k = key if isinstance(key, NamespacedKey) else NamespacedKey.from_string(str(key))
         if data_type is not None:
-            self._data[k] = data_type.as_type(value) if hasattr(data_type, "as_type") else value
+            self._data[k] = data_type.as_type(value) if hasattr(data_type, "as_type") else value # type: ignore
         else:
             self._data[k] = value
 
@@ -536,9 +534,7 @@ class PersistentDataContainer:
         return list(self._data.items())
 
     def __contains__(self, key: object) -> bool:
-        if isinstance(key, (NamespacedKey, str)):
-            return self.has(key)  # type: ignore[arg-type]
-        return False
+        return self.has(key) if isinstance(key, (NamespacedKey, str)) else False
 
     def __getitem__(self, key: NamespacedKey | str) -> Any:
         value = self.get(key)

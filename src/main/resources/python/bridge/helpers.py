@@ -175,7 +175,7 @@ def _validate_storage_name(name: str) -> str:
         not isinstance(name, str)
         or not _STORAGE_NAME_RE.fullmatch(name)
         or ".." in name
-        or name in (".", "..")
+        or name in {".", ".."}
     ):
         raise ValueError(f"Invalid storage name: {name!r}")
     return name
@@ -998,7 +998,7 @@ class Menu:
         """
         _open_menus.pop(str(player.uuid), None)
 
-    def open(self, player: Any) -> None:
+    def open(self, player: Any) -> Any:
         """Open this menu for a player."""
         from bridge import Inventory, Player, Event as WEvent
         _register_menu_events()
@@ -1088,13 +1088,13 @@ class Paginator(Menu):
 
         self._pages[page][slot] = menu_item
 
-    def open(self, player: Any, page: int = 0) -> None:
+    def open(self, player: Any, page: int = 0):
         """Open the paginator for a player at the given page."""
         p_uuid = str(player.uuid)
         page = max(0, min(page, len(self._pages) - 1))
         self._page_index[p_uuid] = page
         self._build_page(page)
-        super().open(player)
+        return super().open(player)
 
     def _build_page(self, page: int) -> None:
         """Populate the menu items dict from the given page index."""

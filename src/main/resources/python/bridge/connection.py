@@ -849,7 +849,7 @@ class BridgeConnection:
                     override_target = None
                     override_status = None
 
-                    is_damage_event = _ProxyBase is not None and isinstance(payload, _ProxyBase) and "damage" in payload.fields
+                    is_damage_event = _ProxyBase is not None and isinstance(payload, _ProxyBase) and "damage" in cast(Any, payload).fields
                     is_respawn_event = event_name in ("player_respawn",)
                     is_target_event = event_name in ("entity_target", "entity_target_living_entity")
 

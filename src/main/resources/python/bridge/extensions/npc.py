@@ -44,6 +44,7 @@ class NPC:
         if uuid:
             _npc_registry[str(uuid)] = self
 
+    @classmethod
     async def spawn(cls, location: Any, entity_type: Any = "VILLAGER",
             name: str | None = None, **kwargs: Any) -> NPC:
         """Spawn an NPC at a location. AI is disabled automatically."""
@@ -217,8 +218,7 @@ class NPC:
 
     async def _remove_task(self) -> None:
         """Remove the NPC entity and unregister."""
-        uuid = self.uuid
-        if uuid:
+        if uuid := self.uuid:
             _npc_registry.pop(str(uuid), None)
 
         self._entity.remove()

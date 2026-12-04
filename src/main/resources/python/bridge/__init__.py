@@ -26,9 +26,7 @@ from bridge.api import *
 
 from bridge.types import async_task
 
-# ── Module-level globals ──────────────────────────────────────────────
-_connection: BridgeConnection | None = None
-_player_uuid_cache: Dict[str, str] = {}
+from bridge.wrappers._core import _connection, _player_uuid_cache
 
 _background_tasks: set = set()
 
@@ -89,13 +87,13 @@ def _bootstrap(script_path: str) -> None:
     _npc_mod = importlib.import_module("bridge.extensions.npc")
     _client_runtime = importlib.import_module("bridge.client_mod._runtime")
     setattr(_conn_mod, "_connection", _connection)
-    _wrap_mod._connection = _connection
-    _wrap_mod._player_uuid_cache = _player_uuid_cache
-    _util_mod._connection = _connection
-    _util_mod._player_uuid_cache = _player_uuid_cache
-    _help_mod._connection = _connection
-    _dec_mod._connection = _connection
-    _api_mod._connection = _connection
+    _wrap_mod._connection = _connection  # type: ignore[attr-defined]
+    _wrap_mod._player_uuid_cache = _player_uuid_cache  # type: ignore[attr-defined]
+    _util_mod._connection = _connection  # type: ignore[attr-defined]
+    _util_mod._player_uuid_cache = _player_uuid_cache  # type: ignore[attr-defined]
+    _help_mod._connection = _connection  # type: ignore[attr-defined]
+    _dec_mod._connection = _connection  # type: ignore[attr-defined]
+    _api_mod._connection = _connection  # type: ignore[attr-defined]
     setattr(_npc_mod, "_connection", _connection)
     setattr(_client_runtime, "_connection", _connection)
 
