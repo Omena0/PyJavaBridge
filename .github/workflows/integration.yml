@@ -131,6 +131,8 @@ jobs:
           name: integration-logs
           if-no-files-found: warn
           path: |
+            pyjavabridge/build/reports/tests/test/
+            pyjavabridge/build/test-results/test/
             pyjavabridge/client_mod/build/integration-test/logs/
             pyjavabridge/client_mod/build/integration-test/server/logs/
             pyjavabridge/client_mod/run/logs/

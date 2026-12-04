@@ -195,4 +195,8 @@ tasks.register('integrationTest') {
 
 tasks.named('test') {
     useJUnitPlatform()
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+    }
 }
