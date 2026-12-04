@@ -1,4 +1,10 @@
+from typing import Any, Dict, List, Optional
+
 from bridge.wrappers._core import *
+from bridge.wrappers.player import Player
+from bridge.wrappers.server import Server
+from bridge.wrappers import server as server
+from bridge.wrappers.server import Server
 class Scoreboard(ProxyBase):
     """Scoreboard API."""
     @classmethod
@@ -142,12 +148,12 @@ class Objective(ProxyBase):
 class Advancement(ProxyBase):
     """Advancement API."""
     @classmethod
-    def grant(cls, player: Player, key: str) -> Any:
+    def grant(cls, player: "Player", key: str) -> Any:
         """Grant this advancement to a player."""
         return player._call("grantAdvancement", key)
 
     @classmethod
-    def revoke(cls, player: Player, key: str) -> Any:
+    def revoke(cls, player: "Player", key: str) -> Any:
         """Revoke this advancement from a player."""
         return player._call("revokeAdvancement", key)
 

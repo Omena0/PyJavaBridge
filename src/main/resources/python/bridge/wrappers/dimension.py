@@ -1,3 +1,5 @@
+from typing import Any, Optional
+
 from bridge.wrappers._core import *
 class Dimension(ProxyBase):
     """Dimension wrapper."""

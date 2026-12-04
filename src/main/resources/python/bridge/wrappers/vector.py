@@ -1,3 +1,5 @@
+from typing import Any, Dict, List, Optional
+
 from bridge.wrappers._core import *
 class Vector(ProxyBase):
     """Basic Vec3."""

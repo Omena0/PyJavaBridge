@@ -1,4 +1,19 @@
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+import asyncio
+import uuid
+
 from bridge.wrappers._core import *
+from bridge.wrappers._core import _cache_get_player_uuid, _cache_set_player_uuid
+from bridge.wrappers.location import Location
+from bridge.wrappers.scoreboard import Scoreboard
+from bridge.wrappers.world import Effect
+from bridge.wrappers.entity import Entity
+from bridge.wrappers.inventory import Inventory
+from bridge.wrappers.item import Item
+from bridge.wrappers.server import Server
+from bridge.types import BridgeCall, EffectType, Sound
 def _get_Inventory():
     from bridge.wrappers.inventory import Inventory
     return Inventory
@@ -86,7 +101,7 @@ class Player(Entity):
 
 
     @scoreboard.setter
-    def scoreboard(self, scoreboard: Scoreboard) -> None:
+    def scoreboard(self, scoreboard: "Scoreboard") -> None:
         """Set the scoreboard."""
         self._call_sync("setScoreboard", scoreboard)
     def has_permission(self, permission: str) -> Any:
@@ -746,11 +761,11 @@ class OfflinePlayer:
             reason: Optional ban reason.
             expiry: Optional ban expiration in milliseconds from epoch.
         """
-        _connection.call_ff(method="ban", args=[self._name or self._uuid, reason, expiry], target="offline_player")
+        _connection.call(method="ban", args=[self._name or self._uuid, reason, expiry], target="offline_player")
 
     def unban(self) -> None:
         """Unban this player."""
-        _connection.call_ff(method="unban", args=[self._name or self._uuid], target="offline_player")
+        _connection.call(method="unban", args=[self._name or self._uuid], target="offline_player")
 
     def is_whitelisted(self) -> bool:
         """Whether this player is on the whitelist."""
@@ -758,7 +773,7 @@ class OfflinePlayer:
 
     def set_whitelisted(self, value: bool) -> None:
         """Set whitelist status."""
-        _connection.call_ff(method="setWhitelisted", args=[self._name or self._uuid, value], target="offline_player")
+        _connection.call(method="setWhitelisted", args=[self._name or self._uuid, value], target="offline_player")
 
 
 class PlayerProfile:
@@ -795,7 +810,7 @@ class PlayerProfile:
     def textures(self, textures: dict[str, Any]) -> None:
         """Set skin textures."""
         self._fields["textures"] = textures
-        _connection.call_ff(method="setTextures", args=[self._uuid or self._name, textures], target="profile")
+        _connection.call(method="setTextures", args=[self._uuid or self._name, textures], target="profile")
 
     @property
     def properties(self) -> dict[str, Any]:
@@ -806,7 +821,7 @@ class PlayerProfile:
     def properties(self, properties: dict[str, Any]) -> None:
         """Set profile properties."""
         self._fields["properties"] = properties
-        _connection.call_ff(method="setProperties", args=[self._uuid or self._name, properties], target="profile")
+        _connection.call(method="setProperties", args=[self._uuid or self._name, properties], target="profile")
 
     def get_property(self, key: str) -> Any:
         """Get a profile property by key."""
@@ -815,12 +830,12 @@ class PlayerProfile:
     def set_property(self, key: str, value: Any) -> None:
         """Set a profile property."""
         self._fields.setdefault("properties", {})[key] = value
-        _connection.call_ff(method="setProperty", args=[self._uuid or self._name, key, value], target="profile")
+        _connection.call(method="setProperty", args=[self._uuid or self._name, key, value], target="profile")
 
     def remove_property(self, key: str) -> None:
         """Remove a profile property by key."""
         self._fields.get("properties", {}).pop(key, None)
-        _connection.call_ff(method="removeProperty", args=[self._uuid or self._name, key], target="profile")
+        _connection.call(method="removeProperty", args=[self._uuid or self._name, key], target="profile")
 
 
 class BanList:
@@ -849,11 +864,11 @@ class BanList:
             source: Optional source of ban.
             expiry: Optional expiration timestamp in milliseconds.
         """
-        _connection.call_ff(method="addBan", args=[self._list_type, target, reason, source, expiry], target="ban_list")
+        _connection.call(method="addBan", args=[self._list_type, target, reason, source, expiry], target="ban_list")
 
     def remove(self, target: str) -> None:
         """Remove a ban entry."""
-        _connection.call_ff(method="pardon", args=[self._list_type, target], target="ban_list")
+        _connection.call(method="pardon", args=[self._list_type, target], target="ban_list")
 
     def get_entry(self, target: str) -> dict[str, Any] | None:
         """Get ban entry details."""
@@ -875,7 +890,7 @@ class Whitelist:
 
     def set_whitelisted(self, value: bool) -> None:
         """Enable or disable whitelist."""
-        _connection.call_ff(method="setWhitelisted", args=[value], target="whitelist")
+        _connection.call(method="setWhitelisted", args=[value], target="whitelist")
 
     def is_player_whitelisted(self, player: str | Player) -> bool:
         """Check if a player is whitelisted."""
@@ -885,12 +900,12 @@ class Whitelist:
     def add_player(self, player: str | Player) -> None:
         """Add a player to whitelist."""
         name = player if isinstance(player, str) else player.name
-        _connection.call_ff(method="addPlayer", args=[name], target="whitelist")
+        _connection.call(method="addPlayer", args=[name], target="whitelist")
 
     def remove_player(self, player: str | Player) -> None:
         """Remove a player from whitelist."""
         name = player if isinstance(player, str) else player.name
-        _connection.call_ff(method="removePlayer", args=[name], target="whitelist")
+        _connection.call(method="removePlayer", args=[name], target="whitelist")
 
     def players(self) -> list[str]:
         """List all whitelisted player names."""

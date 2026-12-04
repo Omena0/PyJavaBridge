@@ -1,4 +1,10 @@
+from typing import Any, Dict, List, Optional, TYPE_CHECKING
+
 from bridge.wrappers._core import *
+
+if TYPE_CHECKING:
+    from bridge.wrappers.world import World
+
 def _get_World():
     from bridge.wrappers.world import World
     return World

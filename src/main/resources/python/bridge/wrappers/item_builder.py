@@ -1,4 +1,9 @@
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
 from bridge.wrappers._core import *
+from bridge.wrappers.item import Item
 def _get_Item():
     from bridge.wrappers.item import Item
     return Item

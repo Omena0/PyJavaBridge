@@ -1,4 +1,9 @@
 from bridge.wrappers._core import *
+from bridge.wrappers.player import Player
+from bridge.wrappers.player import Player
+from bridge.types import AttributeType
+from typing import Any
+
 class Attribute(ProxyBase):
     """Attribute instance for a living entity."""
     @classmethod

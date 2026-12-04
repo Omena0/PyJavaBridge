@@ -1,4 +1,9 @@
+from typing import Any
+
 from bridge.wrappers._core import *
+from bridge.wrappers._core import _connection
+from bridge.wrappers.location import Location
+from bridge.wrappers.world import World
 class Event(ProxyBase):
     """Base event proxy."""
     def cancel(self) -> Any:

@@ -22,6 +22,29 @@ _player_uuid_cache: Dict[str, str] = {}
 _PLAYER_UUID_CACHE_MAX = 1000
 _SHUTTING_DOWN = False
 
+_SHUTTING_DOWN = False
+
+__all__ = [
+    "_connection",
+    "_player_uuid_cache",
+    "ProxyBase",
+    "BridgeError",
+    "ConnectionError",
+    "EntityType",
+    "Biome",
+    "Difficulty",
+    "GameMode",
+    "Material",
+    "ParticleType", # type: ignore
+    "SoundEvent", # type: ignore
+    "AttributeType",
+    "Style", # type: ignore
+    "Enchantment", # type: ignore
+    "PotionEffectType", # type: ignore
+    "_cache_get_player_uuid",
+    "_cache_set_player_uuid",
+]
+
 def _mark_shutting_down() -> None:
     """Disable bridge calls from destructors during interpreter teardown."""
     global _SHUTTING_DOWN, _connection
@@ -181,10 +204,7 @@ class ProxyBase:
 
     def __getattr__(self, name: str) -> Any:
         """Resolve attribute access via the bridge."""
-        if name in self.fields:
-            return self.fields[name]
-
-        return BridgeMethod(self, name)
+        return self.fields[name] if name in self.fields else BridgeMethod(self, name)
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Set an attribute via the bridge."""
@@ -209,17 +229,11 @@ class ProxyBase:
 
     def _field_or_call(self, field: str, method: str) -> Any:
         """Return a cached field value, or invoke the bridge method."""
-        if field in self.fields:
-            return self.fields[field]
-
-        return self._call(method)
+        return self.fields[field] if field in self.fields else self._call(method)
 
     def _field_or_call_sync(self, field: str, method: str) -> Any:
         """Return a cached field value, or invoke the bridge method synchronously."""
-        if field in self.fields:
-            return self.fields[field]
-
-        return self._call_sync(method)
+        return self.fields[field] if field in self.fields else self._call_sync(method)
 
     def _invalidate_field(self, *field_names: str) -> None:
         """Remove cached field values so next access fetches fresh data from Java."""
@@ -253,7 +267,5 @@ class ProxyBase:
         if s_uuid is not None:
             return hash(s_uuid)
 
-        if self._handle is not None:
-            return hash(self._handle)
-        return id(self)
+        return hash(self._handle) if self._handle is not None else id(self)
 

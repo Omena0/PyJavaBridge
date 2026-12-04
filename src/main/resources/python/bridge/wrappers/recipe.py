@@ -1,3 +1,4 @@
+from typing import Any, Dict, List, Optional
 from bridge.wrappers._core import *
 class Recipe:
     """Register custom crafting and smelting recipes."""
@@ -85,5 +86,5 @@ class LootTable:
 
     def apply(self) -> None:
         """Apply the loot table to the server."""
-        _connection.call_ff(method="setLootTable", target="server", args=[self._key, self._data])
+        _connection.call(method="setLootTable", target="server", args=[self._key, self._data])
 

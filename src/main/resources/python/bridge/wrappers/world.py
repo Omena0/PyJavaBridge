@@ -1,4 +1,20 @@
+from __future__ import annotations
+from typing import Any, Callable, Dict, List, Optional
+
 from bridge.wrappers._core import *
+from bridge.wrappers.block import Block
+from bridge.wrappers.entity import Entity
+from bridge.wrappers.location import Location
+from bridge.wrappers.player import Player
+from bridge.wrappers.vector import Vector
+from bridge.wrappers.world_time import WorldTime, _at_time_handlers, _start_at_time_loop
+from bridge.types import EffectType, Particle, Sound
+from bridge.errors import BridgeError
+from bridge.utils import _extract_xyz
+from types import SimpleNamespace
+from typing import cast
+
+from bridge.wrappers.player import Player
 def _get_Block():
     from bridge.wrappers.block import Block
     return Block
@@ -321,7 +337,7 @@ class World(ProxyBase):
 
         return _connection.call(target="particles", method="ring", args=[self, particle, float(cx), float(cy), float(cz), float(radius), float(density), float(offset_x), float(offset_y), float(offset_z), float(extra)])
 
-    def spawn_at_player(self, player: Player, entity_type: Any, offset: Any = None, **kwargs: Any) -> Any:
+    def spawn_at_player(self, player: "Player", entity_type: Any, offset: Any = None, **kwargs: Any) -> Any:
         """Spawn an entity at a player's location."""
         loc = player.location
         if offset is not None:
@@ -592,7 +608,7 @@ class FireworkEffect:
 class Effect(ProxyBase):
     """Active potion effect."""
     @classmethod
-    def apply(cls, player: Player, effect_type: Optional[EffectType | str] = None, duration: int = 0, amplifier: int = 0, ambient: bool = False, particles: bool = True, icon: bool = True) -> Any:
+    def apply(cls, player: "Player", effect_type: Optional[EffectType | str] = None, duration: int = 0, amplifier: int = 0, ambient: bool = False, particles: bool = True, icon: bool = True) -> Any:
         """Apply the effect."""
         effect = Effect(effect_type, duration, amplifier, ambient, particles, icon)
         return player.add_effect(effect)

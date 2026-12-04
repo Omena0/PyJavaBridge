@@ -1,4 +1,11 @@
+from __future__ import annotations
+
 from bridge.wrappers._core import *
+from bridge.wrappers.player import Player
+from bridge.wrappers import server
+from bridge.types import BarColor, BarStyle
+from typing import Any, List, Optional
+
 class BossBar(ProxyBase):
     """Boss bar API."""
     @classmethod

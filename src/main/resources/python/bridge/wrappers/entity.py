@@ -1,4 +1,22 @@
+from __future__ import annotations
+
 from bridge.wrappers._core import *
+from bridge.wrappers.location import Location
+from bridge.wrappers.vector import Vector
+from bridge.types import EntityType
+from bridge.errors import BridgeError
+from typing import Any, Dict, Optional, List
+import math
+
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from bridge.wrappers.player import Player
+    from bridge.wrappers.world import World
+    from bridge.wrappers.entity import NPC
+
+_entity_tags: Dict[str, set[str]] = {}
+_entity_metadata: Dict[str, dict[str, Any]] = {}
+
 def _get_Player():
     from bridge.wrappers.player import Player
     return Player
@@ -10,6 +28,13 @@ def _get_Vector():
 def _get_World():
     from bridge.wrappers.world import World
     return World
+
+def _wrap_entity(handle: int, type_name: str | None = None, fields: Optional[Dict[str, Any]] = None) -> Entity:
+    """Wrap an entity handle into an Entity instance."""
+    if fields is None:
+        fields = {}
+    return Entity(handle=handle, type_name=type_name, fields=fields)
+
 
 class Entity(ProxyBase):
     """Base entity proxy."""
@@ -538,22 +563,6 @@ class Mob(LivingEntity):
     """A living entity with AI, target management, and goals."""
 
     @property
-    def target(self) -> Entity | None:
-        """The entity's current attack target."""
-        t = self._call_sync("getTarget")
-        if t is None:
-            return None
-        return _wrap_entity(t)
-
-    @target.setter
-    def target(self, entity: Entity | None) -> None:
-        """Set the entity's attack target."""
-        if entity is None:
-            self._call_sync("setTarget", None)
-        else:
-            self._call_sync("setTarget", entity._handle)
-
-    @property
     def target_reason(self) -> str | None:
         """The reason for the current target selection."""
         return self._call_sync("getTargetReason")
@@ -658,11 +667,11 @@ class Tameable(LivingEntity):
         from bridge.wrappers import Player
         return _get_Player()(handle=u)
 
-    def set_owner(self, player: Player) -> Any:
+    def set_owner(self, player: "Player") -> Any:
         """Set the entity's owner."""
         return self._call_sync("setOwner", player._handle if player else None)
 
-    def tame(self, player: Player) -> Any:
+    def tame(self, player: "Player") -> Any:
         """Tame the entity, setting its owner to the player."""
         return self._call_sync("setTamed", True).set_owner(player)
 

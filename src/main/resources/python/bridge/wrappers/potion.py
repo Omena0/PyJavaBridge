@@ -1,4 +1,10 @@
+from typing import Any, Dict, List, Optional
+
 from bridge.wrappers._core import *
+from bridge.wrappers.world import Effect
+from bridge.wrappers.player import Player
+from bridge.types import EffectType
+
 class Potion(ProxyBase):
     """Potion API (legacy)."""
     @classmethod

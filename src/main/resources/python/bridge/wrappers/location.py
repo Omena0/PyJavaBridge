@@ -1,4 +1,10 @@
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+
 from bridge.wrappers._core import *
+from bridge.wrappers.world import World
+from bridge.wrappers.vector import Vector
 def _get_World():
     from bridge.wrappers.world import World
     return World
@@ -6,7 +12,7 @@ def _get_World():
 from bridge.wrappers.vector import Vector
 class Location(ProxyBase):
     """Location in a world with yaw and pitch."""
-    def __init__(self, x: float = 0.0, y: float = 0.0, z: float = 0.0, world: Optional[World | str] = None, yaw: float = 0.0, pitch: float = 0.0, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None) -> None:
+    def __init__(self, x: float = 0.0, y: float = 0.0, z: float = 0.0, world: Optional["World"] | str = None, yaw: float = 0.0, pitch: float = 0.0, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None) -> None:
         """Initialise a new Location."""
         if handle is None and fields is None and target is None:
             if isinstance(world, str):

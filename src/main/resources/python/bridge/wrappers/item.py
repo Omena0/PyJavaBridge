@@ -1,4 +1,15 @@
+from __future__ import annotations
+
 from bridge.wrappers._core import *
+from bridge.wrappers.world import Firework
+from bridge.wrappers.player import Player
+from bridge.wrappers.potion import Potion
+from bridge.wrappers.world import World
+from bridge.wrappers.location import Location
+from bridge.types import Material
+from bridge.errors import BridgeError
+from typing import Any, Dict, List, Optional
+
 def _get_World():
     from bridge.wrappers.world import World
     return World
@@ -26,7 +37,7 @@ class Item(ProxyBase):
         return world._call("dropItem", location, item)
 
     @classmethod
-    def give(cls, player: Player, material: Material | str | None = None, amount: int = 1, **kwargs: Any) -> Any:
+    def give(cls, player: "Player", material: Material | str | None = None, amount: int = 1, **kwargs: Any) -> Any:
         """Give items to a player."""
         if isinstance(cls, type):
             if material is None:
@@ -93,7 +104,7 @@ class Item(ProxyBase):
         """Set the name value."""
         if self._handle is None:
             self.fields["name"] = str(name)
-            return self
+            return
 
         self._call_sync("setName", name)
 
@@ -110,7 +121,7 @@ class Item(ProxyBase):
         """Set the lore value."""
         if self._handle is None:
             self.fields["lore"] = list(lore)
-            return self
+            return
 
         self._call_sync("setLore", lore)
 
@@ -125,7 +136,7 @@ class Item(ProxyBase):
         """Set the custom model data value."""
         if self._handle is None:
             self.fields["customModelData"] = int(value)
-            return self
+            return
 
         self._call_sync("setCustomModelData", value)
 
@@ -139,7 +150,7 @@ class Item(ProxyBase):
         """Set the attributes value."""
         if self._handle is None:
             self.fields["attributes"] = list(attributes)
-            return self
+            return
 
         self._call_sync("setAttributes", attributes)
 
@@ -153,7 +164,7 @@ class Item(ProxyBase):
         """Set the nbt value."""
         if self._handle is None:
             self.fields["nbt"] = nbt
-            return self
+            return
 
         self._call_sync("setNbt", nbt)
 
@@ -474,7 +485,6 @@ class ItemMetaFactory:
             return BannerMeta()
         if "FIREWORK" in mat_name or "ROCKET" in mat_name:
             return FireworkMeta()
-        if "MAP" in mat_name:
-            return MapMeta()
-        return ItemMeta()
+
+        return MapMeta() if "MAP" in mat_name else ItemMeta()
 

@@ -1,4 +1,8 @@
+from typing import Any, Dict, List, Optional
+
 from bridge.wrappers._core import *
+from bridge.wrappers.player import Player
+from bridge.wrappers.item import Item
 class Inventory(ProxyBase):
     """Inventory. Can belong to an entity or block entity, or exist as a standalone open inventory screen."""
     def __init__(self, size: int = 9, title: str = "", contents: Optional[List[Item]] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, ref_type: Optional[str] = None, ref_id: Optional[str] = None) -> None:
@@ -14,7 +18,7 @@ class Inventory(ProxyBase):
         else:
             super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
 
-    def open(self, player: Player) -> Any:
+    def open(self, player: "Player") -> Any:
         """Open the inventory."""
         return player._call("openInventory", self)
 
@@ -63,7 +67,7 @@ class Inventory(ProxyBase):
 
         return self._call("clear")
 
-    def close(self, player: Optional[Player] = None) -> Any:
+    def close(self, player: Optional["Player"] = None) -> Any:
         """Close the inventory."""
         if player is not None:
             return player._call("closeInventory")

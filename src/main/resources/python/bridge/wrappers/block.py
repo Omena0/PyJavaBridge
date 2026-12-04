@@ -1,4 +1,16 @@
+from __future__ import annotations
+
 from bridge.wrappers._core import *
+from bridge.wrappers.inventory import Inventory
+from bridge.wrappers.item import Item
+from bridge.wrappers.location import Location
+from bridge.types import Material, Biome
+from bridge.errors import BridgeError
+from typing import Any, Dict, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from bridge.wrappers.world import World
+
 def _get_Location():
     from bridge.wrappers.location import Location
     return Location
@@ -23,7 +35,7 @@ class Block(ProxyBase):
         block.set_type(material)
         return block
 
-    def __init__(self, world: Optional[World | str] = None, x: Optional[int] = None, y: Optional[int] = None, z: Optional[int] = None, material: Optional[Material | str] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None) -> None:
+    def __init__(self, world: Optional[Union["World", str]] = None, x: Optional[int] = None, y: Optional[int] = None, z: Optional[int] = None, material: Optional[Material | str] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None) -> None:
         """Initialise a new Block."""
         if handle is None and fields is None and world is not None and x is not None and y is not None and z is not None:
             if isinstance(world, str):
@@ -302,7 +314,7 @@ class BlockState:
         return self._block.location
 
     @property
-    def world(self) -> World:
+    def world(self) -> "World":
         """The block world."""
         return self._block.world
 
@@ -455,13 +467,13 @@ class BlockSnapshot:
         await snap.restore()  # restore original blocks
     """
 
-    def __init__(self, world: World, blocks: list[dict]) -> None:
+    def __init__(self, world: "World", blocks: list[dict]) -> None:
         """Initialise a new BlockSnapshot."""
         self._world = world
         self._blocks = blocks
 
     @classmethod
-    def capture(cls, world: World, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int) -> BlockSnapshot:
+    def capture(cls, world: "World", x1: int, y1: int, z1: int, x2: int, y2: int, z2: int) -> BlockSnapshot:
         """Capture and return the current scoreboard state."""
         blocks = []
         for x in range(min(x1, x2), max(x1, x2) + 1):

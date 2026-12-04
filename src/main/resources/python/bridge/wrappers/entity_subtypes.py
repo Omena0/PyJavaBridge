@@ -1,6 +1,8 @@
 from bridge.wrappers._core import *
 from bridge.wrappers.entity import Entity
 from bridge.wrappers.entity import Entity
+from bridge.wrappers.entity import Entity
+from typing import Any
 class ArmorStand(Entity):
     """ArmorStand entity with pose and equipment properties."""
 
