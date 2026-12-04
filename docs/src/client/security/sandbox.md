@@ -6,9 +6,8 @@ subtitle: Client scripts use a constrained host, not arbitrary client internals
 # Sandbox and isolation
 
 PJBClient executes server-provided JavaScript and WebAssembly on the player's
-machine. The host must give scripts enough access to build useful Minecraft
-features without turning a server connection into unrestricted access to the
-player's computer.
+machine. The host exposes the client features a script needs without giving
+the connected server unrestricted access to the player's computer.
 
 The sandbox is part of the public security model. It is not merely an
 implementation detail or a convenience wrapper.
@@ -75,13 +74,13 @@ The common host provides consistency: capability names, permission checks,
 event semantics, and data conversion do not depend on which script language
 was used.
 
-Script-owned state remains distinct. One script can't be able to mutate
-another script's globals, timers, handlers, or private storage merely by
-guessing a name.
+Script-owned state remains distinct. One script can't mutate
+another script's globals, timers, handlers, or private storage by guessing a
+name.
 
-Cross-script communication or lifecycle control must use explicit PJB APIs.
-Do not expose private runtime objects or internal process identifiers as a
-public communication mechanism.
+Scripts use explicit PJB APIs for cross-script communication or lifecycle
+control. Private runtime objects and internal process identifiers aren't
+public communication mechanisms.
 
 ## JavaScript and WebAssembly
 
@@ -92,9 +91,8 @@ capabilities.
 WebAssembly modules use a constrained host ABI. They exchange values through
 module memory and call the same permission-checked capability layer.
 
-The two languages do not get different security models. A capability that is
-allowed to JavaScript must be checked the same way when invoked by
-WebAssembly.
+JavaScript and WebAssembly use the same security model. The client applies
+the same permission check when either language invokes a capability.
 
 ## Capability checks
 
@@ -154,9 +152,8 @@ There is no single memory ceiling or CPU quota shared by all supported
 runtimes. A WebAssembly memory limit does not bound JavaScript heap use or
 time spent inside a host call.
 
-Scripts must be written to avoid unbounded loops and high-frequency work that
-has no game-loop purpose. The host should expose diagnostic information when
-resource limits or queue bounds are reached.
+Avoid unbounded loops and high-frequency work that has no game-loop purpose.
+The host reports when resource limits or queue bounds are reached.
 
 ## Network and data handling
 
@@ -167,9 +164,9 @@ Client scripts should not treat a channel name as proof of message origin or
 authorization. Permission checks govern protected client operations; an
 application message schema governs feature behavior.
 
-The PJB host must keep transport parsing separate from script execution.
-The transport rejects malformed frames and oversized payloads before they
-enter the script runtime.
+The PJB host keeps transport parsing separate from script execution.
+Malformed frames and oversized payloads are rejected before they enter the
+script runtime.
 
 ## Sandbox checklist
 

@@ -17,16 +17,14 @@ Stopping that execution removes its handlers and subscriptions.
 Use `pjb.on` to attach a local handler and `pjb.off` to remove it:
 
 ~~~javascript
-function onKeyDown(event) {
-    if (event.key === "K") {
-        pjb.logger("keys").info("K pressed");
-    }
+function onTick(event) {
+    updateFeatureState(event);
 }
 
-pjb.on("keydown", onKeyDown);
+pjb.on("tick", onTick);
 
 // Remove the same handler when it is no longer needed.
-pjb.off("keydown", onKeyDown);
+pjb.off("tick", onTick);
 ~~~
 
 Handlers receive a structured payload. The payload is data owned by the
@@ -34,7 +32,7 @@ event; it is not a live Minecraft object reference.
 
 ## Available event families
 
-The target event families include:
+The client event API includes:
 
 | Event | Meaning | Typical use |
 | --- | --- | --- |
@@ -43,18 +41,14 @@ The target event families include:
 | `chat` | A message shown in client chat | Local notifications or message parsing |
 | `command` | A locally observed command event | Feature-specific command handling |
 | `keybind` | A PJB keybind was activated | Named feature controls |
-| `mouse_move` | Pointer position changed | Cursor-aware UI |
-| `mouse_button` | A mouse button changed state | Custom interactions |
 | `custom_recv` | Custom data arrived from the server | Feature synchronization |
 | `menu_click` | A PJB UI component was activated | Menu callbacks |
 | `microphone.level` | Microphone level measurement | Voice indicators |
 | `voice` | Voice-related notification | Voice UI |
 
-An event family is only generated when its source is available and the script
-has the corresponding capability. Do not assume every client emits every
-event on every screen.
-
-## Keyboard shortcuts
+An event is available only when its source is active and the required
+capability is granted. Some events are limited to particular screens or
+client states.
 
 ## Keyboard shortcuts
 
@@ -71,9 +65,9 @@ pjb.keybinds.register("toggle-hud", "H", () => {
 pjb.keybinds.unregister("toggle-hud");
 ~~~
 
-The keybind is registered with the client controls and delivered to the
-script as a `keybind` event. This is the supported high-level input API;
-`pjb.on` alone only attaches a handler to events the host already emits.
+The keybind appears in the client's controls. Its callback runs when the
+player activates it. `pjb.on` alone only attaches a handler to events the
+host already emits.
 
 ## Event payloads
 
@@ -133,15 +127,11 @@ A registration should use a stable identifier and document the action it
 performs. A keybind belongs to the script that registered it and must be
 removed when that execution ends.
 
-## Mouse input
+## Pointer interaction
 
-Mouse movement and button notifications are host events. A script can attach
-a handler with `pjb.on("mouse_move", ...)` when the connected PJBClient
-release emits that event. The local handler does not itself enable low-level
-mouse observation.
-
-For ordinary interactive controls, use [Client UI](ui.md) rather than
-tracking raw pointer movement.
+Use [Client UI](ui.md) for buttons, menus, and other pointer-driven
+interactions. Event handlers receive notifications from the host; attaching
+a `pjb.on` callback does not independently enable raw mouse observation.
 
 ## Server messages
 

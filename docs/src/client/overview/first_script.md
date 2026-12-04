@@ -32,8 +32,9 @@ pjb.keybinds.register("key-demo", "K", () => {
 });
 ~~~
 
-The first call declares what the program needs. The second enables a specific
-input observation. The final handler receives the event locally.
+The capability list tells the client which permissions the script uses.
+`pjb.keybinds.register()` registers the K shortcut and runs its callback when
+the player presses it.
 
 The player still has to grant the required capabilities. Calling
 `pjb.capabilities()` does not bypass the consent screen.
@@ -48,13 +49,14 @@ from bridge.client_mod import client
 KEY_DEMO = r'''
 pjb.capabilities([
     "logger.info",
-    "events.keydown"
+    "keybinds.register",
+    "keybinds.unregister",
+    "events.keybind"
 ]);
 
 const log = pjb.logger("key-demo");
-pjb.call("events.keydown", { key: "K" });
 
-pjb.on("keydown", event => {
+pjb.keybinds.register("key-demo", "K", () => {
     log.info("K was pressed");
 });
 '''
@@ -65,7 +67,8 @@ client.scripts.register(
     auto_start=True,
     capabilities=[
         "logger.info",
-        "events.keydown",
+        "keybinds.register",
+        "events.keybind",
     ],
     metadata={"description": "Log a key press on the client"},
 )
@@ -112,7 +115,7 @@ different things.
 - A new source revision is picked up on a later client join.
 
 The Python module does not own the lifetime of the client script. Reloading
-this Python file must not implicitly remove the client registration.
+reloading this Python file doesn't remove the client registration.
 
 See [Script lifecycle](../scripting/lifecycle.md) for the full state model.
 
@@ -148,9 +151,8 @@ disable only that feature. It should not break unrelated server gameplay.
 
 ## 6. Send feature-specific data
 
-A capability call is appropriate when a client operation already has a PJB
-capability. For feature-specific state, use a custom message channel with an
-explicit payload:
+Use a typed client wrapper for a standard PJB feature. For feature-specific
+state, use a custom message channel with an explicit payload:
 
 ~~~python
 await session.send_data(

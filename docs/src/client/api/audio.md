@@ -48,8 +48,8 @@ A stream is a sequence of PCM chunks identified by a stream ID. The stream
 format includes sample rate, channel count, sample representation, and byte
 order.
 
-The interoperable target format is signed 16-bit little-endian PCM. Both sides
-must agree on sample rate and channel count before audio is sent.
+The interoperable target format is signed 16-bit little-endian PCM. The sender
+and receiver use the same sample rate and channel count for a stream.
 
 ~~~javascript
 pjb.capabilities([
@@ -73,9 +73,9 @@ pjb.audioStream.resume(stream.stream_id);
 pjb.audioStream.stop(stream.stream_id);
 ~~~
 
-Do not send unbounded chunks. Stream queues must have bounded memory and a
-defined backpressure policy. The API should expose when a stream cannot accept
-more data instead of silently consuming unlimited memory.
+Send bounded chunks. Stream queues have bounded memory and a defined
+backpressure policy. The API reports when a stream can't accept more data
+instead of silently consuming unlimited memory.
 
 ## Sending audio from Python
 
@@ -94,8 +94,8 @@ await session.audio.set_volume(stream_id, 0.6)
 ~~~
 
 File decoding may use a server-side decoder such as FFmpeg. Decoder failures
-must be returned as useful capability errors, and a stream must be stopped
-even when decoding or transmission fails.
+are returned as capability errors, and the stream is stopped if decoding or
+transmission fails.
 
 For generated audio, provide an iterable or asynchronous iterable that yields
 PCM chunks. Do not block the Python event loop while a synchronous generator
@@ -125,14 +125,14 @@ const capture = pjb.microphone.start({
 const state = pjb.microphone.getState();
 ~~~
 
-The player must explicitly grant microphone access. The client should show
-when capture is active and provide a reliable mute and stop action.
+The player explicitly grants microphone access. The client shows when capture
+is active and provides mute and stop controls.
 
 Muted capture does not transmit audio data. Muting is different from closing
 the input device: the script can preserve the stream configuration while
 discarding captured samples.
 
-## Microphone state and levels
+## Microphone state and input levels
 
 A script can read whether a microphone stream is active and whether it is
 muted. It can also subscribe to level measurements:
@@ -211,8 +211,8 @@ streams when a source ends, a listener leaves, a user mutes, or the feature
 closes.
 
 Microphone capture stops when the script stops or fails, the client
-disconnects, or its permission is revoked. A voice listener must unsubscribe and close its local
-playback stream when it no longer has a route to the speaker.
+disconnects, or its permission is revoked. A voice listener unsubscribes and closes its local playback stream when it
+no longer has a route to the speaker.
 
 A stream can't continue after the server-side feature removes its
 authorization.

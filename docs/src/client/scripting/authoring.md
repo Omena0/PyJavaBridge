@@ -18,10 +18,7 @@ for creating local state, registering event handlers, and declaring the
 capabilities the program needs.
 
 ~~~javascript
-pjb.capabilities([
-    "logger.info",
-    "events.keydown"
-]);
+pjb.capabilities(["logger.info"]);
 
 const log = pjb.logger("my-feature");
 
@@ -111,10 +108,7 @@ Common event families include:
 | `frame` | Render-frame metadata |
 | `chat` | Client-visible chat text |
 | `command` | Command name, arguments, and raw input |
-| `keydown` / `keyup` | Keyboard input |
 | `keybind` | Activation of a registered PJB keybind |
-| `mouse_move` | Pointer movement |
-| `mouse_button` | Mouse-button input |
 | `custom_recv` | A message received from the server |
 | `menu_click` | Interaction with a PJB menu component |
 
@@ -164,8 +158,8 @@ pjb.keybinds.unregister("toggle-hud");
 ~~~
 
 A registration should use a stable identifier and document the action it
-performs. A keybind belongs to the script that registered it and must be
-removed when that execution ends.
+performs. A keybind belongs to the script that registered it. Stopping that execution
+removes the keybind.
 
 ## Timers
 

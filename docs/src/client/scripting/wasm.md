@@ -91,9 +91,8 @@ A typical call follows this conceptual sequence:
 6. Decode the returned value.
 7. Release the host-side result when finished.
 
-Do not retain host result identifiers indefinitely. Do not read past the
-returned length, and do not assume a result remains valid after it has been
-released.
+Release host result identifiers after use. Read no further than the
+returned length; a result is no longer valid after it has been released.
 
 ## Registering a WebAssembly module
 
@@ -115,10 +114,9 @@ client.scripts.register(
 )
 ~~~
 
-The value supplied as source must use the encoding and representation
-expected by the compatible PJBClient release. If the build pipeline stores a
-binary as base64 text, preserve it exactly; do not treat arbitrary binary
-bytes as UTF-8 source code.
+The source value uses the encoding and representation expected by the matching
+PJBClient release. When the build pipeline stores a binary as base64 text,
+preserve that text; arbitrary binary bytes are not UTF-8 source code.
 
 ## Keep the host surface small
 
@@ -133,8 +131,8 @@ This keeps language choice independent of the client implementation.
 
 ## Memory and resource limits
 
-WebAssembly linear memory is bounded by the runtime. Modules must handle
-allocation failure and avoid retaining buffers that are no longer needed.
+WebAssembly linear memory is bounded by the runtime. Handle allocation
+failure and release buffers when they are no longer needed.
 
 PJBClient does not expose a universal CPU-time quota or a hard preemption
 guarantee for arbitrary client code. An infinite loop can block the runtime;
