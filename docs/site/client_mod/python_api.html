@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Client_mod/python_api — PyJavaBridge</title>
-  <meta property="og:title" content="Client_mod/python_api — PyJavaBridge">
-  <meta name="description" content="Client_mod/python_api — PyJavaBridge documentation">
-  <meta property="og:description" content="Client_mod/python_api — PyJavaBridge documentation">
+  <title>Client Mod (Python) — PyJavaBridge</title>
+  <meta property="og:title" content="Client Mod (Python) — PyJavaBridge">
+  <meta name="description" content="Server-side Python API for interacting with client mods">
+  <meta property="og:description" content="Server-side Python API for interacting with client mods">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PyJavaBridge Docs">
   <meta name="theme-color" content="#6366f1">
@@ -24,7 +24,7 @@
       </svg>
     </button>
     <div class="header-brand-row">
-      <a rel="prefetch" href="/PyJavaBridge/client_mod/index.html" class="header-brand">
+      <a href="index.html" class="header-brand">
           <span class="logo">P</span>
           PyJavaBridge
       </a>
@@ -34,7 +34,9 @@
       <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
     </div>
     <nav class="header-nav">
-      <a rel="prefetch" href="/PyJavaBridge/client_mod/index.html">Docs</a>
+      <a href="index.html">Docs</a>
+      <a href="index.html">Home</a>
+      <a href="client/index.html">Client</a>
     </nav>
   </header>
 
@@ -47,151 +49,9 @@
   <input type="text" id="sidebar-search" placeholder="Search docs…">
 </div>
 <div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="getting-started">Getting Started</div>
+  <div class="sidebar-heading" data-section="getting-started">Getting started</div>
   <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/getting_started/index.html">Home</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/getting_started/decorators.html">Decorators</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/getting_started/exceptions.html">Exceptions</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/getting_started/examples.html">Examples</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="core">Core</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/core/server.html">Server</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/core/event.html">Event</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/core/entity.html">Entity</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/core/entitysubtypes.html">Entity Subtypes</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/core/player.html">Player</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="world-space">World & Space</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/world/world.html">World</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/world/location.html">Location</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/world/block.html">Block</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/world/blocksnapshot.html">BlockSnapshot</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/world/chunk.html">Chunk</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/world/vector.html">Vector</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="items-inventory">Items & Inventory</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/items/item.html">Item</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/items/itembuilder.html">ItemBuilder</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/items/inventory.html">Inventory</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/items/recipe.html">Recipe</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="effects-attributes">Effects & Attributes</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/effect.html">Effect</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/potion.html">Potion</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/attribute.html">Attribute</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/advancement.html">Advancement</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/firework.html">Firework</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/textcomponent.html">TextComponent</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/effects/bookbuilder.html">BookBuilder</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="scoreboards-ui">Scoreboards & UI</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/menu.html">Menu</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/menuitem.html">MenuItem</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/sidebar.html">Sidebar</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/actionbardisplay.html">ActionBarDisplay</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/bossbardisplay.html">BossBarDisplay</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/bossbar.html">BossBar</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/scoreboard.html">Scoreboard</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/objective.html">Objective</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/ui/team.html">Team</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="helpers">Helpers</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/helpers/config.html">Config</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/helpers/state.html">State</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/helpers/cooldown.html">Cooldown</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/helpers/paginator.html">Paginator</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/helpers/enums.html">Enums</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/helpers/enumvalue.html">EnumValue</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="display-entities">Display Entities</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/display/hologram.html">Hologram</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/display/blockdisplay.html">BlockDisplay</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/display/itemdisplay.html">ItemDisplay</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="extensions">Extensions</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/imagedisplay.html">ImageDisplay</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/meshdisplay.html">MeshDisplay</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/npc.html">NPC</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/quest.html">Quest</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/dialog.html">Dialog</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/bank.html">Bank</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/shop.html">Shop</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/trade.html">TradeWindow</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/ability.html">Ability</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/mana.html">ManaStore</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/combat.html">CombatSystem</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/levels.html">LevelSystem</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/region.html">Region</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/party.html">Party</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/guild.html">Guild</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/customitem.html">CustomItem</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/leaderboard.html">Leaderboard</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/visualeffect.html">VisualEffect</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/playerdatastore.html">PlayerDataStore</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/dungeon.html">Dungeon</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/tablist.html">TabList</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/statemachine.html">StateMachine</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/scheduler.html">Scheduler</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/placeholder.html">Placeholder</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/loottable.html">LootTable</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/extensions/datapack.html">Datapack</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading" data-section="client-mod">Client Mod</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/index.html">Overview</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/scripting.html">Scripting</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/capabilities.html">Capabilities</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/ui.html">UI & Rendering</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/events.html">Events</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/audio.html">Audio & Voice</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/client_mod/python_api.html" class="active">Server API</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/client_mod/protocol.html">Protocol & Security</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="utilities">Utilities</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/utilities/raycast.html">Raycast</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/utilities/chat.html">Chat</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/utilities/reflect.html">Reflect</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/utilities/interscript.html">Inter-Script Communication</a></li>
-  </ul>
-</div>
-<div class="sidebar-section">
-  <div class="sidebar-heading collapsed" data-section="internals">Internals</div>
-  <ul class="sidebar-links">
-    <li><a rel="prefetch" href="/PyJavaBridge/internals/bridge.html">Bridge</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/internals/events_internal.html">Events</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/internals/execution.html">Execution</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/internals/serialization.html">Serialization</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/internals/lifecycle.html">Lifecycle</a></li>
-    <li><a rel="prefetch" href="/PyJavaBridge/internals/debugging.html">Debugging</a></li>
+    <li><a href="../index.html">Home</a></li>
   </ul>
 </div>
   </aside>
@@ -200,32 +60,546 @@
   <!-- Main -->
   <main class="main">
     <div class="content">
-      
-      <h1>Client Mod Python API</h1>
-<p>The server-side Python extension is <code><a rel="prefetch" href="/PyJavaBridge/internals/bridge.html" class="filename-reference">bridge</a>.client_mod</code>. It is the only
-import most scripts need:</p>
+      <p class="subtitle">Server-side Python API for interacting with client mods</p>
+      <h1>Client Mod (Python)</h1>
+<p>The server-side Python extension <code><a href="../internals/bridge.html" class="filename-reference">bridge</a>.client_mod</code> lets scripts interact with the PJBClient Fabric mod installed on players' clients. It is the only import most scripts need:</p>
 <pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
 </code></pre>
 <p>The API has two levels:</p>
 <ul>
-<li><strong><code>client</code></strong> is the server-wide entry point. It handles server-list status, client
-  scripts, downloadable resources, request data, and events.</li>
-<li><strong><code>client.session(<a rel="prefetch" href="/PyJavaBridge/core/player.html" class="filename-reference">player</a>)</code></strong> is a per-player handle. It exposes feature namespaces:
-  <code>permissions</code>, <code><a rel="prefetch" href="/PyJavaBridge/client_mod/audio.html" class="filename-reference">audio</a></code>, <code><a rel="prefetch" href="/PyJavaBridge/world/world.html" class="filename-reference">world</a></code>, <code><a rel="prefetch" href="/PyJavaBridge/client_mod/ui.html" class="filename-reference">ui</a></code>, and <code>prefs</code>.</li>
+<li><strong><code>client</code></strong> is the server-wide entry point. It handles server-list status, client scripts, downloadable resources, request data, and events.</li>
+<li><strong><code>client.session(<a href="../core/player.html" class="filename-reference">player</a>)</code></strong> is a per-player handle. It exposes feature namespaces: <code>permissions</code>, <code><a href="../client/audio.html" class="filename-reference">audio</a></code>, <code><a href="../world/world.html" class="filename-reference">world</a></code>, <code><a href="../client/ui.html" class="filename-reference">ui</a></code>, <code>prefs</code>, <code>microphone</code>, and <code>voice</code>.</li>
 </ul>
+<p>See <a href="../../client/index">Client Overview</a> for what the client side can do and what capabilities each feature requires.</p>
+<hr />
 <h2>Conventions</h2>
 <ul>
-<li><strong>Async calls</strong> return a <code>ClientTask</code>. Await it for the typed result. If you don't
-  await it, the request still runs.</li>
-<li><strong>Timeouts</strong> are seconds as <code>float</code>, passed as <code>timeout=</code>. The default is
-  <code>client.defaults.timeout</code> (1.0 s). Prompts default to <code>client.defaults.prompt_timeout</code> (60 s).</li>
-<li><strong>Errors</strong> raise. Every error derives from <code>ClientModError</code>, which derives from
-  <code>BridgeError</code>. Use <code>session.try_call(...)</code> when you want <code>Ok</code>/<code>Err</code> values instead.</li>
-<li><strong>Typing</strong>: the whole public API is annotated and passes pyright in strict mode.
-  Values from the client are <code>JsonObject</code> (a read-only JSON mapping) unless a typed
-  result exists.</li>
+<li><strong>Async calls</strong> return a <code>ClientTask</code>. Await it for the typed result. If you don't await it, the request still runs fire-and-forget.</li>
+<li><strong>Timeouts</strong> are seconds as <code>float</code>, passed as <code>timeout=</code>. The default is <code>client.defaults.timeout</code> (1.0 s). Prompts default to <code>client.defaults.prompt_timeout</code> (60 s).</li>
+<li><strong>Errors</strong> raise. Every error derives from <code>ClientModError</code>, which derives from <code>BridgeError</code>. Use <code>session.try_call(...)</code> when you want <code>Ok</code>/<code>Err</code> values instead.</li>
+<li><strong>Typing</strong>: the whole public API is annotated and passes pyright in strict mode. Values from the client are <code>JsonObject</code> (a read-only JSON mapping) unless a typed result exists.</li>
 </ul>
-<h3>Errors</h3>
+<hr />
+<h2>Entry point</h2>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
+
+<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
+<span class="hl-variable">hit</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">raycast</span>(<span class="hl-variable">max_distance</span><span class="hl-operator">=</span><span class="hl-number">32</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">play_file</span>(<span class="hl-string">&quot;intro.wav&quot;</span>)
+</code></pre>
+<h3><code>client</code> attributes</h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>defaults</code></td>
+<td><code>Defaults</code></td>
+<td>Process-wide timeouts and debug switch</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>StatusRegistry</code></td>
+<td>Server-list status registration</td>
+</tr>
+<tr>
+<td><code>scripts</code></td>
+<td><code>ScriptRegistry</code></td>
+<td>Client scripts delivered on join</td>
+</tr>
+<tr>
+<td><code>resources</code></td>
+<td><code>ResourceRegistry</code></td>
+<td>Files clients can fetch</td>
+</tr>
+<tr>
+<td><code>request_data</code></td>
+<td><code>RequestDataRegistry</code></td>
+<td>Values clients can read through the request-data channel</td>
+</tr>
+<tr>
+<td><code><a href="../client/events.html" class="filename-reference">events</a></code></td>
+<td><code>EventHub</code></td>
+<td>Decorator-style handlers for client data and permission changes</td>
+</tr>
+</tbody>
+</table>
+<h3><code>client.session(<a href="../core/player.html" class="filename-reference">player</a>)</code></h3>
+<p>Return the client-mod handle for a player. The handle is cheap to create; create one per call site or keep it for the player's session.</p>
+<pre><code class="language-python"><span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
+<span class="hl-keyword">if</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">is_available</span>():
+    <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">sync_scripts</span>()
+</code></pre>
+<h3><code>client.describe()</code></h3>
+<p>Return a snapshot of current settings and subscriptions as <code>ClientInfo</code>.</p>
+<hr />
+<h2>Per-player session</h2>
+<p>Create one with <code>client.session(<a href="../core/player.html" class="filename-reference">player</a>)</code>. Feature areas hang off the session as namespaces:</p>
+<table>
+<thead>
+<tr>
+<th>Namespace</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>permissions</code></td>
+<td><code>Permissions</code></td>
+<td>Request and query granted capabilities</td>
+</tr>
+<tr>
+<td><code><a href="../client/audio.html" class="filename-reference">audio</a></code></td>
+<td><code><a href="../client/audio.html" class="filename-reference">Audio</a></code></td>
+<td>Stream audio to the client</td>
+</tr>
+<tr>
+<td><code><a href="../world/world.html" class="filename-reference">world</a></code></td>
+<td><code><a href="../world/world.html" class="filename-reference">World</a></code></td>
+<td>Client-side world queries and particle effects</td>
+</tr>
+<tr>
+<td><code><a href="../client/ui.html" class="filename-reference">ui</a></code></td>
+<td><code><a href="../client/ui.html" class="filename-reference">Ui</a></code></td>
+<td>Confirmation prompts</td>
+</tr>
+<tr>
+<td><code>prefs</code></td>
+<td><code>Prefs</code></td>
+<td>Key/value preferences stored on the client</td>
+</tr>
+<tr>
+<td><code>microphone</code></td>
+<td><code>Microphone</code></td>
+<td>Microphone capture, mute, levels, VAD</td>
+</tr>
+<tr>
+<td><code>voice</code></td>
+<td><code>Voice</code></td>
+<td>Voice chat listen/stop</td>
+</tr>
+</tbody>
+</table>
+<h3><code>session.<a href="../core/player.html" class="filename-reference">player</a></code></h3>
+<p>The <code><a href="../core/player.html" class="filename-reference">Player</a></code> this handle is bound to.</p>
+<h3><code>session.is_available()</code></h3>
+<p>Whether the player has a bound client-mod session right now. Use this to decide whether to offer client features at all. Requests made while unavailable raise <code>SessionUnavailableError</code>.</p>
+<h3><code>session.call(capability, args, *, handle=None, timeout=None)</code></h3>
+<p>Invoke any registered client capability by name. This is the escape hatch for capabilities without a typed method. Failures raise.</p>
+<pre><code class="language-python"><span class="hl-variable">result</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">call</span>(<span class="hl-string">&quot;raycast.cast&quot;</span>, {<span class="hl-string">&quot;max_distance&quot;</span>: <span class="hl-number">32.0</span>}, <span class="hl-variable">timeout</span><span class="hl-operator">=</span><span class="hl-number">2.0</span>)
+</code></pre>
+<h3><code>session.try_call(capability, args, *, handle=None, timeout=None)</code></h3>
+<p>Like <code>call</code>, but returns <code>Ok</code>/<code>Err</code> instead of raising.</p>
+<h3><code>session.send_data(channel, payload, *, timeout=None)</code></h3>
+<p>Send a custom data message to the player's client mod. Client mods answer on the same channel; listen with <code>client.<a href="../client/events.html" class="filename-reference">events</a>.on_data</code>.</p>
+<h3><code>session.sync_scripts()</code></h3>
+<p>Send the current client script manifest to this player. Scripts registered with <code>client.scripts.register</code> are sent on join automatically; call this after registering a script while the player is online.</p>
+<hr />
+<h2>Permissions</h2>
+<p>Access it as <code>session.permissions</code>. Permissions are grants made BY the player TO the server, managed per player/session through the server request/prompt flow; they are never global.</p>
+<pre><code class="language-python"><span class="hl-variable">granted</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">permissions</span>.<span class="hl-property">current</span>()        <span class="hl-comment"># list[str]</span>
+<span class="hl-variable">ok</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">permissions</span>.<span class="hl-property">is_granted</span>(<span class="hl-string">&quot;chat.send.client&quot;</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">permissions</span>.<span class="hl-property">request</span>(
+    [<span class="hl-string">&quot;chat.send.client&quot;</span>],
+    <span class="hl-variable">reason</span><span class="hl-operator">=</span><span class="hl-string">&quot;Post your chat through the client&quot;</span>,
+    <span class="hl-variable">remember</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>,
+    <span class="hl-variable">timeout</span><span class="hl-operator">=</span><span class="hl-number">60.0</span>,
+)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>current()</code></td>
+<td>Capabilities the player has granted to this session</td>
+</tr>
+<tr>
+<td><code>is_granted(capability)</code></td>
+<td>Whether a capability is currently granted</td>
+</tr>
+<tr>
+<td><code>request(<a href="../client/capabilities.html" class="filename-reference">capabilities</a>, *, reason, remember, timeout)</code></td>
+<td>Ask the player to grant capabilities</td>
+</tr>
+</tbody>
+</table>
+<p><code>request</code> opens the full-screen consent UI on the client. The player decides whether to grant each capability. Accepted grants persist across sessions when <code>remember=True</code>. The server must only request capabilities it actually needs.</p>
+<hr />
+<h2>Audio</h2>
+<p>Access it as <code>session.<a href="../client/audio.html" class="filename-reference">audio</a></code>. Streams are identified by a <code>stream_id</code>. Pass the id returned by <code>play_file</code> or <code>play_generator</code> to <code>pause</code>, <code>resume</code>, <code>set_volume</code>, or <code>stop</code>.</p>
+<pre><code class="language-python"><span class="hl-variable">stream_id</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">play_file</span>(<span class="hl-string">&quot;intro.wav&quot;</span>)
+<span class="hl-variable">stream_id</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">play_generator</span>(<span class="hl-variable">pcm_chunks</span>)   <span class="hl-comment"># Iterable or AsyncIterable of bytes</span>
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">pause</span>(<span class="hl-variable">stream_id</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">resume</span>(<span class="hl-variable">stream_id</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">set_volume</span>(<span class="hl-variable">stream_id</span>, <span class="hl-number">0.5</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">stop</span>(<span class="hl-variable">stream_id</span>)
+</code></pre>
+<p><code>play_file</code> decodes with <code>ffmpeg</code>, except WAV is also passed through ffmpeg. It raises <code>CapabilityError</code> with code <code>NO_FFMPEG</code> when ffmpeg is not installed on the server. Sync iterables are read on a worker thread, so a slow generator does not block the event loop.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>play_file(path, *, stream_id, sample_rate, channels, chunk_size, stop_when_done)</code></td>
+<td>path: audio file path</td>
+<td>Decode and stream until end</td>
+</tr>
+<tr>
+<td><code>play_generator(source, *, stream_id, sample_rate, channels, chunk_size, stop_when_done)</code></td>
+<td>source: iterable/async iterable/callable of bytes</td>
+<td>Stream PCM bytes</td>
+</tr>
+<tr>
+<td><code>stop(stream_id)</code></td>
+<td>stream_id</td>
+<td>Stop a stream</td>
+</tr>
+<tr>
+<td><code>pause(stream_id)</code></td>
+<td>stream_id</td>
+<td>Pause a stream</td>
+</tr>
+<tr>
+<td><code>resume(stream_id)</code></td>
+<td>stream_id</td>
+<td>Resume a paused stream</td>
+</tr>
+<tr>
+<td><code>set_volume(stream_id, volume)</code></td>
+<td>stream_id, volume (1.0 = original)</td>
+<td>Set stream volume</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>World</h2>
+<p>Access it as <code>session.<a href="../world/world.html" class="filename-reference">world</a></code>. Client-side world queries and particle effects as seen by the player's client.</p>
+<pre><code class="language-python"><span class="hl-variable">hit</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">raycast</span>(<span class="hl-variable">max_distance</span><span class="hl-operator">=</span><span class="hl-number">64.0</span>, <span class="hl-variable">include_fluids</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>)
+<span class="hl-variable">entities</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">entities</span>()
+<span class="hl-variable">nearby</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">query_entities</span>({<span class="hl-string">&quot;type&quot;</span>: <span class="hl-string">&quot;player&quot;</span>})
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">particles</span>(<span class="hl-string">&quot;minecraft:flame&quot;</span>, <span class="hl-variable">at</span><span class="hl-operator">=</span>(<span class="hl-number">0.0</span>, <span class="hl-number">64.0</span>, <span class="hl-number">0.0</span>), <span class="hl-variable">count</span><span class="hl-operator">=</span><span class="hl-number">10</span>, <span class="hl-variable">spread</span><span class="hl-operator">=</span><span class="hl-number">0.5</span>)
+<span class="hl-variable">stats</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">metrics</span>()
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code><a href="../utilities/raycast.html" class="filename-reference">raycast</a>(*, max_distance, include_fluids, timeout)</code></td>
+<td>max_distance: float, include_fluids: bool</td>
+<td>Cast a ray from the player's eyes</td>
+</tr>
+<tr>
+<td><code>entities(*, query, timeout)</code></td>
+<td>query: mapping</td>
+<td>List client-side entities matching query</td>
+</tr>
+<tr>
+<td><code>query_entities(*, query, timeout)</code></td>
+<td>query: mapping</td>
+<td>Query entities with richer filter</td>
+</tr>
+<tr>
+<td><code>particles(*, particle, at, velocity, count, spread, timeout)</code></td>
+<td>particle: str, at: tuple</td>
+<td>Spawn particles on the client</td>
+</tr>
+<tr>
+<td><code>metrics(*, timeout)</code></td>
+<td>—</td>
+<td>Client performance metrics</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>UI</h2>
+<p>Access it as <code>session.<a href="../client/ui.html" class="filename-reference">ui</a></code>. Player-facing confirmation prompts.</p>
+<pre><code class="language-python"><span class="hl-variable">answer</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">ui</span>.<span class="hl-property">confirm</span>(<span class="hl-string">&quot;Join the event?&quot;</span>, <span class="hl-string">&quot;Teleport to the arena?&quot;</span>, <span class="hl-variable">remember_option</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
+<span class="hl-keyword">if</span> <span class="hl-variable">answer</span>.<span class="hl-property">accepted</span>:
+    ...
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confirm(*, title, message, remember_option, timeout)</code></td>
+<td>title: str, message: str</td>
+<td>Show a yes/no prompt</td>
+</tr>
+</tbody>
+</table>
+<p><code>ConfirmResult</code> has fields <code>accepted</code>, <code>remember</code>, and <code>timed_out</code>.</p>
+<hr />
+<h2>Preferences</h2>
+<p>Access it as <code>session.prefs</code>. Preferences are key/value pairs stored on the player's client. Values must be JSON-compatible.</p>
+<pre><code class="language-python"><span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">prefs</span>.<span class="hl-property">set</span>(<span class="hl-string">&quot;hud.scale&quot;</span>, <span class="hl-number">1.5</span>)
+<span class="hl-variable">scale</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">prefs</span>.<span class="hl-property">get</span>(<span class="hl-string">&quot;hud.scale&quot;</span>)   <span class="hl-comment"># None when unset</span>
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">prefs</span>.<span class="hl-property">set</span>(<span class="hl-string">&quot;hud.scale&quot;</span>, <span class="hl-constant-builtin">None</span>)     <span class="hl-comment"># removes the key</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get(key, *, timeout)</code></td>
+<td>key: str</td>
+<td>Return stored value, or None</td>
+</tr>
+<tr>
+<td><code>set(key, value, *, timeout)</code></td>
+<td>key: str, value: JSON</td>
+<td>Store value (None removes key)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Microphone</h2>
+<p>Access it as <code>session.microphone</code>. Captured audio is sent to the server on the <code>microphone_control</code> and <code>microphone</code> channels. Levels and voice-activity events arrive through <code>client.<a href="../client/events.html" class="filename-reference">events</a>.on_data</code> on the <code>microphone.level</code> and <code>microphone_vad</code> channels.</p>
+<pre><code class="language-python"><span class="hl-variable">stream_id</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">start</span>(<span class="hl-variable">sample_rate</span><span class="hl-operator">=</span><span class="hl-number">16000</span>, <span class="hl-variable">channels</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">set_mute</span>(<span class="hl-constant-builtin">True</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">subscribe_levels</span>(<span class="hl-variable">stream_id</span>, <span class="hl-variable">interval</span><span class="hl-operator">=</span><span class="hl-number">0.25</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">configure_vad</span>(<span class="hl-constant-builtin">True</span>, <span class="hl-variable">threshold</span><span class="hl-operator">=</span><span class="hl-number">0.02</span>, <span class="hl-variable">min_speech</span><span class="hl-operator">=</span><span class="hl-number">0.2</span>)
+<span class="hl-variable">state</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">state</span>()
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">unsubscribe_levels</span>(<span class="hl-variable">stream_id</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">stop</span>(<span class="hl-variable">stream_id</span>)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start(*, stream_id, sample_rate, channels, chunk_size, timeout)</code></td>
+<td>—</td>
+<td>Open microphone and start capturing</td>
+</tr>
+<tr>
+<td><code>stop(stream_id, *, timeout)</code></td>
+<td>stream_id</td>
+<td>Stop capture</td>
+</tr>
+<tr>
+<td><code>set_mute(muted, *, timeout)</code></td>
+<td>muted: bool</td>
+<td>Mute/unmute</td>
+</tr>
+<tr>
+<td><code><a href="../helpers/state.html" class="filename-reference">state</a>(*, timeout)</code></td>
+<td>—</td>
+<td>Return <code>MicrophoneState</code></td>
+</tr>
+<tr>
+<td><code>subscribe_levels(stream_id, *, interval, timeout)</code></td>
+<td>stream_id, interval: float</td>
+<td>Receive level reports</td>
+</tr>
+<tr>
+<td><code>unsubscribe_levels(stream_id, *, timeout)</code></td>
+<td>stream_id</td>
+<td>Stop level reports</td>
+</tr>
+<tr>
+<td><code>configure_vad(enabled, *, threshold, min_speech, timeout)</code></td>
+<td>enabled: bool</td>
+<td>Configure voice-activity detection</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Voice</h2>
+<p>Access it as <code>session.voice</code>. A player hears another player's microphone with <code>session.voice.listen</code>. The speaker's client sends mic chunks to the server, which relays them to every listener. Each listener's client plays them on the stream <code>voice:&lt;speaker&gt;</code>.</p>
+<pre><code class="language-python"><span class="hl-variable">listener</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">listener</span>.<span class="hl-property">voice</span>.<span class="hl-property">listen</span>(<span class="hl-string">&quot;Alice&quot;</span>, <span class="hl-variable">sample_rate</span><span class="hl-operator">=</span><span class="hl-number">16000</span>, <span class="hl-variable">channels</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">listener</span>.<span class="hl-property">voice</span>.<span class="hl-property">stop_listening</span>(<span class="hl-string">&quot;Alice&quot;</span>)
+</code></pre>
+<p>The sample rate and channel count must match the speaker's <code>microphone.start</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Arguments</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listen(source_player, *, stream_id, sample_rate, channels, timeout)</code></td>
+<td>source_player: str</td>
+<td>Start listening to a speaker</td>
+</tr>
+<tr>
+<td><code>stop_listening(source_player, *, stream_id, timeout)</code></td>
+<td>source_player: str</td>
+<td>Stop listening</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Server-list status</h2>
+<p>Use <code>client.status</code> to answer server-list pings. Return a <code>StatusResponse</code> from the handler to replace the default entry for that ping. Return <code>None</code> to keep the default.</p>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>, <span class="hl-constructor">RichMotdText</span>, <span class="hl-constructor">RichLine</span>, <span class="hl-constructor">RichSpan</span>, <span class="hl-constructor">StatusResponse</span>
+
+<span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">status</span><span class="hl-function">.</span><span class="hl-property">on_request</span>
+<span class="hl-keyword">def</span> <span class="hl-function">answer_ping</span>(<span class="hl-variable">event</span>):
+    <span class="hl-keyword">return</span> <span class="hl-function">StatusResponse</span>(
+        <span class="hl-variable">motd</span><span class="hl-operator">=</span><span class="hl-function">RichMotdText</span>(
+            <span class="hl-variable">lines</span><span class="hl-operator">=</span>[
+                <span class="hl-function">RichLine</span>(<span class="hl-variable">spans</span><span class="hl-operator">=</span>[<span class="hl-function">RichSpan</span>(<span class="hl-string">&quot;Welcome&quot;</span>, <span class="hl-variable">color</span><span class="hl-operator">=</span><span class="hl-string">&quot;gold&quot;</span>, <span class="hl-variable">bold</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)]),
+                <span class="hl-function">RichLine</span>(<span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">&quot;Rich text&quot;</span>),
+            ],
+            <span class="hl-variable">background</span><span class="hl-operator">=</span><span class="hl-constructor">BANNER_PNG_B64</span>,      <span class="hl-comment"># at most 2048x512</span>
+        ),
+        <span class="hl-variable">favicon</span><span class="hl-operator">=</span><span class="hl-constructor">ICON_PNG_B64</span>,               <span class="hl-comment"># at most 512x512</span>
+        <span class="hl-variable">server_name</span><span class="hl-operator">=</span><span class="hl-string">&quot;My Server&quot;</span>,
+        <span class="hl-variable">online_players</span><span class="hl-operator">=</span><span class="hl-function-builtin">len</span>(<span class="hl-variable">server</span>.<span class="hl-property">players</span>),
+        <span class="hl-variable">max_players</span><span class="hl-operator">=</span><span class="hl-number">20</span>,
+        <span class="hl-variable">features</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;proto-v2&quot;</span>],
+    )
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MOTD lines</td>
+<td>At most <code>MAX_MOTD_LINES</code> (2)</td>
+</tr>
+<tr>
+<td>Banner</td>
+<td>Base64 PNG, at most 2048×512 and 4 MB</td>
+</tr>
+<tr>
+<td>Icon</td>
+<td>Base64 PNG, at most 512×512</td>
+</tr>
+</tbody>
+</table>
+<p><code>client.status.on_request</code> receives an <code><a href="../core/event.html" class="filename-reference">Event</a></code> whose <code>data</code> has <code>remote</code> (the pinging address) and <code>client</code> (the client's reported info).</p>
+<h3>Advertised scripts and permissions</h3>
+<pre><code class="language-python"><span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">register_script</span>(<span class="hl-string">&quot;hud.js&quot;</span>, <span class="hl-variable">source</span>, <span class="hl-variable">capabilities</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;logger.info&quot;</span>])
+<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">unregister_script</span>(<span class="hl-string">&quot;hud.js&quot;</span>)
+<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">register_permissions</span>([<span class="hl-string">&quot;chat.send.client&quot;</span>])
+<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">unregister_permissions</span>([<span class="hl-string">&quot;chat.send.client&quot;</span>])
+</code></pre>
+<p>These are listed in the ping so clients can see what the server will ask for before joining.</p>
+<hr />
+<h2>Scripts and resources</h2>
+<pre><code class="language-python"><span class="hl-variable">client</span>.<span class="hl-property">scripts</span>.<span class="hl-property">register</span>(
+    <span class="hl-string">&quot;hud.js&quot;</span>,
+    <span class="hl-variable">source</span>,
+    <span class="hl-variable">auto_start</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>,
+    <span class="hl-variable">capabilities</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;logger.info&quot;</span>],
+    <span class="hl-variable">metadata</span><span class="hl-operator">=</span>{<span class="hl-string">&quot;format&quot;</span>: <span class="hl-string">&quot;js&quot;</span>},     <span class="hl-comment"># &quot;js&quot; (default) or &quot;wasm&quot;</span>
+)
+<span class="hl-variable">client</span>.<span class="hl-property">resources</span>.<span class="hl-property">register</span>(<span class="hl-string">&quot;config.json&quot;</span>, <span class="hl-string">b'{&quot;theme&quot;:&quot;dark&quot;}'</span>, <span class="hl-variable">content_type</span><span class="hl-operator">=</span><span class="hl-string">&quot;application/json&quot;</span>)
+<span class="hl-variable">client</span>.<span class="hl-property">resources</span>.<span class="hl-property">unregister</span>(<span class="hl-string">&quot;config.json&quot;</span>)
+</code></pre>
+<p>Scripts registered here are delivered to every client on join. The server sends a hash manifest, and the client downloads source only when its cached copy is missing or changed.</p>
+<hr />
+<h2>Request data</h2>
+<p>Values a client can read by key through its request-data channel:</p>
+<pre><code class="language-python"><span class="hl-variable">client</span>.<span class="hl-property">request_data</span>.<span class="hl-property">set</span>(<span class="hl-string">&quot;server_name&quot;</span>, <span class="hl-string">&quot;My Server&quot;</span>)
+<span class="hl-variable">client</span>.<span class="hl-property">request_data</span>.<span class="hl-property">remove</span>(<span class="hl-string">&quot;server_name&quot;</span>)
+</code></pre>
+<hr />
+<h2>Events</h2>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>, <span class="hl-constructor">Event</span>
+
+<span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">events</span><span class="hl-function">.</span><span class="hl-property">on_data</span>
+<span class="hl-keyword">def</span> <span class="hl-function">from_client</span>(<span class="hl-variable">event</span>: <span class="hl-constructor">Event</span>[<span class="hl-variable">dict</span>[<span class="hl-type">str</span>, <span class="hl-type">object</span>]]) <span class="hl-operator">-&gt;</span> <span class="hl-constant-builtin">None</span>:
+    <span class="hl-function-builtin">print</span>(<span class="hl-variable">event</span>.<span class="hl-property">channel</span>, <span class="hl-variable">event</span>.<span class="hl-property">data</span>)
+
+<span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">events</span><span class="hl-function">.</span><span class="hl-property">on_permission_change</span>
+<span class="hl-keyword">def</span> <span class="hl-function">permissions_changed</span>(<span class="hl-variable">event</span>: <span class="hl-constructor">Event</span>[<span class="hl-variable">dict</span>[<span class="hl-type">str</span>, <span class="hl-type">object</span>]]) <span class="hl-operator">-&gt;</span> <span class="hl-constant-builtin">None</span>:
+    ...
+</code></pre>
+<p>Handlers are plain functions, sync or async-friendly. They receive an <code><a href="../core/event.html" class="filename-reference">Event</a></code> with <code>channel</code>, <code>data</code>, and <code>raw</code>.</p>
+<hr />
+<h2>Types</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ClientTask[T]</code></td>
+<td>Awaitable request handle. <code>await</code> gives <code>T</code></td>
+</tr>
+<tr>
+<td><code>Result[T]</code> = <code>Ok[T] \| Err</code></td>
+<td>Returned by <code>try_call</code></td>
+</tr>
+<tr>
+<td><code>JsonValue</code>, <code>JsonObject</code></td>
+<td>The JSON types used by raw payloads</td>
+</tr>
+<tr>
+<td><code><a href="../core/event.html" class="filename-reference">Event</a>[T]</code></td>
+<td>Notification payload with <code>channel</code>, <code>data</code>, <code>raw</code></td>
+</tr>
+<tr>
+<td><code>ConfirmResult</code></td>
+<td>Answer from <code><a href="../client/ui.html" class="filename-reference">ui</a>.confirm</code></td>
+</tr>
+<tr>
+<td><code>RichMotdText</code>, <code>RichLine</code>, <code>RichSpan</code>, <code>RichGradient</code>, <code>StatusResponse</code></td>
+<td>Server-list status</td>
+</tr>
+<tr>
+<td><code>ClientInfo</code></td>
+<td>Returned by <code>client.describe()</code></td>
+</tr>
+<tr>
+<td><code>Defaults</code></td>
+<td>Type of <code>client.defaults</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Errors</h2>
 <table>
 <thead>
 <tr>
@@ -248,7 +622,7 @@ import most scripts need:</p>
 </tr>
 <tr>
 <td><code>InvalidArgumentError</code></td>
-<td>An argument is wrong. Also a <code>ValueError</code>. The message names the argument</td>
+<td>An argument is wrong. Also a <code>ValueError</code>.</td>
 </tr>
 <tr>
 <td><code>CapabilityError</code></td>
@@ -256,7 +630,7 @@ import most scripts need:</p>
 </tr>
 <tr>
 <td><code>PermissionDeniedError</code></td>
-<td>The capability needs a permission the player has not granted. A <code>CapabilityError</code></td>
+<td>The player has not granted the capability. A <code>CapabilityError</code></td>
 </tr>
 </tbody>
 </table>
@@ -267,226 +641,10 @@ import most scripts need:</p>
 <span class="hl-keyword">except</span> <span class="hl-constructor">PermissionDeniedError</span>:
     <span class="hl-variable">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;Grant raycast permission first.&quot;</span>)
 </code></pre>
-<h2>Debugging</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">client</span>.<span class="hl-property">defaults</span>.<span class="hl-property">debug</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">True</span>
+<h3>Debugging</h3>
+<pre><code class="language-python"><span class="hl-variable">client</span>.<span class="hl-property">defaults</span>.<span class="hl-property">debug</span> <span class="hl-operator">=</span> <span class="hl-constant-builtin">True</span>
 </code></pre>
-<p>With debug on, every request logs one line on the <code><a rel="prefetch" href="/PyJavaBridge/internals/bridge.html" class="filename-reference">bridge</a>.client_mod</code> logger with a
-request id, the capability, and the latency. Failures log with the same id.</p>
-<p><code>client.describe()</code> returns the current timeouts, debug switch, and subscribed events.</p>
-<h2>Per-player session</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">is_available</span>()   <span class="hl-comment"># bool</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">call</span>(<span class="hl-string">&quot;raycast.cast&quot;</span>, {<span class="hl-string">&quot;max_distance&quot;</span>: <span class="hl-number">8.0</span>}, <span class="hl-variable">timeout</span><span class="hl-operator">=</span><span class="hl-number">2.0</span>)  <span class="hl-comment"># escape hatch</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">try_call</span>(<span class="hl-string">&quot;raycast.cast&quot;</span>)                                     <span class="hl-comment"># Ok | Err</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">send_data</span>(<span class="hl-string">&quot;ping&quot;</span>, {<span class="hl-string">&quot;n&quot;</span>: <span class="hl-number">1</span>})
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">sync_scripts</span>()   <span class="hl-comment"># push client scripts registered after the player joined</span>
-</code></pre>
-<p><code>session.call</code> is the escape hatch for capabilities without a typed method. Capability
-names are checked before anything is sent.</p>
-<h2>Permissions</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-variable">granted</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">permissions</span>.<span class="hl-property">current</span>()        <span class="hl-comment"># list[str]</span>
-<span class="hl-variable">ok</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">permissions</span>.<span class="hl-property">is_granted</span>(<span class="hl-string">&quot;chat.send.client&quot;</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">permissions</span>.<span class="hl-property">request</span>(
-    [<span class="hl-string">&quot;chat.send.client&quot;</span>],
-    <span class="hl-variable">reason</span><span class="hl-operator">=</span><span class="hl-string">&quot;Post your chat through the client&quot;</span>,
-    <span class="hl-variable">remember</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>,
-    <span class="hl-variable">timeout</span><span class="hl-operator">=</span><span class="hl-number">60.0</span>,
-)
-</code></pre>
-<p><code>request</code> opens the consent prompt on the client. Scripts that call <code>script.control.*</code>
-capabilities are prompted automatically the first time.</p>
-<h2>Audio</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-variable">stream_id</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">play_file</span>(<span class="hl-string">&quot;intro.wav&quot;</span>)
-<span class="hl-variable">stream_id</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">play_generator</span>(<span class="hl-variable">pcm_chunks</span>)   <span class="hl-comment"># Iterable or AsyncIterable of bytes</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">pause</span>(<span class="hl-variable">stream_id</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">resume</span>(<span class="hl-variable">stream_id</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">set_volume</span>(<span class="hl-variable">stream_id</span>, <span class="hl-number">0.5</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">audio</span>.<span class="hl-property">stop</span>(<span class="hl-variable">stream_id</span>)
-</code></pre>
-<p><code>play_file</code> decodes with <code>ffmpeg</code>, except WAV is also passed through ffmpeg. It raises
-<code>CapabilityError</code> with code <code>NO_FFMPEG</code> when ffmpeg is not installed on the server. Both
-play methods return the stream id after the source ends. Pass <code>stop_when_done=False</code> to keep the
-stream open.</p>
-<p>Sync iterables are read on a worker thread, so a slow generator does not block the event loop.</p>
-<h2>World</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-variable">hit</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">raycast</span>(<span class="hl-variable">max_distance</span><span class="hl-operator">=</span><span class="hl-number">64.0</span>, <span class="hl-variable">include_fluids</span><span class="hl-operator">=</span><span class="hl-constant-builtin">False</span>)
-<span class="hl-variable">hit</span>[<span class="hl-string">&quot;hit&quot;</span>]                                  <span class="hl-comment"># bool</span>
-<span class="hl-variable">entities</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">entities</span>()
-<span class="hl-variable">nearby</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">query_entities</span>({<span class="hl-string">&quot;type&quot;</span>: <span class="hl-string">&quot;player&quot;</span>})
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">particles</span>(<span class="hl-string">&quot;minecraft:flame&quot;</span>, <span class="hl-variable">at</span><span class="hl-operator">=</span>(<span class="hl-number">0.0</span>, <span class="hl-number">64.0</span>, <span class="hl-number">0.0</span>), <span class="hl-variable">count</span><span class="hl-operator">=</span><span class="hl-number">10</span>, <span class="hl-variable">spread</span><span class="hl-operator">=</span><span class="hl-number">0.5</span>)
-<span class="hl-variable">stats</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">world</span>.<span class="hl-property">metrics</span>()
-</code></pre>
-<h2>UI</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-variable">answer</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">ui</span>.<span class="hl-property">confirm</span>(<span class="hl-string">&quot;Join the event?&quot;</span>, <span class="hl-string">&quot;Teleport to the arena?&quot;</span>, <span class="hl-variable">remember_option</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)
-<span class="hl-keyword">if</span> <span class="hl-variable">answer</span>.<span class="hl-property">accepted</span>:
-    ...
-<span class="hl-variable">answer</span>.<span class="hl-property">remember</span>    <span class="hl-comment"># the player ticked &quot;don't ask again&quot;</span>
-<span class="hl-variable">answer</span>.<span class="hl-property">timed_out</span>   <span class="hl-comment"># the prompt expired</span>
-</code></pre>
-<h2>Microphone</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-variable">stream_id</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">start</span>(<span class="hl-variable">sample_rate</span><span class="hl-operator">=</span><span class="hl-number">16000</span>, <span class="hl-variable">channels</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">set_mute</span>(<span class="hl-constant-builtin">True</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">subscribe_levels</span>(<span class="hl-variable">stream_id</span>, <span class="hl-variable">interval</span><span class="hl-operator">=</span><span class="hl-number">0.25</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">configure_vad</span>(<span class="hl-constant-builtin">True</span>, <span class="hl-variable">threshold</span><span class="hl-operator">=</span><span class="hl-number">0.02</span>, <span class="hl-variable">min_speech</span><span class="hl-operator">=</span><span class="hl-number">0.2</span>)
-<span class="hl-variable">state</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">state</span>()   <span class="hl-comment"># MicrophoneState</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">unsubscribe_levels</span>(<span class="hl-variable">stream_id</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">microphone</span>.<span class="hl-property">stop</span>(<span class="hl-variable">stream_id</span>)
-</code></pre>
-<p>Level reports and voice-activity events arrive as data messages on the
-<code>microphone.level</code> and <code>microphone_vad</code> channels; register a handler with <code>client.<a rel="prefetch" href="/PyJavaBridge/client_mod/events.html" class="filename-reference">events</a>.on_data</code>.</p>
-<h2>Voice</h2>
-<p>A player hears another player's microphone with <code>session.voice.listen</code>. The speaker's client
-sends mic chunks to the server, which relays them to every listener. Each listener's client plays
-them on the stream <code>voice:&lt;speaker&gt;</code>.</p>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-
-<span class="hl-variable">listener</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">listener</span>.<span class="hl-property">voice</span>.<span class="hl-property">listen</span>(<span class="hl-string">&quot;Alice&quot;</span>, <span class="hl-variable">sample_rate</span><span class="hl-operator">=</span><span class="hl-number">16000</span>, <span class="hl-variable">channels</span><span class="hl-operator">=</span><span class="hl-number">1</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">listener</span>.<span class="hl-property">voice</span>.<span class="hl-property">stop_listening</span>(<span class="hl-string">&quot;Alice&quot;</span>)
-</code></pre>
-<p>The sample rate and channel count must match the speaker's <code>microphone.start</code>.</p>
-<h2>Preferences</h2>
-<p>Preferences are key/value pairs stored on the player's client. Values must be JSON.</p>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">session</span> <span class="hl-operator">=</span> <span class="hl-variable">client</span>.<span class="hl-property">session</span>(<span class="hl-variable">player</span>)
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">prefs</span>.<span class="hl-property">set</span>(<span class="hl-string">&quot;hud.scale&quot;</span>, <span class="hl-number">1.5</span>)
-<span class="hl-variable">scale</span> <span class="hl-operator">=</span> <span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">prefs</span>.<span class="hl-property">get</span>(<span class="hl-string">&quot;hud.scale&quot;</span>)   <span class="hl-comment"># None when unset</span>
-<span class="hl-keyword">await</span> <span class="hl-variable">session</span>.<span class="hl-property">prefs</span>.<span class="hl-property">set</span>(<span class="hl-string">&quot;hud.scale&quot;</span>, <span class="hl-constant-builtin">None</span>)     <span class="hl-comment"># removes the key</span>
-</code></pre>
-<h2>Server-list status</h2>
-<p>Use <code>client.status</code> to answer server-list pings. Return a <code>StatusResponse</code> from the
-handler to replace the default entry for that ping. Return <code>None</code> to keep the default.</p>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> (
-    <span class="hl-constructor">RichGradient</span>, <span class="hl-constructor">RichLine</span>, <span class="hl-constructor">RichMotdText</span>, <span class="hl-constructor">RichSpan</span>, <span class="hl-constructor">StatusResponse</span>, <span class="hl-constructor">Event</span>, <span class="hl-variable">client</span>,
-)
-
-<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">register_permissions</span>([<span class="hl-string">&quot;chat.send.client&quot;</span>])
-<span class="hl-variable">client</span>.<span class="hl-property">scripts</span>.<span class="hl-property">register</span>(<span class="hl-string">&quot;hud.js&quot;</span>, <span class="hl-function-builtin">open</span>(<span class="hl-string">&quot;hud.js&quot;</span>).<span class="hl-property">read</span>(), <span class="hl-variable">capabilities</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;logger.info&quot;</span>])
-
-<span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">status</span><span class="hl-function">.</span><span class="hl-property">on_request</span>
-<span class="hl-keyword">def</span> <span class="hl-function">answer_ping</span>(<span class="hl-variable">event</span>: <span class="hl-constructor">Event</span>[<span class="hl-variable">dict</span>[<span class="hl-type">str</span>, <span class="hl-type">object</span>]]) <span class="hl-operator">-&gt;</span> <span class="hl-type">StatusResponse</span>:
-    <span class="hl-keyword">return</span> <span class="hl-function">StatusResponse</span>(
-        <span class="hl-variable">motd</span><span class="hl-operator">=</span><span class="hl-function">RichMotdText</span>(
-            <span class="hl-variable">lines</span><span class="hl-operator">=</span>[
-                <span class="hl-function">RichLine</span>(<span class="hl-variable">spans</span><span class="hl-operator">=</span>[<span class="hl-function">RichSpan</span>(<span class="hl-string">&quot;Welcome&quot;</span>, <span class="hl-variable">color</span><span class="hl-operator">=</span><span class="hl-string">&quot;gold&quot;</span>, <span class="hl-variable">bold</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>)]),
-                <span class="hl-function">RichLine</span>(<span class="hl-variable">text</span><span class="hl-operator">=</span><span class="hl-string">&quot;Rich text&quot;</span>, <span class="hl-variable">gradient</span><span class="hl-operator">=</span><span class="hl-function">RichGradient</span>(<span class="hl-string">&quot;#55ffff&quot;</span>, <span class="hl-string">&quot;#ff55ff&quot;</span>)),
-            ],
-            <span class="hl-variable">background</span><span class="hl-operator">=</span><span class="hl-constructor">BANNER_PNG_B64</span>,      <span class="hl-comment"># at most 2048x512</span>
-        ),
-        <span class="hl-variable">favicon</span><span class="hl-operator">=</span><span class="hl-constructor">ICON_PNG_B64</span>,               <span class="hl-comment"># at most 512x512</span>
-        <span class="hl-variable">server_name</span><span class="hl-operator">=</span><span class="hl-string">&quot;My Server&quot;</span>,
-        <span class="hl-variable">online_players</span><span class="hl-operator">=</span><span class="hl-function-builtin">len</span>(<span class="hl-variable">server</span>.<span class="hl-property">players</span>),
-        <span class="hl-variable">max_players</span><span class="hl-operator">=</span><span class="hl-number">20</span>,
-        <span class="hl-variable">features</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;proto-v2&quot;</span>],
-    )
-</code></pre>
-<p>Limits:</p>
-<ul>
-<li>The MOTD has at most <code>MAX_MOTD_LINES</code> (2) lines. More raises <code>ValueError</code>.</li>
-<li>Gradients run horizontally across each line or span. Colours are <code>#rrggbb</code>, a named colour, or an RGB int.</li>
-<li>The banner is a base64 PNG, at most 2048x512 and 4 MB, drawn behind the whole entry.</li>
-<li>The icon is a base64 PNG, at most 512x512. The client draws it at 32x32.</li>
-</ul>
-<p><code>client.status.on_request</code> receives an <code><a rel="prefetch" href="/PyJavaBridge/core/event.html" class="filename-reference">Event</a></code> whose <code>data</code> has <code>remote</code> (the pinging
-address) and <code>client</code> (the client's reported info).</p>
-<h3>Advertised scripts and permissions</h3>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">register_script</span>(<span class="hl-string">&quot;hud.js&quot;</span>, <span class="hl-variable">source</span>, <span class="hl-variable">capabilities</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;logger.info&quot;</span>])
-<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">unregister_script</span>(<span class="hl-string">&quot;hud.js&quot;</span>)
-<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">register_permissions</span>([<span class="hl-string">&quot;chat.send.client&quot;</span>])
-<span class="hl-variable">client</span>.<span class="hl-property">status</span>.<span class="hl-property">unregister_permissions</span>([<span class="hl-string">&quot;chat.send.client&quot;</span>])
-</code></pre>
-<p>These are listed in the ping so clients can see what the server will ask for before joining.</p>
-<h2>Scripts and resources</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">client</span>.<span class="hl-property">scripts</span>.<span class="hl-property">register</span>(
-    <span class="hl-string">&quot;hud.js&quot;</span>,
-    <span class="hl-variable">source</span>,
-    <span class="hl-variable">auto_start</span><span class="hl-operator">=</span><span class="hl-constant-builtin">True</span>,
-    <span class="hl-variable">capabilities</span><span class="hl-operator">=</span>[<span class="hl-string">&quot;logger.info&quot;</span>],
-    <span class="hl-variable">metadata</span><span class="hl-operator">=</span>{<span class="hl-string">&quot;format&quot;</span>: <span class="hl-string">&quot;js&quot;</span>},     <span class="hl-comment"># &quot;js&quot; (default) or &quot;wasm&quot;</span>
-)
-<span class="hl-variable">client</span>.<span class="hl-property">resources</span>.<span class="hl-property">register</span>(<span class="hl-string">&quot;config.json&quot;</span>, <span class="hl-string">b'{&quot;theme&quot;:&quot;dark&quot;}'</span>, <span class="hl-variable">content_type</span><span class="hl-operator">=</span><span class="hl-string">&quot;application/json&quot;</span>)
-<span class="hl-variable">client</span>.<span class="hl-property">resources</span>.<span class="hl-property">unregister</span>(<span class="hl-string">&quot;config.json&quot;</span>)
-</code></pre>
-<p>Scripts registered here are delivered to every client on join. The server sends a hash
-manifest, and the client downloads source only when its cached copy is missing or changed.</p>
-<h2>Request data</h2>
-<p>Values a client can read by key through its request-data channel:</p>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>
-<span class="hl-variable">client</span>.<span class="hl-property">request_data</span>.<span class="hl-property">set</span>(<span class="hl-string">&quot;server_name&quot;</span>, <span class="hl-string">&quot;My Server&quot;</span>)
-<span class="hl-variable">client</span>.<span class="hl-property">request_data</span>.<span class="hl-property">remove</span>(<span class="hl-string">&quot;server_name&quot;</span>)
-</code></pre>
-<h2>Events</h2>
-<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span>.<span class="hl-variable">client_mod</span> <span class="hl-keyword">import</span> <span class="hl-variable">client</span>, <span class="hl-constructor">Event</span>
-
-<span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">events</span><span class="hl-function">.</span><span class="hl-property">on_data</span>
-<span class="hl-keyword">def</span> <span class="hl-function">from_client</span>(<span class="hl-variable">event</span>: <span class="hl-constructor">Event</span>[<span class="hl-variable">dict</span>[<span class="hl-type">str</span>, <span class="hl-type">object</span>]]) <span class="hl-operator">-&gt;</span> <span class="hl-constant-builtin">None</span>:
-    <span class="hl-function-builtin">print</span>(<span class="hl-variable">event</span>.<span class="hl-property">channel</span>, <span class="hl-variable">event</span>.<span class="hl-property">data</span>)
-
-<span class="hl-function">@</span><span class="hl-variable">client</span><span class="hl-function">.</span><span class="hl-property">events</span><span class="hl-function">.</span><span class="hl-property">on_permission_change</span>
-<span class="hl-keyword">def</span> <span class="hl-function">permissions_changed</span>(<span class="hl-variable">event</span>: <span class="hl-constructor">Event</span>[<span class="hl-variable">dict</span>[<span class="hl-type">str</span>, <span class="hl-type">object</span>]]) <span class="hl-operator">-&gt;</span> <span class="hl-constant-builtin">None</span>:
-    ...
-</code></pre>
-<p>Handlers are plain functions, sync or async-friendly. They receive an <code><a rel="prefetch" href="/PyJavaBridge/core/event.html" class="filename-reference">Event</a></code> with
-<code>channel</code>, <code>data</code>, and <code>raw</code>.</p>
-<h2>Types</h2>
-<table>
-<thead>
-<tr>
-<th>Name</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ClientTask&#91;T&#93;</code></td>
-<td>Awaitable request handle. <code>await</code> gives <code>T</code></td>
-</tr>
-<tr>
-<td><code>Result&#91;T&#93;</code> = <code>Ok&#91;T&#93; | Err</code></td>
-<td>Returned by <code>try_call</code></td>
-</tr>
-<tr>
-<td><code>JsonValue</code>, <code>JsonObject</code></td>
-<td>The JSON types used by raw payloads</td>
-</tr>
-<tr>
-<td><code><a rel="prefetch" href="/PyJavaBridge/core/event.html" class="filename-reference">Event</a>&#91;T&#93;</code></td>
-<td>Notification payload with <code>channel</code>, <code>data</code>, <code>raw</code></td>
-</tr>
-<tr>
-<td><code>ConfirmResult</code></td>
-<td>Answer from <code><a rel="prefetch" href="/PyJavaBridge/client_mod/ui.html" class="filename-reference">ui</a>.confirm</code></td>
-</tr>
-<tr>
-<td><code>RichMotdText</code>, <code>RichLine</code>, <code>RichSpan</code>, <code>RichGradient</code>, <code>StatusResponse</code></td>
-<td>Server-list status</td>
-</tr>
-<tr>
-<td><code>ClientInfo</code></td>
-<td>Returned by <code>client.describe()</code></td>
-</tr>
-<tr>
-<td><code>Defaults</code></td>
-<td>Type of <code>client.defaults</code></td>
-</tr>
-</tbody>
-</table>
+<p>With debug on, every request logs one line on the <code><a href="../internals/bridge.html" class="filename-reference">bridge</a>.client_mod</code> logger with a request id, the capability, and the latency. Failures log with the same id.</p>
     </div>
     <footer class="site-footer">
       &copy; 2026 Omena0 &middot; PyJavaBridge Documentation
@@ -500,7 +658,7 @@ manifest, and the client downloads source only when its cached copy is missing o
       </svg>
     </button>
 
-    
+    <script id="zstd-data" type="text/plain">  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</script>
     <script id="code-refs-data" type="application/json">[]</script>
     <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
     <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>

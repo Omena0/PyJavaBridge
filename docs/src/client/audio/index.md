@@ -1,9 +1,9 @@
 ---
-title: Client Audio & Voice
-subtitle: Sounds, streams, microphone, and voice reference
+title: Audio & Microphone
+subtitle: Sounds, PCM streams, microphone capture, and voice chat
 ---
 
-# Client Audio & Voice
+# Audio & Microphone
 
 Client audio capabilities are permission-checked. Sound playback, PCM audio streaming, microphone capture, and voice transport are all implemented on the client side.
 
@@ -21,7 +21,7 @@ pjb.audio.play({
 });
 ```
 
-Positional playback (attenuated by distance from the player):
+Positional playback:
 
 ```js
 pjb.audio.play({
@@ -41,15 +41,13 @@ pjb.audio.play({
 | `x`, `y`, `z` | number | player position | Optional positional playback |
 | `max_distance` | number | 16 | Distance attenuation range when positional |
 
-The result includes the resolved `sound`, effective `volume`, `pitch`, and positional `distance`. Invalid/unknown identifiers return `INVALID_SOUND` or `SOUND_NOT_FOUND`.
-
-`pjb.audio.stop(id)` stops sound playback. It requires `audio.stop`.
+`pjb.audio.stop(id)` stops sound playback. Requires `audio.stop`.
 
 ---
 
-## PCM audio streams
+## PCM Streams
 
-Streams accept 16-bit PCM data supplied by the server. Start a stream, then send `audio_stream_chunk` custom data from the server or use the Python `session.audio.play_file` / `session.audio.play_generator` helpers.
+Start a stream, then send `audio_stream_chunk` custom data from the server:
 
 ```js
 const stream = pjb.audioStream.start({
@@ -72,13 +70,13 @@ pjb.audioStream.stop("music");
 | `pause` | `audio.stream.pause` | `{ stream_id }` |
 | `resume` | `audio.stream.resume` | `{ stream_id }` |
 
-Defaults are 48,000 Hz, 2 channels, volume 1.0. Missing `stream_id` on start creates a handle. Server-sent chunks are limited to 1,000,000 bytes each; larger chunks are dropped with a warning. The client handles `audio_stream_control` and `audio_stream_chunk` internally, so they are not delivered as ordinary custom events.
+Defaults: 48,000 Hz, 2 channels, volume 1.0. Missing `stream_id` on start creates a handle. Server-sent chunks are limited to 1,000,000 bytes each.
 
 ---
 
-## Microphone capture
+## Microphone
 
-Start microphone capture on the player's client. Captured audio is sent to the server on the `microphone_control` and `microphone` channels.
+Start microphone capture on the player's client:
 
 ```js
 const mic = pjb.microphone.start({ stream_id: "mic1" });
@@ -101,18 +99,16 @@ pjb.microphone.stop("mic1");
 | `level.unsubscribe` | `microphone.level.unsubscribe` | `{ stream_id }` |
 | `vad.set` | `microphone.vad.set` | `{ enabled, threshold, min_speech_ms }` |
 
-Defaults: sample rate 16,000 Hz, 1 channel, chunk size 4096. `threshold` is an RMS level in `[0, 1]`; `min_speech_ms` is how long the level must stay above threshold before audio is sent.
-
-Level reports and voice-activity events arrive as data messages on the `microphone.level` and `microphone_vad` channels; register a handler with `client.events.on_data` (server-side) or listen locally.
+Defaults: sample rate 16,000 Hz, 1 channel, chunk size 4096.
 
 ---
 
 ## Voice
 
-A player hears another player's microphone with `pjb.voice.subscribe`. The speaker's client sends mic chunks to the server, which relays them to listeners. Each listener's client plays them on the stream `voice:<speaker>`.
+A player hears another player's microphone with `pjb.voice.subscribe`:
 
 ```js
-const handler = frame => { /* frame is PCM audio data */ };
+const handler = frame => { /* PCM audio data */ };
 pjb.voice.subscribe(handler, { source_player: "Alice" });
 pjb.voice.unsubscribe(handler, { source_player: "Alice" });
 ```
@@ -123,23 +119,3 @@ pjb.voice.unsubscribe(handler, { source_player: "Alice" });
 | `unsubscribe` | `voice.unsubscribe` | `{ source_player, stream_id? }` |
 
 The sample rate and channel count must match the speaker's `microphone.start`.
-
----
-
-## Verification status
-
-| Behavior | Status |
-|---|---|
-| Named/positional sound playback | Implemented |
-| Stop all sounds | Implemented |
-| PCM stream start/stop/volume/pause/resume | Implemented |
-| Microphone capture, mute, levels, VAD | Implemented |
-| Voice transmit/receive/mix | Implemented |
-
-A meaningful manual check uses a real client and audio devices and records observable output; a `status: ok` response alone is not sufficient evidence.
-
-### Manual checks
-
-1. **Sound:** play a known valid sound at volume 1, confirm it is audible, then call stop and confirm all client sound stops.
-2. **Stream:** start a short PCM stream from a known WAV, confirm audio is audible, pause/resume/change volume, stop, and confirm the stream ends without leaving the client stuck.
-3. **Microphone/voice:** confirm capture starts, levels are emitted, VAD filters non-speech, and voice frames are relayed between clients.
