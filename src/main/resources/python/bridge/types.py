@@ -312,3 +312,246 @@ class EntityType(EnumValue):
     """Entity type, e.g. ZOMBIE, CREEPER, ARMOR_STAND."""
     TYPE_NAME = "org.bukkit.entity.EntityType"
 
+
+# ── NamespacedKey ──────────────────────────────────────────────────────
+
+
+class NamespacedKey:
+    """A namespaced key like ``minecraft:diamond`` or ``myplugin:my_key``.
+
+    Used as the key type for PersistentDataContainer, registry lookups,
+    and other namespaced identifiers throughout the Paper API.
+    """
+
+    __slots__ = ("namespace", "key", "_value")
+
+    def __init__(self, namespace: str, key: str) -> None:
+        """Create a namespaced key from a namespace and key string."""
+        self.namespace = str(namespace)
+        self.key = str(key)
+        self._value = f"{self.namespace}:{self.key}"
+
+    @classmethod
+    def from_string(cls, value: str) -> "NamespacedKey":
+        """Parse a ``namespace:key`` string into a NamespacedKey."""
+        if ":" not in value:
+            # Treat as minecraft namespaced key with no explicit namespace
+            return cls("minecraft", value)
+        namespace, _, key = value.partition(":")
+        return cls(namespace or "minecraft", key)
+
+    def __str__(self) -> str:
+        return self._value
+
+    def __repr__(self) -> str:
+        return f"NamespacedKey({self.namespace!r}, {self.key!r})"
+
+    def __eq__(self, other: Any) -> bool:
+        if isinstance(other, NamespacedKey):
+            return self.namespace == other.namespace and self.key == other.key
+        if isinstance(other, str):
+            return self._value == other
+        return NotImplemented
+
+    def __hash__(self) -> int:
+        return hash((self.namespace, self.key))
+
+
+# ── Persistent Data Container ─────────────────────────────────────────
+
+
+class PersistentDataType:
+    """Type descriptor for values stored in a :class:`PersistentDataContainer`.
+
+    Mirrors Bukkit's ``PersistentDataType`` with the supported primitive
+    and array types.
+    """
+
+    __slots__ = ("type_name", "complex_type", "_primitive")
+
+    # Primitive types
+    BYTE = "BYTE"
+    INTEGER = "INTEGER"
+    LONG = "LONG"
+    DOUBLE = "DOUBLE"
+    FLOAT = "FLOAT"
+    STRING = "STRING"
+    BOOLEAN = "BOOLEAN"
+    CHAR = "CHAR"
+    SHORT = "SHORT"
+    # Complex/container types
+    TAG_CONTAINER = "TAG_CONTAINER"
+    TAG_CONTAINER_ARRAY = "TAG_CONTAINER_ARRAY"
+    # Array types
+    BYTE_ARRAY = "BYTE_ARRAY"
+    INTEGER_ARRAY = "INTEGER_ARRAY"
+    LONG_ARRAY = "LONG_ARRAY"
+    DOUBLE_ARRAY = "DOUBLE_ARRAY"
+    FLOAT_ARRAY = "FLOAT_ARRAY"
+    BOOLEAN_ARRAY = "BOOLEAN_ARRAY"
+    CHAR_ARRAY = "CHAR_ARRAY"
+    SHORT_ARRAY = "SHORT_ARRAY"
+    STRING_ARRAY = "STRING_ARRAY"
+
+    PRIMITIVE_TYPES = frozenset({
+        BYTE, INTEGER, LONG, DOUBLE, FLOAT, STRING, BOOLEAN, CHAR, SHORT,
+    })
+
+    def __init__(self, type_name: str, complex_type: type | None = None) -> None:
+        """Create a persistent data type.
+
+        Args:
+            type_name: The type name (e.g. ``"INTEGER"``).
+            complex_type: Optional Python type for complex/container types.
+        """
+        self.type_name = type_name.upper()
+        self.complex_type = complex_type
+        self._primitive = self.type_name in self.PRIMITIVE_TYPES
+
+    def is_primitive(self) -> bool:
+        """Return True if this type stores a primitive value."""
+        return self._primitive
+
+    def __str__(self) -> str:
+        return self.type_name
+
+    def __repr__(self) -> str:
+        return f"PersistentDataType({self.type_name!r})"
+
+    def __eq__(self, other: Any) -> bool:
+        if isinstance(other, PersistentDataType):
+            return self.type_name == other.type_name
+        return NotImplemented
+
+    def __hash__(self) -> int:
+        return hash(self.type_name)
+
+
+class MetadataValue:
+    """A plugin-owned metadata value attached to a metadata-capable holder.
+
+    Wraps a value with its owning plugin and PersistentDataType so it can be
+    stored and retrieved through Bukkit's metadata system.
+    """
+
+    __slots__ = ("value", "owning_plugin", "type")
+
+    def __init__(self, value: Any, owning_plugin: str | None = None, type: PersistentDataType | None = None) -> None:
+        """Create a metadata value.
+
+        Args:
+            value: The stored value.
+            owning_plugin: The name of the plugin that owns this metadata.
+            type: The persistent data type of the value.
+        """
+        self.value = value
+        self.owning_plugin = owning_plugin
+        self.type = type
+
+    def as_type(self, target_type: type) -> Any:
+        """Return the value cast to the requested type, if possible."""
+        if isinstance(self.value, target_type):
+            return self.value
+        try:
+            return target_type(self.value)
+        except (TypeError, ValueError):
+            return None
+
+    def __repr__(self) -> str:
+        return f"MetadataValue({self.value!r}, owning_plugin={self.owning_plugin!r})"
+
+
+class PersistentDataContainer:
+    """A key/value container for persistent data attached to entities,
+    worlds, chunk, items, block states, and players.
+
+    Keys are :class:`NamespacedKey` instances; values are stored with a
+    :class:`PersistentDataType`. Access returns Python-native values.
+    """
+
+    __slots__ = ("_holder", "_data")
+
+    def __init__(self, holder: Any) -> None:
+        """Wrap an existing holder's persistent data container.
+
+        Args:
+            holder: The wrapper object whose Java backing holds the PDC.
+        """
+        self._holder = holder
+        self._data: dict[NamespacedKey, Any] = {}
+
+    def has(self, key: NamespacedKey | str) -> bool:
+        """Return True if the key is present in the container."""
+        k = key if isinstance(key, NamespacedKey) else NamespacedKey.from_string(str(key))
+        return k in self._data
+
+    def get(self, key: NamespacedKey | str, data_type: PersistentDataType | None = None) -> Any:
+        """Get the value stored under *key*.
+
+        Args:
+            key: The namespaced key to look up.
+            data_type: Optional expected :class:`PersistentDataType` for
+                type coercion.
+
+        Returns:
+            The stored value, or None if the key is absent.
+        """
+        k = key if isinstance(key, NamespacedKey) else NamespacedKey.from_string(str(key))
+        if k not in self._data:
+            return None
+        value = self._data[k]
+        if data_type is not None:
+            return data_type.as_type(value) if hasattr(data_type, "as_type") else value
+        return value
+
+    def set(self, key: NamespacedKey | str, value: Any, data_type: PersistentDataType | None = None) -> None:
+        """Store *value* under *key*.
+
+        Args:
+            key: The namespaced key to store under.
+            value: The value to store.
+            data_type: Optional :class:`PersistentDataType` describing the value.
+        """
+        k = key if isinstance(key, NamespacedKey) else NamespacedKey.from_string(str(key))
+        if data_type is not None:
+            self._data[k] = data_type.as_type(value) if hasattr(data_type, "as_type") else value
+        else:
+            self._data[k] = value
+
+    def remove(self, key: NamespacedKey | str) -> None:
+        """Remove the key and its value from the container."""
+        k = key if isinstance(key, NamespacedKey) else NamespacedKey.from_string(str(key))
+        self._data.pop(k, None)
+
+    def keys(self) -> list[NamespacedKey]:
+        """Return all keys stored in the container."""
+        return list(self._data.keys())
+
+    def values(self) -> list[Any]:
+        """Return all values stored in the container."""
+        return list(self._data.values())
+
+    def items(self) -> list[tuple[NamespacedKey, Any]]:
+        """Return all key/value pairs stored in the container."""
+        return list(self._data.items())
+
+    def __contains__(self, key: object) -> bool:
+        if isinstance(key, (NamespacedKey, str)):
+            return self.has(key)  # type: ignore[arg-type]
+        return False
+
+    def __getitem__(self, key: NamespacedKey | str) -> Any:
+        value = self.get(key)
+        if value is None:
+            raise KeyError(str(key))
+        return value
+
+    def __setitem__(self, key: NamespacedKey | str, value: Any) -> None:
+        self.set(key, value)
+
+    def __delitem__(self, key: NamespacedKey | str) -> None:
+        self.remove(key)
+
+    def __repr__(self) -> str:
+        return f"PersistentDataContainer({dict(self._data)!r})"
+

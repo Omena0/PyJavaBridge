@@ -255,8 +255,31 @@ class ProxyBase:
 
         if self._handle is not None:
             return hash(self._handle)
-
         return id(self)
+
+
+def _wrap_entity(handle: Any, entity_type: str | None = None, fields: dict | None = None) -> Entity:
+    """Create the appropriate Entity subclass wrapper based on entity type.
+
+    Args:
+        handle: Java handle or identifier for the entity.
+        entity_type: Optional entity type name for subtype dispatch.
+        fields: Optional cached field values.
+
+    Returns:
+        A typed Entity subclass instance (e.g., Mob, Player, Animals).
+    """
+    if fields is None:
+        fields = {}
+    et = (entity_type or "").upper()
+    if et == "PLAYER":
+        return Player(handle=handle, fields=fields)
+    if et in ("ZOMBIE", "SKELETON", "CREEPER", "SPIDER", "COW", "PIG", "SHEEP", "CHICKEN",
+              "WOLF", "OCERLOT", "IRON_GOLEM", "SNOW_GOLEM", "VILLAGER", "WITCH", "EVOKER",
+              "VINDICATOR", "PILLAGER", "RAVAGER", "FOX", "AXOLOTL", "GOAT", "ALL"):
+        return Mob(handle=handle, fields=fields)
+    return Entity(handle=handle, fields=fields)
+
 
 class Event(ProxyBase):
     """Base event proxy."""
@@ -1017,6 +1040,251 @@ class Entity(ProxyBase):
             _entity_metadata[uid] = {}
 
         return _entity_metadata[uid]
+
+
+# ── Living Entity ─────────────────────────────────────────────────────
+
+
+class LivingEntity(Entity):
+    """A living entity with health, damage, and equipment."""
+
+    @property
+    def health(self) -> float:
+        """The entity's current health."""
+        return self._call_sync("getHealth")
+
+    @health.setter
+    def health(self, value: float) -> None:
+        """Set the entity's health."""
+        self._call_sync("setHealth", value)
+
+    @property
+    def max_health(self) -> float:
+        """The entity's maximum health."""
+        return self._call_sync("getMaxHealth")
+
+    @max_health.setter
+    def max_health(self, value: float) -> None:
+        """Set the entity's maximum health."""
+        self._call_sync("setMaxHealth", value)
+
+    @property
+    def absorption(self) -> float:
+        """The entity's absorption health."""
+        return self._call_sync("getAbsorptionAmount")
+
+    @absorption.setter
+    def absorption(self, value: float) -> None:
+        """Set the entity's absorption health."""
+        self._call_sync("setAbsorptionAmount", value)
+
+    @property
+    def is_dead(self) -> bool:
+        """Whether the entity is dead."""
+        return self._call_sync("isDead")
+
+    def damage(self, amount: float, cause: str | None = None) -> Any:
+        """Damage the entity by the given amount.
+
+        Args:
+            amount: The amount of damage to deal.
+            cause: Optional damage cause name.
+        """
+        if cause is not None:
+            return self._call_sync("damage", amount, cause)
+        return self._call_sync("damage", amount)
+
+    def heal(self, amount: float) -> Any:
+        """Heal the entity by the given amount."""
+        return self._call_sync("heal", amount)
+
+    @property
+    def is_invulnerable(self) -> bool:
+        """Whether the entity is invulnerable to damage."""
+        return self._call_sync("isInvulnerable")
+
+    @is_invulnerable.setter
+    def is_invulnerable(self, value: bool) -> None:
+        """Set whether the entity is invulnerable."""
+        self._call_sync("setInvulnerable", value)
+
+    @property
+    def no_damage_ticks(self) -> int:
+        """Ticks remaining until the entity can take damage again."""
+        return self._call_sync("getNoDamageTicks")
+
+    @property
+    def fire_ticks(self) -> int:
+        """Ticks remaining until the entity stops burning."""
+        return self._call_sync("getFireTicks")
+
+    @fire_ticks.setter
+    def fire_ticks(self, ticks: int) -> None:
+        """Set fire ticks."""
+        self._call_sync("setFireTicks", ticks)
+
+    @property
+    def max_fire_ticks(self) -> int:
+        """Maximum fire ticks."""
+        return self._call_sync("getMaxFireTicks")
+
+    @max_fire_ticks.setter
+    def max_fire_ticks(self, ticks: int) -> None:
+        """Set maximum fire ticks."""
+        self._call_sync("setMaxFireTicks", ticks)
+
+
+# ── Damageable ────────────────────────────────────────────────────────
+
+
+class Damageable(LivingEntity):
+    """An entity that can take damage (LivingEntity with damage API)."""
+
+    def damage(self, amount: float, cause: str | None = None) -> Any:
+        """Damage the entity.
+
+        Args:
+            amount: Damage amount.
+            cause: Optional damage cause.
+        """
+        return super().damage(amount, cause)
+
+
+# ── Mob ───────────────────────────────────────────────────────────────
+
+
+class Mob(LivingEntity):
+    """A living entity with AI, target management, and goals."""
+
+    @property
+    def target(self) -> Entity | None:
+        """The entity's current attack target."""
+        t = self._call_sync("getTarget")
+        if t is None:
+            return None
+        return _wrap_entity(t)
+
+    @target.setter
+    def target(self, entity: Entity | None) -> None:
+        """Set the entity's attack target."""
+        if entity is None:
+            self._call_sync("setTarget", None)
+        else:
+            self._call_sync("setTarget", entity._handle)
+
+    @property
+    def target_reason(self) -> str | None:
+        """The reason for the current target selection."""
+        return self._call_sync("getTargetReason")
+
+    def remove_goal(self, goal_key: str) -> bool:
+        """Remove an AI goal by key."""
+        return self._call_sync("removeGoal", goal_key)
+
+    def remove_all_goals(self) -> Any:
+        """Remove all AI goals."""
+        return self._call_sync("removeAllGoals")
+
+    def add_goal(self, key: str, goal: Any, priority: int) -> Any:
+        """Add an AI goal with a priority."""
+        return self._call_sync("addGoal", key, goal, priority)
+
+
+# ── Creature ──────────────────────────────────────────────────────────
+
+
+class Creature(Mob):
+    """A creature (living mob that can move around)."""
+
+    pass
+
+
+# ── Animals ───────────────────────────────────────────────────────────
+
+
+class Animals(Creature):
+    """An animal that can be bred."""
+
+    @property
+    def is_baby(self) -> bool:
+        """Whether the animal is a baby."""
+        return self._call_sync("isBaby")
+
+    @is_baby.setter
+    def is_baby(self, value: bool) -> None:
+        """Set whether the animal is a baby."""
+        self._call_sync("setBaby", value)
+
+    @property
+    def age(self) -> int:
+        """The animal's age (negative for babies)."""
+        return self._call_sync("getAge")
+
+    @age.setter
+    def age(self, value: int) -> None:
+        """Set the animal's age."""
+        self._call_sync("setAge", value)
+
+    def breed(self, partner: Animals) -> Any:
+        """Breed with another animal of the same type."""
+        return self._call_sync("breed", partner)
+
+
+# ── Ageable ───────────────────────────────────────────────────────────
+
+
+class Ageable(LivingEntity):
+    """An entity that has an age (baby vs adult)."""
+
+    @property
+    def is_baby(self) -> bool:
+        """Whether the entity is a baby."""
+        return self._call_sync("isBaby")
+
+    @is_baby.setter
+    def is_baby(self, value: bool) -> None:
+        """Set whether the entity is a baby."""
+        self._call_sync("setBaby", value)
+
+    @property
+    def age(self) -> int:
+        """The entity's age (negative for babies)."""
+        return self._call_sync("getAge")
+
+    @age.setter
+    def age(self, value: int) -> None:
+        """Set the entity's age."""
+        self._call_sync("setAge", value)
+
+
+# ── Tameable ──────────────────────────────────────────────────────────
+
+
+class Tameable(LivingEntity):
+    """An entity that can be tamed by a player."""
+
+    @property
+    def is_tamed(self) -> bool:
+        """Whether the entity is tamed."""
+        return self._call_sync("isTamed")
+
+    @property
+    def owner(self) -> Player | None:
+        """The entity's owner, if tamed."""
+        u = self._call_sync("getOwner")
+        if u is None:
+            return None
+        from bridge.wrappers import Player
+        return Player(handle=u)
+
+    def set_owner(self, player: Player) -> Any:
+        """Set the entity's owner."""
+        return self._call_sync("setOwner", player._handle if player else None)
+
+    def tame(self, player: Player) -> Any:
+        """Tame the entity, setting its owner to the player."""
+        return self._call_sync("setTamed", True).set_owner(player)
+
 
 # ── Entity Subtypes ──────────────────────────────────────────────────
 class ArmorStand(Entity):
@@ -2067,6 +2335,218 @@ class Player(Entity):
         """Check if persistent data exists."""
         return self._call_sync("hasPDC", key)
 
+class OfflinePlayer:
+    """Offline player representation - can exist without being online.
+
+    Wraps Bukkit OfflinePlayer for looking up players who are not currently
+    online, including their name, UUID, last played time, ban status, etc.
+    """
+
+    __slots__ = ("_name", "_uuid", "_fields")
+
+    def __init__(self, name: str | None = None, uuid: str | None = None) -> None:
+        """Initialise an OfflinePlayer by name or UUID.
+
+        Args:
+            name: Player name to look up.
+            uuid: Player UUID to look up.
+        """
+        self._name = str(name) if name is not None else None
+        self._uuid = str(uuid) if uuid is not None else None
+        self._fields: dict[str, Any] = {}
+
+    @property
+    def name(self) -> str | None:
+        """Player name."""
+        return self._name
+
+    @property
+    def uuid(self) -> str | None:
+        """Player UUID."""
+        return self._uuid
+
+    @property
+    def is_online(self) -> bool:
+        """Whether the player is currently online."""
+        return _connection.call_sync(method="isOnline", args=[self._name or self._uuid], target="offline_player") if _connection else False
+
+    @property
+    def has_played_before(self) -> bool:
+        """Whether this player has ever joined the server."""
+        return _connection.call_sync(method="hasPlayedBefore", args=[self._name or self._uuid], target="offline_player") if _connection else False
+
+    @property
+    def first_played(self) -> int | None:
+        """First play timestamp in milliseconds, or None if never played."""
+        return _connection.call_sync(method="getFirstPlayed", args=[self._name or self._uuid], target="offline_player") if _connection else None
+
+    @property
+    def last_played(self) -> int | None:
+        """Last play timestamp in milliseconds, or None if never played."""
+        return _connection.call_sync(method="getLastPlayed", args=[self._name or self._uuid], target="offline_player") if _connection else None
+
+    def is_banned(self) -> bool:
+        """Whether this player is banned."""
+        return _connection.call_sync(method="isBanned", args=[self._name or self._uuid], target="offline_player") if _connection else False
+
+    def ban(self, reason: str | None = None, expiry: int | None = None) -> None:
+        """Ban this player.
+
+        Args:
+            reason: Optional ban reason.
+            expiry: Optional ban expiration in milliseconds from epoch.
+        """
+        _connection.call_ff(method="ban", args=[self._name or self._uuid, reason, expiry], target="offline_player")
+
+    def unban(self) -> None:
+        """Unban this player."""
+        _connection.call_ff(method="unban", args=[self._name or self._uuid], target="offline_player")
+
+    def is_whitelisted(self) -> bool:
+        """Whether this player is on the whitelist."""
+        return _connection.call_sync(method="isWhitelisted", args=[self._name or self._uuid], target="offline_player") if _connection else False
+
+    def set_whitelisted(self, value: bool) -> None:
+        """Set whitelist status."""
+        _connection.call_ff(method="setWhitelisted", args=[self._name or self._uuid, value], target="offline_player")
+
+
+class PlayerProfile:
+    """Player profile - skin textures and profile properties.
+
+    Wraps Bukkit PlayerProfile for accessing/modifying player skins,
+    textures, and profile properties.
+    """
+
+    __slots__ = ("_uuid", "_name", "_fields")
+
+    def __init__(self, uuid: str | None = None, name: str | None = None) -> None:
+        """Create a PlayerProfile by UUID or name."""
+        self._uuid = str(uuid) if uuid is not None else None
+        self._name = str(name) if name is not None else None
+        self._fields: dict[str, Any] = {}
+
+    @property
+    def uuid(self) -> str | None:
+        """Player UUID."""
+        return self._uuid
+
+    @property
+    def name(self) -> str | None:
+        """Player name."""
+        return self._name
+
+    @property
+    def textures(self) -> dict[str, Any]:
+        """Skin textures map."""
+        return self._fields.get("textures", {})
+
+    @textures.setter
+    def textures(self, textures: dict[str, Any]) -> None:
+        """Set skin textures."""
+        self._fields["textures"] = textures
+        _connection.call_ff(method="setTextures", args=[self._uuid or self._name, textures], target="profile")
+
+    @property
+    def properties(self) -> dict[str, Any]:
+        """Profile properties."""
+        return self._fields.get("properties", {})
+
+    @properties.setter
+    def properties(self, properties: dict[str, Any]) -> None:
+        """Set profile properties."""
+        self._fields["properties"] = properties
+        _connection.call_ff(method="setProperties", args=[self._uuid or self._name, properties], target="profile")
+
+    def get_property(self, key: str) -> Any:
+        """Get a profile property by key."""
+        return self._fields.get("properties", {}).get(key)
+
+    def set_property(self, key: str, value: Any) -> None:
+        """Set a profile property."""
+        self._fields.setdefault("properties", {})[key] = value
+        _connection.call_ff(method="setProperty", args=[self._uuid or self._name, key, value], target="profile")
+
+    def remove_property(self, key: str) -> None:
+        """Remove a profile property by key."""
+        self._fields.get("properties", {}).pop(key, None)
+        _connection.call_ff(method="removeProperty", args=[self._uuid or self._name, key], target="profile")
+
+
+class BanList:
+    """Ban list wrapper for managing banned players/IPs."""
+
+    __slots__ = ("_list_type",)
+
+    def __init__(self, list_type: str = "players") -> None:
+        """Create a ban list wrapper.
+
+        Args:
+            list_type: "players" or "ips".
+        """
+        self._list_type = list_type
+
+    def is_banned(self, target: str) -> bool:
+        """Check if a player or IP is banned."""
+        return _connection.call_sync(method="isBanned", args=[self._list_type, target], target="ban_list") if _connection else False
+
+    def add(self, target: str, reason: str | None = None, source: str | None = None, expiry: int | None = None) -> None:
+        """Add a ban entry.
+
+        Args:
+            target: Player name or IP to ban.
+            reason: Optional ban reason.
+            source: Optional source of ban.
+            expiry: Optional expiration timestamp in milliseconds.
+        """
+        _connection.call_ff(method="addBan", args=[self._list_type, target, reason, source, expiry], target="ban_list")
+
+    def remove(self, target: str) -> None:
+        """Remove a ban entry."""
+        _connection.call_ff(method="pardon", args=[self._list_type, target], target="ban_list")
+
+    def get_entry(self, target: str) -> dict[str, Any] | None:
+        """Get ban entry details."""
+        return _connection.call_sync(method="getBanEntry", args=[self._list_type, target], target="ban_list") if _connection else None
+
+    def entries(self) -> list[dict[str, Any]]:
+        """List all ban entries."""
+        return _connection.call_sync(method="getEntries", args=[self._list_type], target="ban_list") if _connection else []
+
+
+class Whitelist:
+    """Server whitelist management."""
+
+    __slots__ = ()
+
+    def is_whitelisted(self) -> bool:
+        """Whether whitelist is enabled."""
+        return _connection.call_sync(method="isWhitelisted", target="whitelist") if _connection else False
+
+    def set_whitelisted(self, value: bool) -> None:
+        """Enable or disable whitelist."""
+        _connection.call_ff(method="setWhitelisted", args=[value], target="whitelist")
+
+    def is_player_whitelisted(self, player: str | Player) -> bool:
+        """Check if a player is whitelisted."""
+        name = player if isinstance(player, str) else player.name
+        return _connection.call_sync(method="isWhitelisted", args=[name], target="whitelist") if _connection else False
+
+    def add_player(self, player: str | Player) -> None:
+        """Add a player to whitelist."""
+        name = player if isinstance(player, str) else player.name
+        _connection.call_ff(method="addPlayer", args=[name], target="whitelist")
+
+    def remove_player(self, player: str | Player) -> None:
+        """Remove a player from whitelist."""
+        name = player if isinstance(player, str) else player.name
+        _connection.call_ff(method="removePlayer", args=[name], target="whitelist")
+
+    def players(self) -> list[str]:
+        """List all whitelisted player names."""
+        return _connection.call_sync(method="getPlayers", target="whitelist") if _connection else []
+
+
 class World(ProxyBase):
     """World API."""
     def __init__(self, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, name: Optional[str] = None) -> None:
@@ -3116,6 +3596,216 @@ class Block(ProxyBase):
         """Remove a persistent data."""
         return self._call("removeBlockPDC", key)
 
+# ── Block Data & State ──────────────────────────────────────────────────
+
+
+class BlockData:
+    """Block data representation (material + state).
+
+    Mirrors Bukkit's BlockData - a material plus block-state values.
+    """
+
+    __slots__ = ("material", "data")
+
+    def __init__(self, material: Material | str, data: dict[str, Any] | None = None) -> None:
+        """Create block data.
+
+        Args:
+            material: The block material.
+            data: Optional block-state key/value pairs.
+        """
+        if isinstance(material, str):
+            material = Material.from_name(material.upper())
+        self.material = material
+        self.data = dict(data or {})
+
+    def __repr__(self) -> str:
+        return f"BlockData({self.material}, {self.data})"
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, BlockData):
+            return self.material == other.material and self.data == other.data
+        return NotImplemented
+
+
+class BlockState:
+    """Generic block-state wrapper for server-side block state manipulation.
+
+    Provides typed access to block state properties and supports
+    specialized subtypes (Chest, Furnace, Hopper, Sign, etc.).
+    """
+
+    __slots__ = ("_block", "_block_data")
+
+    def __init__(self, block: Block) -> None:
+        """Wrap an existing Block.
+
+        Args:
+            block: The Block wrapper whose state to manage.
+        """
+        self._block = block
+        self._block_data: dict[str, Any] = {}
+
+    @property
+    def block(self) -> Block:
+        """The underlying Block wrapper."""
+        return self._block
+
+    @property
+    def type(self) -> Material:
+        """The block material."""
+        return self._block.type
+
+    @property
+    def location(self) -> Location:
+        """The block location."""
+        return self._block.location
+
+    @property
+    def world(self) -> World:
+        """The block world."""
+        return self._block.world
+
+    def get(self, key: str) -> Any:
+        """Get a block state value by key."""
+        return self._block_data.get(key)
+
+    def set(self, key: str, value: Any) -> None:
+        """Set a block state value by key."""
+        self._block_data[key] = value
+
+    def remove(self, key: str) -> None:
+        """Remove a block state value by key."""
+        self._block_data.pop(key, None)
+
+    def keys(self) -> list[str]:
+        """Return all block state keys."""
+        return list(self._block_data.keys())
+
+    def apply(self) -> None:
+        """Apply pending block-state changes to the server."""
+        if self._block_data:
+            self._block._call("setBlockData", self._block_data)
+
+    @classmethod
+    def from_block(cls, block: Block) -> BlockState:
+        """Create a BlockState from an existing Block wrapper."""
+        return cls(block)
+
+
+class ChestState(BlockState):
+    """Chest block state - inventory size and contents."""
+
+    @property
+    def inventory(self) -> Inventory:
+        """The chest inventory."""
+        return self._block.inventory
+
+    @property
+    def is_locked(self) -> bool:
+        """Whether the chest is locked."""
+        return bool(self._block_data.get("locked", False))
+
+    @is_locked.setter
+    def is_locked(self, value: bool) -> None:
+        self._block_data["locked"] = value
+
+
+class FurnaceState(BlockState):
+    """Furnace block state - burn time, cook time, fuel."""
+
+    @property
+    def burn_time(self) -> int:
+        """Furnace burn time remaining."""
+        return int(self._block_data.get("burnTime", 0))
+
+    @burn_time.setter
+    def burn_time(self, value: int) -> None:
+        self._block_data["burnTime"] = value
+
+    @property
+    def cook_time(self) -> int:
+        """Furnace cook time."""
+        return int(self._block_data.get("cookTime", 0))
+
+    @cook_time.setter
+    def cook_time(self, value: int) -> None:
+        self._block_data["cookTime"] = value
+
+    @property
+    def cook_time_total(self) -> int:
+        """Total cook time for current item."""
+        return int(self._block_data.get("cookTimeTotal", 0))
+
+    @cook_time_total.setter
+    def cook_time_total(self, value: int) -> None:
+        self._block_data["cookTimeTotal"] = value
+
+    @property
+    def is_burning(self) -> bool:
+        """Whether the furnace is currently burning."""
+        return bool(self._block_data.get("burning", False))
+
+    @is_burning.setter
+    def is_burning(self, value: bool) -> None:
+        self._block_data["burning"] = value
+
+
+class HopperState(BlockState):
+    """Hopper block state - transfer delay."""
+
+    @property
+    def transfer_delay(self) -> int:
+        """Hopper transfer delay in ticks."""
+        return int(self._block_data.get("transferDelay", 0))
+
+    @transfer_delay.setter
+    def transfer_delay(self, value: int) -> None:
+        self._block_data["transferDelay"] = value
+
+
+class SignState(BlockState):
+    """Sign block state - text lines."""
+
+    @property
+    def lines(self) -> list[str]:
+        """Sign text lines."""
+        return list(self._block_data.get("lines", ["", "", "", ""]))
+
+    @lines.setter
+    def lines(self, value: list[str]) -> None:
+        self._block_data["lines"] = list(value)[:4]
+
+    def set_line(self, index: int, text: str) -> None:
+        """Set a sign line by index (0-3)."""
+        lines = self.lines
+        while len(lines) <= index:
+            lines.append("")
+        lines[index] = text
+        self._block_data["lines"] = lines
+
+
+class SignBackState(SignState):
+    """Sign back-side state."""
+
+    @property
+    def lines(self) -> list[str]:
+        """Sign back text lines."""
+        return list(self._block_data.get("backLines", ["", "", "", ""]))
+
+    @lines.setter
+    def lines(self, value: list[str]) -> None:
+        self._block_data["backLines"] = list(value)[:4]
+
+    def set_line(self, index: int, text: str) -> None:
+        """Set a back sign line by index (0-3)."""
+        lines = self.lines
+        while len(lines) <= index:
+            lines.append("")
+        lines[index] = text
+        self._block_data["backLines"] = lines
+
+
 class BlockSnapshot:
     """Capture and restore a region of blocks.
 
@@ -3621,6 +4311,259 @@ class Item(ProxyBase):
         """Set the is unbreakable value."""
         self._call_sync("setUnbreakable", value)
 
+
+# ── ItemMeta Hierarchy ─────────────────────────────────────────────────
+
+
+class ItemMeta:
+    """Base class for item meta (ItemStack metadata like enchantments, display name, lore)."""
+
+    __slots__ = ("_item", "_meta_data")
+
+    def __init__(self, item: Item | None = None) -> None:
+        """Create a new ItemMeta.
+
+        Args:
+            item: Optional Item to associate with this meta.
+        """
+        self._item = item
+        self._meta_data: dict[str, Any] = {}
+
+    @property
+    def item(self) -> Item | None:
+        """The owning item, if any."""
+        return self._item
+
+    def get(self, key: str) -> Any:
+        """Get a meta value by key."""
+        return self._meta_data.get(key)
+
+    def set(self, key: str, value: Any) -> None:
+        """Set a meta value by key."""
+        self._meta_data[key] = value
+
+    def remove(self, key: str) -> None:
+        """Remove a meta value by key."""
+        self._meta_data.pop(key, None)
+
+    def keys(self) -> list[str]:
+        """Return all meta keys."""
+        return list(self._meta_data.keys())
+
+    def apply_to(self, item: Item) -> None:
+        """Apply this meta to an Item."""
+        for key, value in self._meta_data.items():
+            item._call_sync("setItemMeta", key, value)
+
+
+class SkullMeta(ItemMeta):
+    """Skull item meta - player skull texture and owner."""
+
+    @property
+    def owner(self) -> str | None:
+        """Skull owner name."""
+        return self._meta_data.get("owner")
+
+    @owner.setter
+    def owner(self, value: str | None) -> None:
+        if value is None:
+            self._meta_data.pop("owner", None)
+        else:
+            self._meta_data["owner"] = str(value)
+
+    @property
+    def owner_uuid(self) -> str | None:
+        """Skull owner UUID."""
+        return self._meta_data.get("ownerUuid")
+
+    @owner_uuid.setter
+    def owner_uuid(self, value: str | None) -> None:
+        if value is None:
+            self._meta_data.pop("ownerUuid", None)
+        else:
+            self._meta_data["ownerUuid"] = str(value)
+
+
+class BookMeta(ItemMeta):
+    """Book item meta - title, author, pages."""
+
+    @property
+    def title(self) -> str | None:
+        """Book title."""
+        return self._meta_data.get("title")
+
+    @title.setter
+    def title(self, value: str | None) -> None:
+        if value is None:
+            self._meta_data.pop("title", None)
+        else:
+            self._meta_data["title"] = str(value)
+
+    @property
+    def author(self) -> str | None:
+        """Book author."""
+        return self._meta_data.get("author")
+
+    @author.setter
+    def author(self, value: str | None) -> None:
+        if value is None:
+            self._meta_data.pop("author", None)
+        else:
+            self._meta_data["author"] = str(value)
+
+    @property
+    def pages(self) -> list[str]:
+        """Book pages."""
+        return list(self._meta_data.get("pages", []))
+
+    @pages.setter
+    def pages(self, value: list[str]) -> None:
+        self._meta_data["pages"] = list(value)
+
+    def add_page(self, page: str) -> None:
+        """Add a page to the book."""
+        self._meta_data.setdefault("pages", []).append(str(page))
+
+    def set_page(self, index: int, page: str) -> None:
+        """Set a page at index."""
+        pages = self.pages
+        while len(pages) <= index:
+            pages.append("")
+        pages[index] = page
+        self._meta_data["pages"] = pages
+
+
+class PotionMeta(ItemMeta):
+    """Potion item meta - effects and color."""
+
+    @property
+    def color(self) -> int | None:
+        """Potion color (ARGB)."""
+        return self._meta_data.get("color")
+
+    @color.setter
+    def color(self, value: int | None) -> None:
+        if value is None:
+            self._meta_data.pop("color", None)
+        else:
+            self._meta_data["color"] = int(value)
+
+    @property
+    def effects(self) -> list[dict[str, Any]]:
+        """Potion effects list."""
+        return list(self._meta_data.get("effects", []))
+
+    @effects.setter
+    def effects(self, value: list[dict[str, Any]]) -> None:
+        self._meta_data["effects"] = list(value)
+
+    def add_effect(self, effect_type: str, amplitude: int = 1, duration: int = 0, ambient: bool = False) -> None:
+        """Add a potion effect."""
+        self._meta_data.setdefault("effects", []).append({
+            "type": str(effect_type),
+            "amplitude": int(amplitude),
+            "duration": int(duration),
+            "ambient": bool(ambient),
+        })
+
+
+class BannerMeta(ItemMeta):
+    """Banner item meta - patterns and base color."""
+
+    @property
+    def base_color(self) -> str | None:
+        """Banner base dye color."""
+        return self._meta_data.get("baseColor")
+
+    @base_color.setter
+    def base_color(self, value: str | None) -> None:
+        if value is None:
+            self._meta_data.pop("baseColor", None)
+        else:
+            self._meta_data["baseColor"] = str(value)
+
+    @property
+    def patterns(self) -> list[dict[str, Any]]:
+        """Banner patterns."""
+        return list(self._meta_data.get("patterns", []))
+
+    @patterns.setter
+    def patterns(self, value: list[dict[str, Any]]) -> None:
+        self._meta_data["patterns"] = list(value)
+
+
+class FireworkMeta(ItemMeta):
+    """Firework item meta - flight duration and effects."""
+
+    @property
+    def flight_duration(self) -> int:
+        """Firework flight duration."""
+        return int(self._meta_data.get("flightDuration", 0))
+
+    @flight_duration.setter
+    def flight_duration(self, value: int) -> None:
+        self._meta_data["flightDuration"] = int(value)
+
+    @property
+    def effects(self) -> list[dict[str, Any]]:
+        """Firework effects."""
+        return list(self._meta_data.get("effects", []))
+
+    @effects.setter
+    def effects(self, value: list[dict[str, Any]]) -> None:
+        self._meta_data["effects"] = list(value)
+
+
+class MapMeta(ItemMeta):
+    """Map item meta - map ID and tracking."""
+
+    @property
+    def map_id(self) -> int | None:
+        """Map ID."""
+        return self._meta_data.get("mapId")
+
+    @map_id.setter
+    def map_id(self, value: int | None) -> None:
+        if value is None:
+            self._meta_data.pop("mapId", None)
+        else:
+            self._meta_data["mapId"] = int(value)
+
+    @property
+    def scaling(self) -> bool:
+        """Map scaling."""
+        return bool(self._meta_data.get("scaling", False))
+
+    @scaling.setter
+    def scaling(self, value: bool) -> None:
+        self._meta_data["scaling"] = bool(value)
+
+
+class ItemMetaFactory:
+    """Factory for creating ItemMeta instances based on material type."""
+
+    @classmethod
+    def create(cls, material: Material | str) -> ItemMeta:
+        """Create an appropriate ItemMeta subclass based on material type."""
+        if isinstance(material, str):
+            material = Material.from_name(material.upper())
+
+        mat_name = str(material).upper()
+        if "SKULL" in mat_name or "PLAYER_HEAD" in mat_name:
+            return SkullMeta()
+        if "BOOK" in mat_name or "WRITTEN_BOOK" in mat_name:
+            return BookMeta()
+        if "POTION" in mat_name or "SPLASH" in mat_name or "LINGERING" in mat_name:
+            return PotionMeta()
+        if "BANNER" in mat_name:
+            return BannerMeta()
+        if "FIREWORK" in mat_name or "ROCKET" in mat_name:
+            return FireworkMeta()
+        if "MAP" in mat_name:
+            return MapMeta()
+        return ItemMeta()
+
+
 class ItemBuilder:
     """Fluent builder for Item objects."""
 
@@ -3842,6 +4785,66 @@ class Recipe:
     def remove(key: str) -> Any:
         """Remove this object."""
         return _connection.call(method="removeRecipe", target="server", args=[key])
+
+
+class LootTable:
+    """Loot table wrapper for configuring loot drops."""
+
+    __slots__ = ("_key", "_data")
+
+    def __init__(self, key: str) -> None:
+        """Initialise a new loot table wrapper."""
+        self._key = str(key)
+        self._data: dict[str, Any] = {}
+
+    @property
+    def key(self) -> str:
+        """Loot table key."""
+        return self._key
+
+    def add_pool(self, name: str, rolls: int = 1, bonus_rolls: float = 0.0) -> None:
+        """Add a loot pool."""
+        self._data.setdefault("pools", []).append({
+            "name": str(name),
+            "rolls": int(rolls),
+            "bonusRolls": float(bonus_rolls),
+            "entries": [],
+        })
+
+    def add_item_entry(self, pool_name: str, item: str | Material, weight: int = 1, quality: float = 0.0, count: int = 1) -> None:
+        """Add an item entry to a pool."""
+        pools = self._data.setdefault("pools", [])
+        for pool in pools:
+            if pool.get("name") == pool_name:
+                pool.setdefault("entries", []).append({
+                    "type": "minecraft:item",
+                    "name": item if isinstance(item, str) else item.name,
+                    "weight": int(weight),
+                    "quality": float(quality),
+                    "count": int(count),
+                })
+                return
+        raise KeyError(f"Pool '{pool_name}' not found")
+
+    def set_function(self, pool_name: str, entry_index: int, function: str, params: dict) -> None:
+        """Set an item entry function."""
+        pools = self._data.get("pools", [])
+        for pool in pools:
+            if pool.get("name") == pool_name:
+                entries = pool.get("entries", [])
+                if 0 <= entry_index < len(entries):
+                    entries[entry_index].setdefault("functions", []).append({
+                        "function": str(function),
+                        "params": dict(params),
+                    })
+                    return
+                raise IndexError(f"Entry index {entry_index} out of range")
+        raise KeyError(f"Pool '{pool_name}' not found")
+
+    def apply(self) -> None:
+        """Apply the loot table to the server."""
+        _connection.call_ff(method="setLootTable", target="server", args=[self._key, self._data])
+
 
 class BossBar(ProxyBase):
     """Boss bar API."""
