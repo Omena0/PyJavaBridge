@@ -26,7 +26,7 @@ from bridge.api import *
 
 from bridge.types import async_task
 
-from bridge.wrappers._core import _connection, _player_uuid_cache
+from bridge.wrappers import _connection, _player_uuid_cache
 
 _background_tasks: set = set()
 
