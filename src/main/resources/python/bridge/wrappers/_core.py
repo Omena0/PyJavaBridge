@@ -35,12 +35,7 @@ __all__ = [
     "Difficulty",
     "GameMode",
     "Material",
-    "ParticleType", # type: ignore
-    "SoundEvent", # type: ignore
     "AttributeType",
-    "Style", # type: ignore
-    "Enchantment", # type: ignore
-    "PotionEffectType", # type: ignore
     "_cache_get_player_uuid",
     "_cache_set_player_uuid",
 ]
