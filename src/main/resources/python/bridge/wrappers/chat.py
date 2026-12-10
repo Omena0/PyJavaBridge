@@ -1,4 +1,4 @@
-from bridge.wrappers._core import *
+from bridge.wrappers._core import ProxyBase
 class ChatFacade(ProxyBase):
     """Chat helper facade."""
     def broadcast(self, message: str) -> None:

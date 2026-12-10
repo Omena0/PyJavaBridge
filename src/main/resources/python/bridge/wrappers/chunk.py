@@ -1,13 +1,11 @@
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from __future__ import annotations
 
-from bridge.wrappers._core import *
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+from bridge.wrappers._core import ProxyBase
 
 if TYPE_CHECKING:
-    from bridge.wrappers.world import World
-
-def _get_World():
-    from bridge.wrappers.world import World
-    return World
+    from bridge import *
 
 class Chunk(ProxyBase):
     """Chunk of a world (loadable/unloadable)."""
@@ -15,7 +13,8 @@ class Chunk(ProxyBase):
         """Initialise a new Chunk."""
         if handle is None and fields is None and world is not None and x is not None and z is not None:
             if isinstance(world, str):
-                world = _get_World()(name=world)
+                from bridge.wrappers.world import World
+                world = World(name=world)
                 world_name = world.fields.get("name")
             else:
                 world_name = world.fields.get("name")

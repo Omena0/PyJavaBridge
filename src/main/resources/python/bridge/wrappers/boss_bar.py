@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.player import Player
-from bridge.wrappers import server
+from typing import TYPE_CHECKING, Any, List, Optional
+
+from bridge.wrappers._core import ProxyBase
 from bridge.types import BarColor, BarStyle
-from typing import Any, List, Optional
+
+if TYPE_CHECKING:
+    from bridge import *
 
 class BossBar(ProxyBase):
     """Boss bar API."""
@@ -17,6 +19,7 @@ class BossBar(ProxyBase):
         if style is None:
             style = BarStyle.from_name("SOLID")
 
+        from bridge import server
         bar = server._call_sync("createBossBar", title, color, style)
         if players:
             for player in players:

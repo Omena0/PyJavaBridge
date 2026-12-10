@@ -1,18 +1,13 @@
 from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.world import Firework
-from bridge.wrappers.player import Player
-from bridge.wrappers.potion import Potion
-from bridge.wrappers.world import World
-from bridge.wrappers.location import Location
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+from bridge.wrappers._core import ProxyBase
 from bridge.types import Material
 from bridge.errors import BridgeError
-from typing import Any, Dict, List, Optional
 
-def _get_World():
-    from bridge.wrappers.world import World
-    return World
+if TYPE_CHECKING:
+    from bridge import *
 
 class Item(ProxyBase):
     """Item (ItemStack) API."""
@@ -21,7 +16,8 @@ class Item(ProxyBase):
         """Drop items at a location."""
         world = location.world
         if isinstance(world, str):
-            world = _get_World()(name=world)
+            from bridge.wrappers.world import World
+            world = World(name=world)
 
         if world is None:
             raise BridgeError("Location must have a world to drop an item")

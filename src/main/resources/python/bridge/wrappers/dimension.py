@@ -1,6 +1,6 @@
 from typing import Any, Optional
 
-from bridge.wrappers._core import *
+from bridge.wrappers._core import ProxyBase
 class Dimension(ProxyBase):
     """Dimension wrapper."""
     def __init__(self, name: Optional[str] = None, **kwargs: Any) -> None:

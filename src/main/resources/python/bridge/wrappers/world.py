@@ -1,31 +1,15 @@
 from __future__ import annotations
-from typing import Any, Callable, Dict, List, Optional
 
-from bridge.wrappers._core import *
-from bridge.wrappers.block import Block
-from bridge.wrappers.entity import Entity
-from bridge.wrappers.location import Location
-from bridge.wrappers.player import Player
-from bridge.wrappers.vector import Vector
-from bridge.wrappers.world_time import WorldTime, _at_time_handlers, _start_at_time_loop
-from bridge.types import EffectType, Particle, Sound
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, cast
+
+from bridge.wrappers._core import ProxyBase, _connection
+from bridge.types import Difficulty, EffectType, EntityType, Material, Particle, Sound
 from bridge.errors import BridgeError
 from bridge.utils import _extract_xyz
-from types import SimpleNamespace
-from typing import cast
 
-from bridge.wrappers.player import Player
-def _get_Block():
-    from bridge.wrappers.block import Block
-    return Block
-
-def _get_Location():
-    from bridge.wrappers.location import Location
-    return Location
-
-def _get_WorldTime():
-    from bridge.wrappers.world_time import WorldTime
-    return WorldTime
+if TYPE_CHECKING:
+    from bridge import *
 
 class World(ProxyBase):
     """World API."""
@@ -68,7 +52,8 @@ class World(ProxyBase):
     @property
     def time(self) -> WorldTime:
         """The time of day as a WorldTime (compares equal to its tick count)."""
-        return _get_WorldTime()(self._call_sync("getTime"))
+        from bridge.wrappers.world_time import WorldTime
+        return WorldTime(self._call_sync("getTime"))
 
     @time.setter
     def time(self, time: int) -> None:
@@ -78,6 +63,7 @@ class World(ProxyBase):
 
     def at_time(self, time: WorldTime | int) -> Any:
         """Schedule a callback at a specific world time."""
+        from bridge.wrappers.world_time import WorldTime, _at_time_handlers, _start_at_time_loop
         if isinstance(time, WorldTime):
             target_ticks = time.ticks
         else:
@@ -342,7 +328,8 @@ class World(ProxyBase):
         loc = player.location
         if offset is not None:
             ox, oy, oz = _extract_xyz(offset)
-            loc = _get_Location()(loc.x + ox, loc.y + oy, loc.z + oz, loc.world, loc.yaw, loc.pitch)
+            from bridge.wrappers.location import Location
+            loc = Location(loc.x + ox, loc.y + oy, loc.z + oz, loc.world, loc.yaw, loc.pitch)
 
         return self.spawn_entity(loc, entity_type, **kwargs)
 
@@ -353,6 +340,7 @@ class World(ProxyBase):
             entity_type = EntityType.from_name(entity_type)
 
         if velocity is not None:
+            from bridge.wrappers.vector import Vector
             if isinstance(velocity, (list, tuple)):
                 vel = cast(List[Any], velocity)
                 if len(vel) >= 3:
@@ -380,12 +368,13 @@ class World(ProxyBase):
 
     def blocks_near(self, location: Location, radius: int) -> list:
         """Get all blocks within a cubic radius of the location."""
+        from bridge.wrappers.block import Block
         blocks = []
         cx, cy, cz = int(location.x), int(location.y), int(location.z)
         for dx in range(-radius, radius + 1):
             for dy in range(-radius, radius + 1):
                 for dz in range(-radius, radius + 1):
-                    blocks.append(_get_Block()(world=self, x=cx + dx, y=cy + dy, z=cz + dz))
+                    blocks.append(Block(world=self, x=cx + dx, y=cy + dy, z=cz + dz))
 
         return blocks
 
@@ -443,7 +432,8 @@ class World(ProxyBase):
         """Return the highest non-air block at the given x/z coordinates."""
         data = self._call_sync("getHighestBlockAt", x, z)
         if isinstance(data, dict):
-            return _get_Block()(world=self, x=data.get("x", x), y=data.get("y", 0), z=data.get("z", z))
+            from bridge.wrappers.block import Block
+            return Block(world=self, x=data.get("x", x), y=data.get("y", 0), z=data.get("z", z))
 
         return data
 
@@ -491,6 +481,7 @@ class World(ProxyBase):
     async def fill_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, material: str, blocks_per_tick: int = 256) -> None:
         """Fill a region with a material, spread across ticks to avoid lag."""
         from bridge import server
+        from bridge.wrappers.block import Block
         coords = []
         for x in range(min(x1, x2), max(x1, x2) + 1):
             for y in range(min(y1, y2), max(y1, y2) + 1):
@@ -500,7 +491,7 @@ class World(ProxyBase):
         for i in range(0, len(coords), blocks_per_tick):
             batch = coords[i:i + blocks_per_tick]
             for x, y, z in batch:
-                block = _get_Block()(world=self, x=x, y=y, z=z)
+                block = Block(world=self, x=x, y=y, z=z)
                 block.set_type(material)
 
             if i + blocks_per_tick < len(coords):
@@ -509,6 +500,7 @@ class World(ProxyBase):
     async def replace_over_ticks(self, x1: int, y1: int, z1: int, x2: int, y2: int, z2: int, from_material: str, to_material: str, blocks_per_tick: int = 256) -> None:
         """Replace blocks of one material with another, spread across ticks."""
         from bridge import server
+        from bridge.wrappers.block import Block
         from_upper = from_material.upper()
         coords = []
         for x in range(min(x1, x2), max(x1, x2) + 1):
@@ -519,7 +511,7 @@ class World(ProxyBase):
         for i in range(0, len(coords), blocks_per_tick):
             batch = coords[i:i + blocks_per_tick]
             for x, y, z in batch:
-                block = _get_Block()(world=self, x=x, y=y, z=z)
+                block = Block(world=self, x=x, y=y, z=z)
                 if str(block.type).upper() == from_upper:
                     block.set_type(to_material)
 

@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 from typing import Any, Dict, List, Optional
-from bridge.wrappers._core import *
+
+from bridge.wrappers._core import _connection
+from bridge.types import Material
 class Recipe:
     """Register custom crafting and smelting recipes."""
 

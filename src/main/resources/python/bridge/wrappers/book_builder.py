@@ -1,14 +1,11 @@
 from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.item import Item
-from bridge.wrappers.server import Server
-from bridge.types import Material
-from typing import Any, Dict
+from typing import TYPE_CHECKING, Any, Dict
 
-def _get_Item():
-    from bridge.wrappers.item import Item
-    return Item
+from bridge.types import Material
+
+if TYPE_CHECKING:
+    from bridge import *
 
 class BookBuilder:
     """Build a written book item.
@@ -59,5 +56,6 @@ class BookBuilder:
                 "pages": list(self._pages),
             },
         }
-        return _get_Item()(handle=None, fields=fields)
+        from bridge.wrappers.item import Item
+        return Item(handle=None, fields=fields)
 

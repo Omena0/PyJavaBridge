@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 
-from bridge.wrappers._core import *
+from bridge.wrappers._core import ProxyBase
 class Vector(ProxyBase):
     """Basic Vec3."""
     def __init__(self, x: float = 0.0, y: float = 0.0, z: float = 0.0, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None) -> None:

@@ -1,15 +1,17 @@
-from typing import Any, Dict, List, Optional
+from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.player import Player
-from bridge.wrappers.server import Server
-from bridge.wrappers import server as server
-from bridge.wrappers.server import Server
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+from bridge.wrappers._core import ProxyBase
+
+if TYPE_CHECKING:
+    from bridge import *
 class Scoreboard(ProxyBase):
     """Scoreboard API."""
     @classmethod
     def create(cls) -> Any:
         """Create a new empty scoreboard."""
+        from bridge import server
         manager = server._call_sync("getScoreboardManager")
         return manager._call_sync("getNewScoreboard")
 

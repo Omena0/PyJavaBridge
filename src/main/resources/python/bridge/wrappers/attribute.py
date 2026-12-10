@@ -1,8 +1,12 @@
-from bridge.wrappers._core import *
-from bridge.wrappers.player import Player
-from bridge.wrappers.player import Player
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from bridge.wrappers._core import ProxyBase
 from bridge.types import AttributeType
-from typing import Any
+
+if TYPE_CHECKING:
+    from bridge import *
 
 class Attribute(ProxyBase):
     """Attribute instance for a living entity."""

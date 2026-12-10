@@ -1,29 +1,16 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
 import asyncio
 import uuid
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from bridge.wrappers._core import *
-from bridge.wrappers._core import _cache_get_player_uuid, _cache_set_player_uuid
-from bridge.wrappers.location import Location
-from bridge.wrappers.scoreboard import Scoreboard
-from bridge.wrappers.world import Effect
+from bridge.wrappers._core import _connection, _cache_get_player_uuid, _cache_set_player_uuid
+from bridge.errors import BridgeError
 from bridge.wrappers.entity import Entity
-from bridge.wrappers.inventory import Inventory
-from bridge.wrappers.item import Item
-from bridge.wrappers.server import Server
-from bridge.types import BridgeCall, EffectType, Sound
-def _get_Inventory():
-    from bridge.wrappers.inventory import Inventory
-    return Inventory
+from bridge.types import BridgeCall, EffectType, GameMode, Sound
 
-def _get_Location():
-    from bridge.wrappers.location import Location
-    return Location
-
-from bridge.wrappers.entity import Entity
-from bridge.wrappers.entity import Entity
+if TYPE_CHECKING:
+    from bridge import *
 class Player(Entity):
     """Player API (inherits Entity)."""
     def __init__(self, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, uuid: Optional[str] = None, name: Optional[str] = None) -> None:
@@ -396,7 +383,8 @@ class Player(Entity):
         if self._handle is None and self._target == "ref":
             ref_id = self._ref_id or self.fields.get("uuid") or self.fields.get("name")
             if ref_id:
-                return _get_Inventory()(handle=None, target="ref", ref_type="player_inventory", ref_id=str(ref_id))
+                from bridge.wrappers.inventory import Inventory
+                return Inventory(handle=None, target="ref", ref_type="player_inventory", ref_id=str(ref_id))
 
         return self._call_sync("getInventory")
 
@@ -655,7 +643,8 @@ class Player(Entity):
             return None
 
         if isinstance(data, dict):
-            return _get_Location()(fields=data)
+            from bridge.wrappers.location import Location
+            return Location(fields=data)
 
         return data
 
@@ -674,7 +663,8 @@ class Player(Entity):
         """The compass target value."""
         data = self._call_sync("getCompassTarget")
         if isinstance(data, dict):
-            return _get_Location()(fields=data)
+            from bridge.wrappers.location import Location
+            return Location(fields=data)
 
         return data
 

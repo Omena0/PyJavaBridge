@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from bridge.wrappers._core import *
-from bridge.wrappers.item import Item
-def _get_Item():
-    from bridge.wrappers.item import Item
-    return Item
+from bridge.types import Material
+
+if TYPE_CHECKING:
+    from bridge import *
 
 class ItemBuilder:
     """Fluent builder for Item objects."""
@@ -130,7 +129,8 @@ class ItemBuilder:
         if getattr(self, "_item_model", None) is not None:
             fields["item_model"] = self._item_model
 
-        return _get_Item()(handle=None, fields=fields)
+        from bridge.wrappers.item import Item
+        return Item(handle=None, fields=fields)
 
     @classmethod
     def from_item(cls, item: Item) -> ItemBuilder:

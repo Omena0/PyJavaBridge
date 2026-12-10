@@ -1,6 +1,6 @@
 from typing import Any, Callable, Dict, List, Optional
 
-from bridge.wrappers._core import *
+from bridge.wrappers._core import ProxyBase, _connection
 from bridge.types import BarColor, BarStyle, async_task
 class Server(ProxyBase):
     """Server-level API."""

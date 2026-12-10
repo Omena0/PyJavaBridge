@@ -1,23 +1,13 @@
 from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.inventory import Inventory
-from bridge.wrappers.item import Item
-from bridge.wrappers.location import Location
+from typing import TYPE_CHECKING, Any, Dict, Optional, Union
+
+from bridge.wrappers._core import ProxyBase
 from bridge.types import Material, Biome
 from bridge.errors import BridgeError
-from typing import Any, Dict, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from bridge.wrappers.world import World
-
-def _get_Location():
-    from bridge.wrappers.location import Location
-    return Location
-
-def _get_World():
-    from bridge.wrappers.world import World
-    return World
+    from bridge import *
 
 class Block(ProxyBase):
     """Block in the world."""
@@ -26,7 +16,8 @@ class Block(ProxyBase):
         """Create a new instance."""
         world = location.world
         if isinstance(world, str):
-            world = _get_World()(name=world)
+            from bridge.wrappers.world import World
+            world = World(name=world)
 
         if world is None:
             raise BridgeError("Location must have a world to create a block")
@@ -39,7 +30,8 @@ class Block(ProxyBase):
         """Initialise a new Block."""
         if handle is None and fields is None and world is not None and x is not None and y is not None and z is not None:
             if isinstance(world, str):
-                world = _get_World()(name=world)
+                from bridge.wrappers.world import World
+                world = World(name=world)
                 world_name = world.fields.get("name")
             else:
                 world_name = world.fields.get("name")
@@ -186,7 +178,8 @@ class Block(ProxyBase):
     @property
     def location(self) -> Any:
         """The location value."""
-        return _get_Location()(self.x, self.y, self.z, self.world)
+        from bridge.wrappers.location import Location
+        return Location(self.x, self.y, self.z, self.world)
 
     @property
     def type(self) -> Any:

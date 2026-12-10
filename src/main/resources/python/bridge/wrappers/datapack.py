@@ -1,5 +1,6 @@
-from bridge.wrappers._core import *
 from typing import Any, Dict, List
+
+from bridge.wrappers._core import ProxyBase
 
 class Datapack(ProxyBase):
     """Runtime datapack API proxy.

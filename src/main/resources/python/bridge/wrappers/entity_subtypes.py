@@ -1,8 +1,8 @@
-from bridge.wrappers._core import *
-from bridge.wrappers.entity import Entity
-from bridge.wrappers.entity import Entity
-from bridge.wrappers.entity import Entity
+from __future__ import annotations
+
 from typing import Any
+
+from bridge.wrappers.entity import Entity
 class ArmorStand(Entity):
     """ArmorStand entity with pose and equipment properties."""
 

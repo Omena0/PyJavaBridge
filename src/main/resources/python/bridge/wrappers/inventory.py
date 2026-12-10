@@ -1,8 +1,13 @@
-from typing import Any, Dict, List, Optional
+from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.player import Player
-from bridge.wrappers.item import Item
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+from bridge.wrappers._core import ProxyBase
+from bridge.types import Material
+from bridge.errors import BridgeError
+
+if TYPE_CHECKING:
+    from bridge import *
 class Inventory(ProxyBase):
     """Inventory. Can belong to an entity or block entity, or exist as a standalone open inventory screen."""
     def __init__(self, size: int = 9, title: str = "", contents: Optional[List[Item]] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, ref_type: Optional[str] = None, ref_id: Optional[str] = None) -> None:

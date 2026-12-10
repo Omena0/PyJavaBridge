@@ -1,33 +1,17 @@
 from __future__ import annotations
 
-from bridge.wrappers._core import *
-from bridge.wrappers.location import Location
-from bridge.wrappers.vector import Vector
+import math
+from typing import TYPE_CHECKING, Any, Dict, Optional, List
+
+from bridge.wrappers._core import ProxyBase
 from bridge.types import EntityType
 from bridge.errors import BridgeError
-from typing import Any, Dict, Optional, List
-import math
 
-from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from bridge.wrappers.player import Player
-    from bridge.wrappers.world import World
-    from bridge.wrappers.entity import NPC
+    from bridge import *
 
 _entity_tags: Dict[str, set[str]] = {}
 _entity_metadata: Dict[str, dict[str, Any]] = {}
-
-def _get_Player():
-    from bridge.wrappers.player import Player
-    return Player
-
-def _get_Vector():
-    from bridge.wrappers.vector import Vector
-    return Vector
-
-def _get_World():
-    from bridge.wrappers.world import World
-    return World
 
 def _wrap_entity(handle: int, type_name: str | None = None, fields: Optional[Dict[str, Any]] = None) -> Entity:
     """Wrap an entity handle into an Entity instance."""
@@ -43,7 +27,8 @@ class Entity(ProxyBase):
         """Spawn the entity."""
         world = location.world
         if isinstance(world, str):
-            world = _get_World()(name=world)
+            from bridge.wrappers.world import World
+            world = World(name=world)
 
         if world is None:
             raise BridgeError("Location must have a world to spawn an entity")
@@ -223,7 +208,8 @@ class Entity(ProxyBase):
         x = -math.sin(yaw) * math.cos(pitch)
         y = -math.sin(pitch)
         z = math.cos(yaw) * math.cos(pitch)
-        return _get_Vector()(x=x, y=y, z=z)
+        from bridge.wrappers.vector import Vector
+        return Vector(x=x, y=y, z=z)
 
     @property
     def world(self) -> Any:
@@ -664,8 +650,8 @@ class Tameable(LivingEntity):
         u = self._call_sync("getOwner")
         if u is None:
             return None
-        from bridge.wrappers import Player
-        return _get_Player()(handle=u)
+        from bridge.wrappers.player import Player
+        return Player(handle=u)
 
     def set_owner(self, player: "Player") -> Any:
         """Set the entity's owner."""
