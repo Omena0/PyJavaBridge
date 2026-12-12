@@ -53,7 +53,7 @@ All messages use **length-prefixed frames** over stdin/stdout:
 - **Header:** 4-byte big-endian unsigned integer (payload length)
 - **Payload:** msgpack binary or UTF-8 encoded JSON, depending on negotiated format
 - **Format negotiation:** Python sends a `handshake` message (always JSON) on connect declaring its preferred format. Java switches to that format for all subsequent messages.
-- **Serialization chain (Python):** `msgpack` → `orjson` → stdlib `json` — uses the first available library
+- **Serialization (Python):** MessagePack when `msgpack` is installed; otherwise standard-library `json`
 - **Serialization chain (Java):** `msgpack-core` (shaded) when negotiated, otherwise Gson
 - **Thread safety:** Python writes are protected by a `threading.Lock` to keep header+payload atomic
 
@@ -75,7 +75,7 @@ Response:
 
 ```python
 def send(self, message):
-    data = _json_dumps(message)           # msgpack, orjson, or json
+    data = _json_dumps(message)           # msgpack or stdlib json
     header = struct.pack("!I", len(data))  # 4-byte big-endian length
     with self._lock:
         self._stdout.write(header + data)
@@ -92,7 +92,7 @@ On startup, Python sends a handshake (always as JSON, since Java starts in JSON 
 {"type": "handshake", "format": "msgpack"}
 ```
 
-Java processes this and switches its `useMsgpack` flag. All subsequent messages in both directions use the negotiated format. If Python doesn't have `msgpack` installed, the handshake says `"format": "json"` and nothing changes.
+Java processes this and switches its `useMsgpack` flag. All subsequent messages in both directions use the negotiated format. If Python doesn't have `msgpack` installed, the handshake says `"format": "json"` and Python writes a warning to the server console because the standard-library JSON fallback is slower.
 
 ---
 

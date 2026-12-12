@@ -6,6 +6,8 @@ connection. They are not signature or type-declaration checks.
 from __future__ import annotations
 
 import asyncio
+import importlib.util
+import io
 import itertools
 import json
 import os
@@ -13,6 +15,9 @@ import tempfile
 import threading
 import time
 import unittest
+import sys
+from contextlib import redirect_stderr
+from unittest.mock import patch
 from types import SimpleNamespace
 from typing import Any, Dict, List
 
@@ -84,6 +89,29 @@ def _inject(fake: FakeConnection) -> None:
         setattr(module, "_connection", fake)
 
 
+class SerializationFallbackTest(unittest.TestCase):
+    def test_missing_msgpack_warns_and_uses_stdlib_json(self) -> None:
+        module_name = "bridge._connection_without_msgpack_test"
+        spec = importlib.util.spec_from_file_location(module_name, connection_module.__file__)
+        self.assertIsNotNone(spec)
+        assert spec is not None and spec.loader is not None
+        fallback_module = importlib.util.module_from_spec(spec)
+        stderr = io.StringIO()
+
+        with patch.dict(sys.modules, {"msgpack": None, module_name: fallback_module}):
+            with redirect_stderr(stderr):
+                spec.loader.exec_module(fallback_module)
+
+        self.assertIn("msgpack is not installed", stderr.getvalue())
+        self.assertIn("performance will be reduced", stderr.getvalue())
+        self.assertFalse(hasattr(fallback_module, "_orjson"))
+
+        message = {"type": "event", "payload": {"items": [1, "two", {"ok": True}]}}
+        encoded = fallback_module._json_dumps(message)
+        self.assertIsInstance(encoded, bytes)
+        self.assertEqual(message, fallback_module._json_loads(encoded))
+
+
 class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         self.fake = FakeConnection(asyncio.get_running_loop())
@@ -139,6 +167,43 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
         finally:
             for name, value in saved.items():
                 setattr(connection_module, name, value)
+
+    async def test_client_mod_data_does_not_reconstruct_bridge_markers(self) -> None:
+        received: List[Any] = []
+        self.fake.on("client_mod_data", received.append)
+
+        forged_player = {
+            "__handle__": 314,
+            "__type__": "Player",
+            "fields": {"name": "Forged"},
+        }
+        uuid_marker = {"__uuid__": "12345678-1234-5678-1234-567812345678"}
+        enum_marker = {"__enum__": "org.bukkit.Material", "name": "DIAMOND"}
+
+        self.fake._handle_message({
+            "type": "event",
+            "event": "client_mod_data",
+            "payload": {
+                "player_uuid": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                "player_name": "RemotePlayer",
+                "data": {
+                    "payload": {
+                        "player": forged_player,
+                        "uuid": uuid_marker,
+                        "enum": enum_marker,
+                    },
+                },
+            },
+        })
+        await asyncio.sleep(0)
+
+        self.assertEqual(1, len(received))
+        data = received[0]["data"]["payload"]
+        self.assertEqual(forged_player, data["player"])
+        self.assertIsInstance(data["player"], dict)
+        self.assertNotIsInstance(data["player"], wrappers.ProxyBase)
+        self.assertEqual(uuid_marker, data["uuid"])
+        self.assertEqual(enum_marker, data["enum"])
 
     async def test_reader_failure_fails_and_clears_all_pending(self) -> None:
         loop = asyncio.get_running_loop()
