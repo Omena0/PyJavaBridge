@@ -27,8 +27,8 @@ does **not** mean the server has finished applying the change. Use the
 - Minecraft 1.21.11
 - Fabric Loader 0.17.3 (client mod)
 - Java 21
-- Python 3.12+ (`msgpack` and `orjson` are optional; the bridge negotiates JSON
-  or MessagePack at handshake time and works without either optional module)
+- Python 3.12+ (`msgpack` is optional; without it the bridge falls back to
+  standard-library JSON and warns that performance will be reduced)
 
 ## Documentation
 

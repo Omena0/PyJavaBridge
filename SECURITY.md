@@ -35,7 +35,9 @@ Everything received on `pyjavabridge:client_mod` is attacker-controlled. The
 server imposes per-player frame-size, frame-rate, byte-rate, and pending-request
 limits. Malformed frames are rejected and logged without dumping the payload at
 normal log levels. A client cannot use these messages to read or write arbitrary
-server files.
+server files. Client-originated event data and replies to client requests are
+passed to Python as plain application data; reserved bridge markers such as
+`__handle__`, `__uuid__`, and `__enum__` are never interpreted inside them.
 
 ### Client-reported capabilities are consent, not authorization
 
