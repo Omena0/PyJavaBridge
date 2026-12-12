@@ -1,6 +1,7 @@
 package com.pyjavabridge;
 
 import com.pyjavabridge.client.ClientModFacade;
+import com.pyjavabridge.client.UntrustedClientData;
 import com.pyjavabridge.event.EventSubscription;
 import com.pyjavabridge.event.PendingEvent;
 import com.pyjavabridge.facade.*;
@@ -1172,7 +1173,12 @@ public class BridgeInstance {
             JsonObject response = new JsonObject();
             response.addProperty("type", "return");
             response.addProperty("id", id);
-            response.add("result", serialize(value));
+            boolean untrusted = value instanceof UntrustedClientData;
+            Object result = untrusted ? ((UntrustedClientData) value).value() : value;
+            response.add("result", serialize(result));
+            if (untrusted) {
+                response.addProperty("result_untrusted", true);
+            }
             sendWithTiming(response, startNano);
         } catch (Throwable serializationError) {
             logError("Failed to serialize call result", serializationError);

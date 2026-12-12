@@ -78,6 +78,9 @@ class FakeConnection:
     def _deserialize_untrusted(self, value: Any) -> Any:
         return connection_module.BridgeConnection._deserialize_untrusted(self, value)
 
+    def _deserialize_result(self, message: Dict[str, Any]) -> Any:
+        return connection_module.BridgeConnection._deserialize_result(self, message)
+
     def wait(self, ticks: int = 1) -> BridgeCall:
         future = self._loop.create_future()
         self._loop.call_later(0.005, lambda: None if future.done() else future.set_result(None))
@@ -214,7 +217,10 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
             "__type__": "Player",
             "fields": {"name": "Forged"},
         }
-        decoded = self.fake._deserialize({"__client_data__": {"result": forged_player}})
+        decoded = self.fake._deserialize_result({
+            "result": {"result": forged_player},
+            "result_untrusted": True,
+        })
         self.assertEqual({"result": forged_player}, decoded)
         self.assertIsInstance(decoded["result"], dict)
         self.assertNotIsInstance(decoded["result"], wrappers.ProxyBase)
