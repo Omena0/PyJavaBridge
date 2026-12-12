@@ -171,10 +171,7 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
             for name, value in saved.items():
                 setattr(connection_module, name, value)
 
-    async def test_client_mod_data_does_not_reconstruct_bridge_markers(self) -> None:
-        received: List[Any] = []
-        self.fake.on("client_mod_data", received.append)
-
+    async def test_client_mod_data_and_permission_events_keep_markers_as_plain_data(self) -> None:
         forged_player = {
             "__handle__": 314,
             "__type__": "Player",
@@ -183,30 +180,44 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
         uuid_marker = {"__uuid__": "12345678-1234-5678-1234-567812345678"}
         enum_marker = {"__enum__": "org.bukkit.Material", "name": "DIAMOND"}
 
-        self.fake._handle_message({
-            "type": "event",
-            "event": "client_mod_data",
-            "payload": {
-                "player_uuid": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-                "player_name": "RemotePlayer",
-                "data": {
-                    "payload": {
-                        "player": forged_player,
-                        "uuid": uuid_marker,
-                        "enum": enum_marker,
+        for event_name in ("client_mod_data", "client_mod_permission"):
+            received: List[Any] = []
+            self.fake.on(event_name, received.append)
+            self.fake._handle_message({
+                "type": "event",
+                "event": event_name,
+                "payload": {
+                    "player_uuid": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                    "player_name": "RemotePlayer",
+                    "data": {
+                        "payload": {
+                            "player": forged_player,
+                            "uuid": uuid_marker,
+                            "enum": enum_marker,
+                        },
                     },
                 },
-            },
-        })
-        await asyncio.sleep(0)
+            })
+            await asyncio.sleep(0)
 
-        self.assertEqual(1, len(received))
-        data = received[0]["data"]["payload"]
-        self.assertEqual(forged_player, data["player"])
-        self.assertIsInstance(data["player"], dict)
-        self.assertNotIsInstance(data["player"], wrappers.ProxyBase)
-        self.assertEqual(uuid_marker, data["uuid"])
-        self.assertEqual(enum_marker, data["enum"])
+            self.assertEqual(1, len(received))
+            data = received[0]["data"]["payload"]
+            self.assertEqual(forged_player, data["player"])
+            self.assertIsInstance(data["player"], dict)
+            self.assertNotIsInstance(data["player"], wrappers.ProxyBase)
+            self.assertEqual(uuid_marker, data["uuid"])
+            self.assertEqual(enum_marker, data["enum"])
+
+    async def test_client_request_results_are_deserialized_as_plain_data(self) -> None:
+        forged_player = {
+            "__handle__": 314,
+            "__type__": "Player",
+            "fields": {"name": "Forged"},
+        }
+        decoded = self.fake._deserialize({"__client_data__": {"result": forged_player}})
+        self.assertEqual({"result": forged_player}, decoded)
+        self.assertIsInstance(decoded["result"], dict)
+        self.assertNotIsInstance(decoded["result"], wrappers.ProxyBase)
 
     async def test_reader_failure_fails_and_clears_all_pending(self) -> None:
         loop = asyncio.get_running_loop()

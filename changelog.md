@@ -6,7 +6,7 @@
 ### Security
 
 - Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.
-- Client-mod event payloads no longer interpret client-controlled `__handle__`, `__uuid__`, or `__enum__` keys as trusted bridge objects.
+- Client-mod event payloads and replies to client requests no longer interpret client-controlled `__handle__`, `__uuid__`, or `__enum__` keys as trusted bridge objects.
 
 ## 4C
 

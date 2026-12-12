@@ -292,7 +292,7 @@ Read the test fixture and assertion together. `tests/state.md` can become stale;
 
 - Read `SECURITY.md` before changing trust boundaries, client transport, authentication/session binding, permissions, script loading, or filesystem paths.
 - Treat client-supplied names, UUIDs, packet fields, request IDs, file paths, script identifiers, and payloads as untrusted.
-- Client-mod event data must remain plain application data; never pass it through the trusted bridge-marker decoder for `__handle__`, `__uuid__`, or `__enum__`.
+- Client-mod event data and results returned from client requests must remain plain application data; never pass them through the trusted bridge-marker decoder for `__handle__`, `__uuid__`, or `__enum__`.
 - Preserve the authenticated TCP session binding flow and nonce checks. Do not bind a client socket to a player based only on a claimed username/UUID.
 - Preserve message/frame/connection/rate/pending-request limits. Avoid unbounded queues, maps, registries, or executor growth.
 - Keep test probes gated by server-side configuration/JVM state and validate probe paths before file access.

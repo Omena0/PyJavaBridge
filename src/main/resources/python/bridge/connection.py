@@ -680,7 +680,7 @@ class BridgeConnection:
             print(f"[PyJavaBridge] Event received: {event_name}")
             try:
                 raw_payload = message.get("payload")
-                if event_name == "client_mod_data" and isinstance(raw_payload, dict):
+                if event_name in ("client_mod_data", "client_mod_permission") and isinstance(raw_payload, dict):
                     # Java creates the wrapper fields, but data comes directly
                     # from an untrusted client and must remain plain application data.
                     payload = {
@@ -1004,6 +1004,9 @@ class BridgeConnection:
             _ensure_lazy_imports()
         if isinstance(value, dict):
             d = cast(Dict[str, Any], value)
+            if "__client_data__" in d:
+                return self._deserialize_untrusted(d["__client_data__"])
+
             if "__handle__" in d:
                 assert _proxy_from_fn is not None
                 return _proxy_from_fn(d)

@@ -84,6 +84,8 @@ def send(self, message):
 
 The lock ensures header and payload are written atomically — without it, concurrent sends from different tasks could interleave.
 
+Client-mod data received from players is application data, not bridge object metadata. Event data and replies to client requests are decoded without interpreting reserved keys such as `__handle__`, `__uuid__`, or `__enum__`.
+
 ### Format negotiation
 
 On startup, Python sends a handshake (always as JSON, since Java starts in JSON mode):
