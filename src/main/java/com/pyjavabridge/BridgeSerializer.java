@@ -1,5 +1,6 @@
 package com.pyjavabridge;
 
+import com.pyjavabridge.client.UntrustedClientData;
 import com.pyjavabridge.util.EnumValue;
 import com.pyjavabridge.util.ObjectRegistry;
 
@@ -120,6 +121,12 @@ public class BridgeSerializer {
     private JsonElement serialize(Object value, Set<Object> seen) {
         if (value == null) {
             return gson.toJsonTree(null);
+        }
+
+        if (value instanceof UntrustedClientData clientData) {
+            JsonObject envelope = new JsonObject();
+            envelope.add("__client_data__", gson.toJsonTree(clientData.value()));
+            return envelope;
         }
 
         if (value instanceof Number || value instanceof String || value instanceof Boolean) {

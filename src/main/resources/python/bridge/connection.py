@@ -18,44 +18,40 @@ from bridge.errors import (
 )
 from bridge.types import BridgeCall, EnumValue, _SyncWait
 
-# msgpack / orjson / json — attempt fastest available format
-_use_msgpack = False
 try:
     import msgpack as _msgpack  # type: ignore[import-not-found]
+except ImportError:
+    _msgpack = None
+    _use_msgpack = False
+    sys.stderr.write(
+        "[PyJavaBridge] WARNING: msgpack is not installed; using the standard-library "
+        "JSON codec. Bridge performance will be reduced. Install it with: "
+        "python -m pip install msgpack\n"
+    )
+else:
     _use_msgpack = True
 
+
+if _msgpack is not None:
     def _json_dumps(obj: Any) -> bytes:
-        """Serialize *obj* to compact msgpack bytes."""
+        """Serialize *obj* to compact MessagePack bytes."""
         packed = _msgpack.packb(obj, use_bin_type=True)
         if packed is None:
             return b""
         return cast(bytes, packed)
 
     def _json_loads(data: Any) -> Any:
-        """Deserialize msgpack bytes."""
+        """Deserialize MessagePack bytes."""
         return _msgpack.unpackb(data, raw=False)
 
-except (ImportError, ModuleNotFoundError):
-    try:
-        import orjson as _orjson  # type: ignore[import-not-found]
+else:
+    def _json_dumps(obj: Any) -> bytes:
+        """Serialize *obj* to compact JSON bytes via stdlib json."""
+        return json.dumps(obj, separators=_JSON_SEPARATORS, ensure_ascii=False).encode("utf-8")
 
-        def _json_dumps(obj: Any) -> bytes:
-            """Serialize *obj* to compact JSON bytes via orjson."""
-            return _orjson.dumps(obj)
-
-        def _json_loads(data: Any) -> Any:
-            """DeSerialize JSON bytes/str via orjson."""
-            return _orjson.loads(data)
-
-    except (ImportError, ModuleNotFoundError):
-
-        def _json_dumps(obj: Any) -> bytes:
-            """Serialize *obj* to compact JSON bytes via stdlib json."""
-            return json.dumps(obj, separators=_JSON_SEPARATORS, ensure_ascii=False).encode("utf-8")
-
-        def _json_loads(data: Any) -> Any:
-            """DeSerialize JSON bytes/str via stdlib json."""
-            return json.loads(data)
+    def _json_loads(data: Any) -> Any:
+        """Deserialize JSON bytes/str via stdlib json."""
+        return json.loads(data)
 
 # Reused constant to avoid recreating the tuple on every call
 _JSON_SEPARATORS = (",", ":")
@@ -682,7 +678,15 @@ class BridgeConnection:
 
             print(f"[PyJavaBridge] Event received: {event_name}")
             try:
-                payload = self._deserialize(message.get("payload"))
+                raw_payload = message.get("payload")
+                if event_name in ("client_mod_data", "client_mod_permission") and isinstance(raw_payload, dict):
+                    payload = {
+                        key: self._deserialize_untrusted(value) if key == "data"
+                        else self._deserialize(value)
+                        for key, value in raw_payload.items()
+                    }
+                else:
+                    payload = self._deserialize(raw_payload)
             except Exception as exc:
                 print(f"[PyJavaBridge] Failed to decode event payload for {event_name}: {exc}")
                 raw_payload = message.get("payload")
@@ -974,6 +978,14 @@ class BridgeConnection:
 
         return value
 
+    def _deserialize_untrusted(self, value: Any) -> Any:
+        """Copy client-controlled data without interpreting bridge marker keys."""
+        if isinstance(value, dict):
+            return {key: self._deserialize_untrusted(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [self._deserialize_untrusted(item) for item in value]
+        return value
+
     def _deserialize(self, value: Any) -> Any:
         """Reconstruct Python objects from their bridge JSON representation."""
         # The reader thread can complete synchronous calls before the loop runs;
@@ -982,6 +994,8 @@ class BridgeConnection:
             _ensure_lazy_imports()
         if isinstance(value, dict):
             d = cast(Dict[str, Any], value)
+            if "__client_data__" in d:
+                return self._deserialize_untrusted(d["__client_data__"])
             if "__handle__" in d:
                 assert _proxy_from_fn is not None
                 return _proxy_from_fn(d)
