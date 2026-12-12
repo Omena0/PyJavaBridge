@@ -163,7 +163,7 @@ The process is launched through `runner.py`. Python stderr is inherited for cons
 The current server bridge uses framed stdin/stdout IPC:
 
 - Each frame has a 4-byte big-endian unsigned payload length followed by the serialized payload.
-- The initial format handshake is JSON. The Python side prefers MessagePack when `msgpack` is installed, otherwise uses `orjson` when available, otherwise stdlib JSON.
+- The initial format handshake is JSON. The Python side prefers MessagePack when `msgpack` is installed and otherwise uses standard-library JSON (with a console performance warning). Do not add `orjson` as a fallback.
 - Java uses the shaded `msgpack-core` implementation when MessagePack is negotiated and Gson for JSON.
 - Python has a reader thread for inbound frames and an asyncio event loop for user code/coroutine completion. Java has a per-script bridge reader/dispatch thread and queues work that must execute on the server thread.
 - Calls that are safe off the main thread may execute on the bridge thread; most Bukkit/Paper operations must be marshalled to the server thread.
@@ -292,6 +292,7 @@ Read the test fixture and assertion together. `tests/state.md` can become stale;
 
 - Read `SECURITY.md` before changing trust boundaries, client transport, authentication/session binding, permissions, script loading, or filesystem paths.
 - Treat client-supplied names, UUIDs, packet fields, request IDs, file paths, script identifiers, and payloads as untrusted.
+- Client-mod event data and results returned from client requests must remain plain application data; never pass them through the trusted bridge-marker decoder for `__handle__`, `__uuid__`, or `__enum__`.
 - Preserve the authenticated TCP session binding flow and nonce checks. Do not bind a client socket to a player based only on a claimed username/UUID.
 - Preserve message/frame/connection/rate/pending-request limits. Avoid unbounded queues, maps, registries, or executor growth.
 - Keep test probes gated by server-side configuration/JVM state and validate probe paths before file access.

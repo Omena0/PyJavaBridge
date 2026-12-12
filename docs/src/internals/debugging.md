@@ -184,7 +184,7 @@ world = player.world
 
 ### Install msgpack for faster serialization
 
-The bridge supports msgpack as an alternative wire format. Install it in your Python environment for smaller payloads and faster serialization:
+The bridge uses MessagePack for smaller payloads and faster serialization when `msgpack` is installed. Without it, the bridge falls back to the standard-library JSON codec and prints a server-console warning that performance will be reduced. Install `msgpack` in the same Python environment used to run your scripts:
 
 ```bash
 pip install msgpack

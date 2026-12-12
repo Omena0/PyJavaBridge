@@ -1,6 +1,13 @@
 
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.
+- Client-mod event payloads and replies to client requests no longer interpret client-controlled `__handle__`, `__uuid__`, or `__enum__` keys as trusted bridge objects.
+
 ## 4C
 
 Proto-v2 release: a TCP client transport with custom server-list status, hardened client-mod permissions and identity, a rich-MOTD Python API, and a much larger integration test suite. Client mod release: `1A`.
