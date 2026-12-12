@@ -609,7 +609,7 @@ class BridgeConnection:
                                     # imports exist before decoding handle/proxy data.
                                     _ensure_lazy_imports()
                                     try:
-                                        wait.result = self._deserialize(message.get("result"))
+                                        wait.result = self._deserialize_result(message)
                                     except Exception as decode_error:
                                         # A bad sync result fails that call only; it must
                                         # not kill the reader and every later event.
@@ -652,7 +652,7 @@ class BridgeConnection:
 
             if future is not None and not future.done():
                 try:
-                    result = self._deserialize(message.get("result"))
+                    result = self._deserialize_result(message)
                 except Exception as exc:
                     future.set_exception(exc)
                 else:
@@ -986,6 +986,13 @@ class BridgeConnection:
             return [self._deserialize_untrusted(item) for item in value]
         return value
 
+    def _deserialize_result(self, message: Dict[str, Any]) -> Any:
+        """Decode a return value, preserving client-originated values as plain data."""
+        value = message.get("result")
+        if message.get("result_untrusted") is True:
+            return self._deserialize_untrusted(value)
+        return self._deserialize(value)
+
     def _deserialize(self, value: Any) -> Any:
         """Reconstruct Python objects from their bridge JSON representation."""
         # The reader thread can complete synchronous calls before the loop runs;
@@ -994,8 +1001,6 @@ class BridgeConnection:
             _ensure_lazy_imports()
         if isinstance(value, dict):
             d = cast(Dict[str, Any], value)
-            if "__client_data__" in d:
-                return self._deserialize_untrusted(d["__client_data__"])
             if "__handle__" in d:
                 assert _proxy_from_fn is not None
                 return _proxy_from_fn(d)
