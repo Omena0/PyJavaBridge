@@ -2,6 +2,7 @@ package com.pyjavabridge;
 
 import com.pyjavabridge.client.ClientModFacade;
 import com.pyjavabridge.client.UntrustedClientData;
+import com.pyjavabridge.client.UntrustedClientData;
 import com.pyjavabridge.event.EventSubscription;
 import com.pyjavabridge.event.PendingEvent;
 import com.pyjavabridge.facade.*;
@@ -1170,15 +1171,7 @@ public class BridgeInstance {
 
     private void serializeAndSendResult(int id, Object value, long startNano) {
         try {
-            JsonObject response = new JsonObject();
-            response.addProperty("type", "return");
-            response.addProperty("id", id);
-            boolean untrusted = value instanceof UntrustedClientData;
-            Object result = untrusted ? ((UntrustedClientData) value).value() : value;
-            response.add("result", serialize(result));
-            if (untrusted) {
-                response.addProperty("result_untrusted", true);
-            }
+            JsonObject response = createReturnMessage(id, value, false);
             sendWithTiming(response, startNano);
         } catch (Throwable serializationError) {
             logError("Failed to serialize call result", serializationError);
@@ -1265,11 +1258,7 @@ public class BridgeInstance {
                     Object result = resolveInvokeResult(invokeBatchCall(callMessage, offloadToMain));
 
                     if (!noResponse) {
-                        JsonObject response = new JsonObject();
-                        response.addProperty("type", "return");
-                        response.addProperty("id", id);
-                        response.add("result", serializeBatchResult(result, offloadToMain));
-                        responses.add(response);
+                        responses.add(createReturnMessage(id, result, offloadToMain));
                     }
 
                 } catch (Exception ex) {
@@ -1307,11 +1296,7 @@ public class BridgeInstance {
                 Object result = resolveInvokeResult(invokeBatchCall(callMessage, offloadToMain));
 
                 if (!noResponse) {
-                    JsonObject response = new JsonObject();
-                    response.addProperty("type", "return");
-                    response.addProperty("id", id);
-                    response.add("result", serializeBatchResult(result, offloadToMain));
-                    batchResponses.add(response);
+                    batchResponses.add(createReturnMessage(id, result, offloadToMain));
                 }
 
             } catch (Exception ex) {
@@ -1326,6 +1311,24 @@ public class BridgeInstance {
         if (!batchResponses.isEmpty()) {
             sendAll(batchResponses, startNano);
         }
+    }
+
+    private JsonObject createReturnMessage(int id, Object value, boolean offloadToMain) throws Exception {
+        boolean untrusted = value instanceof UntrustedClientData;
+        Object serializable = untrusted ? ((UntrustedClientData) value).value() : value;
+        JsonElement result = serializeBatchResult(serializable, offloadToMain);
+        return buildReturnMessage(id, result, untrusted);
+    }
+
+    static JsonObject buildReturnMessage(int id, JsonElement result, boolean untrusted) {
+        JsonObject response = new JsonObject();
+        response.addProperty("type", "return");
+        response.addProperty("id", id);
+        response.add("result", result);
+        if (untrusted) {
+            response.addProperty("result_untrusted", true);
+        }
+        return response;
     }
 
     private JsonElement serializeBatchResult(Object result, boolean offloadToMain) throws Exception {
