@@ -75,6 +75,9 @@ class FakeConnection:
     def _deserialize(self, value: Any) -> Any:
         return connection_module.BridgeConnection._deserialize(self, value)
 
+    def _deserialize_untrusted(self, value: Any) -> Any:
+        return connection_module.BridgeConnection._deserialize_untrusted(self, value)
+
     def wait(self, ticks: int = 1) -> BridgeCall:
         future = self._loop.create_future()
         self._loop.call_later(0.005, lambda: None if future.done() else future.set_result(None))
