@@ -35,18 +35,25 @@ Everything received over the client-mod TCP transport is attacker-controlled.
 The server enforces a configured frame-size cap, per-player frame and byte-rate
 limits, a connection cap, and pending-request limits. Repeated malformed frames
 and rate-limit violations close the affected session. Rejected frames are logged
-without dumping their payloads at normal log levels. A client cannot use these messages to read or write arbitrary
-server files. Client-originated event data and replies to client requests are
-passed to Python as plain application data; reserved bridge markers such as
-`__handle__`, `__uuid__`, and `__enum__` are never interpreted inside them.
+without dumping their payloads at normal log levels. A client cannot use
+these messages to read or write arbitrary server files. Client-originated event
+data and replies to client requests are passed to Python as plain application
+data; reserved bridge markers such as `__handle__`, `__uuid__`, and
+`__enum__` are never interpreted inside them.
 
 The TCP status endpoint rate-limits connection attempts before parsing frames.
-Status-window and one-time nonce registries are bounded and expire old entries.
+Status-window and one-time token registries are bounded and expire old entries.
 TCP bind tokens are requested and delivered over the authenticated Minecraft
 player connection, then checked against the player name, UUID, and source
-address. Tokens are single-use and expire after 60 seconds. The transport also
-enforces the configured maximum frame size and per-player frame/byte rates;
-repeated malformed frames close the session.
+address. Tokens are single-use and expire after 60 seconds. The
+`pyjavabridge:session` plugin-message channel accepts only an empty token
+request and returns the token; it does not forward arbitrary plugin-message
+data to Python.
+
+The transport also enforces the configured maximum frame size and per-player
+frame/byte rates; repeated malformed frames close the session. Keep Minecraft
+online-mode enabled and `client-mod.tcp.allow-offline-mode` disabled. Enabling
+offline-mode binding removes the account-authentication guarantee.
 
 ### Client-reported capabilities are consent, not authorization
 
