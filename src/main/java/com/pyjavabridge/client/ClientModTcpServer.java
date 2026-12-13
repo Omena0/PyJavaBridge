@@ -35,8 +35,17 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class ClientModTcpServer {
     private final PyJavaBridgePlugin plugin;
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
-    private final Set<String> issuedNonces = ConcurrentHashMap.newKeySet();
+    private static final long NONCE_TTL_MS = 60_000L;
+    private static final int MAX_ISSUED_NONCES = 8_192;
+    private static final long STATUS_WINDOW_TTL_MS = 10 * 60_000L;
+    private static final int MAX_STATUS_WINDOWS = 4_096;
+
+    private record NonceGrant(String username, UUID uuid, String sourceHost, long expiresAtMs) { }
+
+    private final java.util.concurrent.ConcurrentHashMap<String, NonceGrant> issuedNonces = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<String, RateWindow> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
+    private long statusRequestCount;
+    private long nonceIssueCount;
     private final SecureRandom random = new SecureRandom();
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicInteger activeBindings = new AtomicInteger();
@@ -121,11 +130,13 @@ public final class ClientModTcpServer {
     private static final class RateWindow {
         private long minute = -1L;
         private int count;
+        private long lastAccessMs;
 
-        synchronized boolean consume() {
-            long now = System.currentTimeMillis() / 60_000L;
-            if (now != minute) {
-                minute = now;
+        boolean consume(long nowMs) {
+            lastAccessMs = nowMs;
+            long currentMinute = nowMs / 60_000L;
+            if (currentMinute != minute) {
+                minute = currentMinute;
                 count = 0;
             }
             if (count >= 120) return true;
@@ -223,11 +234,12 @@ public final class ClientModTcpServer {
                 return Map.of("status", "fail", "code", "CLIENT_MOD_DISABLED", "message", "Client mod is disabled");
             }
             Object nameValue = body.get("name");
+            String sourceHost = socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress();
             SessionBindPolicy.Outcome outcome = SessionBindPolicy.evaluate(
                     Bukkit.getOnlineMode(),
                     plugin.getConfig().getBoolean("client-mod.tcp.allow-offline-mode", false),
                     body.get("nonce"),
-                    issuedNonces::remove,
+                    nonce -> consumeNonce(nonce, nameValue, body.get("uuid"), sourceHost),
                     nameValue,
                     body.get("uuid"),
                     name -> {
@@ -237,7 +249,7 @@ public final class ClientModTcpServer {
                                 : online.getAddress().getAddress().getHostAddress();
                         return new SessionBindPolicy.OnlinePlayer(online.getUniqueId(), address);
                     },
-                    socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress());
+                    sourceHost);
             if (!outcome.bound()) {
                 return outcome.toBody(String.valueOf(nameValue));
             }
@@ -250,30 +262,91 @@ public final class ClientModTcpServer {
 
         private boolean statusRateLimited() {
             String host = socket.getInetAddress() == null ? remote : socket.getInetAddress().getHostAddress();
-            RateWindow window = statusWindows.computeIfAbsent(host, ignored -> new RateWindow());
-            return window.consume();
+            long now = System.currentTimeMillis();
+            synchronized (ClientModTcpServer.this) {
+                if ((++statusRequestCount & 0x7fL) == 0L) {
+                    statusWindows.entrySet().removeIf(entry ->
+                            now - entry.getValue().lastAccessMs > STATUS_WINDOW_TTL_MS);
+                }
+
+                RateWindow window = statusWindows.get(host);
+                if (window == null) {
+                    if (statusWindows.size() >= MAX_STATUS_WINDOWS) return true;
+                    window = new RateWindow();
+                    statusWindows.put(host, window);
+                }
+                return window.consume(now);
+            }
+        }
+
+        private String issueNonce(Map<String, Object> request) {
+            Object usernameValue = request.get("username");
+            Object uuidValue = request.get("uuid");
+            if (!(usernameValue instanceof String username) || username.isBlank()
+                    || !(uuidValue instanceof String uuidText)) {
+                return null;
+            }
+
+            UUID uuid;
+            try {
+                uuid = UUID.fromString(uuidText);
+            } catch (IllegalArgumentException invalidUuid) {
+                return null;
+            }
+
+            Player player = Bukkit.getPlayerExact(username);
+            if (player == null || !player.getUniqueId().equals(uuid)) return null;
+            String playerHost = player.getAddress() == null ? ""
+                    : player.getAddress().getAddress().getHostAddress();
+            String sourceHost = socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress();
+            if (playerHost.isBlank() || !playerHost.equals(sourceHost)) return null;
+
+            long now = System.currentTimeMillis();
+            synchronized (ClientModTcpServer.this) {
+                if ((++nonceIssueCount & 0x3fL) == 0L) {
+                    issuedNonces.entrySet().removeIf(entry -> entry.getValue().expiresAtMs() <= now);
+                }
+                if (issuedNonces.size() >= MAX_ISSUED_NONCES) {
+                    issuedNonces.entrySet().removeIf(entry -> entry.getValue().expiresAtMs() <= now);
+                    if (issuedNonces.size() >= MAX_ISSUED_NONCES) return null;
+                }
+
+                byte[] token = new byte[16];
+                random.nextBytes(token);
+                String nonce = HexFormat.of().formatHex(token);
+                issuedNonces.put(nonce, new NonceGrant(username, uuid, sourceHost, now + NONCE_TTL_MS));
+                return nonce;
+            }
+        }
+
+        private boolean consumeNonce(String nonce, Object nameValue, Object uuidValue, String sourceHost) {
+            if (nonce == null) return false;
+            NonceGrant grant = issuedNonces.remove(nonce);
+            if (grant == null || grant.expiresAtMs() <= System.currentTimeMillis()) return false;
+            return grant.username().equals(nameValue)
+                    && grant.uuid().toString().equalsIgnoreCase(String.valueOf(uuidValue))
+                    && grant.sourceHost().equals(sourceHost);
         }
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
             Map<String, Object> req = request == null ? Map.of() : request;
-            if (!validateStatusRequest(req)) {
-                return Map.of("status", "fail", "code", "RATE_LIMITED",
-                        "message", "Too many status requests from this address; retry later");
-            }
-            Map<String, Object> custom = plugin.requestClientModStatus(remote, req);
             if (statusRateLimited()) {
                 return Map.of("status", "fail", "code", "RATE_LIMITED",
                         "message", "Too many status requests from this address; retry later");
             }
-            String nonce = HexFormat.of().formatHex(random.generateSeed(16));
-            issuedNonces.add(nonce);
+            if (!validateStatusRequest(req)) {
+                return Map.of("status", "fail", "code", "INVALID_STATUS_REQUEST",
+                        "message", "STATUS_REQUEST requires username and a valid client protocol/version");
+            }
+            Map<String, Object> custom = plugin.requestClientModStatus(remote, req);
+            String nonce = issueNonce(req);
             Map<String, Object> response = plugin.clientStatusSnapshot();
             response.putAll(custom);
-            response.put("nonce", nonce);
+            if (nonce != null) response.put("nonce", nonce);
             response.put("protocol", ClientModProtocol.TCP_PROTOCOL_VERSION);
             response.put("features", List.of("proto-v2", "tcp-status", "custom-status"));
-            response.put("client_reported", request.get("client") == null ? Map.of() : request.get("client"));
-            response.put("username", request.get("username") == null ? "" : request.get("username"));
+            response.put("client_reported", req.get("client") == null ? Map.of() : req.get("client"));
+            response.put("username", req.get("username") == null ? "" : req.get("username"));
             return response;
         }
 
@@ -289,42 +362,30 @@ public final class ClientModTcpServer {
                 return false;
             }
 
-            // UUID is optional; if present, must parse as a valid UUID.
+            // The UUID is optional for status-only probes, but required later
+            // before a session-binding nonce can be issued.
             Object uuidObj = request.get("uuid");
             if (uuidObj != null) {
-                if (!(uuidObj instanceof String uuidStr) || uuidStr.isBlank()) {
-                    return false;
-                }
+                if (!(uuidObj instanceof String uuidStr) || uuidStr.isBlank()) return false;
                 try {
                     UUID.fromString(uuidStr);
-                } catch (IllegalArgumentException e) {
+                } catch (IllegalArgumentException invalidUuid) {
                     return false;
                 }
             }
 
-            // client.username must be a non-blank string.
-            Object clientObj = request.get("client");
-            if (!(clientObj instanceof Map<?, ?> clientMap)) {
-                return false;
-            }
-            Object usernameObj = clientMap.get("username");
-            if (!(usernameObj instanceof String username) || username.isBlank()) {
-                return false;
-            }
+            Object usernameObj = request.get("username");
+            if (!(usernameObj instanceof String)) return false;
 
-            // client.client must carry protocol + version.
-            Object clientClientObj = clientMap.get("client");
-            if (!(clientClientObj instanceof Map<?, ?> clientClientMap)) {
-                return false;
-            }
-            Object protocolObj = clientClientMap.get("protocol");
-            if (!(protocolObj instanceof Number) || ((Number) protocolObj).intValue() != ClientModProtocol.TCP_PROTOCOL_VERSION) {
-                return false;
-            }
-            Object versionObj = clientClientMap.get("version");
-            if (!(versionObj instanceof String version) || version.isBlank()) {
-                return false;
-            }
+            // Match the PJBClient STATUS_REQUEST wire shape:
+            // { username, uuid?, client: { protocol, version } }.
+            Object clientObj = request.get("client");
+            if (!(clientObj instanceof Map<?, ?> clientMap)) return false;
+            Object protocolObj = clientMap.get("protocol");
+            if (!(protocolObj instanceof Number)
+                    || ((Number) protocolObj).intValue() != ClientModProtocol.TCP_PROTOCOL_VERSION) return false;
+            Object versionObj = clientMap.get("version");
+            if (!(versionObj instanceof String version) || version.isBlank()) return false;
 
             return true;
         }
