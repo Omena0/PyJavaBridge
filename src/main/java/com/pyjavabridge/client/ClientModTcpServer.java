@@ -151,7 +151,10 @@ public final class ClientModTcpServer {
                 // Limit unauthenticated connection attempts before reading or decoding
                 // attacker-controlled frames.
                 if (connectionRateLimited()) return;
-                socket.setSoTimeout((int) Math.min(Integer.MAX_VALUE, plugin.getClientModTcpIdleTimeoutMs()));
+                // Unauthenticated handshakes must not hold one of the bounded
+                // connection slots for the full play-session idle timeout.
+                long handshakeTimeoutMs = Math.min(plugin.getClientModTcpIdleTimeoutMs(), 10_000L);
+                socket.setSoTimeout((int) Math.min(Integer.MAX_VALUE, handshakeTimeoutMs));
                 InputStream in = socket.getInputStream();
                 OutputStream out = socket.getOutputStream();
                 boolean first = true;
