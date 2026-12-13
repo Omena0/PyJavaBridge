@@ -37,6 +37,8 @@ public final class ClientModTcpServer {
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
     private static final long STATUS_WINDOW_TTL_MS = 10 * 60_000L;
     private static final int MAX_STATUS_WINDOWS = 4_096;
+    // A normal client performs a status probe and then opens its authenticated session.
+    private static final int MAX_CONNECTION_ATTEMPTS_PER_MINUTE = 240;
 
     private final SessionNonceRegistry issuedNonces = new SessionNonceRegistry();
     private final ConcurrentHashMap<UUID, Long> lastTokenRequests = new ConcurrentHashMap<>();
@@ -172,7 +174,7 @@ public final class ClientModTcpServer {
                 minute = currentMinute;
                 count = 0;
             }
-            if (count >= 120) return true;
+            if (count >= MAX_CONNECTION_ATTEMPTS_PER_MINUTE) return true;
             count++;
             return false;
         }
