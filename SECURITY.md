@@ -40,6 +40,13 @@ server files. Client-originated event data and replies to client requests are
 passed to Python as plain application data; reserved bridge markers such as
 `__handle__`, `__uuid__`, and `__enum__` are never interpreted inside them.
 
+The TCP status endpoint rate-limits connection attempts before parsing frames.
+Status-window and one-time nonce registries are bounded and expire old entries.
+Session nonces are single-use, expire after 60 seconds, and are checked against
+the requested player name, UUID, and source address. The transport also enforces
+the configured maximum frame size and per-player frame/byte rates; repeated
+malformed frames close the session.
+
 ### Client-reported capabilities are consent, not authorization
 
 `grantedCapabilities` reflects what a player consented to on **their own client**.

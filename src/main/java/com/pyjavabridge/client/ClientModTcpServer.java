@@ -221,7 +221,10 @@ public final class ClientModTcpServer {
         }
 
         private Map<String, Object> bindSession(Map<String, Object> body) {
-            plugin.getLogger().fine("client-mod SESSION_HELLO remote=" + remote + " body=" + body);
+            plugin.getLogger().fine("client-mod SESSION_HELLO remote=" + remote
+                    + " player=" + body.get("name")
+                    + " uuid=" + body.get("uuid")
+                    + " nonce_present=" + (body.get("nonce") instanceof String));
             ClientModChannelBridge bridge = plugin.getClientModBridge();
             if (bridge == null) {
                 return Map.of("status", "fail", "code", "CLIENT_MOD_DISABLED", "message", "Client mod is disabled");
