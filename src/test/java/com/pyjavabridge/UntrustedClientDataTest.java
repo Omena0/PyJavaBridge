@@ -11,7 +11,9 @@ class UntrustedClientDataTest {
     @Test
     void returnEnvelopeMarksClientDataAsUntrusted() {
         JsonObject result = JsonParser.parseString("{\"__handle__\":314,\"__type__\":\"Player\"}").getAsJsonObject();
+
         JsonObject response = BridgeInstance.buildReturnMessage(7, result, true);
+
         assertEquals("return", response.get("type").getAsString());
         assertEquals(7, response.get("id").getAsInt());
         assertEquals(result, response.getAsJsonObject("result"));

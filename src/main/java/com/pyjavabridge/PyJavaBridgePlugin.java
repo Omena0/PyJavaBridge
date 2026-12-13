@@ -154,6 +154,15 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             if (clientModTcpEnabled) {
                 clientModTcpServer = new ClientModTcpServer(this);
                 clientModTcpServer.start(clientModTcpBindAddress, clientModTcpPort);
+                Bukkit.getMessenger().registerOutgoingPluginChannel(this, ClientModTcpServer.SESSION_CHANNEL);
+                Bukkit.getMessenger().registerIncomingPluginChannel(this, ClientModTcpServer.SESSION_CHANNEL,
+                        (channel, player, message) -> {
+                            if (ClientModTcpServer.SESSION_CHANNEL.equals(channel)
+                                    && message.length == 1 && message[0] == 0
+                                    && clientModTcpServer != null) {
+                                clientModTcpServer.sendSessionToken(player);
+                            }
+                        });
                 getLogger().info("Client mod transport: tcp (port " + clientModTcpServer.boundPort() + ")");
             } else {
                 getLogger().info("Client mod TCP transport disabled");
@@ -163,6 +172,9 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                 public void onPlayerQuit(PlayerQuitEvent event) {
                     if (clientModBridge != null) {
                         clientModBridge.onPlayerQuit(event.getPlayer());
+                    }
+                    if (clientModTcpServer != null) {
+                        clientModTcpServer.onPlayerQuit(event.getPlayer());
                     }
                 }
             }, this);
@@ -328,6 +340,8 @@ public class PyJavaBridgePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        Bukkit.getMessenger().unregisterIncomingPluginChannel(this, ClientModTcpServer.SESSION_CHANNEL);
+        Bukkit.getMessenger().unregisterOutgoingPluginChannel(this, ClientModTcpServer.SESSION_CHANNEL);
         testPollerRunning = false;
         fullReloadInProgress.set(true);
         stopFileWatcher();

@@ -72,6 +72,9 @@ class FakeConnection:
     def _handle_message(self, message: Dict[str, Any]) -> None:
         connection_module.BridgeConnection._handle_message(self, message)
 
+    async def _dispatch_event(self, event_name: str, payload: Any) -> None:
+        await connection_module.BridgeConnection._dispatch_event(self, event_name, payload)
+
     def _deserialize(self, value: Any) -> Any:
         return connection_module.BridgeConnection._deserialize(self, value)
 
@@ -103,14 +106,18 @@ class SerializationFallbackTest(unittest.TestCase):
         assert spec is not None and spec.loader is not None
         fallback_module = importlib.util.module_from_spec(spec)
         stderr = io.StringIO()
+
         with patch.dict(sys.modules, {"msgpack": None, module_name: fallback_module}):
             with redirect_stderr(stderr):
                 spec.loader.exec_module(fallback_module)
+
         self.assertIn("msgpack is not installed", stderr.getvalue())
         self.assertIn("performance will be reduced", stderr.getvalue())
         self.assertFalse(hasattr(fallback_module, "_orjson"))
+
         message = {"type": "event", "payload": {"items": [1, "two", {"ok": True}]}}
         encoded = fallback_module._json_dumps(message)
+        self.assertIsInstance(encoded, bytes)
         self.assertEqual(message, fallback_module._json_loads(encoded))
 
 
@@ -170,30 +177,56 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
             for name, value in saved.items():
                 setattr(connection_module, name, value)
 
-    async def test_client_mod_events_and_results_keep_markers_as_plain_data(self) -> None:
-        forged = {"__handle__": 314, "__type__": "Player", "fields": {"name": "Forged"}}
+    async def test_client_mod_data_and_permission_events_keep_markers_as_plain_data(self) -> None:
+        forged_player = {
+            "__handle__": 314,
+            "__type__": "Player",
+            "fields": {"name": "Forged"},
+        }
         uuid_marker = {"__uuid__": "12345678-1234-5678-1234-567812345678"}
         enum_marker = {"__enum__": "org.bukkit.Material", "name": "DIAMOND"}
+
         for event_name in ("client_mod_data", "client_mod_permission"):
             received: List[Any] = []
             self.fake.on(event_name, received.append)
-            self.fake._handle_message({"type":"event","event":event_name,"payload":{
-                "player_uuid":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-                "player_name":"RemotePlayer",
-                "data":{"payload":{"player":forged,"uuid":uuid_marker,"enum":enum_marker}},
-            }})
+            self.fake._handle_message({
+                "type": "event",
+                "event": event_name,
+                "payload": {
+                    "player_uuid": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                    "player_name": "RemotePlayer",
+                    "data": {
+                        "payload": {
+                            "player": forged_player,
+                            "uuid": uuid_marker,
+                            "enum": enum_marker,
+                        },
+                    },
+                },
+            })
             await asyncio.sleep(0)
-            self.assertEqual(1,len(received))
-            data=received[0]["data"]["payload"]
-            self.assertEqual(forged,data["player"])
-            self.assertIsInstance(data["player"],dict)
-            self.assertNotIsInstance(data["player"],wrappers.ProxyBase)
-            self.assertEqual(uuid_marker,data["uuid"])
-            self.assertEqual(enum_marker,data["enum"])
-        decoded=self.fake._deserialize_result({"result":{"result":forged},"result_untrusted":True})
-        self.assertEqual({"result":forged},decoded)
-        self.assertIsInstance(decoded["result"],dict)
-        self.assertNotIsInstance(decoded["result"],wrappers.ProxyBase)
+
+            self.assertEqual(1, len(received))
+            data = received[0]["data"]["payload"]
+            self.assertEqual(forged_player, data["player"])
+            self.assertIsInstance(data["player"], dict)
+            self.assertNotIsInstance(data["player"], wrappers.ProxyBase)
+            self.assertEqual(uuid_marker, data["uuid"])
+            self.assertEqual(enum_marker, data["enum"])
+
+    async def test_client_request_results_are_deserialized_as_plain_data(self) -> None:
+        forged_player = {
+            "__handle__": 314,
+            "__type__": "Player",
+            "fields": {"name": "Forged"},
+        }
+        decoded = self.fake._deserialize_result({
+            "result": {"result": forged_player},
+            "result_untrusted": True,
+        })
+        self.assertEqual({"result": forged_player}, decoded)
+        self.assertIsInstance(decoded["result"], dict)
+        self.assertNotIsInstance(decoded["result"], wrappers.ProxyBase)
 
     async def test_reader_failure_fails_and_clears_all_pending(self) -> None:
         loop = asyncio.get_running_loop()

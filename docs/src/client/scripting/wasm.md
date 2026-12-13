@@ -1,0 +1,164 @@
+---
+title: WebAssembly scripts
+subtitle: Compile other languages to a client program hosted by PJB
+---
+
+# WebAssembly scripts
+
+WebAssembly lets a client feature be written in a language other than
+JavaScript while still using the PJB client host.
+
+A WebAssembly module is not a separate native Minecraft mod. It runs inside
+the client scripting environment and reaches Minecraft functionality
+through the same permission-checked PJB capability interface.
+
+## How a module runs
+
+The module owns its application logic. PJB owns the host environment and
+provides controlled imports for capabilities, logging, time, randomness, and
+the module's memory interface.
+
+A module can't import arbitrary operating-system functions. Filesystem access,
+unrestricted sockets, process creation, and direct Minecraft Java access are
+outside the WebAssembly host interface.
+
+~~~text
+Compiled program
+      |
+      | WebAssembly module
+      v
+PJBClient WebAssembly host
+      |
+      +---- memory and value conversion
+      |
+      +---- permission-checked PJB capabilities
+      |
+      +---- client events and lifecycle
+      |
+      v
+Minecraft client
+~~~
+
+## Use the same capability model
+
+A WebAssembly script requests the same conceptual capability set as a
+JavaScript script. Permission checks do not become weaker because the source
+language is different.
+
+The server registration declares the required capabilities. The client
+checks those grants when the module invokes host operations.
+
+Do not create a second permission registry specifically for WebAssembly.
+
+## Host interface
+
+The client host provides a narrow ABI for capability calls and result
+handling. The adapter exposes operations equivalent to:
+
+| Import | Responsibility |
+| --- | --- |
+| Host memory | Buffer for arguments and returned values |
+| Capability call | Invoke a named PJB capability with structured arguments |
+| Result length | Read the size of a stored call result |
+| Result copy | Copy result bytes into module memory |
+| Result release | Release a result buffer after it has been consumed |
+| Logging | Send a diagnostic message through PJB |
+| Time | Read host time |
+| Randomness | Obtain host-provided random values |
+
+Import names, function signatures, memory limits, and entry-point names
+form the WebAssembly ABI. Build against the ABI for the PJBClient release
+being used; a module compiled for one ABI is not automatically compatible
+with another release.
+
+The current adapter recognizes common exported entry points such as
+`pjb_main`, `main`, `run`, and `_start`. Treat that as compatibility
+behavior until the versioned ABI is published as a formal compiler target.
+
+## Value exchange
+
+Arguments and results cross the host boundary as structured values. Validate lengths and bounds before reading data from linear memory.
+
+A typical call follows this conceptual sequence:
+
+1. Serialize a capability name and argument object into module memory.
+2. Call the PJB host import with the pointer and byte length.
+3. Receive a result identifier.
+4. Query the result length.
+5. Copy the result into module memory.
+6. Decode the returned value.
+7. Release the host-side result when finished.
+
+Release host result identifiers after use. Read no further than the
+returned length; a result is no longer valid after it has been released.
+
+## Registering a WebAssembly module
+
+The server registers the source in the same way as other client scripts. The
+registration metadata identifies the format and the required capabilities:
+
+~~~python
+from bridge.client_mod import client
+
+client.scripts.register(
+    "wasm-feature",
+    wasm_source,
+    auto_start=True,
+    capabilities=["logger.info", "raycast.cast"],
+    metadata={
+        "format": "wasm",
+        "description": "A WebAssembly client feature",
+    },
+)
+~~~
+
+The source value uses the encoding and representation expected by the matching
+PJBClient release. When the build pipeline stores a binary as base64 text,
+preserve that text; arbitrary binary bytes are not UTF-8 source code.
+
+## Keep the host surface small
+
+The host should expose only the operations a module needs. Do not add a
+generic JNI or reflection bridge as a shortcut to missing capabilities.
+
+When a module needs a new Minecraft operation, add a PJB-owned capability,
+define its permission, and expose it consistently to JavaScript and
+WebAssembly.
+
+This keeps language choice independent of the client implementation.
+
+## Memory and resource limits
+
+WebAssembly linear memory is bounded by the runtime. Handle allocation
+failure and release buffers when they are no longer needed.
+
+PJBClient does not expose a universal CPU-time quota or a hard preemption
+guarantee for arbitrary client code. An infinite loop can block the runtime;
+keep entry points bounded and move ongoing work into event handlers.
+
+Numeric memory limits are runtime-version details, not a promise that every
+release permits the same maximum allocation.
+
+## Errors
+
+A failed host call is returned as a result or error the module can
+inspect. Permission denial, invalid input, unavailable client state, and
+capability execution failure should remain distinguishable.
+
+Do not collapse every failure into a zero return value. A zero value may be a
+valid pointer, count, or numeric result depending on the ABI.
+
+## Toolchain workflow
+
+A practical build workflow is:
+
+1. Write the feature in a language with a WebAssembly target.
+2. Compile to the module format supported by PJBClient.
+3. Validate imports and exports against the PJBClient ABI version.
+4. Register the module from Python with its required capabilities.
+5. Test it on a client with the matching PJBClient release.
+6. Test denial and missing-capability behavior, not only the successful path.
+
+Keep the generated module and its source under version control where
+appropriate. The server should distribute a reproducible source revision, not
+a module that changes without a new content identity.

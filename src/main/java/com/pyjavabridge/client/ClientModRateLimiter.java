@@ -1,7 +1,7 @@
 package com.pyjavabridge.client;
 
 /**
- * Per-player incoming plugin-channel rate limiter.
+ * Per-player incoming TCP frame and byte rate limiter.
  *
  * <p>A simple one-second sliding window bounds both frame count and byte
  * volume. It is intentionally cheap and independent per session so one
