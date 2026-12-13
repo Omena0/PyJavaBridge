@@ -214,6 +214,42 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(uuid_marker, data["uuid"])
             self.assertEqual(enum_marker, data["enum"])
 
+    async def test_status_request_client_fields_remain_plain_data(self) -> None:
+        received: List[Any] = []
+        self.fake.on("client_mod_status_request", received.append)
+
+        forged_player = {
+            "__handle__": 314,
+            "__type__": "Player",
+            "fields": {"name": "Forged"},
+        }
+        uuid_marker = {"__uuid__": "12345678-1234-5678-1234-567812345678"}
+        enum_marker = {"__enum__": "org.bukkit.Material", "name": "DIAMOND"}
+
+        self.fake._handle_message({
+            "type": "event",
+            "event": "client_mod_status_request",
+            "payload": {
+                "remote": "192.0.2.10:54321",
+                "client": {
+                    "metadata": {
+                        "player": forged_player,
+                        "uuid": uuid_marker,
+                        "enum": enum_marker,
+                    },
+                },
+            },
+        })
+        await asyncio.sleep(0)
+
+        self.assertEqual(1, len(received))
+        data = received[0]["client"]["metadata"]
+        self.assertEqual(forged_player, data["player"])
+        self.assertIsInstance(data["player"], dict)
+        self.assertNotIsInstance(data["player"], wrappers.ProxyBase)
+        self.assertEqual(uuid_marker, data["uuid"])
+        self.assertEqual(enum_marker, data["enum"])
+
     async def test_client_request_results_are_deserialized_as_plain_data(self) -> None:
         forged_player = {
             "__handle__": 314,
