@@ -59,12 +59,28 @@ class ClientModStatusRequestTest {
     }
 
     @Test
-    void nonceRegistryIsBounded() {
+    void freshTokenReplacesPreviousTokenAndQuitRevokesIt() {
         SessionNonceRegistry registry = new SessionNonceRegistry();
         UUID uuid = UUID.randomUUID();
+        String first = registry.issue("Steve", uuid, "192.0.2.10", 1_000L);
+        String second = registry.issue("Steve", uuid, "192.0.2.10", 1_001L);
+
+        assertNotNull(first);
+        assertNotNull(second);
+        assertFalse(registry.consume(first, "Steve", uuid.toString(), "192.0.2.10", 1_002L));
+        assertTrue(registry.consume(second, "Steve", uuid.toString(), "192.0.2.10", 1_003L));
+
+        String afterReissue = registry.issue("Steve", uuid, "192.0.2.10", 1_004L);
+        registry.revokePlayer(uuid);
+        assertFalse(registry.consume(afterReissue, "Steve", uuid.toString(), "192.0.2.10", 1_005L));
+    }
+
+    @Test
+    void nonceRegistryIsBounded() {
+        SessionNonceRegistry registry = new SessionNonceRegistry();
         for (int i = 0; i < SessionNonceRegistry.MAX_ENTRIES; i++) {
-            assertNotNull(registry.issue("Steve", uuid, "192.0.2.10", 1_000L));
+            assertNotNull(registry.issue("Player" + i, UUID.randomUUID(), "192.0.2.10", 1_000L));
         }
-        assertNull(registry.issue("Steve", uuid, "192.0.2.10", 1_001L));
+        assertNull(registry.issue("Overflow", UUID.randomUUID(), "192.0.2.10", 1_001L));
     }
 }
