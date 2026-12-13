@@ -10,6 +10,9 @@ import java.io.IOException;
 import java.lang.reflect.Array;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -194,7 +197,20 @@ public final class ClientModFrameCodec {
             case BOOLEAN -> unpacker.unpackBoolean();
             case INTEGER -> unpacker.unpackLong();
             case FLOAT -> unpacker.unpackDouble();
-            case STRING -> unpacker.unpackString();
+            case STRING -> {
+                int len = unpacker.unpackRawStringHeader();
+                requireRemaining(unpacker, bodyLength, len);
+                byte[] bytes = new byte[len];
+                unpacker.readPayload(bytes);
+                try {
+                    yield StandardCharsets.UTF_8.newDecoder()
+                            .onMalformedInput(CodingErrorAction.REPORT)
+                            .onUnmappableCharacter(CodingErrorAction.REPORT)
+                            .decode(ByteBuffer.wrap(bytes)).toString();
+                } catch (CharacterCodingException malformedUtf8) {
+                    throw new IOException("Malformed UTF-8 in MessagePack string", malformedUtf8);
+                }
+            }
             case BINARY -> {
                 int len = unpacker.unpackBinaryHeader();
                 requireRemaining(unpacker, bodyLength, len);

@@ -18,6 +18,7 @@ from bridge.errors import (
 )
 from bridge.types import BridgeCall, EnumValue, _SyncWait
 
+# MessagePack is optional; the standard-library JSON codec is the only fallback.
 try:
     import msgpack as _msgpack  # type: ignore[import-not-found]
 except ImportError:
@@ -679,9 +680,16 @@ class BridgeConnection:
             print(f"[PyJavaBridge] Event received: {event_name}")
             try:
                 raw_payload = message.get("payload")
-                if event_name in ("client_mod_data", "client_mod_permission") and isinstance(raw_payload, dict):
+                untrusted_field = {
+                    "client_mod_data": "data",
+                    "client_mod_permission": "data",
+                    "client_mod_status_request": "client",
+                }.get(event_name)
+                if untrusted_field is not None and isinstance(raw_payload, dict):
+                    # Client-originated subtrees are plain application data, not
+                    # bridge metadata. Never interpret reserved marker keys here.
                     payload = {
-                        key: self._deserialize_untrusted(value) if key == "data"
+                        key: self._deserialize_untrusted(value) if key == untrusted_field
                         else self._deserialize(value)
                         for key, value in raw_payload.items()
                     }
@@ -979,11 +987,18 @@ class BridgeConnection:
         return value
 
     def _deserialize_untrusted(self, value: Any) -> Any:
-        """Copy client-controlled data without interpreting bridge marker keys."""
+        """Copy client-controlled data without interpreting bridge marker keys.
+
+        Client payloads are ordinary application data. Keys such as __handle__,
+        __uuid__ and __enum__ must not manufacture trusted bridge proxies or
+        values when they arrive from a client.
+        """
         if isinstance(value, dict):
             return {key: self._deserialize_untrusted(item) for key, item in value.items()}
+
         if isinstance(value, list):
             return [self._deserialize_untrusted(item) for item in value]
+
         return value
 
     def _deserialize_result(self, message: Dict[str, Any]) -> Any:

@@ -2,7 +2,6 @@ package com.pyjavabridge;
 
 import com.pyjavabridge.client.ClientModFacade;
 import com.pyjavabridge.client.UntrustedClientData;
-import com.pyjavabridge.client.UntrustedClientData;
 import com.pyjavabridge.event.EventSubscription;
 import com.pyjavabridge.event.PendingEvent;
 import com.pyjavabridge.facade.*;

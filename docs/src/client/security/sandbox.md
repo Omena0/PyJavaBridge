@@ -1,0 +1,184 @@
+---
+title: Sandbox and isolation
+subtitle: Client scripts use a constrained host, not arbitrary client internals
+---
+
+# Sandbox and isolation
+
+PJBClient executes server-provided JavaScript and WebAssembly on the player's
+machine. The host exposes the client features a script needs without giving
+the connected server unrestricted access to the player's computer.
+
+The sandbox is part of the public security model. It is not merely an
+implementation detail or a convenience wrapper.
+
+## Trust boundaries
+
+There are three distinct parties:
+
+- The player owns the client computer and decides which server receives
+  capability grants.
+- The server provides scripts and feature-specific application data.
+- PJBClient enforces the host API, permission checks, and execution boundary.
+
+The server is not trusted simply because the player joined it. A client script
+can't inherit the server's authority over the player's computer.
+
+## Allowed interaction
+
+A script interacts with Minecraft through PJB-owned host operations:
+
+~~~javascript
+pjb.capabilities(["draw.2d.text"]);
+
+const label = pjb.draw_2d.text({
+    text: "Connected",
+    x: 0.02,
+    y: 0.02,
+    color: "#ffffff"
+});
+~~~
+
+The host validates the operation, checks the grant, and then performs the
+requested client action.
+
+The public sandbox API is intentionally narrower than the Java APIs used to
+implement the mod. Scripts do not receive Minecraft Java object references,
+Fabric entry points, class loaders, or reflection APIs.
+
+## Disallowed ambient authority
+
+A normal client script can't access these resources directly:
+
+- The host filesystem.
+- Arbitrary process creation or command execution.
+- Unrestricted sockets or arbitrary network destinations.
+- Java reflection, class loading, or direct Minecraft internals.
+- Native code or JNI.
+- Other scripts' private execution state.
+- Client files belonging to unrelated servers or programs.
+
+A capability may provide a narrowly scoped operation that uses a platform
+resource internally. That does not grant the script general access to the
+underlying operating-system facility.
+
+For example, `resources.fetch` reads a resource registered by the connected
+server. It can't be implemented as arbitrary filesystem or URL access.
+
+## A shared runtime with script-owned state
+
+Client scripts use a common PJB sandbox and host interface. Each registration
+still has its own execution identity and owned resources.
+
+The common host provides consistency: capability names, permission checks,
+event semantics, and data conversion do not depend on which script language
+was used.
+
+Script-owned state remains distinct. One script can't mutate
+another script's globals, timers, handlers, or private storage by guessing a
+name.
+
+Scripts use explicit PJB APIs for cross-script communication or lifecycle
+control. Private runtime objects and internal process identifiers aren't
+public communication mechanisms.
+
+## JavaScript and WebAssembly
+
+JavaScript is the host-facing integration layer. It receives the global
+`pjb` API and can register event handlers, create timers, and call
+capabilities.
+
+WebAssembly modules use a constrained host ABI. They exchange values through
+module memory and call the same permission-checked capability layer.
+
+JavaScript and WebAssembly use the same security model. The client applies
+the same permission check when either language invokes a capability.
+
+## Capability checks
+
+The host checks permission at the point where a protected operation occurs.
+This is important for long-lived activities such as microphone capture,
+input subscriptions, audio streams, and event handlers.
+
+A permission check at script startup is not sufficient. A player's grant may
+change while the script is running.
+
+When access is revoked, the host invalidates dependent resources and rejects
+future operations. A script can't keep using a privileged handle after the
+player removes its permission.
+
+See [Permissions and consent](permissions.md) for the player-facing model.
+
+## Resource ownership
+
+Every host resource has an owner and a cleanup rule.
+
+Execution-owned resources include:
+
+- Event subscriptions.
+- Timers.
+- Keybind observers.
+- Temporary UI surfaces and components.
+- Audio streams and microphone captures.
+- Drawing handles and animation handles.
+- Pending requests and asynchronous host results.
+
+Stopping a script releases its execution-owned resources. Unregistering the
+script additionally removes its persistent registration and cache identity.
+
+A cleanup failure appears in diagnostics, but it can't prevent unrelated
+scripts from continuing.
+
+## Runtime failures
+
+A script may throw during initialization or when processing an event. The
+host attributes the failure to the owning script.
+
+An unexpected exception can't crash the entire PJBClient runtime or other
+scripts. The failed execution transitions to a stopped/failed state, and its
+resources are cleaned up.
+
+A failure in a shared host service is different from a script error. The host
+should report the affected service and fail the relevant operations without
+pretending that unrelated features succeeded.
+
+## Resource and execution limits
+
+The sandbox bounds memory, queued messages, pending host calls, and resource
+counts. Expensive operations such as image decoding, large payload
+conversion, and repeated world queries have explicit limits.
+
+There is no single memory ceiling or CPU quota shared by all supported
+runtimes. A WebAssembly memory limit does not bound JavaScript heap use or
+time spent inside a host call.
+
+Avoid unbounded loops and high-frequency work that has no game-loop purpose.
+The host reports when resource limits or queue bounds are reached.
+
+## Network and data handling
+
+Application data is untrusted input even when it comes from the current
+server. Validate payload shape and length before acting on it.
+
+Client scripts should not treat a channel name as proof of message origin or
+authorization. Permission checks govern protected client operations; an
+application message schema governs feature behavior.
+
+The PJB host keeps transport parsing separate from script execution.
+Malformed frames and oversized payloads are rejected before they enter the
+script runtime.
+
+## Sandbox checklist
+
+When adding a host operation, ask:
+
+1. What data or action does it expose?
+2. Which capability authorizes it?
+3. Can it create work that outlives the initiating call?
+4. Which script owns that work?
+5. How is it released on stop, unregister, disconnect, or permission revoke?
+6. What input size and execution bounds apply?
+7. Can a malformed result or failed operation escape into another script?
+
+A useful sandbox is one where common feature code is easy to write, while
+ambient authority stays small and explicit.

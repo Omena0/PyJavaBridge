@@ -70,6 +70,14 @@ public final class ClientModTcpCodec {
 
     /** Read exactly one full frame. Returns null on a clean EOF before the first byte. */
     public static byte[] readFrame(InputStream in) throws IOException {
+        return readFrame(in, MAX_FRAME_BYTES);
+    }
+
+    /** Read one frame while enforcing a configured total-frame byte limit. */
+    public static byte[] readFrame(InputStream in, int maxFrameBytes) throws IOException {
+        if (maxFrameBytes < HEADER_BYTES) {
+            throw new IllegalArgumentException("maxFrameBytes must be at least " + HEADER_BYTES);
+        }
         try {
             byte[] header = in.readNBytes(HEADER_BYTES);
             if (header.length == 0) {
@@ -79,7 +87,8 @@ public final class ClientModTcpCodec {
                 throw new EOFException("Truncated frame header");
             }
             int bodyLength = ByteBuffer.wrap(header, 10, 4).order(ByteOrder.BIG_ENDIAN).getInt();
-            if (bodyLength < 0 || bodyLength > ClientModProtocol.MAX_BODY_BYTES) {
+            if (bodyLength < 0 || bodyLength > ClientModProtocol.MAX_BODY_BYTES
+                    || bodyLength > maxFrameBytes - HEADER_BYTES) {
                 throw new IOException("Invalid frame body length: " + bodyLength);
             }
             byte[] body = in.readNBytes(bodyLength);
