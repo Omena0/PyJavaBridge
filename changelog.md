@@ -7,7 +7,7 @@
 
 - Removed the vulnerable `orjson` fallback; MessagePack is preferred and standard-library JSON is the only fallback, with a console performance warning when `msgpack` is missing.
 - Kept client-originated event data and client-request results out of trusted bridge-marker deserialization.
-- Bound session nonces to player identity and source address; nonces are single-use, expire, and are stored in a bounded registry.
+- Bound single-use TCP session tokens to player identity and source address, delivered them over the authenticated Minecraft custom-payload channel, and kept the registry bounded and expiring.
 - Rate-limited unauthenticated TCP connection attempts before frame parsing; enforced configured frame-size and per-player frame/byte limits.
 - Released TCP connection slots on disconnect, replacement, player quit, and shutdown.
 - Corrected the PJBClient status-request schema and included the player UUID in the session handshake.

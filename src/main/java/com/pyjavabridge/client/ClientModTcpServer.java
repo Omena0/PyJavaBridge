@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * proto-v2 TCP endpoint. Carries the unchanged logical client_mod packets and
- * also answers authenticated custom server-list status requests.
+ * answers public, rate-limited custom server-list status requests.
  */
 public final class ClientModTcpServer {
     public static final String SESSION_CHANNEL = "pyjavabridge:session";
