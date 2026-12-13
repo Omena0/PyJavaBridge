@@ -14,10 +14,11 @@ need to understand Fabric internals, the server transport, or the wire format
 used for messages.
 
 The play-session transport uses a dedicated TCP connection. PJBClient first
-requests status using `{username, uuid?, client: {protocol, version}}`; a
-status-only probe may omit the UUID. After the player joins, the client requests
-a fresh one-time binding nonce with its UUID. The server issues that nonce only
-for a matching online player and source address, and it expires after 60 seconds.
+requests public status using `{username, uuid?, client: {protocol, version}}`;
+a status-only probe may omit the UUID. After joining, the client requests a
+one-time bind token over the authenticated Minecraft connection. The server
+derives the player identity from that connection, binds the token to the
+player's UUID and source address, and expires it after 60 seconds.
 
 ## Components and responsibilities
 
