@@ -54,6 +54,14 @@ class ClientModTcpCodecTest {
     }
 
     @Test
+    void rejectsOversizedDeclaredStringBeforeAllocatingPayload() {
+        byte[] malformed = new byte[] {
+                (byte) 0xDB, 0x7F, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF
+        };
+        assertThrows(IOException.class, () -> ClientModFrameCodec.decodeBody(malformed));
+    }
+
+    @Test
     void rejectsBadMagicVersionLengthsAndTruncation() throws IOException {
         byte[] good = ClientModTcpCodec.encode(ClientModProtocol.HELLO, 0, 1, Map.of("protocol", 2));
         byte[] badMagic = good.clone();
