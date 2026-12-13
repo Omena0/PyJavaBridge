@@ -13,6 +13,13 @@ PJB keeps platform details behind its own APIs. A script author should not
 need to understand Fabric internals, the server transport, or the wire format
 used for messages.
 
+The play-session transport uses a dedicated TCP connection. PJBClient first
+requests public status using `{username, uuid?, client: {protocol, version}}`;
+a status-only probe may omit the UUID. After joining, the client requests a
+one-time bind token over the authenticated Minecraft connection. The server
+derives the player identity from that connection, binds the token to the
+player's UUID and source address, and expires it after 60 seconds.
+
 ## Components and responsibilities
 
 | Component | Responsibility |

@@ -111,7 +111,8 @@ public class ClientModFacade {
 
         long timeout = timeoutMs == null ? 10000L : Math.max(500L, timeoutMs.longValue());
         return bridge.sendCommand(player, capability, args, handle, timeout)
-                .<Object>thenApply(result -> result == null ? Map.of("status", "ok") : result)
+                .<Object>thenApply(result -> new UntrustedClientData(
+                        result == null ? Map.of("status", "ok") : result))
                 .exceptionally(ex -> fail("CLIENT_TIMEOUT", ex.getMessage() == null ? "Timed out waiting for client" : ex.getMessage()));
     }
 
@@ -127,7 +128,8 @@ public class ClientModFacade {
 
         long timeout = timeoutMs == null ? 10000L : Math.max(500L, timeoutMs.longValue());
         return bridge.sendData(player, channel, payload, timeout)
-                .<Object>thenApply(result -> result == null ? Map.of("status", "ok") : result)
+                .<Object>thenApply(result -> new UntrustedClientData(
+                        result == null ? Map.of("status", "ok") : result))
                 .exceptionally(ex -> fail("CLIENT_TIMEOUT", ex.getMessage() == null ? "Timed out waiting for client" : ex.getMessage()));
     }
 
@@ -144,7 +146,8 @@ public class ClientModFacade {
 
         long timeout = timeoutMs == null ? 10000L : Math.max(500L, timeoutMs.longValue());
         return bridge.registerScript(player, name, source, autoStart, metadata, timeout)
-                .<Object>thenApply(result -> result == null ? Map.of("status", "ok") : result)
+                .<Object>thenApply(result -> new UntrustedClientData(
+                        result == null ? Map.of("status", "ok") : result))
                 .exceptionally(ex -> fail("CLIENT_TIMEOUT", ex.getMessage() == null ? "Timed out waiting for client" : ex.getMessage()));
     }
 
@@ -168,7 +171,8 @@ public class ClientModFacade {
 
         long timeout = timeoutMs == null ? 60000L : Math.max(500L, timeoutMs.longValue());
         return bridge.setPermissions(player, capabilityNames, reason, rememberPrompt, timeout)
-                .<Object>thenApply(result -> result == null ? Map.of("status", "ok") : result)
+                .<Object>thenApply(result -> new UntrustedClientData(
+                        result == null ? Map.of("status", "ok") : result))
                 .exceptionally(ex -> fail("CLIENT_TIMEOUT", ex.getMessage() == null ? "Timed out waiting for client" : ex.getMessage()));
     }
 

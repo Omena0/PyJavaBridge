@@ -82,7 +82,7 @@ During `BridgeConnection.__init__()`, Python sends a handshake message (always a
 ```
 
 - If Python has `msgpack` installed, the format is `"msgpack"` — both sides switch to binary msgpack for all subsequent messages
-- Otherwise, the format is `"json"` and nothing changes
+- Otherwise, the format is `"json"`, the standard-library JSON codec is used, and a warning is printed to the server console because performance will be reduced
 - The handshake is always sent as JSON since Java starts in JSON mode and hasn't switched yet
 
 ### 8. Java reader thread

@@ -46,7 +46,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install system dependencies
         run: |
@@ -55,6 +55,12 @@ jobs:
             xvfb libxi6 libgl1 libgl1-mesa-dri libglu1-mesa \
             libxrandr2 libxinerama1 libxcursor1 libxfixes3 libxxf86vm1 \
             libopenal1 libxext6 libxrender1
+
+      - name: Run Python runtime tests
+        working-directory: pyjavabridge
+        env:
+          PYTHONPATH: src/main/resources/python
+        run: python -m unittest discover -s tests/python_runtime -p 'test_*.py' -v
 
       # ---- Caches (speed + fewer download/compile minutes) ----
       - name: Cache Gradle + Loom/Minecraft artifacts
