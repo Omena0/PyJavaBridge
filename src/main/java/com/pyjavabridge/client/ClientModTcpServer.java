@@ -155,7 +155,7 @@ public final class ClientModTcpServer {
                 OutputStream out = socket.getOutputStream();
                 boolean first = true;
                 while (running.get() && !socket.isClosed()) {
-                    byte[] frame = ClientModTcpCodec.readFrame(in);
+                    byte[] frame = ClientModTcpCodec.readFrame(in, plugin.getClientModMaxFrameBytes());
                     if (frame == null) return;
                     ClientModTcpCodec.Decoded decoded = ClientModTcpCodec.decode(frame);
                     if (first && decoded.packetType() != ClientModProtocol.STATUS_REQUEST

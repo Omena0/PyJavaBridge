@@ -60,7 +60,7 @@ public class ClientModChannelBridge {
                 socket.setSoTimeout(120_000);
                 java.io.InputStream in = socket.getInputStream();
                 while (!socket.isClosed()) {
-                    byte[] frame = ClientModTcpCodec.readFrame(in);
+                    byte[] frame = ClientModTcpCodec.readFrame(in, plugin.getClientModMaxFrameBytes());
                     if (frame == null) break;
                     Player online = Bukkit.getPlayer(uuid);
                     if (online == null) break;
@@ -101,6 +101,7 @@ public class ClientModChannelBridge {
             }
             ClientModSessionManager.SessionState session = sessions.getOrCreate(online.getUniqueId());
             session.grantedCapabilities().clear();
+            session.rateLimiter().reset();
             session.setConnected(true);
             session.setProtocolVersion(ClientModProtocol.TCP_PROTOCOL_VERSION);
             plugin.getLogger().fine("Client mod TCP session bound for " + online.getName());
@@ -112,13 +113,31 @@ public class ClientModChannelBridge {
     /** Decode and dispatch a frame that arrived over an already-bound TCP session. */
     public void onTcpFrame(Player player, byte[] frameBytes) {
         ClientModSessionManager.SessionState session = sessions.getOrCreate(player.getUniqueId());
+        if (frameBytes == null || frameBytes.length > plugin.getClientModMaxFrameBytes()) {
+            plugin.getLogger().warning("Client mod TCP frame exceeded the configured frame limit for " + player.getName());
+            socketClose(tcpSockets.get(player.getUniqueId()));
+            return;
+        }
+        if (!session.rateLimiter().allow(frameBytes.length,
+                plugin.getClientModMaxFramesPerSecond(),
+                plugin.getClientModMaxBytesPerSecond(),
+                System.nanoTime())) {
+            plugin.getLogger().warning("Client mod TCP rate limit exceeded for " + player.getName() + "; closing session");
+            socketClose(tcpSockets.get(player.getUniqueId()));
+            return;
+        }
         try {
             ClientModTcpCodec.Decoded decoded = ClientModTcpCodec.decode(frameBytes);
             handleIncomingFrame(player, decoded.packetType(), decoded.requestId(), decoded.body());
         } catch (Exception ex) {
             int malformed = session.recordMalformedFrame();
-            plugin.getLogger().warning("Client mod TCP frame rejected from " + player.getName()
-                    + " reason=" + sanitize(ex.getMessage()) + " malformed_count=" + malformed);
+            if (malformed <= 3) {
+                plugin.getLogger().warning("Client mod TCP frame rejected from " + player.getName()
+                        + " reason=" + sanitize(ex.getMessage()) + " malformed_count=" + malformed);
+            }
+            if (malformed >= 3) {
+                socketClose(tcpSockets.get(player.getUniqueId()));
+            }
         }
     }
 

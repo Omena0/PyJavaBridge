@@ -44,6 +44,16 @@ class ClientModTcpCodecTest {
     }
 
     @Test
+    void readFrameHonoursConfiguredTotalFrameLimit() throws IOException {
+        byte[] frame = ClientModTcpCodec.encode(
+                ClientModProtocol.CUSTOM_DATA, 0, 1, Map.of("payload", "x".repeat(256)));
+        assertThrows(IOException.class, () -> ClientModTcpCodec.readFrame(
+                new ByteArrayInputStream(frame), ClientModTcpCodec.HEADER_BYTES + 32));
+        assertArrayEquals(frame, ClientModTcpCodec.readFrame(
+                new ByteArrayInputStream(frame), frame.length));
+    }
+
+    @Test
     void rejectsBadMagicVersionLengthsAndTruncation() throws IOException {
         byte[] good = ClientModTcpCodec.encode(ClientModProtocol.HELLO, 0, 1, Map.of("protocol", 2));
         byte[] badMagic = good.clone();

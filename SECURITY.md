@@ -31,10 +31,11 @@ rejected and never reported as successful.
 
 ### Client mod messages are untrusted input
 
-Everything received on `pyjavabridge:client_mod` is attacker-controlled. The
-server imposes per-player frame-size, frame-rate, byte-rate, and pending-request
-limits. Malformed frames are rejected and logged without dumping the payload at
-normal log levels. A client cannot use these messages to read or write arbitrary
+Everything received over the client-mod TCP transport is attacker-controlled.
+The server enforces a configured frame-size cap, per-player frame and byte-rate
+limits, a connection cap, and pending-request limits. Repeated malformed frames
+and rate-limit violations close the affected session. Rejected frames are logged
+without dumping their payloads at normal log levels. A client cannot use these messages to read or write arbitrary
 server files. Client-originated event data and replies to client requests are
 passed to Python as plain application data; reserved bridge markers such as
 `__handle__`, `__uuid__`, and `__enum__` are never interpreted inside them.
