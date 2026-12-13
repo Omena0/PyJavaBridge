@@ -13,9 +13,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
-import java.security.SecureRandom;
 import java.util.Base64;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,18 +33,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class ClientModTcpServer {
     private final PyJavaBridgePlugin plugin;
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
-    private static final long NONCE_TTL_MS = 60_000L;
-    private static final int MAX_ISSUED_NONCES = 8_192;
     private static final long STATUS_WINDOW_TTL_MS = 10 * 60_000L;
     private static final int MAX_STATUS_WINDOWS = 4_096;
 
-    private record NonceGrant(String username, UUID uuid, String sourceHost, long expiresAtMs) { }
-
-    private final java.util.concurrent.ConcurrentHashMap<String, NonceGrant> issuedNonces = new java.util.concurrent.ConcurrentHashMap<>();
+    private final SessionNonceRegistry issuedNonces = new SessionNonceRegistry();
     private final java.util.concurrent.ConcurrentHashMap<String, RateWindow> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
     private long statusRequestCount;
-    private long nonceIssueCount;
-    private final SecureRandom random = new SecureRandom();
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final AtomicInteger activeBindings = new AtomicInteger();
     private ExecutorService acceptThread;
@@ -239,7 +231,7 @@ public final class ClientModTcpServer {
                     Bukkit.getOnlineMode(),
                     plugin.getConfig().getBoolean("client-mod.tcp.allow-offline-mode", false),
                     body.get("nonce"),
-                    nonce -> consumeNonce(nonce, nameValue, body.get("uuid"), sourceHost),
+                    nonce -> issuedNonces.consume(nonce, nameValue, body.get("uuid"), sourceHost, System.currentTimeMillis()),
                     nameValue,
                     body.get("uuid"),
                     name -> {
@@ -283,9 +275,7 @@ public final class ClientModTcpServer {
             Object usernameValue = request.get("username");
             Object uuidValue = request.get("uuid");
             if (!(usernameValue instanceof String username) || username.isBlank()
-                    || !(uuidValue instanceof String uuidText)) {
-                return null;
-            }
+                    || !(uuidValue instanceof String uuidText)) return null;
 
             UUID uuid;
             try {
@@ -301,31 +291,11 @@ public final class ClientModTcpServer {
             String sourceHost = socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress();
             if (playerHost.isBlank() || !playerHost.equals(sourceHost)) return null;
 
-            long now = System.currentTimeMillis();
-            synchronized (ClientModTcpServer.this) {
-                if ((++nonceIssueCount & 0x3fL) == 0L) {
-                    issuedNonces.entrySet().removeIf(entry -> entry.getValue().expiresAtMs() <= now);
-                }
-                if (issuedNonces.size() >= MAX_ISSUED_NONCES) {
-                    issuedNonces.entrySet().removeIf(entry -> entry.getValue().expiresAtMs() <= now);
-                    if (issuedNonces.size() >= MAX_ISSUED_NONCES) return null;
-                }
-
-                byte[] token = new byte[16];
-                random.nextBytes(token);
-                String nonce = HexFormat.of().formatHex(token);
-                issuedNonces.put(nonce, new NonceGrant(username, uuid, sourceHost, now + NONCE_TTL_MS));
-                return nonce;
-            }
+            return issuedNonces.issue(username, uuid, sourceHost, System.currentTimeMillis());
         }
 
-        private boolean consumeNonce(String nonce, Object nameValue, Object uuidValue, String sourceHost) {
-            if (nonce == null) return false;
-            NonceGrant grant = issuedNonces.remove(nonce);
-            if (grant == null || grant.expiresAtMs() <= System.currentTimeMillis()) return false;
-            return grant.username().equals(nameValue)
-                    && grant.uuid().toString().equalsIgnoreCase(String.valueOf(uuidValue))
-                    && grant.sourceHost().equals(sourceHost);
+        private boolean validateStatusRequest(Map<String, Object> request) {
+            return ClientModStatusRequest.isValid(request);
         }
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
