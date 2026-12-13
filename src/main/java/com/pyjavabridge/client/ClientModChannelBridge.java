@@ -31,7 +31,7 @@ public class ClientModChannelBridge {
     private final Map<UUID, PermissionBatch> permissionBatches = new ConcurrentHashMap<>();
 
     /** A bound play-session TCP connection for one player. */
-    public record TcpBinding(Socket socket, OutputStream out) { }
+    public record TcpBinding(Socket socket, OutputStream out, Runnable onClose) { }
 
     public ClientModChannelBridge(PyJavaBridgePlugin plugin) {
         this.plugin = plugin;
@@ -71,11 +71,14 @@ public class ClientModChannelBridge {
             } catch (IOException ex) {
                 if (!socket.isClosed()) plugin.getLogger().fine("Client mod TCP session closed for " + player.getName() + ": " + ex.getMessage());
             } finally {
-                tcpSockets.remove(uuid);
-                tcpBindings.remove(uuid);
+                TcpBinding binding = tcpBindings.get(uuid);
+                if (binding != null && binding.socket() == socket && tcpBindings.remove(uuid, binding)) {
+                    tcpSockets.remove(uuid, socket);
+                    if (binding.onClose() != null) binding.onClose().run();
+                    ClientModSessionManager.SessionState session = sessions.get(uuid);
+                    if (session != null) session.setConnected(false);
+                }
                 socketClose(socket);
-                ClientModSessionManager.SessionState session = sessions.get(uuid);
-                if (session != null) session.setConnected(false);
             }
         }, "PyJavaBridge-ClientModRead-" + player.getName());
         thread.setDaemon(true);
@@ -87,17 +90,19 @@ public class ClientModChannelBridge {
     }
 
     /** Attach an authenticated TCP play session to an online player. */
-    public void bindTcpSession(Player player, Object owner, Socket socket) {
+    public void bindTcpSession(Player player, Runnable onClose, Socket socket) {
         Player online = Bukkit.getPlayer(player.getUniqueId());
         if (online == null) {
             throw new IllegalStateException("Player is not online");
         }
         try {
             OutputStream out = socket.getOutputStream();
-            TcpBinding previous = tcpBindings.put(online.getUniqueId(), new TcpBinding(socket, out));
+            TcpBinding current = new TcpBinding(socket, out, onClose);
+            TcpBinding previous = tcpBindings.put(online.getUniqueId(), current);
             tcpSockets.put(online.getUniqueId(), socket);
             if (previous != null && previous.socket() != socket) {
-                try { previous.socket().close(); } catch (IOException ignored) { }
+                if (previous.onClose() != null) previous.onClose().run();
+                socketClose(previous.socket());
             }
             ClientModSessionManager.SessionState session = sessions.getOrCreate(online.getUniqueId());
             session.grantedCapabilities().clear();
@@ -448,6 +453,7 @@ public class ClientModChannelBridge {
     }
 
     private static void socketClose(Socket socket) {
+        if (socket == null) return;
         try { socket.close(); } catch (IOException ignored) { }
     }
 

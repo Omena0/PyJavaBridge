@@ -24,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * proto-v2 TCP endpoint. Carries the unchanged logical client_mod packets and
@@ -40,7 +39,6 @@ public final class ClientModTcpServer {
     private final java.util.concurrent.ConcurrentHashMap<String, RateWindow> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
     private long statusRequestCount;
     private final AtomicBoolean running = new AtomicBoolean(false);
-    private final AtomicInteger activeBindings = new AtomicInteger();
     private ExecutorService acceptThread;
     private ServerSocket serverSocket;
     private volatile int boundPort;
@@ -246,9 +244,8 @@ public final class ClientModTcpServer {
                 return outcome.toBody(String.valueOf(nameValue));
             }
             Player player = Bukkit.getPlayerExact(String.valueOf(nameValue));
-            bridge.bindTcpSession(player, this, socket);
+            bridge.bindTcpSession(player, this::close, socket);
             bridge.startTcpReader(player, socket);
-            activeBindings.incrementAndGet();
             return outcome.toBody(String.valueOf(nameValue));
         }
 
