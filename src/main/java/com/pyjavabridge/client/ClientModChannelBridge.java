@@ -42,10 +42,8 @@ public class ClientModChannelBridge {
             sessions.remove(player.getUniqueId());
         }
         for (TcpBinding binding : tcpBindings.values()) {
-            try {
-                binding.socket().close();
-            } catch (IOException ignored) {
-            }
+            if (binding.onClose() != null) binding.onClose().run();
+            socketClose(binding.socket());
         }
         tcpBindings.clear();
         tcpSockets.clear();
@@ -439,7 +437,10 @@ public class ClientModChannelBridge {
         java.util.UUID uuid = player.getUniqueId();
         TcpBinding binding = tcpBindings.remove(uuid);
         Socket boundSocket = tcpSockets.remove(uuid);
-        if (binding != null) socketClose(binding.socket());
+        if (binding != null) {
+            if (binding.onClose() != null) binding.onClose().run();
+            socketClose(binding.socket());
+        }
         if (boundSocket != null) socketClose(boundSocket);
         sessions.remove(uuid);
         plugin.getLogger().fine("Client mod session cleared for " + player.getName());
