@@ -5,6 +5,7 @@ import com.pyjavabridge.PyJavaBridgePlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -20,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -30,12 +30,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * also answers authenticated custom server-list status requests.
  */
 public final class ClientModTcpServer {
+    public static final String SESSION_CHANNEL = "pyjavabridge:session";
+
     private final PyJavaBridgePlugin plugin;
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
     private static final long STATUS_WINDOW_TTL_MS = 10 * 60_000L;
     private static final int MAX_STATUS_WINDOWS = 4_096;
 
     private final SessionNonceRegistry issuedNonces = new SessionNonceRegistry();
+    private final ConcurrentHashMap<UUID, Long> lastTokenRequests = new ConcurrentHashMap<>();
     private final java.util.concurrent.ConcurrentHashMap<String, RateWindow> statusWindows = new java.util.concurrent.ConcurrentHashMap<>();
     private long statusRequestCount;
     private final AtomicBoolean running = new AtomicBoolean(false);
@@ -81,6 +84,44 @@ public final class ClientModTcpServer {
         return boundPort;
     }
 
+    /** Issue a one-time TCP bind token over the authenticated Minecraft player connection. */
+    public synchronized void sendSessionToken(Player player) {
+        if (player == null || !player.isOnline()) return;
+        UUID uuid = player.getUniqueId();
+        long now = System.currentTimeMillis();
+        Long previous = lastTokenRequests.get(uuid);
+        if (previous != null && now - previous < 250L) return;
+        lastTokenRequests.put(uuid, now);
+
+        String sourceHost = player.getAddress() == null ? ""
+                : player.getAddress().getAddress().getHostAddress();
+        if (sourceHost.isBlank()) return;
+
+        String nonce = issuedNonces.issue(player.getName(), uuid, sourceHost, now);
+        if (nonce == null) return;
+        player.sendPluginMessage(plugin, SESSION_CHANNEL, encodePluginString(nonce));
+    }
+
+    public void onPlayerQuit(Player player) {
+        if (player == null) return;
+        UUID uuid = player.getUniqueId();
+        lastTokenRequests.remove(uuid);
+        issuedNonces.revokePlayer(uuid);
+    }
+
+    private static byte[] encodePluginString(String value) {
+        byte[] bytes = value.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        ByteArrayOutputStream out = new ByteArrayOutputStream(bytes.length + 5);
+        int length = bytes.length;
+        while ((length & 0xFFFFFF80) != 0) {
+            out.write((length & 0x7F) | 0x80);
+            length >>>= 7;
+        }
+        out.write(length);
+        out.write(bytes, 0, bytes.length);
+        return out.toByteArray();
+    }
+
     private void acceptLoop() {
         while (running.get()) {
             try {
@@ -114,6 +155,7 @@ public final class ClientModTcpServer {
         connections.clear();
         if (acceptThread != null) acceptThread.shutdownNow();
         issuedNonces.clear();
+        lastTokenRequests.clear();
         plugin.getLogger().info("Client mod TCP transport stopped");
     }
 
@@ -277,29 +319,6 @@ public final class ClientModTcpServer {
             }
         }
 
-        private String issueNonce(Map<String, Object> request) {
-            Object usernameValue = request.get("username");
-            Object uuidValue = request.get("uuid");
-            if (!(usernameValue instanceof String username) || username.isBlank()
-                    || !(uuidValue instanceof String uuidText)) return null;
-
-            UUID uuid;
-            try {
-                uuid = UUID.fromString(uuidText);
-            } catch (IllegalArgumentException invalidUuid) {
-                return null;
-            }
-
-            Player player = Bukkit.getPlayerExact(username);
-            if (player == null || !player.getUniqueId().equals(uuid)) return null;
-            String playerHost = player.getAddress() == null ? ""
-                    : player.getAddress().getAddress().getHostAddress();
-            String sourceHost = socket.getInetAddress() == null ? "" : socket.getInetAddress().getHostAddress();
-            if (playerHost.isBlank() || !playerHost.equals(sourceHost)) return null;
-
-            return issuedNonces.issue(username, uuid, sourceHost, System.currentTimeMillis());
-        }
-
         private boolean validateStatusRequest(Map<String, Object> request) {
             return ClientModStatusRequest.isValid(request);
         }
@@ -311,12 +330,10 @@ public final class ClientModTcpServer {
                         "message", "STATUS_REQUEST requires username and a valid client protocol/version");
             }
             Map<String, Object> custom = plugin.requestClientModStatus(remote, req);
-            String nonce = issueNonce(req);
             Map<String, Object> response = plugin.clientStatusSnapshot();
             response.putAll(custom);
-            if (nonce != null) response.put("nonce", nonce);
             response.put("protocol", ClientModProtocol.TCP_PROTOCOL_VERSION);
-            response.put("features", List.of("proto-v2", "tcp-status", "custom-status"));
+            response.put("features", List.of("proto-v2", "tcp-status", "custom-status", "session-token-channel"));
             response.put("client_reported", req.get("client") == null ? Map.of() : req.get("client"));
             response.put("username", req.get("username") == null ? "" : req.get("username"));
             return response;

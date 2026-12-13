@@ -23,6 +23,7 @@ final class SessionNonceRegistry {
         if ((++issueCount & 0x3fL) == 0L || grants.size() >= MAX_ENTRIES) {
             grants.entrySet().removeIf(entry -> entry.getValue().expiresAtMs() <= nowMs);
         }
+        grants.entrySet().removeIf(entry -> entry.getValue().uuid().equals(uuid));
         if (grants.size() >= MAX_ENTRIES) return null;
 
         byte[] token = new byte[16];
@@ -39,6 +40,10 @@ final class SessionNonceRegistry {
         return grant.username().equals(username)
                 && grant.uuid().toString().equalsIgnoreCase(String.valueOf(uuid))
                 && grant.sourceHost().equals(sourceHost);
+    }
+
+    synchronized void revokePlayer(UUID uuid) {
+        grants.entrySet().removeIf(entry -> entry.getValue().uuid().equals(uuid));
     }
 
     synchronized void clear() {

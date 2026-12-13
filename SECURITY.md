@@ -42,10 +42,11 @@ passed to Python as plain application data; reserved bridge markers such as
 
 The TCP status endpoint rate-limits connection attempts before parsing frames.
 Status-window and one-time nonce registries are bounded and expire old entries.
-Session nonces are single-use, expire after 60 seconds, and are checked against
-the requested player name, UUID, and source address. The transport also enforces
-the configured maximum frame size and per-player frame/byte rates; repeated
-malformed frames close the session.
+TCP bind tokens are requested and delivered over the authenticated Minecraft
+player connection, then checked against the player name, UUID, and source
+address. Tokens are single-use and expire after 60 seconds. The transport also
+enforces the configured maximum frame size and per-player frame/byte rates;
+repeated malformed frames close the session.
 
 ### Client-reported capabilities are consent, not authorization
 
