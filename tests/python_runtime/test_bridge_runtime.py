@@ -72,6 +72,9 @@ class FakeConnection:
     def _handle_message(self, message: Dict[str, Any]) -> None:
         connection_module.BridgeConnection._handle_message(self, message)
 
+    async def _dispatch_event(self, event_name: str, payload: Any) -> None:
+        await connection_module.BridgeConnection._dispatch_event(self, event_name, payload)
+
     def _deserialize(self, value: Any) -> Any:
         return connection_module.BridgeConnection._deserialize(self, value)
 
