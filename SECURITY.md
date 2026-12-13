@@ -42,7 +42,10 @@ data; reserved bridge markers such as `__handle__`, `__uuid__`, and
 `__enum__` are never interpreted inside them.
 
 The TCP status endpoint rate-limits connection attempts before parsing frames.
-Status-window and one-time token registries are bounded and expire old entries.
+Unauthenticated handshake frames are capped at 64 KiB before body allocation;
+bound-session frames are capped by both the configured frame limit and the
+per-player byte-rate budget. Status-window and one-time token registries are
+bounded and expire old entries.
 TCP bind tokens are requested and delivered over the authenticated Minecraft
 player connection, then checked against the player name, UUID, and source
 address. Tokens are single-use and expire after 60 seconds. The
