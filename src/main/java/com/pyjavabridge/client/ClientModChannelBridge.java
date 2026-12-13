@@ -58,7 +58,10 @@ public class ClientModChannelBridge {
                 socket.setSoTimeout(120_000);
                 java.io.InputStream in = socket.getInputStream();
                 while (!socket.isClosed()) {
-                    byte[] frame = ClientModTcpCodec.readFrame(in, plugin.getClientModMaxFrameBytes());
+                    // A frame larger than the per-second byte budget would be rejected anyway;
+                    // cap it before allocating the body buffer.
+                    byte[] frame = ClientModTcpCodec.readFrame(in,
+                            Math.min(plugin.getClientModMaxFrameBytes(), plugin.getClientModMaxBytesPerSecond()));
                     if (frame == null) break;
                     Player online = Bukkit.getPlayer(uuid);
                     if (online == null) break;

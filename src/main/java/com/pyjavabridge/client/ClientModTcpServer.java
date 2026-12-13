@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class ClientModTcpServer {
     public static final String SESSION_CHANNEL = "pyjavabridge:session";
+    private static final int MAX_HANDSHAKE_FRAME_BYTES = 64 * 1024;
 
     private final PyJavaBridgePlugin plugin;
     private final Set<ClientModConnection> connections = ConcurrentHashMap.newKeySet();
@@ -201,7 +202,8 @@ public final class ClientModTcpServer {
                 OutputStream out = socket.getOutputStream();
                 boolean first = true;
                 while (running.get() && !socket.isClosed()) {
-                    byte[] frame = ClientModTcpCodec.readFrame(in, plugin.getClientModMaxFrameBytes());
+                    byte[] frame = ClientModTcpCodec.readFrame(in,
+                        Math.min(plugin.getClientModMaxFrameBytes(), MAX_HANDSHAKE_FRAME_BYTES));
                     if (frame == null) return;
                     ClientModTcpCodec.Decoded decoded = ClientModTcpCodec.decode(frame);
                     if (first && decoded.packetType() != ClientModProtocol.STATUS_REQUEST
