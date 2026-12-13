@@ -316,46 +316,6 @@ public final class ClientModTcpServer {
             return response;
         }
 
-        /**
-         * Validate a STATUS_REQUEST body. The expected shape is:
-         *   { "uuid": "<valid UUID>",
-         *     "client": { "username": "<non-blank>",
-         *                 "client": { "protocol": 2, "version": "<non-blank>" } } }
-         * Returns false for anything malformed so callers can rate-limit.
-         */
-        private boolean validateStatusRequest(Map<String, Object> request) {
-            if (request == null || !(request instanceof Map<?, ?>)) {
-                return false;
-            }
-
-            // The UUID is optional for status-only probes, but required later
-            // before a session-binding nonce can be issued.
-            Object uuidObj = request.get("uuid");
-            if (uuidObj != null) {
-                if (!(uuidObj instanceof String uuidStr) || uuidStr.isBlank()) return false;
-                try {
-                    UUID.fromString(uuidStr);
-                } catch (IllegalArgumentException invalidUuid) {
-                    return false;
-                }
-            }
-
-            Object usernameObj = request.get("username");
-            if (!(usernameObj instanceof String)) return false;
-
-            // Match the PJBClient STATUS_REQUEST wire shape:
-            // { username, uuid?, client: { protocol, version } }.
-            Object clientObj = request.get("client");
-            if (!(clientObj instanceof Map<?, ?> clientMap)) return false;
-            Object protocolObj = clientMap.get("protocol");
-            if (!(protocolObj instanceof Number)
-                    || ((Number) protocolObj).intValue() != ClientModProtocol.TCP_PROTOCOL_VERSION) return false;
-            Object versionObj = clientMap.get("version");
-            if (!(versionObj instanceof String version) || version.isBlank()) return false;
-
-            return true;
-        }
-
         private void reply(OutputStream out, int packetType, int requestId, Map<String, Object> body) throws IOException {
             ClientModTcpCodec.writeFrame(out, ClientModTcpCodec.encode(packetType, 0, requestId, body));
         }
