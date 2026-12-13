@@ -680,11 +680,16 @@ class BridgeConnection:
             print(f"[PyJavaBridge] Event received: {event_name}")
             try:
                 raw_payload = message.get("payload")
-                if event_name in ("client_mod_data", "client_mod_permission") and isinstance(raw_payload, dict):
-                    # Java creates the wrapper fields, but data comes directly
-                    # from an untrusted client and must remain plain application data.
+                untrusted_field = {
+                    "client_mod_data": "data",
+                    "client_mod_permission": "data",
+                    "client_mod_status_request": "client",
+                }.get(event_name)
+                if untrusted_field is not None and isinstance(raw_payload, dict):
+                    # Client-originated subtrees are plain application data, not
+                    # bridge metadata. Never interpret reserved marker keys here.
                     payload = {
-                        key: self._deserialize_untrusted(value) if key == "data"
+                        key: self._deserialize_untrusted(value) if key == untrusted_field
                         else self._deserialize(value)
                         for key, value in raw_payload.items()
                     }
