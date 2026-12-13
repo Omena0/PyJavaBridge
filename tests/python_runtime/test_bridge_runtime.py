@@ -100,6 +100,8 @@ def _inject(fake: FakeConnection) -> None:
         if module_name.startswith("bridge.wrappers.") and module is not None:
             if hasattr(module, "_connection"):
                 setattr(module, "_connection", fake)
+            if hasattr(module, "_player_uuid_cache"):
+                setattr(module, "_player_uuid_cache", wrappers._player_uuid_cache)
 
 
 class SerializationFallbackTest(unittest.TestCase):
