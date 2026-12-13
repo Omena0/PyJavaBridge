@@ -97,6 +97,16 @@ def _bootstrap(script_path: str) -> None:
     setattr(_npc_mod, "_connection", _connection)
     setattr(_client_runtime, "_connection", _connection)
 
+    # Wrapper submodules may import _connection and _player_uuid_cache by value
+    # from wrappers._core. Refresh those module globals after creating the live
+    # connection so calls made through imported wrapper functions are connected.
+    for module_name, module in tuple(sys.modules.items()):
+        if module_name.startswith("bridge.wrappers.") and module is not None:
+            if hasattr(module, "_connection"):
+                setattr(module, "_connection", _connection)
+            if hasattr(module, "_player_uuid_cache"):
+                setattr(module, "_player_uuid_cache", _player_uuid_cache)
+
     # Prime player cache
     from bridge.utils import _prime_player_cache
     try:

@@ -96,6 +96,10 @@ class FakeConnection:
 def _inject(fake: FakeConnection) -> None:
     for module in (connection_module, decorators, helpers, utils, wrappers):
         setattr(module, "_connection", fake)
+    for module_name, module in tuple(sys.modules.items()):
+        if module_name.startswith("bridge.wrappers.") and module is not None:
+            if hasattr(module, "_connection"):
+                setattr(module, "_connection", fake)
 
 
 class SerializationFallbackTest(unittest.TestCase):
