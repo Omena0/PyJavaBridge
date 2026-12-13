@@ -148,6 +148,9 @@ public final class ClientModTcpServer {
 
         private void serve() {
             try {
+                // Limit unauthenticated connection attempts before reading or decoding
+                // attacker-controlled frames.
+                if (connectionRateLimited()) return;
                 socket.setSoTimeout((int) Math.min(Integer.MAX_VALUE, plugin.getClientModTcpIdleTimeoutMs()));
                 InputStream in = socket.getInputStream();
                 OutputStream out = socket.getOutputStream();
@@ -249,7 +252,7 @@ public final class ClientModTcpServer {
             return outcome.toBody(String.valueOf(nameValue));
         }
 
-        private boolean statusRateLimited() {
+        private boolean connectionRateLimited() {
             String host = socket.getInetAddress() == null ? remote : socket.getInetAddress().getHostAddress();
             long now = System.currentTimeMillis();
             synchronized (ClientModTcpServer.this) {
@@ -297,10 +300,6 @@ public final class ClientModTcpServer {
 
         private Map<String, Object> statusBody(Map<String, Object> request) {
             Map<String, Object> req = request == null ? Map.of() : request;
-            if (statusRateLimited()) {
-                return Map.of("status", "fail", "code", "RATE_LIMITED",
-                        "message", "Too many status requests from this address; retry later");
-            }
             if (!validateStatusRequest(req)) {
                 return Map.of("status", "fail", "code", "INVALID_STATUS_REQUEST",
                         "message", "STATUS_REQUEST requires username and a valid client protocol/version");
