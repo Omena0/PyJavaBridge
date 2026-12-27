@@ -90,6 +90,9 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
       float: 1.25,
       double: 1.234567890123,
       string: 'persistent-value',
+      byte_array: [1, -2, 127],
+      integer_array: [1, -2, 2147483647],
+      long_array: [1, -2, 1234567890123],
     })
     assert.deepEqual(result.player_has, {
       byte: true,
@@ -99,6 +102,9 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
       float: true,
       double: true,
       string: true,
+      byte_array: true,
+      integer_array: true,
+      long_array: true,
     })
     assert.equal(result.mismatch_has, false)
     assert.equal(result.mismatch_value, null)
@@ -108,8 +114,9 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
     assert.deepEqual(result.block_values, {
       long: 1234567890123,
       string: 'block-value',
+      array: [4, -5, 6],
     })
-    assert.deepEqual(result.block_has, { long: true, string: true })
+    assert.deepEqual(result.block_has, { long: true, string: true, array: true })
     assert.equal(result.block_reset, 'AIR')
   })
 })
