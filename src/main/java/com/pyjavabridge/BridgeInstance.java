@@ -2245,8 +2245,10 @@ public class BridgeInstance {
                 PersistentDataContainer pdc = tile.getPersistentDataContainer();
                 Map<String, Object> result = new java.util.HashMap<>();
                 for (NamespacedKey key : pdc.getKeys()) {
-                    Object val = pdc.get(key, PersistentDataType.STRING);
-                    if (val != null) result.put(key.toString(), val);
+                    if (pdc.has(key, PersistentDataType.STRING)) {
+                        String val = pdc.get(key, PersistentDataType.STRING);
+                        if (val != null) result.put(key.toString(), val);
+                    }
                 }
                 return result;
             }
@@ -2563,8 +2565,10 @@ public class BridgeInstance {
                 PersistentDataContainer pdc = player.getPersistentDataContainer();
                 Map<String, Object> result = new java.util.HashMap<>();
                 for (NamespacedKey key : pdc.getKeys()) {
-                    Object val = pdc.get(key, PersistentDataType.STRING);
-                    if (val != null) result.put(key.toString(), val);
+                    if (pdc.has(key, PersistentDataType.STRING)) {
+                        String val = pdc.get(key, PersistentDataType.STRING);
+                        if (val != null) result.put(key.toString(), val);
+                    }
                 }
                 return result;
             }
