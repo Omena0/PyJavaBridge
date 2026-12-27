@@ -74,74 +74,46 @@ EventFields = TypedDict(
     total=False,
 )
 
-PlayerMoveEventFields = TypedDict(
-    "PlayerMoveEventFields",
-    {
+class PlayerMoveEventFields(EventFields, total=False):
+    __annotations__ = {
         "player": Required["Player"],
         "from": Required["Location"],
         "to": Required["Location"],
-        "world": "World",
-    },
-    total=False,
-)
+    }
 
 
-PlayerInteractEventFields = TypedDict(
-    "PlayerInteractEventFields",
-    {
+class PlayerInteractEventFields(EventFields, total=False):
+    __annotations__ = {
         "player": Required["Player"],
         "action": Required["Action"],
         "hand": Required["EquipmentSlot"],
-        "block": "Block | None",
-        "item": "Item | None",
-        "world": "World",
-        "location": "Location",
-    },
-    total=False,
-)
+    }
 
 
-EntityDamageEventFields = TypedDict(
-    "EntityDamageEventFields",
-    {
+class EntityDamageEventFields(EventFields, total=False):
+    __annotations__ = {
         "entity": Required["Entity"],
         "damage": Required[float],
         "final_damage": Required[float],
         "damage_cause": Required["DamageCause"],
-        "damager": "Entity | Block | None",
-        "player": "Player | None",
-        "location": "Location",
-        "world": "World",
-    },
-    total=False,
-)
+    }
 
 
-EntityTargetEventFields = TypedDict(
-    "EntityTargetEventFields",
-    {
+class EntityTargetEventFields(EventFields, total=False):
+    __annotations__ = {
         "entity": Required["Entity"],
         "target": Required["Entity | None"],
         "reason": Required[Any],
-        "world": "World",
-        "location": "Location",
-    },
-    total=False,
-)
+    }
 
 
-InventoryClickEventFields = TypedDict(
-    "InventoryClickEventFields",
-    {
+class InventoryClickEventFields(EventFields, total=False):
+    __annotations__ = {
         "player": Required["Player"],
         "inventory": Required["Inventory"],
         "slot": Required[int],
         "item": Required["Item | None"],
-        "action": "Any",
-        "click": "Any",
-    },
-    total=False,
-)
+    }
 
 CommandFields = TypedDict(
     "CommandFields",
