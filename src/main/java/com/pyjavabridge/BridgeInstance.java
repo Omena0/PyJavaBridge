@@ -635,6 +635,7 @@ public class BridgeInstance {
 
         String permission = message.has("permission") ? message.get("permission").getAsString() : null;
         String description = message.has("description") ? message.get("description").getAsString() : null;
+        String usage = message.has("usage") ? message.get("usage").getAsString() : null;
         boolean hasDynamicTabComplete = message.has("has_tab_complete") && message.get("has_tab_complete").getAsBoolean();
         List<String> aliases = new ArrayList<>();
         if (message.has("aliases") && message.get("aliases").isJsonArray()) {
@@ -669,9 +670,10 @@ public class BridgeInstance {
         // when the server iterates the command map (e.g. SimpleHelpMap.initializeCommands).
         final Map<Integer, List<String>> finalCompletions = completions;
         final String finalDescription = description;
+        final String finalUsage = usage;
         final List<String> finalAliases = List.copyOf(aliases);
         plugin.runOnMainThread(this, () -> {
-            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription, finalAliases);
+            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription, finalAliases, finalUsage);
             return null;
         });
     }
