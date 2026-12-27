@@ -23,7 +23,9 @@ These unblock multiple API groups and should be implemented before broad surface
 - [x] Standardize specialist imports and the `bridge.extensions` namespace; use relative imports for internal cross-extension dependencies and keep exports/stubs synchronized.
 - [x] Expose no-argument persistent-data getters as Python properties while retaining compatibility methods; keep the stub and docs synchronized.
 - [x] Add optional `EventFields` and `CommandFields` TypedDicts, a structural `CommandContext` protocol, and parameter-preserving command decorator typing.
-- [ ] Complete public annotations and __init__.pyi stubs, including event-specific payloads, callbacks, and generic containers.
+- [x] Expose the command handler's dynamic `.tab_complete` decorator in the type stub while preserving command argument signatures, and type `@preserve` as a generic value factory.
+- [x] Add structured TypedDicts for world-border settings, block snapshots, batch-spawn inputs, block ray-trace results, merchant recipes, and firework effect data; specialize related wrapper and stub annotations.
+- [ ] Complete public annotations and __init__.pyi stubs, including event-specific payloads, remaining callbacks, and remaining generic containers.
 - [ ] Define shared first-class types used across APIs: NamespacedKey, typed PDC values, Adventure components, profiles, and registry keys.
 - [ ] Keep reflection-only functionality out of the supported API until a stable PJB abstraction exists.
 
