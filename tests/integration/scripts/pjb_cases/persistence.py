@@ -127,6 +127,14 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
     mismatch_value = player.get_persistent_data_value(mismatch_key, PDCType.STRING)
     string_map_value = player.persistent_data.get(f"pjb_test:{token}/string")
 
+    invalid_range_rejected = False
+    invalid_key = NamespacedKey("pjb_test", f"{token}/invalid_range")
+    try:
+        await player.set_persistent_data_value(invalid_key, PDCType.BYTE, 128)
+    except Exception:
+        invalid_range_rejected = True
+    invalid_value_stored = player.has_persistent_data_value(invalid_key, PDCType.BYTE)
+
     x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
     world = await server.world(str(data.get("world", "world")))
     await world.set_block(x, y, z, Material.CHEST)
@@ -156,6 +164,8 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         "mismatch_has": mismatch_has,
         "mismatch_value": mismatch_value,
         "string_map_value": string_map_value,
+        "invalid_range_rejected": invalid_range_rejected,
+        "invalid_value_stored": invalid_value_stored,
         "block_values": block_values,
         "block_has": block_has,
         "block_reset": str((await world.block_at(x, y, z)).type),
