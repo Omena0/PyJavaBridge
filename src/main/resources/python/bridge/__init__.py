@@ -255,5 +255,7 @@ __all__ = [
     "spawn",
     "subscribe_event",
     "EventFields",
+    "CommandFields",
+    "CommandContext",
     "async_task",
 ]
