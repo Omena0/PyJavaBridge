@@ -28,7 +28,8 @@ These unblock multiple API groups and should be implemented before broad surface
 - [x] Add generic `Event[Payload]` typing and specific payload maps for player movement/interactions, entity damage/targeting, and inventory clicks.
 - [x] Make known optional event attributes return `None` when absent from the payload; align direct event attribute annotations and add regression coverage.
 - [ ] Complete public annotations and __init__.pyi stubs, including event-specific payloads, remaining callbacks, and remaining generic containers.
-- [ ] Define shared first-class types used across APIs: NamespacedKey, typed PDC values, Adventure components, profiles, and registry keys.
+- [x] Define `NamespacedKey` as an immutable, validated Python value type with bridge serialization and typed Player/Block PDC inputs.
+- [ ] Define typed PDC values, Adventure components, profiles, and registry keys as shared first-class types.
 - [ ] Keep reflection-only functionality out of the supported API until a stable PJB abstraction exists.
 
 **Acceptance:** common scripts need few imports; editor completion and strict type checking describe the actual runtime API; no public wrapper requires callers to know Bukkit class names.
