@@ -74,6 +74,15 @@ class EventDecoratorOptionTests(unittest.TestCase):
 
         self.assertEqual(self.connection.commands[0]["aliases"], ["market", "bazaar"])
 
+    def test_command_docstring_and_usage_are_registered(self) -> None:
+        @decorators.command(usage="/shop [item]")
+        async def shop(event: object) -> None:
+            """Browse the market."""
+            return None
+
+        self.assertEqual(self.connection.commands[0]["description"], "Browse the market.")
+        self.assertEqual(self.connection.commands[0]["usage"], "/shop [item]")
+
     def test_explicit_event_type_is_forwarded(self) -> None:
         @decorators.event(event_type="example.plugin.CustomEvent")
         async def custom_event(event: object) -> None:
