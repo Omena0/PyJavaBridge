@@ -1696,6 +1696,14 @@ public class BridgeInstance {
         };
     }
 
+    private long integralPersistentDataValue(String type, Number value) {
+        try {
+            return new java.math.BigDecimal(value.toString()).longValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            throw new IllegalArgumentException(type + " persistent data values must be whole numbers in range", ex);
+        }
+    }
+
     private Object coercePersistentDataValue(Object typeValue, Object value) {
         String type = String.valueOf(typeValue);
         if (value == null) {
@@ -1712,21 +1720,21 @@ public class BridgeInstance {
 
         return switch (type) {
             case "BYTE" -> {
-                long n = number.longValue();
+                long n = integralPersistentDataValue(type, number);
                 if (n < Byte.MIN_VALUE || n > Byte.MAX_VALUE) throw new IllegalArgumentException("BYTE value out of range");
                 yield (byte) n;
             }
             case "SHORT" -> {
-                long n = number.longValue();
+                long n = integralPersistentDataValue(type, number);
                 if (n < Short.MIN_VALUE || n > Short.MAX_VALUE) throw new IllegalArgumentException("SHORT value out of range");
                 yield (short) n;
             }
             case "INTEGER" -> {
-                long n = number.longValue();
+                long n = integralPersistentDataValue(type, number);
                 if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) throw new IllegalArgumentException("INTEGER value out of range");
                 yield (int) n;
             }
-            case "LONG" -> number.longValue();
+            case "LONG" -> integralPersistentDataValue(type, number);
             case "FLOAT" -> number.floatValue();
             case "DOUBLE" -> number.doubleValue();
             default -> throw new IllegalArgumentException("Unsupported persistent data type: " + type);
