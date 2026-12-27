@@ -88,9 +88,9 @@ def _bridge_call_done(future: "asyncio.Future[Any]") -> None:
 class BridgeCall(Awaitable[Any]):
     """Awaitable wrapper for async bridge calls.
 
-    Accepts either an ``asyncio.Future`` or a coroutine.  Coroutines are
-    automatically scheduled as tasks so they run in the background even
-    if the caller never awaits the result.
+    Accepts any awaitable or ``asyncio.Future``. Awaitables are automatically
+    scheduled as tasks so they run in the background even if the caller never
+    awaits the result.
     """
     def __init__(self, future_or_coro: Any) -> None:
         """Wrap a future or coroutine as a BridgeCall."""
