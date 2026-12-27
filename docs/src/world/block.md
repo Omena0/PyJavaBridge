@@ -365,7 +365,7 @@ Read all persistent data through this synchronous property.
 
 - **Returns:** `dict`
 
-The legacy `get_persistent_data()` method remains available; prefer `block.persistent_data`.
+The legacy `get_persistent_data()` method remains available; prefer `block.persistent_data`. The returned mapping uses canonical `namespace:key` strings as keys and string values.
 
 ### set_persistent_data
 
@@ -376,7 +376,7 @@ block.set_persistent_data(key, value)
 Set a persistent data key.
 
 - **Parameters:**
-  - `key` (`str`) — The data key.
+  - `key` (`NamespacedKey | str`) — The data key. A plain string uses this plugin's namespace.
   - `value` (`str`) — The data value.
 - **Returns:** `Awaitable[None]`
 
@@ -389,11 +389,14 @@ await block.remove_persistent_data(key)
 Remove a persistent data key.
 
 - **Parameters:**
-  - `key` (`str`) — The key to remove.
+  - `key` (`NamespacedKey | str`) — The key to remove. A plain string uses this plugin's namespace.
 - **Returns:** `Awaitable[None]`
 
 ```python
-block.set_persistent_data("owner", player.name)
+from bridge import NamespacedKey
+
+owner_key = NamespacedKey("my_plugin", "owner")
+block.set_persistent_data(owner_key, player.name)
 data = block.persistent_data
-print(data["owner"])  # "Steve"
+print(data[str(owner_key)])
 ```
