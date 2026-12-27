@@ -119,6 +119,7 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
       array: [4, -5, 6],
     })
     assert.deepEqual(result.block_has, { long: true, string: true, array: true })
+    assert.equal(result.block_string_map_value, 'block-value')
     assert.equal(result.block_reset, 'AIR')
   })
 })
