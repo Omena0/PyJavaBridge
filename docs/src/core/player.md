@@ -714,7 +714,7 @@ Remove a persistent data key.
 
 ### Typed persistent values
 
-Use `PDCType` when a stored value should retain a primitive type other than a string. `get_persistent_data_value()` and `has_persistent_data_value()` are synchronous; `set_persistent_data_value()` returns an awaitable:
+Use `PDCType` to choose an explicit Bukkit primitive storage type. `get_persistent_data_value()` and `has_persistent_data_value()` are synchronous; `set_persistent_data_value()` returns an awaitable:
 
 ```python
 from bridge import NamespacedKey, PDCType
