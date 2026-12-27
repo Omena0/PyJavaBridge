@@ -5,9 +5,68 @@ import asyncio
 import functools
 import inspect
 import logging
+import re
 import threading
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, Required, TYPE_CHECKING, TypeVar, TypedDict
+
+class NamespacedKey:
+    """Immutable namespace/key pair matching Bukkit's NamespacedKey syntax."""
+
+    __slots__ = ("namespace", "key")
+
+    _NAMESPACE_PATTERN = re.compile(r"^[a-z0-9._-]+$")
+    _KEY_PATTERN = re.compile(r"^[a-z0-9/._-]+$")
+
+    def __init__(self, namespace: str, key: str) -> None:
+        if not isinstance(namespace, str) or not self._NAMESPACE_PATTERN.fullmatch(namespace):
+            raise ValueError(f"Invalid namespace: {namespace!r}")
+        if not isinstance(key, str) or not self._KEY_PATTERN.fullmatch(key):
+            raise ValueError(f"Invalid key: {key!r}")
+
+        self.namespace = namespace
+        self.key = key
+
+    @classmethod
+    def from_string(cls, value: str, default_namespace: str = "minecraft") -> "NamespacedKey":
+        """Parse namespace:key; use default_namespace when no namespace is present."""
+        if not isinstance(value, str) or not value:
+            raise ValueError("Namespaced key must be a non-empty string")
+
+        namespace, separator, key = value.partition(":")
+        if not separator:
+            namespace, key = default_namespace, value
+        elif not namespace or not key or ":" in key:
+            raise ValueError(f"Invalid namespaced key: {value!r}")
+
+        return cls(namespace, key)
+
+    @classmethod
+    def minecraft(cls, key: str) -> "NamespacedKey":
+        """Create a key in the minecraft namespace."""
+        return cls("minecraft", key)
+
+    def __str__(self) -> str:
+        return f"{self.namespace}:{self.key}"
+
+    def __repr__(self) -> str:
+        return f"NamespacedKey({self.namespace!r}, {self.key!r})"
+
+    def __hash__(self) -> int:
+        return hash((self.namespace, self.key))
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, NamespacedKey):
+            return self.namespace == other.namespace and self.key == other.key
+
+        if isinstance(other, str):
+            try:
+                parsed = NamespacedKey.from_string(other)
+            except ValueError:
+                return False
+            return self == parsed
+
+        return NotImplemented
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
