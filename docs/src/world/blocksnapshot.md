@@ -42,9 +42,9 @@ print(len(snap))  # number of blocks captured
 
 ### .blocks
 
-A copy of the captured block data.
+A copy of the captured block data. Each entry contains `x`, `y`, `z`, and `type` (a `Material`).
 
-- **Type:** `list[dict]`
+- **Type:** `list[BlockSnapshotEntry]`
 - **Read-only**
 
 ## Methods
