@@ -2120,7 +2120,7 @@ class Player(Entity):
         """Write a persistent value using an explicit Bukkit primitive type."""
         if not isinstance(value_type, PDCType):
             raise TypeError("value_type must be a PDCType")
-        return self._call_ff("setPDCValue", key, value_type.name, value)
+        return self._call("setPDCValue", key, value_type.name, value)
 
     def has_persistent_data_value(
         self, key: NamespacedKey | str, value_type: PDCType[Any]
