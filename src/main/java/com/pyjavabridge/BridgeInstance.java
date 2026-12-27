@@ -1087,10 +1087,6 @@ public class BridgeInstance {
                     subscriptions.put(eventName, subscription);
                     subscriptionNonBlocking.put(eventName, nonBlocking);
                 } catch (ClassNotFoundException cnf) {
-                    if (eventTypeName != null) {
-                        sendError(message, "Unable to resolve explicit event type " + eventTypeName, cnf);
-                        return;
-                    }
                     // Not a real Bukkit event – register a script-only subscription marker so
                     // script handlers (which registered locally) will still receive our
                     // programmatic dispatches (via instance.hasSubscription).
