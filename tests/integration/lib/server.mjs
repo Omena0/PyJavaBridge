@@ -295,6 +295,18 @@ export class TestServer {
     await waitForFile(readyPath, 10_000, 'test probe info')
     this.info = JSON.parse(await fsp.readFile(readyPath, 'utf8'))
     this.packetApi = !!this.info.packet_api
+
+    // Keep the shared flat test world deterministic. Integration cases spawn
+    // mobs explicitly; natural slimes can otherwise kill the test bot between
+    // unrelated world, sign, inventory, and event assertions.
+    const mobSpawningDisabled = waitForLine(
+      this.child,
+      /Game rule doMobSpawning has been updated to false/i,
+      10_000,
+      'disable natural mob spawning',
+    )
+    this.child.stdin.write('gamerule doMobSpawning false\n')
+    await mobSpawningDisabled
     log(`server ready (packet api: ${this.packetApi})`)
     return this
   }
