@@ -47,28 +47,34 @@ async def block_break(event: Any) -> None:
         event.player.send_message(f"BREAK-ERR:{type(exc).__name__}:{exc}")
 
 
-_BLOCK_BREAK_EVENT = "org.bukkit.event.block.BlockBreakEvent"
+_PLAYER_INTERACT_EVENT = "org.bukkit.event.player.PlayerInteractEvent"
 
 
-@event(priority="LOWEST", event_type=_BLOCK_BREAK_EVENT)
-async def cancel_bedrock_break(event: Any) -> None:
-    """Cancel Bedrock breaks so later listeners can test cancelled filtering."""
-    if event.block.type.name == "BEDROCK":
+def _is_right_click_air(event: Any) -> bool:
+    action = getattr(event, "action", None)
+    action_name = getattr(action, "name", action)
+    return str(action_name).upper().endswith("RIGHT_CLICK_AIR")
+
+
+@event(priority="LOWEST", event_type=_PLAYER_INTERACT_EVENT)
+async def cancel_test_interaction(event: Any) -> None:
+    """Cancel right-click-air interactions for the filtering regression test."""
+    if _is_right_click_air(event):
         await event.cancel()
 
 
-@event(priority="HIGH", ignore_cancelled=True, event_type=_BLOCK_BREAK_EVENT)
-async def ignore_cancelled_bedrock_break(event: Any) -> None:
-    """This must not run for the Bedrock break cancelled above."""
-    if event.block.type.name == "BEDROCK":
-        event.player.send_message("IGNORE-CANCELLED-RAN")
+@event(priority="HIGH", ignore_cancelled=True, event_type=_PLAYER_INTERACT_EVENT)
+async def ignore_cancelled_test_interaction(event: Any) -> None:
+    """This must not run for the interaction cancelled at LOWEST priority."""
+    if _is_right_click_air(event):
+        event.player.send_message("IGNORE-CANCELLED-INTERACT-RAN")
 
 
-@event(priority="MONITOR", event_type=_BLOCK_BREAK_EVENT)
-async def observe_cancelled_bedrock_break(event: Any) -> None:
-    """Default subscriptions continue to receive already-cancelled events."""
-    if event.block.type.name == "BEDROCK":
-        event.player.send_message("CANCELLED-OBSERVED")
+@event(priority="MONITOR", event_type=_PLAYER_INTERACT_EVENT)
+async def observe_cancelled_test_interaction(event: Any) -> None:
+    """Default subscriptions continue to receive already-cancelled interactions."""
+    if _is_right_click_air(event):
+        event.player.send_message("CANCELLED-INTERACT-OBSERVED")
 
 
 @command("Disable the join event handler", name="pjbunregister")
