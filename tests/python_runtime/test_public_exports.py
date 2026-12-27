@@ -21,3 +21,22 @@ class PublicExportsTest(unittest.TestCase):
         self.assertEqual(bridge.AtomicAbortCount.__name__, "_AtomicAbortCount")
         for internal_name in ("asyncio", "os", "runpy", "sys", "Any", "Callable", "Dict", "_bootstrap"):
             self.assertNotIn(internal_name, namespace)
+
+
+
+class ExtensionExportsTest(unittest.TestCase):
+    def test_all_extension_exports_exist_and_are_unique(self) -> None:
+        import bridge.extensions as extensions
+
+        self.assertEqual(len(extensions.__all__), len(set(extensions.__all__)))
+        for name in extensions.__all__:
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(extensions, name), f"missing extension export: {name}")
+
+    def test_extension_star_import_matches_curated_surface(self) -> None:
+        import bridge.extensions as extensions
+
+        namespace: dict[str, object] = {}
+        exec("from bridge.extensions import *", namespace)
+
+        self.assertEqual(set(extensions.__all__), set(namespace) - {"__builtins__"})
