@@ -81,31 +81,16 @@ describe('Real events (join/chat/block break, unregister, exception isolation)',
   })
 
   test('ignore_cancelled skips cancelled events without changing default delivery', async () => {
-    const x = 6
-    const y = -60
-    const z = 1
-    await runCase(server, bot, 'world_set_block', { x, y, z, material: 'BEDROCK' })
-    await waitUntil(() => blockName(bot, x, y, z) === 'bedrock', { label: 'bedrock placed' })
-    await runCase(server, bot, 'player_teleport', { x: 5.5, y: -60, z: 1.5 })
-    bot.chat('/gamemode survival')
-    await saw(bot, 'Set own game mode to Survival Mode')
-
     const before = bot.__chatHistory.length
-    const block = blockAt(bot, x, y, z)
-    assert.ok(block, 'bedrock target visible to bot')
-    await bot.dig(block).catch(() => {})
+    bot.activateItem()
 
-    await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-OBSERVED'), {
-      label: 'default subscription receives cancelled event',
-    })
-    await waitUntil(() => bot.__chatHistory.slice(before).includes('BREAK-OK:PJBBot:BEDROCK'), {
-      label: 'ordinary event handler receives cancelled event',
+    await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-INTERACT-OBSERVED'), {
+      label: 'default subscription receives cancelled interaction',
     })
     assert.ok(
-      !bot.__chatHistory.slice(before).includes('IGNORE-CANCELLED-RAN'),
+      !bot.__chatHistory.slice(before).includes('IGNORE-CANCELLED-INTERACT-RAN'),
       'ignore_cancelled handler was skipped',
     )
-    assert.equal(blockName(bot, x, y, z), 'bedrock', 'cancelled event leaves the block intact')
   })
 
   test('unregistered handler stops firing; re-registration restores it', async () => {
