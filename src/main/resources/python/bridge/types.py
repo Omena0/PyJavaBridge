@@ -87,6 +87,80 @@ class CommandContext(Protocol):
     args: list[str]
     command: str
 
+WorldBorderSettings = TypedDict(
+    "WorldBorderSettings",
+    {
+        "center_x": float,
+        "center_z": float,
+        "size": float,
+        "damage_amount": float,
+        "damage_buffer": float,
+        "warning_distance": int,
+        "warning_time": int,
+    },
+    total=False,
+)
+
+
+BlockSnapshotEntry = TypedDict(
+    "BlockSnapshotEntry",
+    {
+        "x": int,
+        "y": int,
+        "z": int,
+        "type": "Material",
+    },
+)
+
+
+BatchSpawnSpec = TypedDict(
+    "BatchSpawnSpec",
+    {
+        "location": "Location | tuple[float, float, float] | list[float] | dict[str, Any]",
+        "type": "EntityType | str",
+    },
+)
+
+
+BlockRayTraceResult = TypedDict(
+    "BlockRayTraceResult",
+    {
+        "block": "Block",
+        "position": "Location",
+    },
+    total=False,
+)
+
+
+MerchantRecipeData = TypedDict(
+    "MerchantRecipeData",
+    {
+        "result": "dict[str, Any]",
+        "ingredients": "list[dict[str, Any]]",
+        "maxUses": int,
+        "uses": int,
+        "experienceReward": bool,
+        "villagerExperience": int,
+        "priceMultiplier": float,
+        "demand": int,
+        "specialPrice": int,
+    },
+    total=False,
+)
+
+
+FireworkEffectData = TypedDict(
+    "FireworkEffectData",
+    {
+        "type": str,
+        "colors": "list[Any]",
+        "fade_colors": "list[Any]",
+        "flicker": bool,
+        "trail": bool,
+    },
+    total=False,
+)
+
 
 
 class _EnumMeta(type):
