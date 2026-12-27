@@ -8,7 +8,7 @@ import bridge
 from bridge.wrappers import (
     World, Location
 )
-from bridge.extensions.image_display import ImageDisplay
+from .image_display import ImageDisplay
 
 class MeshDisplay:
     """Render 3D triangle mesh using TextDisplay entities with greedy meshing.
