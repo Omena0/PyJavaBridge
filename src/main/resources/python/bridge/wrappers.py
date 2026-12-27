@@ -3249,9 +3249,11 @@ class Inventory(ProxyBase):
 
     def set_item(self, slot: int, item: Any) -> Any:
         """Set an item in a slot, validating the index before calling Bukkit."""
-        if slot < 0 or slot >= self.size:
+        if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None and self._target != "ref":
+            if slot >= self.size:
+                raise BridgeError(f"Slot out of range: {slot}")
             self[slot] = item
             return _connection.completed_call(None) if _connection is not None else None
         return self._call("setItem", slot, item)
@@ -3260,10 +3262,8 @@ class Inventory(ProxyBase):
         """Get an item from a slot, returning None when it is outside the inventory."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
-        if slot >= self.size:
-            return _connection.completed_call(None) if _connection is not None else None
         if self._handle is None and self._target != "ref":
-            value = self[slot]
+            value = self[slot] if slot < self.size else None
             return _connection.completed_call(value) if _connection is not None else value
         return self._call("getItem", slot)
 
