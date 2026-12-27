@@ -1059,7 +1059,7 @@ public class BridgeInstance {
         EventPriority priority = EventPriority.NORMAL;
         if (message.has("priority")) {
             try {
-                priority = EventPriority.valueOf(message.get("priority").getAsString().toUpperCase());
+                priority = EventPriority.valueOf(message.get("priority").getAsString().toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException ignored) { }
         }
 
