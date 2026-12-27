@@ -73,4 +73,41 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
     assert.equal(r.remaining_after_reset, 0, 'reset clears remaining time')
     assert.equal(r.after_check_remaining_positive, true, 'check after reset starts a new cooldown')
   })
+
+  test('typed PDC values round-trip on players and tile-state blocks', async () => {
+    await bot.waitForChunksToLoad()
+    const result = await runCase(server, bot, 'typed_pdc_roundtrip', {
+      token: 'functional_typed_pdc',
+      x: 12, y: -60, z: 12,
+      world: 'world',
+    })
+
+    assert.deepEqual(result.player_values, {
+      byte: 127,
+      short: 32767,
+      integer: 2147483647,
+      long: 1234567890123,
+      float: 1.25,
+      double: 1.234567890123,
+      string: 'persistent-value',
+    })
+    assert.deepEqual(result.player_has, {
+      byte: true,
+      short: true,
+      integer: true,
+      long: true,
+      float: true,
+      double: true,
+      string: true,
+    })
+    assert.equal(result.mismatch_has, false)
+    assert.equal(result.mismatch_value, null)
+    assert.equal(result.string_map_value, 'persistent-value')
+    assert.deepEqual(result.block_values, {
+      long: 1234567890123,
+      string: 'block-value',
+    })
+    assert.deepEqual(result.block_has, { long: true, string: true })
+    assert.equal(result.block_reset, 'AIR')
+  })
 })
