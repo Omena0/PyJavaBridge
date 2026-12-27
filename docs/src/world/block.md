@@ -380,6 +380,20 @@ Set a persistent data key.
   - `value` (`str`) — The data value.
 - **Returns:** `Awaitable[None]`
 
+### Typed persistent values
+
+Blocks expose the same scalar `PDCType` helpers as players. Typed reads and existence checks are synchronous; writes return an awaitable:
+
+```python
+from bridge import NamespacedKey, PDCType
+
+owner_id_key = NamespacedKey("my_plugin", "owner_id")
+await block.set_persistent_data_value(owner_id_key, PDCType.LONG, 123456789)
+owner_id = block.get_persistent_data_value(owner_id_key, PDCType.LONG)
+```
+
+Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, and `STRING`. The `persistent_data` convenience mapping remains string-only.
+
 ### remove_persistent_data
 
 ```python
