@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from typing import Any, Callable, List, Optional
 from bridge import BridgeCall
 
@@ -46,6 +47,6 @@ class VisualEffect:
         """Play the full effect sequence at *location*."""
         for step in self._steps:
             result = step(location)
-            if asyncio.iscoroutine(result) or asyncio.isfuture(result):
+            if inspect.isawaitable(result):
                 await result
 
