@@ -7,7 +7,7 @@ import inspect
 import logging
 import threading
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, ClassVar, Optional, TypeVar, TypedDict
+from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, TypeVar, TypedDict
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
@@ -59,6 +59,34 @@ EventFields = TypedDict(
     },
     total=False,
 )
+
+CommandFields = TypedDict(
+    "CommandFields",
+    {
+        "sender": "Any",
+        "player": "Any",
+        "location": "Location | None",
+        "world": "World | None",
+        "label": str,
+        "args": "list[str]",
+        "command": str,
+    },
+    total=False,
+)
+
+
+class CommandContext(Protocol):
+    """Structural typing surface for the context passed to @command handlers."""
+
+    fields: CommandFields
+    sender: Any
+    player: Any
+    location: Any
+    world: Any
+    label: str
+    args: list[str]
+    command: str
+
 
 
 class _EnumMeta(type):
