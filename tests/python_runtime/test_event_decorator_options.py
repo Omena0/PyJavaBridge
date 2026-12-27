@@ -1,0 +1,51 @@
+"""Tests for event decorator options forwarded to the Java subscription."""
+from __future__ import annotations
+
+import unittest
+from typing import Any
+
+from bridge import decorators
+
+
+class RecordingConnection:
+    def __init__(self) -> None:
+        self.handlers: list[tuple[str, Any]] = []
+        self.subscriptions: list[tuple[Any, ...]] = []
+
+    def on(self, event_name: str, handler: Any) -> None:
+        self.handlers.append((event_name, handler))
+
+    def subscribe(self, *args: Any) -> None:
+        self.subscriptions.append(args)
+
+
+class EventDecoratorOptionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.previous_connection = decorators._connection
+        self.connection = RecordingConnection()
+        decorators._connection = self.connection  # type: ignore[assignment]
+
+    def tearDown(self) -> None:
+        decorators._connection = self.previous_connection
+
+    def test_ignore_cancelled_is_forwarded(self) -> None:
+        @decorators.event(ignore_cancelled=True)
+        async def player_interact(event: object) -> None:
+            return None
+
+        self.assertEqual(len(self.connection.subscriptions), 1)
+        self.assertEqual(
+            self.connection.subscriptions[0],
+            ("player_interact", False, "NORMAL", 0, False, True),
+        )
+
+    def test_cancelled_events_are_received_by_default(self) -> None:
+        @decorators.event
+        async def player_join(event: object) -> None:
+            return None
+
+        self.assertEqual(self.connection.subscriptions[0][-1], False)
+
+
+if __name__ == "__main__":
+    unittest.main()
