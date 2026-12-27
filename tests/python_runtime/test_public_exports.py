@@ -1,0 +1,22 @@
+"""Tests for the curated root import surface."""
+from __future__ import annotations
+
+import unittest
+
+import bridge
+
+
+class PublicExportsTest(unittest.TestCase):
+    def test_all_exports_exist_and_are_unique(self) -> None:
+        self.assertEqual(len(bridge.__all__), len(set(bridge.__all__)))
+        for name in bridge.__all__:
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(bridge, name), f"missing root export: {name}")
+
+    def test_star_import_exposes_only_the_curated_surface(self) -> None:
+        namespace: dict[str, object] = {}
+        exec("from bridge import *", namespace)
+
+        self.assertEqual(set(bridge.__all__), set(namespace) - {"__builtins__"})
+        for internal_name in ("asyncio", "os", "runpy", "sys", "Any", "Callable", "Dict"):
+            self.assertNotIn(internal_name, namespace)
