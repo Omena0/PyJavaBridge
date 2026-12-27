@@ -131,16 +131,16 @@ Whether PvP is enabled in this world.
 
 ### game_rules
 
-- **Type:** `dict`
+- **Type:** `dict[str, bool | int]`
 
-All game rules as a dictionary.
+All game rules as a dictionary keyed by game-rule name.
 
 ### world_border
 
-- **Type:** `dict`
-- **Settable:** `world.world_border = {"center": [0, 0], "size": 1000}`
+- **Type:** `WorldBorderSettings`
+- **Settable:** `world.world_border = {"center_x": 0.0, "center_z": 0.0, "size": 1000.0}`
 
-The world border settings as a dictionary.
+The world border settings are returned as a dictionary. The setter accepts any subset of `center_x`, `center_z`, `size`, `damage_amount`, `damage_buffer`, `warning_distance`, and `warning_time`.
 
 ### `__contains__`
 
@@ -358,14 +358,14 @@ async def dawn(w):
 ### get_game_rule
 
 ```python
-value = await world.get_game_rule(rule)
+value = world.get_game_rule(rule)
 ```
 
 Get a game rule value.
 
 - **Parameters:**
   - `rule` (`str`) — Game rule name (e.g. `"doDaylightCycle"`).
-- **Returns:** `Awaitable[any]`
+- **Returns:** `bool | int | None`
 
 ### set_game_rule
 
@@ -400,12 +400,12 @@ Get the highest non-air block at the given X/Z coordinates.
 - **Parameters:**
   - `x` (`int`) — X coordinate.
   - `z` (`int`) — Z coordinate.
-- **Returns:** `Awaitable[Block]`
+- **Returns:** `Block`
 
 ### generate_tree
 
 ```python
-result = await world.generate_tree(location, tree_type)
+result = world.generate_tree(location, tree_type)
 ```
 
 Generate a tree at the given location.
@@ -413,7 +413,7 @@ Generate a tree at the given location.
 - **Parameters:**
   - `location` (`Location`) — Base location.
   - `tree_type` (`str`) — Tree type (e.g. `"OAK"`, `"BIRCH"`, `"JUNGLE"`).
-- **Returns:** `Awaitable[bool]`
+- **Returns:** `bool`
 
 ### get_chunk_at_async
 
@@ -435,7 +435,7 @@ Asynchronously load a chunk at chunk coordinates.
 ### entities_in_box
 
 ```python
-entities = await world.entities_in_box(location, dx, dy, dz)
+entities = world.entities_in_box(location, dx, dy, dz)
 ```
 
 Get entities within a bounding box centered on a location.
@@ -445,12 +445,12 @@ Get entities within a bounding box centered on a location.
   - `dx` (`float`) — Half-width on X axis.
   - `dy` (`float`) — Half-height on Y axis.
   - `dz` (`float`) — Half-width on Z axis.
-- **Returns:** `Awaitable[list[Entity]]`
+- **Returns:** `list[Entity]`
 
 ### find_entities
 
 ```python
-entities = await world.find_entities(location, radius, predicate=None, entity_type=None)
+entities = world.find_entities(location, radius, predicate=None, entity_type=None)
 ```
 
 Find entities within a radius, optionally filtered by type.
@@ -460,24 +460,24 @@ Find entities within a radius, optionally filtered by type.
   - `radius` (`float`) — Search radius.
   - `predicate` (`callable | None`) — Optional filter function.
   - `entity_type` (`str | None`) — Optional entity type name filter.
-- **Returns:** `Awaitable[list[Entity]]`
+- **Returns:** `list[Entity]`
 
 ### batch_spawn
 
 ```python
-entities = await world.batch_spawn(specs)
+entities = world.batch_spawn(specs)
 ```
 
 Spawn multiple entities in a single call.
 
 - **Parameters:**
-  - `specs` (`list[dict]`) — List of spawn specifications, each with `type`, `location`, and optional extra fields.
+  - `specs` (`list[BatchSpawnSpec]`) — Each entry contains an `EntityType | str` `type` and a `Location` or three-dimensional coordinate `location`.
 - **Returns:** `Awaitable[list[Entity]]`
 
 ### ray_trace
 
 ```python
-result = await world.ray_trace(start, direction, max_distance)
+result = world.ray_trace(start, direction, max_distance)
 ```
 
 Perform a ray trace from a start location in a direction.
@@ -486,7 +486,7 @@ Perform a ray trace from a start location in a direction.
   - `start` (`Location`) — Start position.
   - `direction` (`Vector`) — Direction vector.
   - `max_distance` (`float`) — Maximum trace distance.
-- **Returns:** `Awaitable[dict | None]` — Hit result or `None`.
+- **Returns:** `BlockRayTraceResult | None` — A mapping with the hit `block` and `position`, or `None`.
 
 ---
 
