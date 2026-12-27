@@ -27,7 +27,7 @@ Both parts must be lowercase. Namespace characters are limited to letters, digit
 - `key: str` — Key component.
 - `str(value)` — Returns the canonical `namespace:key` representation.
 
-Keys compare by namespace and key. They can also compare equal to a canonical or unqualified string; an unqualified string uses the `minecraft` namespace for this comparison.
+Keys compare by namespace and key. Use `str(key)` when looking up the canonical string key in a PDC dictionary.
 
 ## Persistent data
 
