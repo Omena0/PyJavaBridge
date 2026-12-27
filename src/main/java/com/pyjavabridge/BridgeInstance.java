@@ -636,6 +636,18 @@ public class BridgeInstance {
         String permission = message.has("permission") ? message.get("permission").getAsString() : null;
         String description = message.has("description") ? message.get("description").getAsString() : null;
         boolean hasDynamicTabComplete = message.has("has_tab_complete") && message.get("has_tab_complete").getAsBoolean();
+        List<String> aliases = new ArrayList<>();
+        if (message.has("aliases") && message.get("aliases").isJsonArray()) {
+            for (JsonElement aliasElement : message.getAsJsonArray("aliases")) {
+                String alias = aliasElement.getAsString().trim().toLowerCase(java.util.Locale.ROOT);
+                if (!alias.isEmpty() && !alias.equalsIgnoreCase(commandName) && alias.matches("[a-z0-9_-]+")
+                        && !aliases.contains(alias)) {
+                    aliases.add(alias);
+                } else if (!alias.isEmpty()) {
+                    plugin.getLogger().warning("[" + name + "] Ignoring invalid or duplicate command alias: " + alias);
+                }
+            }
+        }
 
         Map<Integer, List<String>> completions = null;
         if (message.has("completions")) {
@@ -657,8 +669,9 @@ public class BridgeInstance {
         // when the server iterates the command map (e.g. SimpleHelpMap.initializeCommands).
         final Map<Integer, List<String>> finalCompletions = completions;
         final String finalDescription = description;
+        final List<String> finalAliases = List.copyOf(aliases);
         plugin.runOnMainThread(this, () -> {
-            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription);
+            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription, finalAliases);
             return null;
         });
     }
