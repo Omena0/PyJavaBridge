@@ -12,6 +12,16 @@
 - Released TCP connection slots on disconnect, replacement, player quit, and shutdown.
 - Corrected the PJBClient status-request schema and included the player UUID in the session handshake.
 
+### Events and Commands
+
+- Added explicit event subscriptions with `@event(event_type=...)`, including events supplied by other plugins.
+- Added `ignore_cancelled=True` to event subscriptions; the default continues to receive cancelled events.
+- Added command aliases through `@command(aliases=[...])`, plus docstring-derived descriptions and explicit `usage=` metadata.
+
+### Python API Correctness
+
+- Fire-and-forget bridge operations now return awaitables that resolve when the call is queued to the transport; they do not wait for server-side completion. This makes them consistent with the documented asynchronous API and usable with `await` or asyncio task helpers.
+- Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
 ### Security
 
 - Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.
