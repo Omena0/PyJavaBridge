@@ -24,6 +24,9 @@
 - Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
 - Explicit event type registration now rejects abstract/non-event classes and classes without a public static `HandlerList` accessor; command alias collisions no longer rebind another command's registration.
 - `Inventory.set_item()` and `get_item()` now validate slot indices before invoking Bukkit, returning a clear `Slot out of range` error instead of leaking an array-bounds exception.
+- Fixed command permission defaults for operators when a script permission node has not been registered by another plugin; explicitly registered permission defaults remain authoritative.
+- Schematic paste/restore operations now return awaitables, and script commands receive `/<name>` as their default usage when no custom usage is supplied.
+- Explicit `event_type` subscriptions take precedence over synthetic event-name handling.
 ### Security
 
 - Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.
