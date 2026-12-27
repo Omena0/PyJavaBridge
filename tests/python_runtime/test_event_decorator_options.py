@@ -36,15 +36,22 @@ class EventDecoratorOptionTests(unittest.TestCase):
         self.assertEqual(len(self.connection.subscriptions), 1)
         self.assertEqual(
             self.connection.subscriptions[0],
-            ("player_interact", False, "NORMAL", 0, False, True),
+            ("player_interact", False, "NORMAL", 0, False, True, None),
         )
+
+    def test_explicit_event_type_is_forwarded(self) -> None:
+        @decorators.event(event_type="example.plugin.CustomEvent")
+        async def custom_event(event: object) -> None:
+            return None
+
+        self.assertEqual(self.connection.subscriptions[0][-1], "example.plugin.CustomEvent")
 
     def test_cancelled_events_are_received_by_default(self) -> None:
         @decorators.event
         async def player_join(event: object) -> None:
             return None
 
-        self.assertEqual(self.connection.subscriptions[0][-1], False)
+        self.assertEqual(self.connection.subscriptions[0][-2:], (False, None))
 
 
 if __name__ == "__main__":
