@@ -3253,8 +3253,19 @@ class Inventory(ProxyBase):
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None and self._target != "ref":
             self[slot] = item
-            return None
+            return _connection.completed_call(None) if _connection is not None else None
         return self._call("setItem", slot, item)
+
+    def get_item(self, slot: int) -> Any:
+        """Get an item from a slot, returning None when it is outside the inventory."""
+        if slot < 0:
+            raise BridgeError(f"Slot out of range: {slot}")
+        if slot >= self.size:
+            return _connection.completed_call(None) if _connection is not None else None
+        if self._handle is None and self._target != "ref":
+            value = self[slot]
+            return _connection.completed_call(value) if _connection is not None else value
+        return self._call("getItem", slot)
 
     def remove_item(self, item: Item) -> Any:
         """Remove a item."""
