@@ -482,85 +482,54 @@ class Event(ProxyBase, Generic[_EventPayloadT]):
     def cancel(self) -> BridgeCall: ...
     @property
     def cancelled(self) -> bool: ...
-    player: Player
-    entity: Entity
+    player: Player | None
+    entity: Entity | None
     damager: Entity | Block | None
-    block: Block
+    block: Block | None
     @property
-    def world(self) -> World: ...
+    def world(self) -> World | None: ...
     @property
-    def location(self) -> Location: ...
-    item: Item
-    inventory: Inventory
-    chunk: Chunk
-    damage: float
-    final_damage: float
-    damage_cause: Any
-    to: Location | Any
+    def location(self) -> Location | None: ...
+    item: Item | None
+    inventory: Inventory | None
+    chunk: Chunk | None
+    damage: float | None
+    final_damage: float | None
+    damage_cause: DamageCause | None
+    to: Any
     source: Any
     cause: Any
     reason: Any
-    action: Any
-    hand: Any
-    click: Any
-    slot: int
-    new_slot: int
-    previous_slot: int
-    velocity: Vector
-    message: str
-    recipients: Any
-    is_flying: bool
-    is_sneaking: bool
-    is_sprinting: bool
+    action: Action | None
+    hand: EquipmentSlot | None
+    slot: int | None
+    new_slot: int | None
+    previous_slot: int | None
+    velocity: Vector | None
+    message: str | None
     target: Entity | None
-    drops: list[Any]
-    death_message: str
-    join_message: str
-    quit_message: str
-    amount: float | int
-    old_level: int
-    new_level: int
+    drops: list[Item] | None
+    death_message: str | None
+    join_message: str | None
+    quit_message: str | None
+    amount: float | int | None
     owner: Player | None
-    mount: Entity
-    dismounted: Entity
-    combuster: Entity
-    duration: float
-    force: float
-    bow: Item
-    projectile: Entity
+    mount: Entity | None
+    dismounted: Entity | None
+    combuster: Entity | None
+    bow: Item | None
+    projectile: Entity | None
     hit_entity: Entity | None
     hit_block: Block | None
-    blocks: list[Block]
-    new_state: Any
-    to_block: Block
-    direction: Any
-    old_current: int
-    new_current: int
-    material: Any
-    insta_break: bool
-    vehicle: Entity
+    blocks: list[Block] | None
+    to_block: Block | None
+    vehicle: Entity | None
     attacker: Entity | None
-    advancement: Any
-    animation: Any
-    new_game_mode: Any
-    repair_amount: int
-    statistic: Any
-    locale: str
-    hostname: str
-    address: Any
+    advancement: Advancement | None
+    new_game_mode: GameMode | None
     remover: Entity | None
-    lightning: Entity
-    previous_location: Location
-    species: Any
-    fuel: Any
-    power: int
-    result: Any
-    recipe: Any
-    enchants: Any
-    offers: Any
-    lines: list[str]
-    sender: Any
-    command: str
+    lightning: Entity | None
+    previous_location: Location | None
 
 # ── WorldTime ─────────────────────────────────────────────────────────
 
