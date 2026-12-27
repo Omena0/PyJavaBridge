@@ -26,6 +26,7 @@
 - Added immutable, validated `NamespacedKey` values with bidirectional bridge serialization; Player and Block PDC setters/removers accept explicit namespaces while plain strings remain plugin-namespace shorthand.
 - Added generic `PDCType[T]` descriptors and typed Player/Block PDC get, set, and has operations for BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, STRING, BYTE_ARRAY, INTEGER_ARRAY, and LONG_ARRAY, with Java-side range/type validation and primitive-array serialization.
 - Added Paper/Mineflayer integration coverage for Player and tile-state Block PDC values, including primitive arrays, wrong-type reads, invalid byte values, and cleanup.
+- Kept the string-only PDC convenience maps safe with mixed-type containers by filtering for STRING before reading; covered for both players and blocks.
 - Corrected the `get_scripts()` coroutine stub, declared root event/background-task helpers with awaitable input typing, and aligned event inheritance/properties plus signature-preserving, handler-specific event/task/tick decorator stubs.
 - Added optional `EventFields` and an exact `CommandFields` payload TypedDict, a structural `CommandContext` protocol, and command handler typing that preserves argument signatures and exposes dynamic `.tab_complete`; `@preserve` retains factory return types.
 - Made event proxies generic as `Event[Payload]` and added typed payload mappings for player movement/interactions, entity damage/targeting, and inventory clicks; documented explicit-event subscriptions with precise field types.
