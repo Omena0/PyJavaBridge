@@ -684,11 +684,11 @@ class Entity(ProxyBase):
 
     def add_passenger(self, entity: Entity) -> BridgeCall:
         """Add a passenger."""
-        return self._call_ff("addPassenger", entity)
+        return self._call("addPassenger", entity)
 
     def remove_passenger(self, entity: Entity) -> BridgeCall:
         """Remove a passenger."""
-        return self._call_ff("removePassenger", entity)
+        return self._call("removePassenger", entity)
 
     @property
     def passengers(self) -> Any:
