@@ -257,5 +257,11 @@ __all__ = [
     "EventFields",
     "CommandFields",
     "CommandContext",
+    "WorldBorderSettings",
+    "BlockSnapshotEntry",
+    "BatchSpawnSpec",
+    "BlockRayTraceResult",
+    "MerchantRecipeData",
+    "FireworkEffectData",
     "async_task",
 ]
