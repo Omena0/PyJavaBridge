@@ -155,7 +155,7 @@ Register a function as a script command. The command is automatically available 
 ### Signature
 
 ```py
-@command(description=None, *, name=None, permission=None, tab_complete=None)
+@command(description=None, *, name=None, permission=None, tab_complete=None, aliases=None, usage=None)
 ```
 
 ### Parameters
@@ -174,6 +174,20 @@ async def spawn(e):
 ```
 
 The description appears in `/help` and tab completion.
+
+#### aliases
+
+- **Type:** `list[str] | tuple[str, ...] | None`
+- **Default:** `None`
+
+Additional command labels that invoke the same handler. Aliases are normalized to lowercase and refreshed when the script reloads.
+
+#### usage
+
+- **Type:** `str | None`
+- **Default:** `None`
+
+Usage text shown by Bukkit's command help system. When omitted, the command uses its default `/<name>` usage.
 
 #### name
 
