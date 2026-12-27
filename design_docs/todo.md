@@ -19,7 +19,7 @@ These unblock multiple API groups and should be implemented before broad surface
 
 ### 1. Public API structure and typing
 
-- [ ] Audit bridge exports and define a curated root __all__ for from bridge import *.
+- [x] Audit bridge exports and define a curated root __all__ for from bridge import *.
 - [ ] Standardize specialist imports and the bridge.extensions namespace.
 - [ ] Replace Java-shaped getters with Python properties where appropriate.
 - [ ] Complete public annotations and __init__.pyi stubs, including event payloads, commands, callbacks, and generic containers.
