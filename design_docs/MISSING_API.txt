@@ -34,7 +34,7 @@ Reflection is an escape hatch, NOT feature coverage.
   - Redirects and forks.
   - Rich command execution context.
 - [x] Command aliases via `@command(aliases=[...])`.
-- Full command metadata and descriptions. (add to existing decorator)
+- [x] Command descriptions (explicit or docstring), usage, permissions, aliases, and tab-completion metadata.
 - Native Paper Commands / BasicCommand integration.
 - Better command argument parsers and typed argument objects.
 
