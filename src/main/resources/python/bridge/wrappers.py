@@ -726,7 +726,7 @@ class Entity(ProxyBase):
         return self._field_or_call_sync("uuid", "getUniqueId")
 
     @property
-    def type(self) -> InventoryType:
+    def type(self) -> EntityType:
         """The type value."""
         return self._field_or_call_sync("type", "getType")
 
@@ -3400,7 +3400,7 @@ class Inventory(ProxyBase):
         return self._call_sync("getViewers")
 
     @property
-    def type(self) -> Any:
+    def type(self) -> InventoryType:
         """The type value."""
         return self._call_sync("getType")
 
