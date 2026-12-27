@@ -9,6 +9,17 @@ The `Event` class is the proxy object passed to your `@event` handlers. It expos
 
 ---
 
+## Typed payload mapping
+
+The event proxy's `fields` mapping is annotated as the optional `EventFields` TypedDict. It describes the common keys that the event dispatcher copies onto the proxy. A key may be absent when the current event does not provide it, so use `.get()` when reading fields generically:
+
+```python
+player = event.fields.get("player")
+damage = event.fields.get("damage")
+from_location = event.fields.get("from")
+```
+
+Event-specific attributes remain convenient for ordinary handlers; `event.fields` is useful for generic handlers and code that needs to inspect which payload keys were actually supplied.
 ## Attributes
 
 ### player
