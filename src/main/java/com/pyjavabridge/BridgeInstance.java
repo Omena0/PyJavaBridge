@@ -1131,6 +1131,8 @@ public class BridgeInstance {
                 return EventSubscription.resolveExplicitEventClass(className, loader);
             } catch (ClassNotFoundException ex) {
                 failure = ex;
+            } catch (LinkageError ex) {
+                failure = new ClassNotFoundException("Could not load event type " + className, ex);
             }
         }
         if (failure != null) throw failure;
