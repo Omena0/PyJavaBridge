@@ -47,6 +47,30 @@ async def block_break(event: Any) -> None:
         event.player.send_message(f"BREAK-ERR:{type(exc).__name__}:{exc}")
 
 
+_BLOCK_BREAK_EVENT = "org.bukkit.event.block.BlockBreakEvent"
+
+
+@event(priority="LOWEST", event_type=_BLOCK_BREAK_EVENT)
+async def cancel_bedrock_break(event: Any) -> None:
+    """Cancel Bedrock breaks so later listeners can test cancelled filtering."""
+    if event.block.type.name == "BEDROCK":
+        await event.cancel()
+
+
+@event(priority="HIGH", ignore_cancelled=True, event_type=_BLOCK_BREAK_EVENT)
+async def ignore_cancelled_bedrock_break(event: Any) -> None:
+    """This must not run for the Bedrock break cancelled above."""
+    if event.block.type.name == "BEDROCK":
+        event.player.send_message("IGNORE-CANCELLED-RAN")
+
+
+@event(priority="MONITOR", event_type=_BLOCK_BREAK_EVENT)
+async def observe_cancelled_bedrock_break(event: Any) -> None:
+    """Default subscriptions continue to receive already-cancelled events."""
+    if event.block.type.name == "BEDROCK":
+        event.player.send_message("CANCELLED-OBSERVED")
+
+
 @command("Disable the join event handler", name="pjbunregister")
 async def pjbunregister(event: Any) -> None:
     """Unregister the join handler through its public decorator handle."""
