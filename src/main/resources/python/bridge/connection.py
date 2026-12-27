@@ -104,7 +104,7 @@ class _BatchContext:
         """Store the connection and batch mode."""
         self._connection = connection
         self._mode = mode
-        self._aborted = _AtomicAbortCount() if mode == "atomic" else None
+        self._aborted = AtomicAbortCount() if mode == "atomic" else None
 
     def __enter__(self) -> Any:
         """Begin a synchronous batch."""
@@ -141,7 +141,7 @@ class _BatchContext:
         return False
 
 
-class _AtomicAbortCount:
+class AtomicAbortCount:
     """Mutable int-like holder for atomic abort totals."""
 
     __slots__ = ("value",)
@@ -179,9 +179,6 @@ class _AtomicAbortCount:
 
     __str__ = __repr__
 
-
-# Public result type returned by Server.atomic().
-AtomicAbortCount = _AtomicAbortCount
 
 
 class BridgeConnection:
@@ -474,7 +471,7 @@ class BridgeConnection:
 
         return aborted_calls
 
-    def _flush_atomic_sync(self, counter: _AtomicAbortCount) -> None:
+    def _flush_atomic_sync(self, counter: AtomicAbortCount) -> None:
         """Flush an atomic batch from sync context and populate *counter*."""
         if self._loop.is_running():
             flush_call = self.flush()
