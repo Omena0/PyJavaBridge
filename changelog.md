@@ -28,10 +28,6 @@
 - Fixed command permission defaults for operators when a script permission node has not been registered by another plugin; explicitly registered permission defaults remain authoritative.
 - Schematic paste/restore operations now return awaitables. Explicit `@command(usage=...)` text is used in argument-validation replies, while commands without custom usage receive `/<name>` as their Bukkit default.
 - Explicit `event_type` subscriptions take precedence over synthetic event-name handling.
-### Security
-
-- Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.
-- Client-mod event payloads and replies to client requests no longer interpret client-controlled `__handle__`, `__uuid__`, or `__enum__` keys as trusted bridge objects.
 
 ## 4C
 
