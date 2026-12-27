@@ -33,7 +33,7 @@ class EventFieldsTest(unittest.TestCase):
         self.assertEqual(fields.__required_keys__, frozenset())
         self.assertIn("player", fields.__optional_keys__)
         self.assertIn("from", fields.__optional_keys__)
-        self.assertIn("__event_id__", fields.__optional_keys__)
+        self.assertIn("damage", fields.__optional_keys__)
 
 
 class AtomicAbortCountTest(unittest.TestCase):
