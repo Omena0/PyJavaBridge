@@ -9,7 +9,7 @@ import threading
 import sys
 import uuid
 from types import SimpleNamespace
-from typing import Any, Callable, Dict, List, Optional, cast
+from typing import Any, Callable, Dict, Generic, List, Optional, TypeVar, cast
 
 from bridge.errors import BridgeError, ConnectionError
 from bridge.utils import _extract_xyz
@@ -255,7 +255,11 @@ class ProxyBase:
 
         return id(self)
 
-class Event(ProxyBase):
+_EventPayloadT = TypeVar("_EventPayloadT")
+
+
+class Event(ProxyBase, Generic[_EventPayloadT]):
+    fields: _EventPayloadT
     """Base event proxy."""
     def cancel(self) -> Any:
         """Cancel the event.
