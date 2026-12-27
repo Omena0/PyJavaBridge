@@ -153,6 +153,15 @@ public class BridgeSerializer {
             return obj;
         }
 
+        if (value.getClass().isArray()) {
+            int length = Array.getLength(value);
+            JsonArray arr = new JsonArray(length);
+            for (int i = 0; i < length; i++) {
+                arr.add(serialize(Array.get(value, i), seen));
+            }
+            return arr;
+        }
+
         if (value instanceof List<?> list) {
             JsonArray arr = new JsonArray(list.size());
             for (Object item : list) {
