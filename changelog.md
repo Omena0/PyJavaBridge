@@ -22,6 +22,7 @@
 
 - Fire-and-forget bridge operations now return awaitables that resolve when the call is queued to the transport; they do not wait for server-side completion. This makes them consistent with the documented asynchronous API and usable with `await` or asyncio task helpers.
 - Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
+- Explicit event type registration now rejects abstract/non-event classes and classes without a public static `HandlerList` accessor; command alias collisions no longer rebind another command's registration.
 ### Security
 
 - Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.
