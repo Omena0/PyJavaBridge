@@ -94,3 +94,69 @@ async def cooldown_sequence(event: Any, data: Dict[str, Any]) -> Any:
         "remaining_after_reset": remaining_after_reset,
         "after_check_remaining_positive": cd.remaining(p) > 0.0,
     }
+
+
+
+@case("typed_pdc_roundtrip")
+async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
+    """Round-trip scalar PDC values on a player and a tile-state block."""
+    from bridge import NamespacedKey, PDCType, server, Material
+
+    player = event.player
+    token = str(data.get("token", "typed_pdc")).lower().replace("-", "_")
+    player_cases = [
+        ("byte", PDCType.BYTE, 127),
+        ("short", PDCType.SHORT, 32767),
+        ("integer", PDCType.INTEGER, 2147483647),
+        ("long", PDCType.LONG, 9223372036854775807),
+        ("float", PDCType.FLOAT, 1.25),
+        ("double", PDCType.DOUBLE, 1.234567890123),
+        ("string", PDCType.STRING, "persistent-value"),
+    ]
+
+    player_values = {}
+    player_has = {}
+    for suffix, value_type, value in player_cases:
+        key = NamespacedKey("pjb_test", f"{token}/{suffix}")
+        await player.set_persistent_data_value(key, value_type, value)
+        player_values[suffix] = player.get_persistent_data_value(key, value_type)
+        player_has[suffix] = player.has_persistent_data_value(key, value_type)
+
+    mismatch_key = NamespacedKey("pjb_test", f"{token}/integer")
+    mismatch_has = player.has_persistent_data_value(mismatch_key, PDCType.STRING)
+    mismatch_value = player.get_persistent_data_value(mismatch_key, PDCType.STRING)
+    string_map_value = player.persistent_data.get(f"pjb_test:{token}/string")
+
+    x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
+    world = await server.world(str(data.get("world", "world")))
+    await world.set_block(x, y, z, Material.CHEST)
+    block = await world.block_at(x, y, z)
+    block_long_key = NamespacedKey("pjb_test", f"{token}/block_long")
+    block_string_key = NamespacedKey("pjb_test", f"{token}/block_string")
+    await block.set_persistent_data_value(block_long_key, PDCType.LONG, 1234567890123)
+    await block.set_persistent_data_value(block_string_key, PDCType.STRING, "block-value")
+    block_values = {
+        "long": block.get_persistent_data_value(block_long_key, PDCType.LONG),
+        "string": block.get_persistent_data_value(block_string_key, PDCType.STRING),
+    }
+    block_has = {
+        "long": block.has_persistent_data_value(block_long_key, PDCType.LONG),
+        "string": block.has_persistent_data_value(block_string_key, PDCType.STRING),
+    }
+
+    for suffix, value_type, _ in player_cases:
+        await player.remove_persistent_data(NamespacedKey("pjb_test", f"{token}/{suffix}"))
+    await block.remove_persistent_data(block_long_key)
+    await block.remove_persistent_data(block_string_key)
+    await world.set_block(x, y, z, Material.AIR)
+
+    return {
+        "player_values": player_values,
+        "player_has": player_has,
+        "mismatch_has": mismatch_has,
+        "mismatch_value": mismatch_value,
+        "string_map_value": string_map_value,
+        "block_values": block_values,
+        "block_has": block_has,
+        "block_reset": str((await world.block_at(x, y, z)).type),
+    }
