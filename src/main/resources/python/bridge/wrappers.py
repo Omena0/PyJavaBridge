@@ -3155,8 +3155,8 @@ class Block(ProxyBase):
         """Set the persistent data."""
         return self._call("setBlockPDC", key, value)
 
-    def remove_persistent_data(self, key: str) -> Any:
-        """Remove a persistent data."""
+    def remove_persistent_data(self, key: NamespacedKey | str) -> BridgeCall:
+        """Remove a persistent data key."""
         return self._call("removeBlockPDC", key)
 
 class BlockSnapshot:
