@@ -147,24 +147,21 @@ class ProxyBase:
 
         return _connection.call(method=method, args=list(args), handle=self._handle, target=self._target, **kwargs)
 
-    def _call_ff(self, method: str, *args: Any, **kwargs: Any) -> None:
-        """Invoke a bridge method without waiting for a response.
+    def _call_ff(self, method: str, *args: Any, **kwargs: Any) -> BridgeCall:
+        """Queue a fire-and-forget operation and return its queue-completion awaitable.
 
-        Use only for actions that return nothing and that no later line depends on.
-        The frame is queued on the connection and this returns immediately.
+        Awaiting the result confirms that the call was queued to the bridge
+        transport (or the active batch), not that the server-side operation finished.
         """
         if _connection is None:
             raise ConnectionError("Bridge not connected")
 
         if self._handle is None and self._target == "ref":
             if kwargs:
-                _connection.call_fire_forget(method="call", args=[self._ref_type, self._ref_id, method, list(args), kwargs], target="ref")
-            else:
-                _connection.call_fire_forget(method="call", args=[self._ref_type, self._ref_id, method, list(args)], target="ref")
-            return None
+                return _connection.call_fire_forget(method="call", args=[self._ref_type, self._ref_id, method, list(args), kwargs], target="ref")
+            return _connection.call_fire_forget(method="call", args=[self._ref_type, self._ref_id, method, list(args)], target="ref")
 
-        _connection.call_fire_forget(method=method, args=list(args), handle=self._handle, target=self._target, **kwargs)
-        return None
+        return _connection.call_fire_forget(method=method, args=list(args), handle=self._handle, target=self._target, **kwargs)
 
     def _call_sync(self, method: str, *args: Any, **kwargs: Any) -> Any:
         """Invoke a bridge method synchronously and return the result."""
