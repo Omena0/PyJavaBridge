@@ -1681,26 +1681,6 @@ public class BridgeInstance {
         return new NamespacedKey(plugin, text);
     }
 
-    private NamespacedKey toNamespacedKey(Object value) {
-        if (value instanceof NamespacedKey key) {
-            return key;
-        }
-        if (value == null) {
-            throw new IllegalArgumentException("Persistent data key cannot be null");
-        }
-
-        String text = String.valueOf(value);
-        if (text.indexOf(':') >= 0) {
-            NamespacedKey key = NamespacedKey.fromString(text);
-            if (key == null) {
-                throw new IllegalArgumentException("Invalid namespaced key: " + text);
-            }
-            return key;
-        }
-
-        return new NamespacedKey(plugin, text);
-    }
-
     @SuppressWarnings("rawtypes")
     private PersistentDataType persistentDataType(Object value) {
         String name = String.valueOf(value);
