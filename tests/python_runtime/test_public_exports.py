@@ -5,6 +5,7 @@ import unittest
 from typing import is_typeddict
 
 import bridge
+from bridge.connection import BridgeConnection
 
 
 class PublicExportsTest(unittest.TestCase):
@@ -90,6 +91,32 @@ class StructuredContainerTypesTest(unittest.TestCase):
         self.assertEqual(bridge.BatchSpawnSpec.__required_keys__, frozenset({"location", "type"}))
         self.assertEqual(bridge.MerchantRecipeData.__required_keys__, frozenset({"result", "ingredients"}))
         self.assertEqual(bridge.FireworkEffectData.__required_keys__, frozenset({"type"}))
+
+class NamespacedKeyTest(unittest.TestCase):
+    def test_namespace_and_key_validation(self) -> None:
+        key = bridge.NamespacedKey("my_plugin", "quest/stage")
+        self.assertEqual(key.namespace, "my_plugin")
+        self.assertEqual(key.key, "quest/stage")
+        self.assertEqual(str(key), "my_plugin:quest/stage")
+        self.assertEqual(bridge.NamespacedKey.from_string("minecraft:diamond"), bridge.NamespacedKey.minecraft("diamond"))
+        self.assertEqual(bridge.NamespacedKey.from_string("plain"), bridge.NamespacedKey.minecraft("plain"))
+        with self.assertRaises((AttributeError, TypeError)):
+            key.namespace = "other"
+
+    def test_invalid_namespaced_keys_are_rejected(self) -> None:
+        for namespace, key in (("Invalid", "key"), ("plugin", "UpperCase"), ("bad namespace", "key"), ("plugin", "a:b")):
+            with self.subTest(namespace=namespace, key=key):
+                with self.assertRaises(ValueError):
+                    bridge.NamespacedKey(namespace, key)
+        with self.assertRaises(ValueError):
+            bridge.NamespacedKey.from_string("plugin:")
+
+    def test_bridge_value_round_trip_preserves_namespace_and_key(self) -> None:
+        original = bridge.NamespacedKey("my_plugin", "data/value")
+        encoded = BridgeConnection._serialize(None, original)
+        self.assertEqual(encoded["__value__"], "NamespacedKey")
+        decoded = BridgeConnection._deserialize(None, encoded)
+        self.assertEqual(decoded, original)
 
 class AtomicAbortCountTest(unittest.TestCase):
     def test_count_is_int_like_and_clamped(self) -> None:
