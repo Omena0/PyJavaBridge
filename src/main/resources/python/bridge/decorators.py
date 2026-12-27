@@ -342,7 +342,10 @@ def command(
             return value
 
         def _usage_text(cmd_name: str) -> str:
-            """Build a usage string from the command's parameters."""
+            """Return explicit usage metadata or build it from the signature."""
+            if usage is not None and usage.strip():
+                return usage
+
             parts: list[str] = []
             for param in positional_params:
                 type_name = _format_type(param.annotation)
