@@ -20,6 +20,24 @@ from_location = event.fields.get("from")
 ```
 
 Event-specific attributes remain convenient for ordinary handlers; `event.fields` is useful for generic handlers and code that needs to inspect which payload keys were actually supplied.
+
+
+## Event-specific payload types
+
+The `Event` proxy is generic over its payload mapping. When subscribing with an explicit Bukkit event class, annotate the handler parameter with the matching payload TypedDict to get precise keys and value types:
+
+```python
+from bridge import Event, PlayerMoveEventFields, event
+
+@event(event_type="org.bukkit.event.player.PlayerMoveEvent")
+async def player_move(e: Event[PlayerMoveEventFields]):
+    origin = e.fields["from"]
+    destination = e.fields["to"]
+    if origin.distance(destination) > 100:
+        await e.cancel()
+```
+
+Predefined payload mappings are available for `PlayerMoveEvent`, `PlayerInteractEvent`, `EntityDamageEvent`, `EntityTargetEvent`, and `InventoryClickEvent`. Other event classes can use the common `EventFields` mapping or define a project-specific TypedDict and use it as the `Event` type parameter. The type parameter is a static contract; the runtime event dispatcher still determines which fields are actually present.
 ## Attributes
 
 ### player
