@@ -50,30 +50,30 @@ async def block_break(event: Any) -> None:
 _PLAYER_INTERACT_EVENT = "org.bukkit.event.player.PlayerInteractEvent"
 
 
-def _is_right_click_air(event: Any) -> bool:
+def _is_right_click(event: Any) -> bool:
     action = getattr(event, "action", None)
     action_name = getattr(action, "name", action)
-    return str(action_name).upper().endswith("RIGHT_CLICK_AIR")
+    return str(action_name).upper() in {"RIGHT_CLICK_AIR", "RIGHT_CLICK_BLOCK"}
 
 
 @event(priority="LOWEST", event_type=_PLAYER_INTERACT_EVENT)
 async def cancel_test_interaction(event: Any) -> None:
-    """Cancel right-click-air interactions for the filtering regression test."""
-    if _is_right_click_air(event):
+    """Cancel right-click interactions for the filtering regression test."""
+    if _is_right_click(event):
         await event.cancel()
 
 
 @event(priority="HIGH", ignore_cancelled=True, event_type=_PLAYER_INTERACT_EVENT)
 async def ignore_cancelled_test_interaction(event: Any) -> None:
     """This must not run for the interaction cancelled at LOWEST priority."""
-    if _is_right_click_air(event):
+    if _is_right_click(event):
         event.player.send_message("IGNORE-CANCELLED-INTERACT-RAN")
 
 
 @event(priority="MONITOR", event_type=_PLAYER_INTERACT_EVENT)
 async def observe_cancelled_test_interaction(event: Any) -> None:
     """Default subscriptions continue to receive already-cancelled interactions."""
-    if _is_right_click_air(event):
+    if _is_right_click(event):
         event.player.send_message("CANCELLED-INTERACT-OBSERVED")
 
 
