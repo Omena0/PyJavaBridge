@@ -54,7 +54,7 @@ def spawn(coro: Any) -> None:
     task.add_done_callback(_done)
 
 
-def subscribe_event(event_name: str, handler: Callable[[Any], Any]) -> None:
+def subscribe_event(event_name: str, handler: Callable[[Event], Any]) -> None:
     """Call ``handler`` for every bridge event named ``event_name``.
 
     Use this for server events that have no typed ``@event`` decorator. The handler receives the raw event payload.
@@ -254,5 +254,6 @@ __all__ = [
     "reflect",
     "spawn",
     "subscribe_event",
+    "EventFields",
     "async_task",
 ]
