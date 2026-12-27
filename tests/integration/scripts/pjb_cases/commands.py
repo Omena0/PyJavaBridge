@@ -7,7 +7,7 @@ from typing import Any
 from bridge import command, Material, server
 
 
-@command("Probe greeting command", name="pjbgreet")
+@command("Probe greeting command", name="pjbgreet", aliases=["pjbhello"], usage="/pjbgreet <name> [times]")
 async def pjbgreet(event: Any, name: str, times: int = 1) -> None:
     """Reply with a deterministic greeting; exercises typed/default args."""
     for _ in range(times):
