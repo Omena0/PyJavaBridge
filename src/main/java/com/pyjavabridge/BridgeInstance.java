@@ -1035,6 +1035,9 @@ public class BridgeInstance {
         String eventName = message.get("event").getAsString();
         boolean nonBlocking = message.has("non_blocking") && message.get("non_blocking").getAsBoolean();
         boolean ignoreCancelled = message.has("ignore_cancelled") && message.get("ignore_cancelled").getAsBoolean();
+        String eventTypeName = message.has("event_type") && !message.get("event_type").isJsonNull()
+                ? message.get("event_type").getAsString().trim() : null;
+        if (eventTypeName != null && eventTypeName.isEmpty()) eventTypeName = null;
         // Store non-blocking preference for diagnostics and dispatch decisions
         boolean oncePerTick = message.has("once_per_tick") && message.get("once_per_tick").getAsBoolean();
         long throttleMs = message.has("throttle_ms") ? message.get("throttle_ms").getAsLong() : 0L;
@@ -1054,7 +1057,14 @@ public class BridgeInstance {
             plugin.getLogger().info(
                     "[" + name + "] Subscribing to event " + eventName + " (oncePerTick=" + oncePerTick + ")");
 
-                if (eventName.equalsIgnoreCase("block_explode")) {
+                if (eventTypeName != null) {
+                    Class<? extends Event> eventType = resolveExplicitEventType(eventTypeName);
+                    EventSubscription subscription = new EventSubscription(plugin, this, eventName, oncePerTick,
+                            priority, throttleMs, eventType, ignoreCancelled);
+                    subscription.register();
+                    subscriptions.put(eventName, subscription);
+                    subscriptionNonBlocking.put(eventName, nonBlocking);
+                } else if (eventName.equalsIgnoreCase("block_explode")) {
                 EventSubscription blockSub = new EventSubscription(plugin, this, eventName, oncePerTick,
                         priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class, ignoreCancelled);
 
@@ -1077,6 +1087,10 @@ public class BridgeInstance {
                     subscriptions.put(eventName, subscription);
                     subscriptionNonBlocking.put(eventName, nonBlocking);
                 } catch (ClassNotFoundException cnf) {
+                    if (eventTypeName != null) {
+                        sendError(message, "Unable to resolve explicit event type " + eventTypeName, cnf);
+                        return;
+                    }
                     // Not a real Bukkit event – register a script-only subscription marker so
                     // script handlers (which registered locally) will still receive our
                     // programmatic dispatches (via instance.hasSubscription).
@@ -1089,6 +1103,27 @@ public class BridgeInstance {
         } catch (Exception ex) {
             sendError(message, "Failed to subscribe to " + eventName, ex);
         }
+    }
+
+    private Class<? extends Event> resolveExplicitEventType(String className) throws ClassNotFoundException {
+        java.util.LinkedHashSet<ClassLoader> loaders = new java.util.LinkedHashSet<>();
+        ClassLoader contextLoader = Thread.currentThread().getContextClassLoader();
+        if (contextLoader != null) loaders.add(contextLoader);
+        loaders.add(plugin.getClass().getClassLoader());
+        for (org.bukkit.plugin.Plugin candidate : Bukkit.getPluginManager().getPlugins()) {
+            ClassLoader loader = candidate.getClass().getClassLoader();
+            if (loader != null) loaders.add(loader);
+        }
+        ClassNotFoundException failure = null;
+        for (ClassLoader loader : loaders) {
+            try {
+                return EventSubscription.resolveExplicitEventClass(className, loader);
+            } catch (ClassNotFoundException ex) {
+                failure = ex;
+            }
+        }
+        if (failure != null) throw failure;
+        throw new ClassNotFoundException(className);
     }
 
     private void handleCall(JsonObject message, long startNano) {
