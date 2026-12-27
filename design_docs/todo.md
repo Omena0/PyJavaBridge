@@ -20,7 +20,7 @@ These unblock multiple API groups and should be implemented before broad surface
 ### 1. Public API structure and typing
 
 - [x] Audit bridge exports and define a curated root __all__ for from bridge import *.
-- [ ] Standardize specialist imports and the bridge.extensions namespace.
+- [x] Standardize specialist imports and the `bridge.extensions` namespace; use relative imports for internal cross-extension dependencies and keep exports/stubs synchronized.
 - [x] Expose no-argument persistent-data getters as Python properties while retaining compatibility methods; keep the stub and docs synchronized.
 - [ ] Complete public annotations and __init__.pyi stubs, including event payloads, commands, callbacks, and generic containers.
 - [ ] Define shared first-class types used across APIs: NamespacedKey, typed PDC values, Adventure components, profiles, and registry keys.
