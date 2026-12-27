@@ -8,7 +8,7 @@ import os
 import re
 from typing import Any, Callable, Dict, List, Optional
 
-from bridge.extensions.bank import Bank
+from .bank import Bank
 
 def _safe_guild_storage_name(name: str) -> str:
     """Return a filesystem-safe guild storage name."""
