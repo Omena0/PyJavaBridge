@@ -24,6 +24,7 @@
 - Standardized cross-extension imports, synchronized `bridge.extensions` exports and stubs (including schematics and state types), and added namespace import tests; fixed the latent `LevelSystem` syntax error.
 - Added synchronous `persistent_data` properties to players and blocks while retaining `get_persistent_data()` compatibility methods; synchronized type stubs, tests, and documentation.
 - Corrected the `get_scripts()` coroutine stub, declared root event/background-task helpers with awaitable input typing, and aligned event inheritance/properties plus signature-preserving, handler-specific event/task/tick decorator stubs.
+- Added optional `EventFields` and `CommandFields` TypedDicts, a structural `CommandContext` protocol, and command decorator typing that preserves annotated argument signatures.
 - Fire-and-forget bridge operations now return awaitables that resolve when the call is queued to the transport; they do not wait for server-side completion. This makes them consistent with the documented asynchronous API and usable with `await` or asyncio task helpers.
 - `BridgeCall` now normalizes arbitrary awaitables, and extension callbacks consistently recognize them instead of only accepting native coroutine objects.
 - Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
