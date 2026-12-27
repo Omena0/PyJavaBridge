@@ -685,7 +685,7 @@ Read all persistent data through this synchronous property.
 
 - **Returns:** `dict`
 
-The legacy `get_persistent_data()` method remains available; prefer `player.persistent_data`.
+The legacy `get_persistent_data()` method remains available; prefer `player.persistent_data`. The returned mapping uses canonical `namespace:key` strings as keys and string values.
 
 ### set_persistent_data
 
@@ -696,7 +696,7 @@ player.set_persistent_data(key, value)
 Set a persistent data key.
 
 - **Parameters:**
-  - `key` (`str`) — The data key.
+  - `key` (`NamespacedKey | str`) — The data key. A plain string uses this plugin's namespace.
   - `value` (`str`) — The data value.
 - **Returns:** `Awaitable[None]`
 
@@ -709,7 +709,7 @@ await player.remove_persistent_data(key)
 Remove a persistent data key.
 
 - **Parameters:**
-  - `key` (`str`) — The key to remove.
+  - `key` (`NamespacedKey | str`) — The key to remove. A plain string uses this plugin's namespace.
 - **Returns:** `Awaitable[None]`
 
 ### has_persistent_data
@@ -721,13 +721,16 @@ result = await player.has_persistent_data(key)
 Check if a persistent data key exists.
 
 - **Parameters:**
-  - `key` (`str`) — The key to check.
+  - `key` (`NamespacedKey | str`) — The key to check. A plain string uses this plugin's namespace.
 - **Returns:** `Awaitable[bool]`
 
 ```python
-player.set_persistent_data("quest_stage", "3")
-if await player.has_persistent_data("quest_stage"):
-    stage = player.persistent_data["quest_stage"]
+from bridge import NamespacedKey
+
+quest_stage = NamespacedKey("my_plugin", "quest_stage")
+player.set_persistent_data(quest_stage, "3")
+if await player.has_persistent_data(quest_stage):
+    stage = player.persistent_data[str(quest_stage)]
 ```
 
 ---
