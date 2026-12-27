@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.TimeUnit;
 
 public class EventSubscription implements Listener {
     // Cache resolved event classes to avoid repeated Class.forName() calls.
@@ -53,7 +54,7 @@ public class EventSubscription implements Listener {
     private final Class<?> eventClass;
     private final EventPriority priority;
     private final AtomicLong lastTick = new AtomicLong(-1);
-    private volatile long lastDispatchNano = 0;
+    private final AtomicLong lastDispatchNano = new AtomicLong();
     private final EventExecutor executor;
     private final boolean ignoreCancelled;
 
@@ -97,10 +98,16 @@ public class EventSubscription implements Listener {
             }
             if (throttleMsRef > 0) {
                 long now = System.nanoTime();
-                if (now - lastDispatchNano < throttleMsRef * 1_000_000L) {
-                    return;
+                long throttleNanos = TimeUnit.MILLISECONDS.toNanos(throttleMsRef);
+                while (true) {
+                    long previous = lastDispatchNano.get();
+                    if (now - previous < throttleNanos) {
+                        return;
+                    }
+                    if (lastDispatchNano.compareAndSet(previous, now)) {
+                        break;
+                    }
                 }
-                lastDispatchNano = now;
             }
             instanceRef.sendEvent(event, eventNameRef);
         };
@@ -234,6 +241,10 @@ public class EventSubscription implements Listener {
 
         try {
             Method method = type.getMethod("getHandlerList");
+            if (!Modifier.isStatic(method.getModifiers())
+                    || !HandlerList.class.isAssignableFrom(method.getReturnType())) {
+                throw new IllegalStateException("Event type has an invalid getHandlerList(): " + type.getName());
+            }
             Object value = method.invoke(null);
             if (value instanceof HandlerList) {
                 return (HandlerList) value;
