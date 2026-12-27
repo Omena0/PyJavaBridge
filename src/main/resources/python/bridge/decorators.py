@@ -275,6 +275,7 @@ def command(
     name: str | None = None,
     permission: str | None = None,
     tab_complete: dict | None = None,
+    aliases: list[str] | tuple[str, ...] | None = None,
 ) -> Callable[[Callable[[object], object]], Callable[[object], object]] | Callable[[object], object]:
     """
     Register a command handler.
@@ -476,14 +477,15 @@ def command(
         conn = _require_connection()
         event_name = f"command_{command_name}"
         conn.on(event_name, cast(Callable[[object], Awaitable[None]], wrapper))
-        conn.register_command(command_name, permission=permission, completions=tab_complete, description=description)
+        command_aliases = list(dict.fromkeys(alias.strip().lower() for alias in (aliases or ()) if alias.strip()))
+        conn.register_command(command_name, permission=permission, completions=tab_complete, description=description, aliases=command_aliases)
         setattr(wrapper, "__command_args__", [p.name for p in positional_params])
         setattr(wrapper, "__command_desc__", description)
 
         def _tab_complete_decorator(tc_handler: Callable[..., object]) -> Callable[..., object]:
             """Register *tc_handler* as the tab-completion provider for this command."""
             conn.register_tab_complete(command_name, tc_handler)
-            conn.register_command(command_name, permission=permission, has_tab_complete=True, description=description)
+            conn.register_command(command_name, permission=permission, has_tab_complete=True, description=description, aliases=command_aliases)
             return tc_handler
 
         setattr(wrapper, "tab_complete", _tab_complete_decorator)
