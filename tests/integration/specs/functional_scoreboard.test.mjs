@@ -25,7 +25,7 @@ describe('Scoreboard and team API (oracle: Mineflayer scoreboard packets)', () =
     assert.equal(created.score, 17)
 
     const sidebar = await waitUntil(() => bot.scoreboard?.sidebar ?? null, { label: 'sidebar objective packet' })
-    assert.equal(sidebar.title.value, 'PJB Scoreboard')
+    assert.equal(sidebar.title.toString(), 'PJB Scoreboard')
     const initialPacket = await waitUntil(() => scorePackets.find(packet =>
       packet.scoreName === 'pjb_score' && packet.itemName === 'PJB_ENTRY' && packet.value === 17
     ) ?? null, { label: 'initial scoreboard score packet' })
