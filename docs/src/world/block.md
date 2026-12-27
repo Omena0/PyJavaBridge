@@ -392,7 +392,7 @@ await block.set_persistent_data_value(owner_id_key, PDCType.LONG, 123456789)
 owner_id = block.get_persistent_data_value(owner_id_key, PDCType.LONG)
 ```
 
-Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, and `STRING`. The `persistent_data` convenience mapping remains string-only.
+Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`, `BYTE_ARRAY`, `INTEGER_ARRAY`, and `LONG_ARRAY`. Array values use `list[int]`; integer entries are range-checked before writing. The `persistent_data` convenience mapping remains string-only.
 
 ### remove_persistent_data
 
