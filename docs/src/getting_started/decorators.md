@@ -133,6 +133,15 @@ async def player_quit(e):
 
 ## @command
 
+The `aliases` option registers additional labels for the same command. Invoking an alias dispatches to the original handler, and aliases are replaced along with the command during script reload.
+
+```python
+@command("Open the market", aliases=["market", "bazaar"])
+async def shop(e):
+    pass
+```
+
+
 ```python
 @command("Greet a player", permission="myplugin.greet")
 async def greet(e):
