@@ -133,9 +133,9 @@ class _BatchContext:
             else:
                 try:
                     aborted = await self._connection.flush()
-                    self._aborted.set(int(aborted))
+                    self._aborted._set(int(aborted))
                 except Exception:
-                    self._aborted.set(self._connection._last_batch_aborted_calls)
+                    self._aborted._set(self._connection._last_batch_aborted_calls)
                     raise
 
         return False
@@ -150,8 +150,8 @@ class AtomicAbortCount:
         """Initialize with zero aborted calls."""
         self.value = 0
 
-    def set(self, value: int) -> None:
-        """Update the aborted-call count."""
+    def _set(self, value: int) -> None:
+        """Update the aborted-call count internally."""
         self.value = max(0, int(value))
 
     def __int__(self) -> int:
@@ -482,9 +482,9 @@ class BridgeConnection:
             def _done(done_task: "asyncio.Future[Any]") -> None:
                 """Capture async flush completion and update the counter."""
                 try:
-                    counter.set(int(done_task.result()))
+                    counter._set(int(done_task.result()))
                 except Exception as exc:
-                    counter.set(self._last_batch_aborted_calls)
+                    counter._set(self._last_batch_aborted_calls)
                     print(f"[PyJavaBridge] atomic() flush failed: {exc}")
 
             flush_future.add_done_callback(_done)
@@ -493,7 +493,7 @@ class BridgeConnection:
         try:
             counter.set(int(self._loop.run_until_complete(self.flush())))
         except Exception:
-            counter.set(self._last_batch_aborted_calls)
+            counter._set(self._last_batch_aborted_calls)
             raise
 
     def frame(self) -> Any:
