@@ -85,13 +85,13 @@ class PDCType(Generic[_PDCValueT]):
             raise ValueError(f"Unsupported persistent data type: {self.name!r}")
 
 
-PDCType.BYTE = PDCType("BYTE")
-PDCType.SHORT = PDCType("SHORT")
-PDCType.INTEGER = PDCType("INTEGER")
-PDCType.LONG = PDCType("LONG")
-PDCType.FLOAT = PDCType("FLOAT")
-PDCType.DOUBLE = PDCType("DOUBLE")
-PDCType.STRING = PDCType("STRING")
+PDCType.BYTE = PDCType[int]("BYTE")
+PDCType.SHORT = PDCType[int]("SHORT")
+PDCType.INTEGER = PDCType[int]("INTEGER")
+PDCType.LONG = PDCType[int]("LONG")
+PDCType.FLOAT = PDCType[float]("FLOAT")
+PDCType.DOUBLE = PDCType[float]("DOUBLE")
+PDCType.STRING = PDCType[str]("STRING")
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
