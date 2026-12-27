@@ -1529,7 +1529,7 @@ public class BridgeInstance {
                 result = invokeBlockMethodWithArgs(block, method, args);
             }
         } else if (target instanceof org.bukkit.inventory.Inventory inv) {
-            result = invokeInventoryMethod(inv, method);
+            result = invokeInventoryMethod(inv, method, args);
         } else if (target instanceof ItemStack itemStack) {
             result = invokeItemStackMethod(itemStack, method, args);
         } else if (target instanceof org.bukkit.Server server) {
@@ -2091,7 +2091,16 @@ public class BridgeInstance {
         return UNHANDLED;
     }
 
-    private Object invokeInventoryMethod(org.bukkit.inventory.Inventory inventory, String method) {
+    private Object invokeInventoryMethod(org.bukkit.inventory.Inventory inventory, String method, List<Object> args) {
+        if ("setItem".equals(method) || "getItem".equals(method)) {
+            if (args.isEmpty() || !(args.get(0) instanceof Number number)) {
+                throw new IllegalArgumentException("Inventory slot must be an integer");
+            }
+            int slot = number.intValue();
+            if (slot < 0 || slot >= inventory.getSize()) {
+                throw new IllegalArgumentException("Slot out of range: " + slot);
+            }
+        }
         if ("close".equals(method)) {
             try {
                 for (org.bukkit.entity.HumanEntity viewer : new ArrayList<>(inventory.getViewers())) {
