@@ -441,11 +441,11 @@ class Server(ProxyBase):
         return self._call_ff("execute", command)
 
     @property
-    def players(self) -> Any:
+    def players(self) -> list[Player]:
         """The players value."""
         return self._call_sync("getOnlinePlayers")
 
-    def get_player(self, name: str) -> Any:
+    def get_player(self, name: str) -> Player | None:
         """Return the online player with this exact name, or ``None`` when no such player is online."""
         for player in self.players or []:
             if getattr(player, "name", None) == name:
@@ -453,11 +453,11 @@ class Server(ProxyBase):
         return None
 
     @property
-    def worlds(self) -> Any:
+    def worlds(self) -> list[World]:
         """The worlds value."""
         return self._call_sync("getWorlds")
 
-    def world(self, name: str) -> Any:
+    def world(self, name: str) -> BridgeCall:
         """Get a world by name."""
         return self._call("getWorld", name)
 
@@ -1002,7 +1002,7 @@ class Entity(ProxyBase):
         return self._call_sync("getWidth")
 
     @property
-    def bounding_box(self) -> dict:
+    def bounding_box(self) -> dict[str, float]:
         """The bounding box value."""
         return self._call_sync("getBoundingBox")
 
@@ -1173,12 +1173,12 @@ class Villager(Entity):
         self._call_sync("setVillagerExperience", value)
 
     @property
-    def recipes(self) -> list[dict]:
+    def recipes(self) -> list[MerchantRecipeData]:
         """Get the villager's trade recipes."""
         return self._call_sync("getRecipes")
 
     @recipes.setter
-    def recipes(self, value: list[dict]) -> None:
+    def recipes(self, value: list[MerchantRecipeData]) -> None:
         """Set the villager's trade recipes."""
         self._call_sync("setRecipes", value)
 
@@ -1188,7 +1188,7 @@ class Villager(Entity):
         return self._call_sync("getRecipeCount")
 
     def add_recipe(
-            self, result: dict, ingredients: list[dict], max_uses: int = 1,
+            self, result: dict[str, Any], ingredients: list[dict[str, Any]], max_uses: int = 1,
             experience_reward: bool = True, villager_experience: int = 0,
             price_multiplier: float = 0.0, demand: int = 0, special_price: int = 0,
     ) -> None:
@@ -2048,11 +2048,11 @@ class Player(Entity):
 
     # --- PersistentDataContainer ---
     @property
-    def persistent_data(self) -> dict:
+    def persistent_data(self) -> dict[str, str]:
         """Return the player's persistent data as a dictionary."""
         return self._call_sync("getPDC")
 
-    def get_persistent_data(self) -> dict:
+    def get_persistent_data(self) -> dict[str, str]:
         """Compatibility method; prefer the ``persistent_data`` property."""
         return self.persistent_data
 
@@ -2244,12 +2244,12 @@ class World(ProxyBase):
         self._call_sync("setThunderDuration", ticks)
 
     @property
-    def players(self) -> Any:
+    def players(self) -> list[Player]:
         """The players value."""
         return self._call_sync("getPlayers")
 
     @property
-    def entities(self) -> Any:
+    def entities(self) -> list[Entity]:
         """The entities value."""
         return self._call_sync('getEntities')
 
@@ -2415,7 +2415,7 @@ class World(ProxyBase):
         """Create an explosion at the given location."""
         return self._call("createExplosion", location, float(power), fire)
 
-    def entities_near(self, location: Location, radius: float) -> Any:
+    def entities_near(self, location: Location, radius: float) -> list[Entity]:
         """Get all entities within radius of the location."""
         return self._call_sync("getNearbyEntities", location, float(radius), float(radius), float(radius))
 
@@ -2464,18 +2464,18 @@ class World(ProxyBase):
         return self._call("setGameRule", rule, value)
 
     @property
-    def game_rules(self) -> dict:
+    def game_rules(self) -> dict[str, bool | int]:
         """The game rules value."""
         return self._call_sync("getGameRules")
 
     # --- World Border ---
     @property
-    def world_border(self) -> dict:
+    def world_border(self) -> WorldBorderSettings:
         """The world border value."""
         return self._call_sync("getWorldBorder")
 
     @world_border.setter
-    def world_border(self, settings: dict) -> None:
+    def world_border(self, settings: WorldBorderSettings) -> None:
         """Set the world border value."""
         self._call_sync("setWorldBorder", settings)
 
@@ -2492,20 +2492,20 @@ class World(ProxyBase):
         """Generate a tree at the given location."""
         return self._call_sync("generateTree", location, tree_type)
 
-    def entities_in_box(self, location: Location, dx: float, dy: float, dz: float) -> list:
+    def entities_in_box(self, location: Location, dx: float, dy: float, dz: float) -> list[Entity]:
         """Return entities within a radius of a location."""
         return self._call_sync("getNearbyEntities", location, dx, dy, dz)
 
 
-    def batch_spawn(self, specs: list) -> list:
+    def batch_spawn(self, specs: list[BatchSpawnSpec]) -> list[Entity]:
         """Spawn multiple entities in a single call. Each spec is a dict with 'location' and 'type'."""
         return self._call_sync("batchSpawn", specs)
 
-    def ray_trace(self, start: Location, direction: Any, max_distance: float) -> dict | None:
+    def ray_trace(self, start: Location, direction: Any, max_distance: float) -> BlockRayTraceResult | None:
         """Perform a ray trace from an origin along a direction."""
         return self._call_sync("worldRayTrace", start, direction, max_distance)
 
-    def find_entities(self, location: Location, radius: float, predicate: Any=None, entity_type: str | None = None) -> list:
+    def find_entities(self, location: Location, radius: float, predicate: Callable[[Entity], bool] | None = None, entity_type: str | None = None) -> list[Entity]:
         """Find entities near a location, optionally filtered by type and/or predicate."""
         entities = self.entities_near(location, radius)
         if entity_type is not None:
@@ -2571,7 +2571,7 @@ class Firework:
     """Launch fireworks with custom effects."""
 
     @staticmethod
-    def launch(location: Location, effects: list | None = None, power: int = 1) -> Any:
+    def launch(location: Location, effects: list[FireworkEffect | FireworkEffectData] | None = None, power: int = 1) -> Any:
         """Launch the firework."""
         world = location.world
         if isinstance(world, str):
@@ -2975,22 +2975,22 @@ class Block(ProxyBase):
         return self._call_sync("getStateType")
 
     @property
-    def sign_lines(self) -> list:
+    def sign_lines(self) -> list[str]:
         """The sign lines value."""
         return self._call_sync("getSignLines")
 
     @sign_lines.setter
-    def sign_lines(self, lines: list) -> None:
+    def sign_lines(self, lines: list[str]) -> None:
         """Set the sign lines value."""
         self._call_sync("setSignLines", lines)
 
     @property
-    def sign_back_lines(self) -> list:
+    def sign_back_lines(self) -> list[str]:
         """The sign back lines value."""
         return self._call_sync("getSignBackLines")
 
     @sign_back_lines.setter
-    def sign_back_lines(self, lines: list) -> None:
+    def sign_back_lines(self, lines: list[str]) -> None:
         """Set the sign back lines value."""
         self._call_sync("setSignBackLines", lines)
 
@@ -3092,7 +3092,7 @@ class Block(ProxyBase):
         """The is liquid value."""
         return self._call_sync("isLiquid")
 
-    def get_drops(self, tool: Item | None = None) -> list:
+    def get_drops(self, tool: Item | None = None) -> list[Item]:
         """Return the items this block would drop."""
         if tool is not None:
             return self._call_sync("getDrops", tool)
@@ -3100,7 +3100,7 @@ class Block(ProxyBase):
         return self._call_sync("getDrops")
 
     @property
-    def drops(self) -> list:
+    def drops(self) -> list[Item]:
         """The drops value."""
         return self.get_drops()
 
@@ -3131,7 +3131,7 @@ class BlockSnapshot:
         await snap.restore()  # restore original blocks
     """
 
-    def __init__(self, world: World, blocks: list[dict]) -> None:
+    def __init__(self, world: World, blocks: list[BlockSnapshotEntry]) -> None:
         """Initialise a new BlockSnapshot."""
         self._world = world
         self._blocks = blocks
@@ -3161,7 +3161,7 @@ class BlockSnapshot:
                 await server.after(1)
 
     @property
-    def blocks(self) -> list[dict]:
+    def blocks(self) -> list[BlockSnapshotEntry]:
         """The blocks value."""
         return list(self._blocks)
 
