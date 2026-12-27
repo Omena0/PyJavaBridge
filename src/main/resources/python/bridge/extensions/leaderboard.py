@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from typing import Any, Callable, Dict, List, Optional
 
 import bridge
@@ -84,7 +85,7 @@ class Leaderboard:
         for p in online:
             try:
                 val = self._get_metric(p)
-                if asyncio.iscoroutine(val):
+                if inspect.isawaitable(val):
                     val = await val
 
                 scores.append((str(p.name), float(val)))
