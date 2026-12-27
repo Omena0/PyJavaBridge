@@ -1,9 +1,11 @@
 """Type stubs for bridge — auto-completion & static analysis."""
 from __future__ import annotations
-from typing import Any, AsyncContextManager, Awaitable, Callable, ClassVar, Concatenate, ContextManager, Dict, Iterator, List, Optional, ParamSpec, Protocol, TypeVar
+from typing import Any, AsyncContextManager, Awaitable, Callable, ClassVar, Concatenate, ContextManager, Dict, Generic, Iterator, List, Optional, ParamSpec, Protocol, TypeVar
 
 from bridge.connection import BridgeConnection
 from bridge.wrappers import ProxyBase as ProxyBase
+
+_EventPayloadT = TypeVar("_EventPayloadT")
 from bridge.types import (
     EnumValue as EnumValue,
     RaycastResult as RaycastResult,
@@ -11,6 +13,11 @@ from bridge.types import (
     async_task as async_task,
     BridgeMethod as BridgeMethod,
     EventFields as EventFields,
+    PlayerMoveEventFields as PlayerMoveEventFields,
+    PlayerInteractEventFields as PlayerInteractEventFields,
+    EntityDamageEventFields as EntityDamageEventFields,
+    EntityTargetEventFields as EntityTargetEventFields,
+    InventoryClickEventFields as InventoryClickEventFields,
     CommandFields as CommandFields,
     CommandContext as CommandContext,
     WorldBorderSettings as WorldBorderSettings,
@@ -470,8 +477,8 @@ class Enchantment(EnumValue):
 
 # ── Event ─────────────────────────────────────────────────────────────
 
-class Event(ProxyBase):
-    fields: EventFields
+class Event(ProxyBase, Generic[_EventPayloadT]):
+    fields: _EventPayloadT
     def cancel(self) -> BridgeCall: ...
     @property
     def cancelled(self) -> bool: ...
@@ -1760,7 +1767,7 @@ def subscribe_event(event_name: str, handler: Callable[[Event], Any]) -> None: .
 
 # Decorators (from decorators.py)
 _F = TypeVar("_F", bound=Callable[..., Any])
-_EventHandler = TypeVar("_EventHandler", bound=Callable[[Event], Any])
+_EventR = TypeVar("_EventR")
 _TaskHandler = TypeVar("_TaskHandler", bound=Callable[[], Any])
 _TickHandler = TypeVar("_TickHandler", bound=Callable[[TickEvent], Any])
 _CommandP = ParamSpec("_CommandP")
@@ -1783,7 +1790,7 @@ class _CommandHandler(Protocol[_CommandP, _CommandR]):
     ) -> _CommandR: ...
 
 
-def event(func: _EventHandler | None = None, *, once_per_tick: bool = False, priority: str | EventPriority = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False, ignore_cancelled: bool = False, event_type: str | None = None) -> _EventHandler | Callable[[_EventHandler], _EventHandler]: ...
+def event(func: Callable[[Event[_EventPayloadT]], _EventR] | None = None, *, once_per_tick: bool = False, priority: str | EventPriority = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False, ignore_cancelled: bool = False, event_type: str | None = None) -> Callable[[Event[_EventPayloadT]], _EventR] | Callable[[Callable[[Event[_EventPayloadT]], _EventR]], Callable[[Event[_EventPayloadT]], _EventR]]: ...
 def task(func: _TaskHandler | None = None, *, interval: int = 20, delay: int = 0) -> _TaskHandler | Callable[[_TaskHandler], _TaskHandler]: ...
 def command(description: str | None = None, *, name: str | None = None, permission: str | None = None, tab_complete: dict[int, list[str]] | None = None, aliases: list[str] | tuple[str, ...] | None = None, usage: str | None = None) -> Callable[[Callable[Concatenate[CommandContext, _CommandP], _CommandR]], _CommandHandler[_CommandP, _CommandR]]: ...
 def preserve(func: Callable[[], _PreserveR]) -> _PreserveR: ...
