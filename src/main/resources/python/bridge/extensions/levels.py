@@ -1,6 +1,8 @@
 """LevelSystem extension — XP/level tracking with customisable curve."""
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
 import os
 from typing import Any, Callable, Dict, List, Optional
@@ -95,8 +97,6 @@ class LevelSystem:
         if new_level > old_level:
             for handler in self._on_level_up:
                 try:
-                    import asyncio
-import inspect
                     result = handler(player, new_level)
                     if inspect.isawaitable(result):
                         asyncio.ensure_future(result)
