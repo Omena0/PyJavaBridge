@@ -199,10 +199,10 @@ not a complete wrapper around Bukkit's native LootTable API.
 [PERSISTENCE AND METADATA]
 - Full PersistentDataContainer API.
 - All PersistentDataTypes:
-  - BYTE, INTEGER, LONG, DOUBLE.
-  - STRING, byte/int/long arrays.
-  - TAG_CONTAINER and TAG_CONTAINER_ARRAY.
-  - Custom data types.
+  - [x] BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, STRING.
+  - [x] BYTE_ARRAY, INTEGER_ARRAY, LONG_ARRAY.
+  - [ ] TAG_CONTAINER and TAG_CONTAINER_ARRAY.
+  - [ ] Custom data types.
 - PDC for all applicable holders:
   - Entities, chunks, worlds, items, block states,
     offline players and players.
