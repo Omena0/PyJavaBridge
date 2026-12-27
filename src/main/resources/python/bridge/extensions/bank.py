@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 from typing import Any, Callable, Dict, List, Optional
@@ -111,7 +112,7 @@ class Bank:
         for handler in self._transaction_handlers:
             try:
                 result = handler(player, action, amount)
-                if asyncio.iscoroutine(result):
+                if inspect.isawaitable(result):
                     asyncio.ensure_future(result)
             except Exception as e:
                 import sys
