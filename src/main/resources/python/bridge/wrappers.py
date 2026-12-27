@@ -3106,11 +3106,11 @@ class Block(ProxyBase):
 
     # --- PersistentDataContainer ---
     @property
-    def persistent_data(self) -> dict:
+    def persistent_data(self) -> dict[str, str]:
         """Return the block's persistent data as a dictionary."""
         return self._call_sync("getBlockPDC")
 
-    def get_persistent_data(self) -> dict:
+    def get_persistent_data(self) -> dict[str, str]:
         """Compatibility method; prefer the ``persistent_data`` property."""
         return self.persistent_data
 
@@ -3395,7 +3395,7 @@ class Inventory(ProxyBase):
         return self._call_sync("getHolder")
 
     @property
-    def viewers(self) -> list:
+    def viewers(self) -> list[Player]:
         """The viewers value."""
         return self._call_sync("getViewers")
 
@@ -3406,7 +3406,7 @@ class Inventory(ProxyBase):
 
 
 
-    def __iter__(self) -> Any:
+    def __iter__(self) -> Iterator[Item | None]:
         """Iterate over items."""
         contents = self.contents
         if contents:
