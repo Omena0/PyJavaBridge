@@ -432,13 +432,13 @@ def _start_at_time_loop() -> None:
 
 class Server(ProxyBase):
     """Server-level API."""
-    def broadcast(self, message: str) -> None:
-        """Broadcast a message to all players. Fire-and-forget; returns immediately."""
-        self._call_ff("broadcastMessage", message)
+    def broadcast(self, message: str) -> BridgeCall:
+        """Broadcast a message to all players. Fire-and-forget; awaiting confirms the call was queued."""
+        return self._call_ff("broadcastMessage", message)
 
-    def execute(self, command: str) -> None:
-        """Execute a server command. Fire-and-forget; returns immediately."""
-        self._call_ff("execute", command)
+    def execute(self, command: str) -> BridgeCall:
+        """Execute a server command. Fire-and-forget; awaiting confirms the call was queued."""
+        return self._call_ff("execute", command)
 
     @property
     def players(self) -> Any:
@@ -638,14 +638,14 @@ class Entity(ProxyBase):
         except Exception:
             return False
 
-    def teleport(self, location: Location) -> None:
+    def teleport(self, location: Location) -> BridgeCall:
         """Teleport to a location."""
         self._invalidate_field("location", "world")
-        self._call_ff("teleport", location)
+        return self._call_ff("teleport", location)
 
-    def remove(self) -> None:
+    def remove(self) -> BridgeCall:
         """Remove this object."""
-        self._call_ff("remove")
+        return self._call_ff("remove")
 
     @property
     def velocity(self) -> Any:
@@ -682,13 +682,13 @@ class Entity(ProxyBase):
         """Set the fire ticks value."""
         self._call_sync("setFireTicks", ticks)
 
-    def add_passenger(self, entity: Entity) -> None:
+    def add_passenger(self, entity: Entity) -> BridgeCall:
         """Add a passenger."""
-        self._call_ff("addPassenger", entity)
+        return self._call_ff("addPassenger", entity)
 
-    def remove_passenger(self, entity: Entity) -> None:
+    def remove_passenger(self, entity: Entity) -> BridgeCall:
         """Remove a passenger."""
-        self._call_ff("removePassenger", entity)
+        return self._call_ff("removePassenger", entity)
 
     @property
     def passengers(self) -> Any:
@@ -708,7 +708,7 @@ class Entity(ProxyBase):
     @custom_name.deleter
     def custom_name(self) -> None:
         """Return the custom display name."""
-        self._call_ff("setCustomName", None)
+        self._call_sync("setCustomName", None)
 
     @property
     def custom_name_visible(self) -> bool:
@@ -830,7 +830,7 @@ class Entity(ProxyBase):
     @target.deleter
     def target(self) -> None:
         """Return the current target entity."""
-        self._call_ff("setTarget", None)
+        self._call_sync("setTarget", None)
 
     @property
     def is_aware(self) -> Any:
@@ -846,9 +846,9 @@ class Entity(ProxyBase):
         """Start pathfinding to a location."""
         return self._call_sync("pathfindTo", location, speed)
 
-    def stop_pathfinding(self) -> None:
+    def stop_pathfinding(self) -> BridgeCall:
         """Stop the current pathfinding."""
-        self._call_ff("stopPathfinding")
+        return self._call_ff("stopPathfinding")
 
     def has_line_of_sight(self, entity: Entity) -> Any:
         """Check if line of sight exists."""
@@ -868,13 +868,13 @@ class Entity(ProxyBase):
         """Remove an AI goal by its key."""
         return self._call_sync("removeGoal", goal_key)
 
-    def remove_all_goals(self) -> None:
+    def remove_all_goals(self) -> BridgeCall:
         """Remove all AI goals from this mob."""
-        self._call_ff("removeAllGoals")
+        return self._call_ff("removeAllGoals")
 
-    def damage(self, amount: float) -> None:
+    def damage(self, amount: float) -> BridgeCall:
         """Apply damage to the entity."""
-        self._call_ff("damage", amount)
+        return self._call_ff("damage", amount)
 
     def add_tag(self, tag: str) -> None:
         """Add a tag to this entity (shared across all instances with the same UUID)."""
@@ -1423,35 +1423,35 @@ class Player(Entity):
         else:
             super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
 
-    def send_message(self, message: str) -> None:
+    def send_message(self, message: str) -> BridgeCall:
         """Send a message."""
-        self._call_ff("sendMessage", message)
+        return self._call_ff("sendMessage", message)
 
-    def chat(self, message: str) -> None:
+    def chat(self, message: str) -> BridgeCall:
         """Send a chat message as this player."""
-        self._call_ff("chat", message)
+        return self._call_ff("chat", message)
 
-    def kick(self, reason: str = "") -> None:
+    def kick(self, reason: str = "") -> BridgeCall:
         """Kick the player."""
-        self._call_ff("kick", reason)
+        return self._call_ff("kick", reason)
 
-    def teleport(self, location: Location) -> None:
+    def teleport(self, location: Location) -> BridgeCall:
         """Teleport to a location."""
         self._invalidate_field("location", "world")
-        self._call_ff("teleport", location)
+        return self._call_ff("teleport", location)
 
-    def give_exp(self, amount: int) -> None:
+    def give_exp(self, amount: int) -> BridgeCall:
         """Give experience points."""
         self._invalidate_field("exp", "level")
-        self._call_ff("giveExp", amount)
+        return self._call_ff("giveExp", amount)
 
-    def add_effect(self, effect: Effect) -> None:
+    def add_effect(self, effect: Effect) -> BridgeCall:
         """Add a effect."""
-        self._call_ff("addPotionEffect", effect)
+        return self._call_ff("addPotionEffect", effect)
 
-    def remove_effect(self, effect_type: EffectType) -> None:
+    def remove_effect(self, effect_type: EffectType) -> BridgeCall:
         """Remove a effect."""
-        self._call_ff("removePotionEffect", effect_type)
+        return self._call_ff("removePotionEffect", effect_type)
 
     @property
     def effects(self) -> Any:
@@ -1477,9 +1477,9 @@ class Player(Entity):
         """The is op value."""
         return self._call_sync("isOp")
 
-    def set_op(self, value: bool) -> None:
+    def set_op(self, value: bool) -> BridgeCall:
         """Set the op."""
-        self._call_ff("setOp", value)
+        return self._call_ff("setOp", value)
 
     def add_permission(self, permission: str, value: bool = True) -> Any:
         """Add a permission."""
@@ -1511,24 +1511,24 @@ class Player(Entity):
         """Remove a group."""
         return _connection.call(method="removeGroup", args=[self, group], target="permissions")
 
-    def play_sound(self, sound: Sound | str, volume: float = 1.0, pitch: float = 1.0) -> None:
+    def play_sound(self, sound: Sound | str, volume: float = 1.0, pitch: float = 1.0) -> BridgeCall:
         """Play a sound."""
         if isinstance(sound, str):
             sound = Sound.from_name(sound.upper())
 
-        self._call_ff("playSound", sound, volume, pitch)
+        return self._call_ff("playSound", sound, volume, pitch)
 
-    def send_action_bar(self, message: str) -> None:
+    def send_action_bar(self, message: str) -> BridgeCall:
         """Send a action bar."""
-        self._call_ff("sendActionBar", message)
+        return self._call_ff("sendActionBar", message)
 
     def close_inventory(self) -> BridgeCall:
         """Close the player's currently open inventory."""
         return self._call("closeInventory")
 
-    def send_title(self, title: str, subtitle: str = "", fade_in: int = 10, stay: int = 70, fade_out: int = 20) -> None:
+    def send_title(self, title: str, subtitle: str = "", fade_in: int = 10, stay: int = 70, fade_out: int = 20) -> BridgeCall:
         """Send a title."""
-        self._call_ff("sendTitle", title, subtitle, fade_in, stay, fade_out)
+        return self._call_ff("sendTitle", title, subtitle, fade_in, stay, fade_out)
 
     @property
     def tab_list_header(self) -> Any:
@@ -1550,9 +1550,9 @@ class Player(Entity):
         """Set the tab list footer value."""
         self._call_sync("setTabListFooter", footer)
 
-    def set_tab_list_header_footer(self, header: str = "", footer: str = "") -> None:
+    def set_tab_list_header_footer(self, header: str = "", footer: str = "") -> BridgeCall:
         """Set the tab list header footer."""
-        self._call_ff("setTabListHeaderFooter", header, footer)
+        return self._call_ff("setTabListHeaderFooter", header, footer)
 
     @property
     def tab_list_name(self) -> Any:
@@ -1651,13 +1651,13 @@ class Player(Entity):
         """How long the player has been sleeping (ticks)."""
         return self._call_sync("getSleepTicks")
 
-    def set_walk_speed(self, speed: float) -> None:
+    def set_walk_speed(self, speed: float) -> BridgeCall:
         """Set the walk speed."""
-        self._call_ff("setWalkSpeed", speed)
+        return self._call_ff("setWalkSpeed", speed)
 
-    def set_fly_speed(self, speed: float) -> None:
+    def set_fly_speed(self, speed: float) -> BridgeCall:
         """Set the fly speed."""
-        self._call_ff("setFlySpeed", speed)
+        return self._call_ff("setFlySpeed", speed)
 
     @property
     def name(self) -> Any:
@@ -1750,9 +1750,9 @@ class Player(Entity):
         """Set the food level."""
         self._invalidate_field("foodLevel", "food_level")
         self._call_sync("setFoodLevel", level)
-    def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> None:
+    def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> BridgeCall:
         """Set the resource pack."""
-        self._call_ff("setResourcePack", url, hash, required, prompt)
+        return self._call_ff("setResourcePack", url, hash, required, prompt)
 
     @property
     def inventory(self) -> Any:
@@ -1950,37 +1950,37 @@ class Player(Entity):
         return self._call_sync("getClientBrandName")
 
     # --- Methods needing Java handlers ---
-    def hide_player(self, other: Player) -> None:
+    def hide_player(self, other: Player) -> BridgeCall:
         """Hide this player from another player."""
-        self._call_ff("hidePlayer", other)
+        return self._call_ff("hidePlayer", other)
 
-    def show_player(self, other: Player) -> None:
+    def show_player(self, other: Player) -> BridgeCall:
         """Show this player to another player."""
-        self._call_ff("showPlayer", other)
+        return self._call_ff("showPlayer", other)
 
     def can_see(self, other: Player) -> bool:
         """Check if this player can see another player."""
         return self._call_sync("canSee", other)
 
-    def open_book(self, item: Item) -> None:
+    def open_book(self, item: Item) -> BridgeCall:
         """Open a written book for the player."""
-        self._call_ff("openBook", item)
+        return self._call_ff("openBook", item)
 
-    def send_block_change(self, location: Location, material: str) -> None:
+    def send_block_change(self, location: Location, material: str) -> BridgeCall:
         """Send a block change."""
-        self._call_ff("sendBlockChange", location, material)
+        return self._call_ff("sendBlockChange", location, material)
 
-    def send_particle(self, particle: str, location: Location, count: int = 1, offset_x: float = 0, offset_y: float = 0, offset_z: float = 0, extra: float = 0) -> None:
+    def send_particle(self, particle: str, location: Location, count: int = 1, offset_x: float = 0, offset_y: float = 0, offset_z: float = 0, extra: float = 0) -> BridgeCall:
         """Send a particle."""
-        self._call_ff("sendParticle", particle, location, count, offset_x, offset_y, offset_z, extra)
+        return self._call_ff("sendParticle", particle, location, count, offset_x, offset_y, offset_z, extra)
 
     def get_cooldown(self, material: str) -> int:
         """Get the remaining cooldown ticks for a material."""
         return self._call_sync("getCooldown", material)
 
-    def set_cooldown(self, material: str, ticks: int) -> None:
+    def set_cooldown(self, material: str, ticks: int) -> BridgeCall:
         """Set the cooldown."""
-        self._call_ff("setCooldown", material, ticks)
+        return self._call_ff("setCooldown", material, ticks)
 
     def has_cooldown(self, material: str) -> bool:
         """Check if cooldown exists."""
@@ -1993,12 +1993,11 @@ class Player(Entity):
 
         return self._call_sync("getStatistic", stat)
 
-    def set_statistic(self, stat: str, value: int, material_or_entity: str | None = None) -> None:
+    def set_statistic(self, stat: str, value: int, material_or_entity: str | None = None) -> BridgeCall:
         """Set the statistic."""
         if material_or_entity is not None:
-            self._call_ff("setStatistic", stat, material_or_entity, value)
-
-        self._call_ff("setStatistic", stat, value)
+            return self._call_ff("setStatistic", stat, material_or_entity, value)
+        return self._call_ff("setStatistic", stat, value)
 
     @property
     def max_health(self) -> float:
@@ -2031,7 +2030,7 @@ class Player(Entity):
     @bed_spawn_location.deleter
     def bed_spawn_location(self) -> None:
         """Return the player's bed spawn location."""
-        self._call_ff("setBedSpawnLocation", None)
+        self._call_sync("setBedSpawnLocation", None)
 
     @property
     def compass_target(self) -> Location:
@@ -2052,9 +2051,9 @@ class Player(Entity):
         """Access the persistent data container."""
         return self._call_sync("getPDC")
 
-    def set_persistent_data(self, key: str, value: str) -> None:
+    def set_persistent_data(self, key: str, value: str) -> BridgeCall:
         """Set the persistent data."""
-        self._call_ff("setPDC", key, value)
+        return self._call_ff("setPDC", key, value)
 
     def remove_persistent_data(self, key: str) -> Any:
         """Remove a persistent data."""
@@ -4199,9 +4198,9 @@ class Vector(ProxyBase):
 
 class ChatFacade(ProxyBase):
     """Chat helper facade."""
-    def broadcast(self, message: str) -> None:
-        """Broadcast a message to all players. Fire-and-forget; returns immediately."""
-        self._call_ff("broadcast", message)
+    def broadcast(self, message: str) -> BridgeCall:
+        """Broadcast a message to all players. Fire-and-forget; awaiting confirms the call was queued."""
+        return self._call_ff("broadcast", message)
 
 class TextComponent:
     """Builder for rich text (MiniMessage format).
