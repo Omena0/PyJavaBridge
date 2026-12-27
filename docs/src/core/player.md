@@ -547,7 +547,7 @@ Check if this player can see another player.
 
 - **Parameters:**
   - `other` (`Player`) — The player to check.
-- **Returns:** `Awaitable[bool]`
+- **Returns:** `bool`
 
 ### open_book
 
@@ -715,7 +715,7 @@ Remove a persistent data key.
 ### has_persistent_data
 
 ```python
-result = await player.has_persistent_data(key)
+result = player.has_persistent_data(key)
 ```
 
 Check if a persistent data key exists.
@@ -729,7 +729,7 @@ from bridge import NamespacedKey
 
 quest_stage = NamespacedKey("my_plugin", "quest_stage")
 player.set_persistent_data(quest_stage, "3")
-if await player.has_persistent_data(quest_stage):
+if player.has_persistent_data(quest_stage):
     stage = player.persistent_data[str(quest_stage)]
 ```
 
