@@ -1735,8 +1735,16 @@ public class BridgeInstance {
                 yield (int) n;
             }
             case "LONG" -> integralPersistentDataValue(type, number);
-            case "FLOAT" -> number.floatValue();
-            case "DOUBLE" -> number.doubleValue();
+            case "FLOAT" -> {
+                float n = number.floatValue();
+                if (!Float.isFinite(n)) throw new IllegalArgumentException("FLOAT value must be finite and in range");
+                yield n;
+            }
+            case "DOUBLE" -> {
+                double n = number.doubleValue();
+                if (!Double.isFinite(n)) throw new IllegalArgumentException("DOUBLE value must be finite");
+                yield n;
+            }
             default -> throw new IllegalArgumentException("Unsupported persistent data type: " + type);
         };
     }
@@ -1746,6 +1754,7 @@ public class BridgeInstance {
         if (args.size() < 2) throw new IllegalArgumentException("get PDC value requires key and type");
         NamespacedKey key = toNamespacedKey(args.get(0));
         PersistentDataType type = persistentDataType(args.get(1));
+        if (!pdc.has(key, type)) return null;
         return pdc.get(key, type);
     }
 
