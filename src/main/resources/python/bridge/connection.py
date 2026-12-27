@@ -243,7 +243,7 @@ class BridgeConnection:
             "event_type": event_type,
         })
 
-    def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None, aliases: Optional[List[str]] = None) -> None:
+    def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None, aliases: Optional[List[str]] = None, usage: Optional[str] = None) -> None:
         """Register a command name with the server."""
         msg: Dict[str, Any] = {"type": "register_command", "name": name}
         if permission is not None:
@@ -260,6 +260,9 @@ class BridgeConnection:
 
         if aliases:
             msg["aliases"] = list(aliases)
+
+        if usage is not None:
+            msg["usage"] = usage
 
         self.send(msg)
 
