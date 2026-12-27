@@ -30,7 +30,8 @@ These unblock multiple API groups and should be implemented before broad surface
 - [ ] Complete public annotations and __init__.pyi stubs, including event-specific payloads, remaining callbacks, and remaining generic containers.
 - [x] Define `NamespacedKey` as an immutable, validated Python value type with bridge serialization and typed Player/Block PDC inputs.
 - [x] Add generic `PDCType[T]` descriptors and typed scalar get/set/has methods for Player and Block PDCs (`BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`).
-- [ ] Add array, nested-container, and custom PDC types; define Adventure components, profiles, and registry keys as shared first-class types.
+- [x] Add primitive `BYTE_ARRAY`, `INTEGER_ARRAY`, and `LONG_ARRAY` PDC types with Python `list[int]` conversion.
+- [ ] Add nested-container, container-array, and custom PDC types; define Adventure components, profiles, and registry keys as shared first-class types.
 - [ ] Keep reflection-only functionality out of the supported API until a stable PJB abstraction exists.
 
 **Acceptance:** common scripts need few imports; editor completion and strict type checking describe the actual runtime API; no public wrapper requires callers to know Bukkit class names.
