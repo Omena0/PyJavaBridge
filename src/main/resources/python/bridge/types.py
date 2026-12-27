@@ -8,7 +8,7 @@ import logging
 import re
 import threading
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, Required, TYPE_CHECKING, TypeVar, TypedDict
+from typing import Any, Awaitable, Callable, ClassVar, Generic, Optional, Protocol, Required, TYPE_CHECKING, TypeVar, TypedDict
 
 @dataclass(frozen=True, slots=True, eq=False)
 class NamespacedKey:
@@ -58,6 +58,40 @@ class NamespacedKey:
             return self.namespace == other.namespace and self.key == other.key
 
         return False
+
+_PDCValueT = TypeVar("_PDCValueT")
+
+
+@dataclass(frozen=True, slots=True)
+class PDCType(Generic[_PDCValueT]):
+    """Descriptor for one supported Bukkit PersistentDataType primitive."""
+
+    name: str
+
+    _SUPPORTED: ClassVar[frozenset[str]] = frozenset({
+        "BYTE", "SHORT", "INTEGER", "LONG", "FLOAT", "DOUBLE", "STRING",
+    })
+
+    BYTE: ClassVar["PDCType[int]"]
+    SHORT: ClassVar["PDCType[int]"]
+    INTEGER: ClassVar["PDCType[int]"]
+    LONG: ClassVar["PDCType[int]"]
+    FLOAT: ClassVar["PDCType[float]"]
+    DOUBLE: ClassVar["PDCType[float]"]
+    STRING: ClassVar["PDCType[str]"]
+
+    def __post_init__(self) -> None:
+        if self.name not in self._SUPPORTED:
+            raise ValueError(f"Unsupported persistent data type: {self.name!r}")
+
+
+PDCType.BYTE = PDCType("BYTE")
+PDCType.SHORT = PDCType("SHORT")
+PDCType.INTEGER = PDCType("INTEGER")
+PDCType.LONG = PDCType("LONG")
+PDCType.FLOAT = PDCType("FLOAT")
+PDCType.DOUBLE = PDCType("DOUBLE")
+PDCType.STRING = PDCType("STRING")
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
