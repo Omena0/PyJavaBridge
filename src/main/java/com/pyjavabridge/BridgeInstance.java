@@ -2173,6 +2173,26 @@ public class BridgeInstance {
         if ("getBlastResistance".equals(method)) {
             return block.getType().getBlastResistance();
         }
+        if ("getBlockPDCValue".equals(method)) {
+            BlockState state = block.getState();
+            if (state instanceof org.bukkit.block.TileState tile) {
+                return getPersistentDataValue(tile.getPersistentDataContainer(), args);
+            }
+            return null;
+        }
+        if ("setBlockPDCValue".equals(method)) {
+            BlockState state = block.getState();
+            if (state instanceof org.bukkit.block.TileState tile) {
+                setPersistentDataValue(tile.getPersistentDataContainer(), args);
+                tile.update();
+            }
+            return null;
+        }
+        if ("hasBlockPDCValue".equals(method)) {
+            BlockState state = block.getState();
+            return state instanceof org.bukkit.block.TileState tile
+                    && hasPersistentDataValue(tile.getPersistentDataContainer(), args);
+        }
         if ("getBlockPDC".equals(method)) {
             BlockState state = block.getState();
             if (state instanceof org.bukkit.block.TileState tile) {
@@ -2482,6 +2502,16 @@ public class BridgeInstance {
                     if (loc != null) player.setCompassTarget(loc);
                 }
                 return null;
+            }
+            case "getPDCValue" -> {
+                return getPersistentDataValue(player.getPersistentDataContainer(), args);
+            }
+            case "setPDCValue" -> {
+                setPersistentDataValue(player.getPersistentDataContainer(), args);
+                return null;
+            }
+            case "hasPDCValue" -> {
+                return hasPersistentDataValue(player.getPersistentDataContainer(), args);
             }
             case "getPDC", "getPersistentData" -> {
                 PersistentDataContainer pdc = player.getPersistentDataContainer();
