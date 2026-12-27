@@ -82,6 +82,11 @@ describe('Real events (join/chat/block break, unregister, exception isolation)',
 
   test('ignore_cancelled skips cancelled events without changing default delivery', async () => {
     const before = bot.__chatHistory.length
+    bot.chat('/give @s minecraft:stick')
+    await waitUntil(() => bot.inventory.items().some(item => item.name === 'stick'), {
+      label: 'stick available for right-click interaction',
+    })
+    await bot.equip(bot.inventory.items().find(item => item.name === 'stick'), 'hand')
     bot.activateItem()
 
     await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-INTERACT-OBSERVED'), {
