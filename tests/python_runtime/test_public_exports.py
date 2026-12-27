@@ -36,6 +36,25 @@ class EventFieldsTest(unittest.TestCase):
         self.assertIn("damage", fields.__optional_keys__)
 
 
+class EventSpecificPayloadTypesTest(unittest.TestCase):
+    def test_common_event_payload_typed_dicts_have_expected_required_keys(self) -> None:
+        expected = {
+            bridge.PlayerMoveEventFields: {"player", "from", "to"},
+            bridge.PlayerInteractEventFields: {"player", "action", "hand"},
+            bridge.EntityDamageEventFields: {"entity", "damage", "final_damage", "damage_cause"},
+            bridge.EntityTargetEventFields: {"entity", "target", "reason"},
+            bridge.InventoryClickEventFields: {"player", "inventory", "slot", "item"},
+        }
+        for payload, required in expected.items():
+            with self.subTest(payload=payload.__name__):
+                self.assertTrue(is_typeddict(payload))
+                self.assertEqual(payload.__required_keys__, frozenset(required))
+
+    def test_event_class_accepts_payload_type_parameters(self) -> None:
+        typed_event = bridge.Event[bridge.PlayerMoveEventFields]
+        self.assertIs(typed_event.__origin__, bridge.Event)
+
+
 class CommandFieldsTest(unittest.TestCase):
     def test_command_fields_are_optional_and_cover_command_payload(self) -> None:
         fields = bridge.CommandFields
