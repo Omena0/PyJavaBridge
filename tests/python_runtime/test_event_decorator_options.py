@@ -104,6 +104,20 @@ class EventDecoratorOptionTests(unittest.TestCase):
         self.assertEqual(self.connection.commands[0]["description"], "Browse the market.")
         self.assertEqual(self.connection.commands[0]["usage"], "/shop [item]")
 
+    def test_explicit_usage_is_used_for_invalid_arguments(self) -> None:
+        messages: list[str] = []
+
+        class Player:
+            def send_message(self, message: str) -> None:
+                messages.append(message)
+
+        @decorators.command(name="shop", usage="/shop <item> [amount]")
+        async def shop(event: object, item: str, amount: int = 1) -> None:
+            return None
+
+        asyncio.run(shop({"player": Player(), "args": []}))
+        self.assertEqual(messages, ["/shop <item> [amount]"])
+
     def test_explicit_event_type_is_forwarded(self) -> None:
         @decorators.event(event_type="example.plugin.CustomEvent")
         async def custom_event(event: object) -> None:
