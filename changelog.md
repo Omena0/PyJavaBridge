@@ -18,6 +18,10 @@
 - Added `ignore_cancelled=True` to event subscriptions; the default continues to receive cancelled events.
 - Added command aliases through `@command(aliases=[...])`, plus docstring-derived descriptions and explicit `usage=` metadata.
 
+### Test infrastructure
+
+- Disabled natural hostile-mob spawning in the shared Paper integration world through `server.properties`, keeping tests deterministic while preserving normal difficulty and explicit entity-spawn coverage.
+
 ### Python API Correctness
 
 - Defined a curated `bridge.__all__` for predictable `from bridge import *` imports; aligned runtime exports with explicit stub re-exports, exposed `ConsolePlayer` and a correctly named public `AtomicAbortCount` type with internal-only mutation, and tested export completeness and implementation-import leakage.
