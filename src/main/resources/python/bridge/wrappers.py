@@ -726,7 +726,7 @@ class Entity(ProxyBase):
         return self._field_or_call_sync("uuid", "getUniqueId")
 
     @property
-    def type(self) -> Any:
+    def type(self) -> InventoryType:
         """The type value."""
         return self._field_or_call_sync("type", "getType")
 
@@ -2455,11 +2455,11 @@ class World(ProxyBase):
         return False
 
     # --- Game Rules ---
-    def get_game_rule(self, rule: str) -> Any:
+    def get_game_rule(self, rule: str) -> bool | int | None:
         """Get or set a game rule value."""
         return self._call_sync("getGameRule", rule)
 
-    def set_game_rule(self, rule: str, value: Any) -> Any:
+    def set_game_rule(self, rule: str, value: bool | int) -> BridgeCall:
         """Set the game rule."""
         return self._call("setGameRule", rule, value)
 
@@ -2571,7 +2571,7 @@ class Firework:
     """Launch fireworks with custom effects."""
 
     @staticmethod
-    def launch(location: Location, effects: list[FireworkEffect | FireworkEffectData] | None = None, power: int = 1) -> Any:
+    def launch(location: Location, effects: list[FireworkEffect | FireworkEffectData] | None = None, power: int = 1) -> BridgeCall:
         """Launch the firework."""
         world = location.world
         if isinstance(world, str):
@@ -2891,7 +2891,7 @@ class Location(ProxyBase):
 class Block(ProxyBase):
     """Block in the world."""
     @classmethod
-    def create(cls, location: Location, material: Material | str) -> Any:
+    def create(cls, location: Location, material: Material | str) -> Block:
         """Create a new instance."""
         world = location.world
         if isinstance(world, str):
@@ -3216,7 +3216,7 @@ class Chunk(ProxyBase):
 
 class Inventory(ProxyBase):
     """Inventory. Can belong to an entity or block entity, or exist as a standalone open inventory screen."""
-    def __init__(self, size: int = 9, title: str = "", contents: Optional[List[Item]] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, ref_type: Optional[str] = None, ref_id: Optional[str] = None) -> None:
+    def __init__(self, size: int = 9, title: str = "", contents: Optional[List[Item | None]] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, ref_type: Optional[str] = None, ref_id: Optional[str] = None) -> None:
         """Initialise a new Inventory."""
         if handle is None and fields is None and ref_type is None and ref_id is None:
             fields = {"size": int(size), "title": str(title)}
@@ -3229,11 +3229,11 @@ class Inventory(ProxyBase):
         else:
             super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
 
-    def open(self, player: Player) -> Any:
+    def open(self, player: Player) -> BridgeCall:
         """Open the inventory."""
         return player._call("openInventory", self)
 
-    def add_item(self, item: Item) -> Any:
+    def add_item(self, item: Item) -> BridgeCall | None:
         """Add a item."""
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
@@ -3256,7 +3256,7 @@ class Inventory(ProxyBase):
 
         return self._call("addItem", item)
 
-    def set_item(self, slot: int, item: Any) -> Any:
+    def set_item(self, slot: int, item: Item | None) -> BridgeCall | None:
         """Set an item in a slot, validating the index before calling Bukkit."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
@@ -3267,7 +3267,7 @@ class Inventory(ProxyBase):
             return None
         return self._call("setItem", slot, item)
 
-    def get_item(self, slot: int) -> Any:
+    def get_item(self, slot: int) -> BridgeCall | Item | None:
         """Get an item from a slot, returning None when it is outside the inventory."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
@@ -3276,7 +3276,7 @@ class Inventory(ProxyBase):
             return value
         return self._call("getItem", slot)
 
-    def remove_item(self, item: Item) -> Any:
+    def remove_item(self, item: Item) -> BridgeCall | None:
         """Remove a item."""
         if self._handle is None and self._target != "ref":
             contents = list(self.fields.get("contents") or [])
@@ -3290,7 +3290,7 @@ class Inventory(ProxyBase):
 
         return self._call("removeItem", item)
 
-    def clear(self) -> Any:
+    def clear(self) -> BridgeCall | None:
         """Clear all items from the inventory."""
         if self._handle is None:
             self.fields["contents"] = []
@@ -3298,7 +3298,7 @@ class Inventory(ProxyBase):
 
         return self._call("clear")
 
-    def close(self, player: Optional[Player] = None) -> Any:
+    def close(self, player: Optional[Player] = None) -> BridgeCall:
         """Close the inventory."""
         if player is not None:
             return player._call("closeInventory")
@@ -3306,7 +3306,7 @@ class Inventory(ProxyBase):
         return self._call("close")
 
     @property
-    def first_empty(self) -> Any:
+    def first_empty(self) -> int:
         """The first empty value."""
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
@@ -3325,7 +3325,7 @@ class Inventory(ProxyBase):
 
         return self._call_sync("firstEmpty")
 
-    def __getitem__(self, slot: int) -> Any:
+    def __getitem__(self, slot: int) -> Item | None:
         """Return the item in a slot, or ``None`` when the slot is empty or out of range."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
@@ -3334,7 +3334,7 @@ class Inventory(ProxyBase):
             return contents[slot] if slot < len(contents) else None
         return self._call_sync("getItem", slot)
 
-    def __setitem__(self, slot: int, item: Any) -> None:
+    def __setitem__(self, slot: int, item: Item | None) -> None:
         """Put an item in a slot. Acknowledged: the slot holds the item when this returns."""
         if slot < 0:
             raise BridgeError(f"Slot out of range: {slot}")
@@ -3349,7 +3349,7 @@ class Inventory(ProxyBase):
 
 
 
-    def contains(self, material: Material, amount: int = 1) -> Any:
+    def contains(self, material: Material, amount: int = 1) -> BridgeCall | bool:
         """Check if something is contained."""
         if self._handle is None:
             contents = list(self.fields.get("contents") or [])
@@ -3369,7 +3369,7 @@ class Inventory(ProxyBase):
         return self._call("contains", material, amount)
 
     @property
-    def size(self) -> Any:
+    def size(self) -> int:
         """The size value."""
         if self._handle is None:
             return int(self.fields.get("size") or 0)
@@ -3377,7 +3377,7 @@ class Inventory(ProxyBase):
         return self._call_sync("getSize")
 
     @property
-    def contents(self) -> Any:
+    def contents(self) -> list[Item | None]:
         """The contents value."""
         if self._handle is None:
             return self.fields.get("contents") or []
@@ -3385,7 +3385,7 @@ class Inventory(ProxyBase):
         return self._call_sync("getContents")
 
     @property
-    def title(self) -> Any:
+    def title(self) -> str:
         """The title value."""
         return self._call_sync("getTitle")
 
@@ -3416,7 +3416,7 @@ class Inventory(ProxyBase):
         """Return the length."""
         return self.size
 
-    async def __aenter__(self) -> Any:
+    async def __aenter__(self) -> Inventory:
         """Enter the async context and acquire the reflect proxy."""
         return self
 
