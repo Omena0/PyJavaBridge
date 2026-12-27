@@ -222,7 +222,7 @@ class BridgeConnection:
             self._stdout.write(header + handshake)
             self._stdout.flush()
 
-    def subscribe(self, event_name: str, once_per_tick: bool, priority: str | EnumValue = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False) -> None:
+    def subscribe(self, event_name: str, once_per_tick: bool, priority: str | EnumValue = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False, ignore_cancelled: bool = False) -> None:
         """Subscribe to a Bukkit event on the Java side.
 
         Adds support for an optional `non_blocking` flag that scripts may
@@ -239,6 +239,7 @@ class BridgeConnection:
             "priority": priority_name,
             "throttle_ms": throttle_ms,
             "non_blocking": non_blocking,
+            "ignore_cancelled": ignore_cancelled,
         })
 
     def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None) -> None:
