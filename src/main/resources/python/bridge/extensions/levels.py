@@ -96,8 +96,9 @@ class LevelSystem:
             for handler in self._on_level_up:
                 try:
                     import asyncio
+import inspect
                     result = handler(player, new_level)
-                    if asyncio.iscoroutine(result):
+                    if inspect.isawaitable(result):
                         asyncio.ensure_future(result)
                 except Exception:
                     pass
