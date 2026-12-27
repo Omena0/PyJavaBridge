@@ -22,7 +22,7 @@
 
 - Fire-and-forget bridge operations now return awaitables that resolve when the call is queued to the transport; they do not wait for server-side completion. This makes them consistent with the documented asynchronous API and usable with `await` or asyncio task helpers.
 - Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
-- Explicit event type registration now rejects abstract/non-event classes and classes without a public static `HandlerList` accessor; command alias collisions no longer rebind another command's registration.
+- Explicit event type registration now rejects abstract/non-event classes and classes without a public static `HandlerList` accessor; command alias collisions no longer rebind another command's registration. Event throttling now uses an atomic timestamp update so concurrent async events cannot bypass the throttle.
 - `Inventory.set_item()` and `get_item()` now validate slot indices before invoking Bukkit, returning a clear `Slot out of range` error instead of leaking an array-bounds exception.
 - Fixed command permission defaults for operators when a script permission node has not been registered by another plugin; explicitly registered permission defaults remain authoritative.
 - Schematic paste/restore operations now return awaitables. Explicit `@command(usage=...)` text is used in argument-validation replies, while commands without custom usage receive `/<name>` as their Bukkit default.
