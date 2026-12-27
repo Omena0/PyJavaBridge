@@ -1,123 +1,245 @@
-# PyJavaBridge Implementation TODO
+# PyJavaBridge Implementation Roadmap
 
-This list turns the [design specification](design.md) into engineering work. Priorities describe dependency and importance, not delivery dates. Items marked **research** require measurement or source inspection before implementation.
+This file turns [MISSING_API.txt](MISSING_API.txt) into an ordered implementation plan. The missing-API inventory describes what is absent; this roadmap describes what to build first, the dependencies between features, and how to verify completion.
 
-## P0 — Preserve the public contracts
+Priorities are dependency/importance tiers, not release dates. A feature is complete only when its public Python API, Java implementation, typing, documentation, and behavioral tests agree. Reflection is an escape hatch, not a substitute for a typed API.
 
-### API surface
+## Working rules
 
-- [ ] Audit the public `bridge` namespace and produce a curated `__all__` for `from bridge import *`.
-- [ ] Move specialist functionality into focused modules and standardize `bridge.extensions` imports.
-- [ ] Replace Java-shaped getters with Python properties throughout the public API.
-- [ ] Add strict, complete typing for public classes, events, commands, callbacks, and generic containers.
-- [ ] Ensure reflection-only functionality has a supported PJB abstraction before it is considered complete.
+- Keep the normal Python surface ergonomic: properties, typed wrappers, decorators, and from bridge import * for common APIs.
+- Keep Bukkit/Paper types and reflection details behind the Java implementation.
+- Build shared primitives once (keys, typed values, components, handles, lifecycle ownership) instead of duplicating them in each feature.
+- Prefer small, composable APIs over one large wrapper that exposes every backend method.
+- Add behavior tests through the public Python API. Method existence or a successful generic bridge response is not functional coverage.
+- Update MISSING_API.txt when scope changes, and update this roadmap when an item is implemented or reprioritized.
 
-### Events and commands
+## P0 — Foundations and core developer workflows
 
-- [ ] Replace the catch-all event model with event-specific classes and precise type annotations.
-- [ ] Implement event discovery from handler function names and `@event` registration.
-- [ ] Infer command names, accepted arguments, in-game argument types, and return handling from function signatures.
-- [ ] Use function docstrings as command descriptions, with explicit decorator overrides.
-- [ ] Make async event handling the default and ensure event tasks are managed by the owning script.
-- [ ] Implement explicit per-handler rate limits; verify that no other code path silently drops events.
-- [ ] Implement the global synchronous-event wait limit and per-handler override, including `None` to disable the timeout.
-- [ ] Ensure timeout means “stop waiting on the server thread”, not “cancel the Python handler”. Test late completion and late bridge operations.
-- [ ] **Research:** specify dispatch/queue behavior for event bursts and mixed sync/async events. Preserve delivery of every non-rate-limited event while respecting server-thread constraints.
+These unblock multiple API groups and should be implemented before broad surface-area expansion.
 
-### Valid state and cache coherence
+### 1. Public API structure and typing
 
-- [ ] Inventory public state properties and classify their source, mutation paths, and freshness requirements.
-- [ ] Design the Python-side state mirror and authoritative invalidation/update protocol.
-- [ ] Apply invalidations or updates before dispatching the event that describes the corresponding state change.
-- [ ] Make each getter check validity and synchronously resolve absent/dirty data before returning.
-- [ ] Verify that nested properties and collection members cannot silently expose stale state.
-- [ ] Define which returned objects are immutable snapshots and which are live PJB proxies.
-- [ ] Test property reads before and after mutations from Python, server logic, events, and other players.
+- [ ] Audit bridge exports and define a curated root __all__ for from bridge import *.
+- [ ] Standardize specialist imports and the bridge.extensions namespace.
+- [ ] Replace Java-shaped getters with Python properties where appropriate.
+- [ ] Complete public annotations and __init__.pyi stubs, including event payloads, commands, callbacks, and generic containers.
+- [ ] Define shared first-class types used across APIs: NamespacedKey, typed PDC values, Adventure components, profiles, and registry keys.
+- [ ] Keep reflection-only functionality out of the supported API until a stable PJB abstraction exists.
 
-### Per-handler prefetch
+**Acceptance:** common scripts need few imports; editor completion and strict type checking describe the actual runtime API; no public wrapper requires callers to know Bukkit class names.
 
-- [ ] Add a default prefetch map for each event handler/event type.
-- [ ] Add APIs to extend the defaults and remove unwanted entries.
-- [ ] Track property/data access counts separately for each handler.
-- [ ] **Research:** choose count lifetime/decay and a fetch-cost estimate for prioritization.
-- [ ] Implement a prefetch planner that spends only the available bridge-time budget and fetches the highest-value entries first.
-- [ ] Guarantee that an unprefetched or budget-deferred property still resolves correctly on access.
-- [ ] Add diagnostics showing prefetch hits, misses, cost, and properties that are frequently fetched on demand.
+### 2. Plugin lifecycle, services, and plugin messaging
 
-### Tick lifecycle
+- [ ] Add typed plugin lookup/listing and plugin metadata (name, version, description, data folder, enabled state).
+- [ ] Add controlled plugin enable/disable operations with clear failure reporting.
+- [ ] Add ServicesManager registration, lookup, priority, and unregister APIs.
+- [ ] Add incoming/outgoing plugin channel registration and listener callbacks.
+- [ ] Add player/world plugin-message sending.
+- [ ] Add plugin-owned resource/configuration helpers, including bundled resources and YAML configuration.
 
-- [ ] **Research:** enumerate the actual vanilla server-wide and per-dimension tick phases from every supported Minecraft server version, using vanilla lifecycle code and profiler boundaries as the source of truth.
-- [ ] Preserve the hierarchy between server-wide phases and nested per-dimension phases.
-- [ ] Define public PJB enum value(s) with one-to-one coverage so every real phase can be addressed; do not reduce the API to a few synthetic milestones.
-- [ ] Implement phase-aware scheduling without exposing Bukkit/Paper types.
-- [ ] Document and test callback order, repeat behavior, and guarantees at each phase.
-- [ ] Establish how version-specific phase changes are represented without silently omitting phases.
+**Dependencies:** public key/type primitives and script-owned registration cleanup.
 
-### Script ownership and lifecycle
+**Acceptance:** registration is owned by the registering script/plugin; unload removes PJB-managed listeners, channels, and services; tests cover duplicate registration, missing providers, and cleanup.
 
-- [ ] Track every PJB-managed registration/task/callback created during a server script's execution under that script's identity.
-- [ ] Ensure unload removes event handlers, commands, subscriptions, scheduled callbacks, and managed tasks.
-- [ ] Ensure failed loads perform the same PJB-managed cleanup while leaving ordinary external side effects untouched.
-- [ ] Implement reload strictly as unload followed by fresh execution; leave failed reloads unloaded.
-- [ ] Keep `server_boot` tied to server startup, not individual script load/reload.
-- [ ] Add lifecycle tests for load, unload, load failure, reload success, and reload failure.
+### 3. Events and commands
 
-### Client script lifecycle and permissions
+#### Events
 
-- [ ] Finalize the client script registration record: identifier, content hash, source, startup mode, required capabilities, and metadata.
-- [ ] Support static distribution from `scripts/client/` and dynamic registration from Python.
-- [ ] Persist registrations across reconnects and revalidate content hashes before execution.
-- [ ] Implement distinct stop and unregister operations.
-- [ ] Keep client script lifetime independent from the Python script that registered it.
-- [ ] Isolate script failures so unrelated client scripts continue running.
-- [ ] Implement a per-server permission registry and advertise requirements in the server-list ping response.
-- [ ] Implement runtime permission requests as additive requests for missing permissions only.
-- [ ] Enforce permissions at the client API/sandbox boundary and define server behavior when mandatory permissions are denied.
-- [ ] Implement resource caching with content hashes and server-provided revalidation TTL.
-- [ ] Test that reconnect, stop, unregister, changed hashes, and permission changes follow the specified lifecycle.
+- [x] Generate the CLI event catalogue from concrete Bukkit/Paper Event classes with a static HandlerList; cover the supported Paper API packages and test catalogue completeness.
+- [ ] Add subscription by explicit event class/type, in addition to function-name discovery.
+- [ ] Support third-party plugin events and custom event classes.
+- [ ] Add ignore_cancelled subscription behavior.
+- [ ] Replace catch-all payloads with event-specific Python classes and precise annotations.
+- [ ] Expand event-specific enums, mutation methods, and supported return-value overrides.
+- [ ] Add a generalized, typed event mutation model where multiple events share the same operation.
 
-## P1 — Improve throughput without weakening guarantees
+#### Commands
 
-### Batching and async operations
+- [ ] Add command aliases (for example, @alias("name")).
+- [ ] Extend the existing decorator with descriptions, usage, permission, and other command metadata.
+- [ ] Infer command name, argument types, defaults, and return behavior from function signatures and annotations.
+- [ ] Improve argument conversion errors and expose typed argument objects.
+- [ ] Add a native Paper Commands / BasicCommand integration.
+- [ ] Design a separate ergonomic Brigadier API: literal/argument nodes, nested trees, requirements, suggestions, redirects, forks, and execution context. Keep the simple @command API as the common path.
 
-- [ ] Audit operation semantics: calls start immediately and return awaitables for their already-running result.
-- [ ] Test awaiting immediately, awaiting later, discarding the awaitable, and observing expected/unexpected failures.
-- [ ] Keep routine fire-and-forget operations quiet while ensuring real failures remain diagnosable.
-- [ ] Document and test explicit batching through `server.frame()`.
-- [ ] **Research:** measure whether any low-level output coalescing exists and distinguish it from logical request batching.
-- [ ] Avoid automatic batching windows unless measurements demonstrate a benefit and ordering/completion semantics remain clear.
+**Acceptance:** tests exercise registration, dispatch, cancellation, argument parsing, aliases, permissions, errors, and unregister through real Paper events/commands.
 
-### Event and bridge performance
+### 4. Script-owned lifecycle and task management
 
-- [ ] **Research:** build focused benchmarks for high-frequency property reads, event bursts, and dependent request/response sequences.
+- [ ] Track every PJB-managed event handler, command, subscription, service, channel, and scheduled callback by owning script.
+- [ ] Remove owned registrations on unload and on failed load, without undoing unrelated external side effects.
+- [ ] Make reload an unload followed by fresh execution; a failed reload remains unloaded.
+- [ ] Add explicit handles and cancellation for scheduled tasks.
+- [ ] Keep server_boot tied to server startup, not individual script reloads.
+- [ ] Add lifecycle regression tests for load, failure, unload, reload, and repeated registration.
+
+**Acceptance:** no PJB-owned callback remains active after its owner unloads; external changes made by user code are not silently rolled back.
+
+### 5. Correct state, events, and bridge execution semantics
+
+- [ ] Inventory public state properties and document their source, mutation paths, and freshness requirements.
+- [ ] Implement a coherent Python-side state mirror with authoritative update/invalidation.
+- [ ] Apply state updates before dispatching the event that describes the change.
+- [ ] Ensure getters synchronously resolve absent/dirty values; nested properties and collection members cannot silently expose stale data.
+- [ ] Define immutable snapshots versus live PJB proxy objects.
+- [ ] Add per-handler prefetch defaults, extension/removal APIs, and per-handler access statistics.
+- [ ] Research access-count lifetime/decay and fetch-cost estimates; implement a budgeted prefetch planner.
+- [ ] Preserve correct on-demand reads when a value was not prefetched.
+- [ ] Add prefetch hit/miss/cost diagnostics.
+- [ ] Implement the global synchronous-event wait limit and per-handler override, including None to disable the timeout.
+- [ ] Ensure timeout stops server-thread waiting but does not cancel the Python handler; test late completion and late bridge operations.
+- [ ] Research event-burst and mixed sync/async dispatch behavior without silently dropping non-rate-limited events.
+
+**Acceptance:** property reads are valid at access time; event handlers see the state described by their event; timeouts never imply Python cancellation; delivery is lossless unless a handler explicitly opts into rate limiting.
+
+### 6. Tick lifecycle
+
+- [ ] Research actual vanilla server-wide and per-dimension tick phases for supported versions using lifecycle code and profiler boundaries.
+- [ ] Preserve server-wide versus nested per-dimension phase hierarchy.
+- [ ] Define public PJB enum values with one-to-one coverage of real phases.
+- [ ] Implement phase-aware scheduling without exposing Bukkit/Paper classes.
+- [ ] Document and test phase ordering, repeat behavior, and version-specific changes.
+
+**Acceptance:** every supported vanilla phase can be addressed without collapsing distinct phases into synthetic milestones.
+
+## P1 — Complete the core Bukkit/Paper API
+
+Implement these API groups on top of the shared types, lifecycle ownership, event model, and state semantics above. Within each group, start with common read/write operations and expand to specialized behavior.
+
+### 7. Player identity and player management
+
+- [ ] Add OfflinePlayer lookup, online/played-time data, statistics, operator state, profile, and PDC.
+- [ ] Add PlayerProfile creation/lookup, textures, properties, and modification.
+- [ ] Add profile/IP ban lists, ban entries, temporary bans, expiry, lookup, and removal.
+- [ ] Add whitelist management.
+- [ ] Complete Paper player features: client options/input, view and simulation distance, per-player time/weather, spectator target, health scaling, idle duration, resource-pack status/multiple packs, cookies, chat completions, and player-list ordering.
+
+### 8. Entity hierarchy and behavior
+
+- [ ] Build typed wrappers for the Bukkit entity hierarchy (living entities, mobs, animals, ageable/tameable, damageable, projectiles, vehicles, hanging entities, explosives, and relevant subtypes).
+- [ ] Complete LivingEntity: health/absorption, damage sources, potion effects, equipment/armor, invulnerability, no-damage ticks, leashes, and breeding.
+- [ ] Complete Mob: AI/target controls, goals/behaviors, memory, and mob-specific settings.
+- [ ] Expand projectile and vehicle APIs.
+- [ ] Add complete entity attributes and modifier management.
+
+**Acceptance:** subtype-specific methods are available only on appropriate typed wrappers; stale/removed handles fail predictably.
+
+### 9. World, chunk, biome, and block APIs
+
+- [ ] Complete Chunk: snapshots, persistent data, force loading, plugin tickets, entities/block entities, inhabited time, and chunk state.
+- [ ] Add biome lookup/modification and biome-specific data.
+- [ ] Add complete WorldBorder, WorldInfo, and world configuration wrappers.
+- [ ] Expand structures and structure templates.
+- [ ] Complete world/block ray-tracing options and advanced entity targeting/nearby queries.
+- [ ] Add world-level plugin messaging and PDC.
+- [ ] Add generic BlockState and TileState wrappers.
+- [ ] Complete BlockData and typed block-data subtypes.
+- [ ] Add specialized block states (containers, furnaces, brewing stands, dispensers, spawners, signs, banners, lecterns, beehives, command/structure blocks, and others).
+- [ ] Complete container/inventory state manipulation, block PDC, metadata, and block interaction/state operations.
+
+### 10. Items, inventories, and menus
+
+- [ ] Complete the ItemMeta hierarchy (skulls, books, potions, banners, fireworks, maps, leather armor, compasses, bundles, crossbows, and other specialized metadata).
+- [ ] Add modern Paper DataComponent types, typed get/set/remove/default operations, and item-specific component values.
+- [ ] Complete item customization, attribute modifiers, enchantments, flags, item model, tooltip, consumable, and equippable components.
+- [ ] Improve ItemStack serialization/deserialization.
+- [ ] Add InventoryView and complete HumanEntity inventory APIs.
+- [ ] Complete inventory types and custom InventoryHolder support.
+- [ ] Add native Paper menu types and specialized anvil, smithing, merchant, and other views.
+- [ ] Expand inventory click/context data and transaction handling.
+- [ ] Add native Paper Dialog support.
+
+### 11. Recipes and loot
+
+- [ ] Add blasting, smoking, campfire, stonecutting, smithing, and trimming recipes.
+- [ ] Add custom recipe choices/ingredients, discovery, lookup, iteration, and management.
+- [ ] Wrap native Bukkit/Paper LootTable and LootContext.
+- [ ] Add native loot generation and loot-table registration/modification.
+
+### 12. Persistence and metadata
+
+- [ ] Implement full PersistentDataContainer with primitive, array, nested-container, container-array, and custom data types.
+- [ ] Support PDC on entities, chunks, worlds, items, block states, offline players, and players.
+- [ ] Add Bukkit Metadatable, MetadataValue, and plugin-owned metadata.
+- [ ] Make NamespacedKey a first-class Python type.
+
+### 13. Text, chat, and client-facing UI
+
+- [ ] Add Adventure Component and serializer wrappers, including MiniMessage parsing.
+- [ ] Add the complete Audience interface and rich component message sending.
+- [ ] Add component-based titles, action bars, tab-list messages, and boss-bar viewer management.
+- [ ] Add MapView, MapRenderer, MapCanvas, cursor, and decoration APIs.
+- [ ] Complete player-list entry management.
+- [ ] Keep existing TextComponent convenience helpers as wrappers over the native component model, not as its replacement.
+
+### 14. Registries and data-driven content
+
+- [ ] Add typed Paper Registry lookup and registry keys.
+- [ ] Integrate Paper RegistryEvent, bootstrap/lifecycle registration, COMMANDS, TAGS, and DATAPACK_DISCOVERY.
+- [ ] Add tag access and registry-backed values.
+- [ ] Complete advancement and predicate management.
+- [ ] Implement the missing Java paths for register_worldgen() and register_tag(); ensure apply_all() applies them.
+- [ ] Define runtime data-driven content registration and validation.
+
+**Dependency:** Paper lifecycle/registry callbacks use a separate API from Bukkit Event/HandlerList subscriptions. Do not try to add them to the ordinary event catalogue.
+
+### 15. Server administration and utilities
+
+- [ ] Add permission definitions, attachments, defaults, recalculation, and effective-permission inspection.
+- [ ] Add HelpMap/help topics and Conversation APIs.
+- [ ] Complete Bukkit configuration APIs.
+- [ ] Add native structure APIs and remaining server settings/management.
+- [ ] Complete plugin-owned metadata and resource management not covered by the lifecycle work above.
+
+## P2 — Specialized platform integration and measured performance work
+
+### 16. Performance and bulk data
+
+- [ ] Benchmark high-frequency property reads, event bursts, dependent request/response sequences, and representative payload sizes.
 - [ ] Instrument Python execution, serialization, IPC, queue wait, server-thread dispatch, and Minecraft operation time separately.
-- [ ] Record event queue depth, handler latency, sync wait duration, timeout count, and events processed per tick.
-- [ ] Reduce dispatch overhead without rate-limiting or dropping events by default.
-- [ ] Evaluate grouping transport messages for bursts while still invoking every handler individually.
-- [ ] **Research:** verify whether the current Java main-thread queue spin behavior improves chained calls, and do not confuse it with true message batching.
+- [ ] Record queue depth, handler latency, sync wait duration, timeout count, and events processed per tick.
+- [ ] Reduce dispatch overhead without default rate limiting or event loss.
+- [ ] Evaluate transport message grouping while still invoking every handler individually.
+- [ ] Research whether current main-thread queue spinning improves chained calls; distinguish it from actual batching.
+- [ ] Research bulk block/chunk data APIs (including palette-based representations) for workloads dominated by repeated property access.
+- [ ] Evaluate which client features are better served by direct Python wrappers versus client-script workflows.
+- [ ] Provide examples for custom server/client messages with developer-defined payload formats.
 
-### Bulk data and client execution
+### 17. Advanced Minecraft integration
 
-- [ ] **Research:** identify workloads where repeated block/chunk property access dominates bridge cost.
-- [ ] Design bulk chunk/block data APIs for local Python processing, potentially using palette-based representations.
-- [ ] Evaluate which client capabilities should be direct Python calls versus client-script workflows.
-- [ ] Provide examples for server/client messages with developer-defined payload formats.
+- [ ] Research generic inbound/outbound packet interception, packet modification/cancellation, packet injection, and per-player packet listeners.
+- [ ] Evaluate Netty pipeline hooks and a ProtocolLib-like API.
+- [ ] Research managed NMS instrumentation/hooks and native custom entity registration.
+- [ ] Evaluate custom vanilla behavior hooks and virtual per-player world/entity state beyond current packet-based conveniences.
 
-## P2 — Explore after the core is reliable
+These features require dedicated Java-side integration, Netty hooks, ProtocolLib-like infrastructure, or server modifications. Keep them separate from the ordinary Bukkit/Paper wrapper work.
 
-- [ ] **Research:** benchmark shared-memory IPC against the current transport using representative payload sizes and call patterns.
-- [ ] Evaluate world-generation APIs. Prefer callback/decorator-oriented stages if they fit the vanilla lifecycle better than a `yield`-based interface.
-- [ ] Decide whether `.pjb` script bundles are needed and, if so, define manifest/metadata format.
-- [ ] Consider semi-persistent client script data separately from registered scripts and cached resources; define update/unregister invalidation before implementing it.
-- [ ] Add higher-level performance tooling only after the core instrumentation identifies actionable bottlenecks.
+### 18. World generation and packaging
 
-## Acceptance checks
+- [ ] Evaluate world-generation APIs using vanilla lifecycle constraints; prefer declarative or Java-side stages over Python callbacks in per-block/per-column hot paths.
+- [ ] Decide whether .pjb bundles are useful; if so, specify their manifest and metadata.
+- [ ] Consider semi-persistent client script data separately from registered scripts and cached resources; define update/unregister invalidation first.
 
-- [ ] A typical script can use common APIs with minimal imports and no Java/Bukkit knowledge.
-- [ ] Every public property returns current valid state synchronously.
-- [ ] Event delivery is lossless unless the developer explicitly configures a rate limit.
-- [ ] Synchronous-event timeout never falsely claims to cancel Python execution.
+Python callbacks for ChunkGenerator, BiomeProvider, BlockPopulator, and other extremely high-frequency generation hooks are not a target unless a benchmark demonstrates a viable execution model.
+
+## Completion and verification checklist
+
+For each feature group:
+
+- [ ] Public Python wrapper and type stub are implemented.
+- [ ] Java backend validates arguments and reports useful errors.
+- [ ] Registration, ownership, cleanup, and failure behavior are defined.
+- [ ] Documentation describes observable behavior and includes working examples.
+- [ ] Unit tests cover conversion, validation, and edge cases.
+- [ ] Paper integration tests verify real server state and side effects.
+- [ ] The relevant entry in MISSING_API.txt is updated.
+
+Global acceptance:
+
+- [ ] Common APIs require minimal imports and no Bukkit/Paper knowledge.
+- [ ] Public properties return valid current state synchronously.
+- [ ] Event delivery is lossless unless a handler explicitly configures a rate limit.
+- [ ] Synchronous-event timeout does not imply Python handler cancellation.
+- [ ] Script unload removes PJB-managed work owned by that script.
 - [ ] Every supported vanilla tick phase is represented in the PJB API.
-- [ ] Unloading a Python script removes all PJB-managed work it owns, but does not implicitly unregister client scripts.
-- [ ] Client scripts persist and update according to their independent registration lifecycle.
-- [ ] Optimizations do not weaken any of the contracts above.
+- [ ] Optimizations preserve correctness, ordering, and lifecycle guarantees.

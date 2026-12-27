@@ -1,4 +1,3 @@
-
 PJB PUBLIC API — MISSING / INCOMPLETE
 Target: High-level coverage of Bukkit, Spigot and Paper APIs.
 Reflection is an escape hatch, NOT feature coverage.
@@ -46,7 +45,7 @@ For full API create classes for nodes and make it ergonomic to use.
 Use decorators for the actual code execution instead of passing in function as arg.
 
 [EVENTS]
-- Complete Bukkit, Spigot and Paper event discovery. (some are missing. update ./pjb script with added events)
+- [x] Complete event catalogue for concrete Bukkit/Paper Event subclasses with a static HandlerList, generated from the supported Paper API and checked by EventCatalogTest.
 - Subscription directly by event class, not only function-name mapping.
 - Third-party plugin and custom event registration.
 - ignoreCancelled option.
@@ -55,13 +54,7 @@ Use decorators for the actual code execution instead of passing in function as a
 - More event return-value overrides.
 - Typed event-specific mutation APIs.
 
-Current resolver does not cover all event packages:
-- org.spigotmc.event.player.*
-- com.destroystokyo.paper.event.*
-- io.papermc.paper.event.connection.*
-- io.papermc.paper.event.inventory.*
-- io.papermc.paper.event.packet.*
-- io.papermc.paper.event.server.*
+The ./pjb events catalogue covers concrete classes in the standard Bukkit Event / HandlerList listener system, including the supported Spigot and Paper packages. Paper lifecycle and registry callbacks (such as LifecycleEvent and RegistryComposeEvent) use a separate registration API and are not part of this catalogue.
 
 [PLAYER AND PLAYER IDENTITY]
 - OfflinePlayer API:
