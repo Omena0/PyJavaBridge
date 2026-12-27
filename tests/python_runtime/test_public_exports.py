@@ -25,6 +25,22 @@ class PublicExportsTest(unittest.TestCase):
 
 
 
+class AtomicAbortCountTest(unittest.TestCase):
+    def test_count_is_int_like_and_clamped(self) -> None:
+        count = bridge.AtomicAbortCount()
+        self.assertEqual(int(count), 0)
+        self.assertFalse(count)
+
+        count._set(3)
+        self.assertEqual(int(count), 3)
+        self.assertEqual(count, 3)
+        self.assertEqual(str(count), "3")
+        self.assertTrue(count)
+
+        count._set(-1)
+        self.assertEqual(int(count), 0)
+
+
 class ExtensionExportsTest(unittest.TestCase):
     def test_all_extension_exports_exist_and_are_unique(self) -> None:
         import bridge.extensions as extensions
