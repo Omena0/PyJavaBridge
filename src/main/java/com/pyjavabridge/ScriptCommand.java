@@ -25,9 +25,10 @@ class ScriptCommand extends Command {
     private final Map<Integer, List<String>> completions = new HashMap<>();
     private volatile boolean hasDynamicTabComplete = false;
 
-    ScriptCommand(String name, BridgeInstance instance, String description) {
+    ScriptCommand(String name, BridgeInstance instance, String description, List<String> aliases) {
         super(name);
         this.instance = instance;
+        setAliases(aliases != null ? aliases : List.of());
         if (description != null && !description.isBlank()) {
             setDescription(description);
         }
@@ -62,7 +63,7 @@ class ScriptCommand extends Command {
         this.hasDynamicTabComplete = dynamic;
     }
 
-    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, Logger logger) {
+    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, List<String> aliases, Logger logger) {
         CommandMap map = getCommandMap(logger);
 
         if (map == null) {
@@ -72,7 +73,7 @@ class ScriptCommand extends Command {
 
         String commandName = name.toLowerCase();
         boolean rebound = rebindExistingScriptCommands(map, commandName, instance, permission, completions,
-                hasDynamicTabComplete, logger);
+                hasDynamicTabComplete, aliases, logger);
         if (rebound) {
             return;
         }
@@ -83,7 +84,7 @@ class ScriptCommand extends Command {
             logger.warning("Command /" + commandName + " already registered by another plugin.");
         }
 
-        ScriptCommand cmd = new ScriptCommand(commandName, instance, description);
+        ScriptCommand cmd = new ScriptCommand(commandName, instance, description, aliases);
         cmd.setScriptPermission(permission);
         cmd.setCompletions(completions);
         cmd.setDynamicTabComplete(hasDynamicTabComplete);
@@ -93,12 +94,12 @@ class ScriptCommand extends Command {
     @SuppressWarnings("unchecked")
     private static boolean rebindExistingScriptCommands(CommandMap map, String commandName,
             BridgeInstance instance, String permission, Map<Integer, List<String>> completions,
-            boolean hasDynamicTabComplete, Logger logger) {
+            boolean hasDynamicTabComplete, List<String> aliases, Logger logger) {
         boolean updated = false;
 
         Command direct = map.getCommand(commandName);
         if (direct instanceof ScriptCommand scriptCommand) {
-            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete);
+            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, aliases);
             updated = true;
         }
 
@@ -132,11 +133,12 @@ class ScriptCommand extends Command {
     }
 
     private static void applyRegistration(ScriptCommand scriptCommand, BridgeInstance instance,
-            String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete) {
+            String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, List<String> aliases) {
         scriptCommand.setInstance(instance);
         scriptCommand.setScriptPermission(permission);
         scriptCommand.setCompletions(completions);
         scriptCommand.setDynamicTabComplete(hasDynamicTabComplete);
+        scriptCommand.setAliases(aliases != null ? aliases : List.of());
     }
 
     private static CommandMap getCommandMap(Logger logger) {
