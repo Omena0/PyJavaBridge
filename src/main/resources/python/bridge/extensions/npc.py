@@ -44,6 +44,7 @@ class NPC:
         if uuid:
             _npc_registry[str(uuid)] = self
 
+    @classmethod
     async def spawn(cls, location: Any, entity_type: Any = "VILLAGER",
             name: str | None = None, **kwargs: Any) -> NPC:
         """Spawn an NPC at a location. AI is disabled automatically."""
