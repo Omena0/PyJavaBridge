@@ -257,10 +257,43 @@ class ProxyBase:
 
 _EventPayloadT = TypeVar("_EventPayloadT")
 
+_EVENT_OPTIONAL_FIELDS = frozenset({
+    "player",
+    "block",
+    "entity",
+    "damager",
+    "damage",
+    "final_damage",
+    "damage_cause",
+    "item",
+    "inventory",
+    "chunk",
+    "action",
+    "hand",
+    "from",
+    "to",
+    "cause",
+    "velocity",
+    "reason",
+    "message",
+    "new_slot",
+    "previous_slot",
+    "amount",
+    "slot",
+    "target",
+})
+
 
 class Event(ProxyBase, Generic[_EventPayloadT]):
     fields: _EventPayloadT
     """Base event proxy."""
+
+    def __getattr__(self, name: str) -> Any:
+        """Return None for known optional event fields that were not supplied."""
+        if name in _EVENT_OPTIONAL_FIELDS:
+            return self.fields.get(name)
+
+        return super().__getattr__(name)
     def cancel(self) -> Any:
         """Cancel the event.
 
