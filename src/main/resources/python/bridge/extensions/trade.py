@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import bridge
@@ -237,7 +238,7 @@ class _TradeSession:
                 result = handler(self.p1, self.p2, self.items1, self.items2,
                     self.balance1, self.balance2)
 
-                if asyncio.iscoroutine(result):
+                if inspect.isawaitable(result):
                     await result
             except Exception:
                 pass
