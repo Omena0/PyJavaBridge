@@ -8,6 +8,7 @@ from typing import Any
 
 from bridge import decorators
 from bridge.connection import BridgeConnection
+from bridge.types import BridgeCall
 
 
 class RecordingConnection:
@@ -131,6 +132,18 @@ class EventDecoratorOptionTests(unittest.TestCase):
             return None
 
         self.assertEqual(self.connection.subscriptions[0][-2:], (False, None))
+
+    def test_bridge_call_accepts_custom_awaitables(self) -> None:
+        class CustomAwaitable:
+            def __await__(self):
+                async def value() -> int:
+                    return 42
+                return value().__await__()
+
+        async def run() -> int:
+            return await BridgeCall(CustomAwaitable())
+
+        self.assertEqual(asyncio.run(run()), 42)
 
     def test_fire_and_forget_calls_return_awaitables(self) -> None:
         connection = object.__new__(BridgeConnection)
