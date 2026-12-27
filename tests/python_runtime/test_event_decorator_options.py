@@ -74,6 +74,25 @@ class EventDecoratorOptionTests(unittest.TestCase):
 
         self.assertEqual(self.connection.commands[0]["aliases"], ["market", "bazaar"])
 
+    def test_connection_serializes_command_metadata(self) -> None:
+        connection = object.__new__(BridgeConnection)
+        sent: list[dict[str, Any]] = []
+        connection.send = sent.append  # type: ignore[method-assign]
+
+        connection.register_command(
+            "shop", permission="market.use", description="Browse the market.",
+            aliases=["market"], usage="/shop [item]",
+        )
+
+        self.assertEqual(sent, [{
+            "type": "register_command",
+            "name": "shop",
+            "permission": "market.use",
+            "description": "Browse the market.",
+            "aliases": ["market"],
+            "usage": "/shop [item]",
+        }])
+
     def test_command_docstring_and_usage_are_registered(self) -> None:
         @decorators.command(usage="/shop [item]")
         async def shop(event: object) -> None:
