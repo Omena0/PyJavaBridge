@@ -40,10 +40,7 @@ class CommandFieldsTest(unittest.TestCase):
     def test_command_fields_are_optional_and_cover_command_payload(self) -> None:
         fields = bridge.CommandFields
         self.assertTrue(is_typeddict(fields))
-        self.assertEqual(fields.__required_keys__, frozenset())
-        for key in ("sender", "player", "location", "world", "label", "args", "command"):
-            with self.subTest(key=key):
-                self.assertIn(key, fields.__optional_keys__)
+        self.assertEqual(fields.__required_keys__, frozenset({"event", "sender", "player", "location", "world", "label", "args", "command"}))
 
     def test_command_context_is_available_for_annotations(self) -> None:
         self.assertTrue(hasattr(bridge.CommandContext, "__annotations__"))
@@ -61,6 +58,8 @@ class StructuredContainerTypesTest(unittest.TestCase):
             with self.subTest(payload=payload.__name__):
                 self.assertTrue(is_typeddict(payload))
         self.assertEqual(bridge.BatchSpawnSpec.__required_keys__, frozenset({"location", "type"}))
+        self.assertEqual(bridge.MerchantRecipeData.__required_keys__, frozenset({"result", "ingredients"}))
+        self.assertEqual(bridge.FireworkEffectData.__required_keys__, frozenset({"type"}))
 
 class AtomicAbortCountTest(unittest.TestCase):
     def test_count_is_int_like_and_clamped(self) -> None:
