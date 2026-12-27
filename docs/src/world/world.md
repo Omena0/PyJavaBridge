@@ -140,7 +140,7 @@ All game rules as a dictionary keyed by game-rule name.
 - **Type:** `WorldBorderSettings`
 - **Settable:** `world.world_border = {"center_x": 0.0, "center_z": 0.0, "size": 1000.0}`
 
-The world border settings are returned as a dictionary. The setter accepts any subset of `center_x`, `center_z`, `size`, `damage_amount`, `damage_buffer`, `warning_distance`, and `warning_time`.
+The `WorldBorderSettings` mapping accepts any subset of `center_x`, `center_z`, `size`, `damage_amount`, `damage_buffer`, `warning_distance`, and `warning_time`. The read property returns all of these fields.
 
 ### `__contains__`
 
@@ -392,7 +392,7 @@ await world.set_game_rule("randomTickSpeed", 10)
 ### get_highest_block_at
 
 ```python
-block = await world.get_highest_block_at(x, z)
+block = world.get_highest_block_at(x, z)
 ```
 
 Get the highest non-air block at the given X/Z coordinates.
@@ -472,7 +472,7 @@ Spawn multiple entities in a single call.
 
 - **Parameters:**
   - `specs` (`list[BatchSpawnSpec]`) — Each entry contains an `EntityType | str` `type` and a `Location` or three-dimensional coordinate `location`.
-- **Returns:** `Awaitable[list[Entity]]`
+- **Returns:** `list[Entity]`
 
 ### ray_trace
 
@@ -788,7 +788,7 @@ Get all entities within a radius of the location.
 - **Parameters:**
   - `location` (`Location`) — Center position.
   - `radius` (`float`) — Search radius in blocks.
-- **Returns:** `Awaitable[list[Entity]]`
+- **Returns:** `list[Entity]`
 
 ```python
 nearby = await world.entities_near(player.location, 10)
