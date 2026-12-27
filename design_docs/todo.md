@@ -55,7 +55,7 @@ These unblock multiple API groups and should be implemented before broad surface
 
 #### Commands
 
-- [ ] Add command aliases (for example, @alias("name")).
+- [x] Add command aliases through `@command(aliases=[...])`.
 - [ ] Extend the existing decorator with descriptions, usage, permission, and other command metadata.
 - [ ] Infer command name, argument types, defaults, and return behavior from function signatures and annotations.
 - [ ] Improve argument conversion errors and expose typed argument objects.
