@@ -1,4 +1,4 @@
-"""Config/State/Cooldown functional cases.
+"""Config/State/Cooldown/PDC functional cases.
 
 The Node harness verifies persistence by reading the real files on disk, and
 verifies cooldown timing from the returned real-time sequence.
@@ -99,7 +99,7 @@ async def cooldown_sequence(event: Any, data: Dict[str, Any]) -> Any:
 
 @case("typed_pdc_roundtrip")
 async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
-    """Round-trip scalar PDC values on a player and a tile-state block."""
+    """Round-trip scalar and primitive-array PDC values on a player and tile-state block."""
     from bridge import NamespacedKey, PDCType, server, Material
 
     player = event.player
