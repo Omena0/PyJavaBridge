@@ -20,7 +20,7 @@
 
 ### Python API Correctness
 
-- Defined a curated `bridge.__all__` for predictable `from bridge import *` imports; aligned runtime exports with explicit stub re-exports, exposed `ConsolePlayer` and `AtomicAbortCount`, and tested export completeness and implementation-import leakage.
+- Defined a curated `bridge.__all__` for predictable `from bridge import *` imports; aligned runtime exports with explicit stub re-exports, exposed `ConsolePlayer` and the correctly named public `AtomicAbortCount` type, and tested export completeness and implementation-import leakage.
 - Standardized cross-extension imports, synchronized `bridge.extensions` exports and stubs (including schematics and state types), and added namespace import tests; fixed the latent `LevelSystem` syntax error.
 - Added synchronous `persistent_data` properties to players and blocks while retaining `get_persistent_data()` compatibility methods; synchronized type stubs, tests, and documentation.
 - Corrected the `get_scripts()` coroutine stub, declared root event/background-task helpers, and made event/decorator stubs retain runtime inheritance, properties, and handler signatures.
