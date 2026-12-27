@@ -256,6 +256,7 @@ class ProxyBase:
         return id(self)
 
 _EventPayloadT = TypeVar("_EventPayloadT")
+_PDCValueT = TypeVar("_PDCValueT")
 
 _EVENT_OPTIONAL_FIELDS = frozenset({
     "player",
@@ -2105,6 +2106,30 @@ class Player(Entity):
         """Check if persistent data exists."""
         return self._call_sync("hasPDC", key)
 
+    def get_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]
+    ) -> _PDCValueT | None:
+        """Read a persistent value using an explicit Bukkit primitive type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getPDCValue", key, value_type.name)
+
+    def set_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT], value: _PDCValueT
+    ) -> BridgeCall:
+        """Write a persistent value using an explicit Bukkit primitive type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_ff("setPDCValue", key, value_type.name, value)
+
+    def has_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[Any]
+    ) -> bool:
+        """Check whether a key is stored using the requested primitive type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasPDCValue", key, value_type.name)
+
 class World(ProxyBase):
     """World API."""
     def __init__(self, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, name: Optional[str] = None) -> None:
@@ -3158,6 +3183,30 @@ class Block(ProxyBase):
     def remove_persistent_data(self, key: NamespacedKey | str) -> BridgeCall:
         """Remove a persistent data key."""
         return self._call("removeBlockPDC", key)
+
+    def get_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]
+    ) -> _PDCValueT | None:
+        """Read a persistent value using an explicit Bukkit primitive type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getBlockPDCValue", key, value_type.name)
+
+    def set_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT], value: _PDCValueT
+    ) -> BridgeCall:
+        """Write a persistent value using an explicit Bukkit primitive type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call("setBlockPDCValue", key, value_type.name, value)
+
+    def has_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[Any]
+    ) -> bool:
+        """Check whether a key is stored using the requested primitive type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasBlockPDCValue", key, value_type.name)
 
 class BlockSnapshot:
     """Capture and restore a region of blocks.
