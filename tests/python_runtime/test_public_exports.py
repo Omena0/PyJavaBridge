@@ -36,6 +36,19 @@ class EventFieldsTest(unittest.TestCase):
         self.assertIn("damage", fields.__optional_keys__)
 
 
+class CommandFieldsTest(unittest.TestCase):
+    def test_command_fields_are_optional_and_cover_command_payload(self) -> None:
+        fields = bridge.CommandFields
+        self.assertTrue(is_typeddict(fields))
+        self.assertEqual(fields.__required_keys__, frozenset())
+        for key in ("sender", "player", "location", "world", "label", "args", "command"):
+            with self.subTest(key=key):
+                self.assertIn(key, fields.__optional_keys__)
+
+    def test_command_context_is_available_for_annotations(self) -> None:
+        self.assertTrue(hasattr(bridge.CommandContext, "__annotations__"))
+        self.assertIn("fields", bridge.CommandContext.__annotations__)
+
 class AtomicAbortCountTest(unittest.TestCase):
     def test_count_is_int_like_and_clamped(self) -> None:
         count = bridge.AtomicAbortCount()
