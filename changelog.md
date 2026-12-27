@@ -25,7 +25,7 @@
 - Explicit event type registration now rejects abstract/non-event classes and classes without a public static `HandlerList` accessor; command alias collisions no longer rebind another command's registration.
 - `Inventory.set_item()` and `get_item()` now validate slot indices before invoking Bukkit, returning a clear `Slot out of range` error instead of leaking an array-bounds exception.
 - Fixed command permission defaults for operators when a script permission node has not been registered by another plugin; explicitly registered permission defaults remain authoritative.
-- Schematic paste/restore operations now return awaitables, and script commands receive `/<name>` as their default usage when no custom usage is supplied.
+- Schematic paste/restore operations now return awaitables. Explicit `@command(usage=...)` text is used in argument-validation replies, while commands without custom usage receive `/<name>` as their Bukkit default.
 - Explicit `event_type` subscriptions take precedence over synthetic event-name handling.
 ### Security
 
