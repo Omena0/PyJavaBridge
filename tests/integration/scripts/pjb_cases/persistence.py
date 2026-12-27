@@ -112,6 +112,9 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         ("float", PDCType.FLOAT, 1.25),
         ("double", PDCType.DOUBLE, 1.234567890123),
         ("string", PDCType.STRING, "persistent-value"),
+        ("byte_array", PDCType.BYTE_ARRAY, [1, -2, 127]),
+        ("integer_array", PDCType.INTEGER_ARRAY, [1, -2, 2147483647]),
+        ("long_array", PDCType.LONG_ARRAY, [1, -2, 1234567890123]),
     ]
 
     player_values = {}
@@ -141,21 +144,26 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
     block = await world.block_at(x, y, z)
     block_long_key = NamespacedKey("pjb_test", f"{token}/block_long")
     block_string_key = NamespacedKey("pjb_test", f"{token}/block_string")
+    block_array_key = NamespacedKey("pjb_test", f"{token}/block_array")
     await block.set_persistent_data_value(block_long_key, PDCType.LONG, 1234567890123)
     await block.set_persistent_data_value(block_string_key, PDCType.STRING, "block-value")
+    await block.set_persistent_data_value(block_array_key, PDCType.BYTE_ARRAY, [4, -5, 6])
     block_values = {
         "long": block.get_persistent_data_value(block_long_key, PDCType.LONG),
         "string": block.get_persistent_data_value(block_string_key, PDCType.STRING),
+        "array": block.get_persistent_data_value(block_array_key, PDCType.BYTE_ARRAY),
     }
     block_has = {
         "long": block.has_persistent_data_value(block_long_key, PDCType.LONG),
         "string": block.has_persistent_data_value(block_string_key, PDCType.STRING),
+        "array": block.has_persistent_data_value(block_array_key, PDCType.BYTE_ARRAY),
     }
 
     for suffix, value_type, _ in player_cases:
         await player.remove_persistent_data(NamespacedKey("pjb_test", f"{token}/{suffix}"))
     await block.remove_persistent_data(block_long_key)
     await block.remove_persistent_data(block_string_key)
+    await block.remove_persistent_data(block_array_key)
     await world.set_block(x, y, z, Material.AIR)
 
     return {
