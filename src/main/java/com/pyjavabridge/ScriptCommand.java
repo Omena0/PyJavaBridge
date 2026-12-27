@@ -30,7 +30,7 @@ class ScriptCommand extends Command {
         super(name);
         this.instance = instance;
         setAliases(aliases != null ? aliases : List.of());
-        if (usage != null && !usage.isBlank()) setUsage(usage);
+        setUsage(usage != null && !usage.isBlank() ? usage : "/" + name);
         if (description != null && !description.isBlank()) {
             setDescription(description);
         }
