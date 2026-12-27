@@ -1063,7 +1063,7 @@ public class BridgeInstance {
             } catch (IllegalArgumentException ignored) { }
         }
 
-        if (eventName.equalsIgnoreCase("server_boot")) {
+        if (eventTypeName == null && eventName.equalsIgnoreCase("server_boot")) {
             return;
         }
 
