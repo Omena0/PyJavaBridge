@@ -69,7 +69,7 @@ class PDCType(Generic[_PDCValueT]):
     name: str
 
     _SUPPORTED: ClassVar[frozenset[str]] = frozenset({
-        "BYTE", "SHORT", "INTEGER", "LONG", "FLOAT", "DOUBLE", "STRING",
+        "BYTE", "SHORT", "INTEGER", "LONG", "FLOAT", "DOUBLE", "STRING", "BYTE_ARRAY", "INTEGER_ARRAY", "LONG_ARRAY",
     })
 
     BYTE: ClassVar["PDCType[int]"]
@@ -79,6 +79,9 @@ class PDCType(Generic[_PDCValueT]):
     FLOAT: ClassVar["PDCType[float]"]
     DOUBLE: ClassVar["PDCType[float]"]
     STRING: ClassVar["PDCType[str]"]
+    BYTE_ARRAY: ClassVar["PDCType[list[int]]"]
+    INTEGER_ARRAY: ClassVar["PDCType[list[int]]"]
+    LONG_ARRAY: ClassVar["PDCType[list[int]]"]
 
     def __post_init__(self) -> None:
         if self.name not in self._SUPPORTED:
@@ -92,6 +95,9 @@ PDCType.LONG = PDCType[int]("LONG")
 PDCType.FLOAT = PDCType[float]("FLOAT")
 PDCType.DOUBLE = PDCType[float]("DOUBLE")
 PDCType.STRING = PDCType[str]("STRING")
+PDCType.BYTE_ARRAY = PDCType[list[int]]("BYTE_ARRAY")
+PDCType.INTEGER_ARRAY = PDCType[list[int]]("INTEGER_ARRAY")
+PDCType.LONG_ARRAY = PDCType[list[int]]("LONG_ARRAY")
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
