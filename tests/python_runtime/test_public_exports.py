@@ -98,6 +98,7 @@ class NamespacedKeyTest(unittest.TestCase):
         self.assertEqual(key.namespace, "my_plugin")
         self.assertEqual(key.key, "quest/stage")
         self.assertEqual(str(key), "my_plugin:quest/stage")
+        self.assertNotEqual(key, "my_plugin:quest/stage")
         self.assertEqual(bridge.NamespacedKey.from_string("minecraft:diamond"), bridge.NamespacedKey.minecraft("diamond"))
         self.assertEqual(bridge.NamespacedKey.from_string("plain"), bridge.NamespacedKey.minecraft("plain"))
         with self.assertRaises((AttributeError, TypeError)):
