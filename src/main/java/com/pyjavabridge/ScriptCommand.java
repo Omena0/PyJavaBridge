@@ -74,7 +74,7 @@ class ScriptCommand extends Command {
 
         String commandName = name.toLowerCase();
         boolean rebound = rebindExistingScriptCommands(map, commandName, instance, permission, completions,
-                hasDynamicTabComplete, aliases, usage, logger);
+                hasDynamicTabComplete, description, aliases, usage, logger);
         if (rebound) {
             return;
         }
@@ -95,7 +95,7 @@ class ScriptCommand extends Command {
     @SuppressWarnings("unchecked")
     private static boolean rebindExistingScriptCommands(CommandMap map, String commandName,
             BridgeInstance instance, String permission, Map<Integer, List<String>> completions,
-            boolean hasDynamicTabComplete, List<String> aliases, String usage, Logger logger) {
+            boolean hasDynamicTabComplete, String description, List<String> aliases, String usage, Logger logger) {
         Command existing = map.getCommand(commandName);
         if (!(existing instanceof ScriptCommand)) {
             existing = map.getCommand("pyjavabridge:" + commandName);
@@ -113,7 +113,7 @@ class ScriptCommand extends Command {
             }
 
             scriptCommand.unregister(map);
-            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, aliases, usage);
+            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, description, aliases, usage);
             map.register("pyjavabridge", scriptCommand);
             return true;
         } catch (Exception e) {
@@ -123,13 +123,14 @@ class ScriptCommand extends Command {
     }
 
     private static void applyRegistration(ScriptCommand scriptCommand, BridgeInstance instance,
-            String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, List<String> aliases, String usage) {
+            String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, List<String> aliases, String usage) {
         scriptCommand.setInstance(instance);
         scriptCommand.setScriptPermission(permission);
         scriptCommand.setCompletions(completions);
         scriptCommand.setDynamicTabComplete(hasDynamicTabComplete);
+        scriptCommand.setDescription(description != null ? description : "");
         scriptCommand.setAliases(aliases != null ? aliases : List.of());
-        if (usage != null && !usage.isBlank()) scriptCommand.setUsage(usage);
+        scriptCommand.setUsage(usage != null && !usage.isBlank() ? usage : "/" + scriptCommand.getName());
     }
 
     private static CommandMap getCommandMap(Logger logger) {
