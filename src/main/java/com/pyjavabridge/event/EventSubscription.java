@@ -54,19 +54,28 @@ public class EventSubscription implements Listener {
     private final AtomicLong lastTick = new AtomicLong(-1);
     private volatile long lastDispatchNano = 0;
     private final EventExecutor executor;
+    private final boolean ignoreCancelled;
 
     public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
             boolean oncePerTick, EventPriority priority, long throttleMs)
             throws ClassNotFoundException {
-        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, null);
+        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, null, false);
     }
 
     public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
             boolean oncePerTick, EventPriority priority, long throttleMs, Class<? extends Event> overrideClass)
             throws ClassNotFoundException {
+        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, overrideClass, false);
+    }
+
+    public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
+            boolean oncePerTick, EventPriority priority, long throttleMs, Class<? extends Event> overrideClass,
+            boolean ignoreCancelled)
+            throws ClassNotFoundException {
         this.pluginRef = plugin;
         this.eventClass = overrideClass != null ? overrideClass : resolveEventClass(eventName);
         this.priority = priority != null ? priority : EventPriority.NORMAL;
+        this.ignoreCancelled = ignoreCancelled;
         final BridgeInstance instanceRef = instance;
         final String eventNameRef = eventName;
         final boolean oncePerTickRef = oncePerTick;
@@ -97,9 +106,8 @@ public class EventSubscription implements Listener {
     }
 
     public void register() {
-        // Do not ignore cancelled events: some events (e.g. interact air) are pre-cancelled by Bukkit.
         HandlerList handlerList = resolveHandlerList(this.eventClass);
-        RegisteredListener listener = new RegisteredListener(this, this.executor, this.priority, this.pluginRef, false);
+        RegisteredListener listener = new RegisteredListener(this, this.executor, this.priority, this.pluginRef, this.ignoreCancelled);
         handlerList.register(listener);
     }
 
