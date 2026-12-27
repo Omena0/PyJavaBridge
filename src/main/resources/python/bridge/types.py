@@ -57,7 +57,7 @@ class NamespacedKey:
         if isinstance(other, NamespacedKey):
             return self.namespace == other.namespace and self.key == other.key
 
-        return NotImplemented
+        return False
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
