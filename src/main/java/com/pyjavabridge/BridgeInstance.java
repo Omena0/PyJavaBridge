@@ -1113,6 +1113,8 @@ public class BridgeInstance {
 
         } catch (Exception ex) {
             sendError(message, "Failed to subscribe to " + eventName, ex);
+        } catch (LinkageError ex) {
+            sendError(message, "Failed to load event type for " + eventName, ex);
         }
     }
 
