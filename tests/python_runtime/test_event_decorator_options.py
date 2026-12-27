@@ -12,12 +12,19 @@ class RecordingConnection:
     def __init__(self) -> None:
         self.handlers: list[tuple[str, Any]] = []
         self.subscriptions: list[tuple[Any, ...]] = []
+        self.commands: list[dict[str, Any]] = []
 
     def on(self, event_name: str, handler: Any) -> None:
         self.handlers.append((event_name, handler))
 
     def subscribe(self, *args: Any) -> None:
         self.subscriptions.append(args)
+
+    def register_command(self, name: str, **kwargs: Any) -> None:
+        self.commands.append({"name": name, **kwargs})
+
+    def register_tab_complete(self, name: str, handler: Any) -> None:
+        return None
 
 
 class EventDecoratorOptionTests(unittest.TestCase):
@@ -59,6 +66,13 @@ class EventDecoratorOptionTests(unittest.TestCase):
             "ignore_cancelled": True,
             "event_type": "example.plugin.CustomEvent",
         }])
+
+    def test_command_aliases_are_normalized_and_deduplicated(self) -> None:
+        @decorators.command(aliases=["Market", " bazaar ", "market"])
+        async def shop(event: object) -> None:
+            return None
+
+        self.assertEqual(self.connection.commands[0]["aliases"], ["market", "bazaar"])
 
     def test_explicit_event_type_is_forwarded(self) -> None:
         @decorators.event(event_type="example.plugin.CustomEvent")
