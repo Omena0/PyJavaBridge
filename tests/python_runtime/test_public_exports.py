@@ -19,6 +19,7 @@ class PublicExportsTest(unittest.TestCase):
 
         self.assertEqual(set(bridge.__all__), set(namespace) - {"__builtins__"})
         self.assertEqual(bridge.AtomicAbortCount.__name__, "AtomicAbortCount")
+        self.assertFalse(hasattr(bridge.AtomicAbortCount(), "set"))
         for internal_name in ("asyncio", "os", "runpy", "sys", "Any", "Callable", "Dict", "_bootstrap"):
             self.assertNotIn(internal_name, namespace)
 
