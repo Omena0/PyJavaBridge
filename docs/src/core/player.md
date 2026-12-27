@@ -675,15 +675,17 @@ Set a player statistic value.
 
 Store custom data on the player that persists across server restarts.
 
-### get_persistent_data
+### persistent_data
 
 ```python
-data = await player.get_persistent_data()
+data = player.persistent_data
 ```
 
-Get all persistent data as a dictionary.
+Read all persistent data through this synchronous property.
 
-- **Returns:** `Awaitable[dict]`
+- **Returns:** `dict`
+
+The legacy `get_persistent_data()` method remains available; prefer `player.persistent_data`.
 
 ### set_persistent_data
 
@@ -725,7 +727,7 @@ Check if a persistent data key exists.
 ```python
 player.set_persistent_data("quest_stage", "3")
 if await player.has_persistent_data("quest_stage"):
-    stage = (await player.get_persistent_data())["quest_stage"]
+    stage = player.persistent_data["quest_stage"]
 ```
 
 ---
