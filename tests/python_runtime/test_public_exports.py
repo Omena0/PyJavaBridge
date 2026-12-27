@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import unittest
+from typing import is_typeddict
 
 import bridge
 
@@ -23,6 +24,16 @@ class PublicExportsTest(unittest.TestCase):
         for internal_name in ("asyncio", "os", "runpy", "sys", "Any", "Callable", "Dict", "_bootstrap"):
             self.assertNotIn(internal_name, namespace)
 
+
+
+class EventFieldsTest(unittest.TestCase):
+    def test_event_fields_is_an_optional_typed_mapping(self) -> None:
+        fields = bridge.EventFields
+        self.assertTrue(is_typeddict(fields))
+        self.assertEqual(fields.__required_keys__, frozenset())
+        self.assertIn("player", fields.__optional_keys__)
+        self.assertIn("from", fields.__optional_keys__)
+        self.assertIn("__event_id__", fields.__optional_keys__)
 
 
 class AtomicAbortCountTest(unittest.TestCase):
