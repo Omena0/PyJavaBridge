@@ -4,7 +4,40 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Block, Player
+from bridge import Block, NamespacedKey, PDCType, Player
+
+
+class TypedPersistentDataTest(unittest.TestCase):
+    def test_player_typed_pdc_methods_pass_the_type_name(self) -> None:
+        player = Player.__new__(Player)
+        key = NamespacedKey("my_plugin", "score")
+
+        with patch.object(Player, "_call_sync", side_effect=[42, True]) as call_sync:
+            self.assertEqual(player.get_persistent_data_value(key, PDCType.INTEGER), 42)
+            self.assertTrue(player.has_persistent_data_value(key, PDCType.INTEGER))
+
+        self.assertEqual(call_sync.call_args_list[0].args, ("getPDCValue", key, "INTEGER"))
+        self.assertEqual(call_sync.call_args_list[1].args, ("hasPDCValue", key, "INTEGER"))
+
+        with patch.object(Player, "_call_ff", return_value="queued") as call_ff:
+            self.assertEqual(player.set_persistent_data_value(key, PDCType.STRING, "hello"), "queued")
+        self.assertEqual(call_ff.call_args.args, ("setPDCValue", key, "STRING", "hello"))
+
+    def test_block_typed_pdc_methods_pass_the_type_name(self) -> None:
+        block = Block.__new__(Block)
+        key = NamespacedKey("my_plugin", "owner")
+
+        with patch.object(Block, "_call_sync", return_value="Steve") as call_sync:
+            self.assertEqual(block.get_persistent_data_value(key, PDCType.STRING), "Steve")
+        self.assertEqual(call_sync.call_args.args, ("getBlockPDCValue", key, "STRING"))
+
+        with patch.object(Block, "_call", return_value="queued") as call:
+            self.assertEqual(block.set_persistent_data_value(key, PDCType.STRING, "Steve"), "queued")
+        self.assertEqual(call.call_args.args, ("setBlockPDCValue", key, "STRING", "Steve"))
+
+        with patch.object(Block, "_call_sync", return_value=True) as call_sync:
+            self.assertTrue(block.has_persistent_data_value(key, PDCType.STRING))
+        self.assertEqual(call_sync.call_args.args, ("hasBlockPDCValue", key, "STRING"))
 
 
 class PersistentDataPropertyTest(unittest.TestCase):
