@@ -2097,7 +2097,13 @@ public class BridgeInstance {
                 throw new IllegalArgumentException("Inventory slot must be an integer");
             }
             int slot = number.intValue();
-            if (slot < 0 || slot >= inventory.getSize()) {
+            if (slot < 0) {
+                throw new IllegalArgumentException("Slot out of range: " + slot);
+            }
+            if (slot >= inventory.getSize()) {
+                if ("getItem".equals(method)) {
+                    return null;
+                }
                 throw new IllegalArgumentException("Slot out of range: " + slot);
             }
         }
