@@ -48,7 +48,7 @@ Use decorators for the actual code execution instead of passing in function as a
 - [x] Complete event catalogue for concrete Bukkit/Paper Event subclasses with a static HandlerList, generated from the supported Paper API and checked by EventCatalogTest.
 - Subscription directly by event class, not only function-name mapping.
 - Third-party plugin and custom event registration.
-- ignoreCancelled option.
+- [x] `ignore_cancelled` subscription option.
 - Better event-specific payloads and typed event wrappers. (better enums too)
 - Generalized event modification mechanism.
 - More event return-value overrides.
