@@ -11,6 +11,7 @@ import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.RegisteredListener;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -118,8 +119,17 @@ public class EventSubscription implements Listener {
     public static Class<? extends Event> resolveExplicitEventClass(String className, ClassLoader classLoader)
             throws ClassNotFoundException {
         Class<?> clazz = Class.forName(className, false, classLoader);
-        if (!Event.class.isAssignableFrom(clazz)) {
-            throw new ClassNotFoundException(className + " is not a Bukkit event type");
+        if (!Event.class.isAssignableFrom(clazz) || Modifier.isAbstract(clazz.getModifiers())) {
+            throw new ClassNotFoundException(className + " is not a concrete Bukkit event type");
+        }
+        try {
+            Method handlerList = clazz.getMethod("getHandlerList");
+            if (!Modifier.isStatic(handlerList.getModifiers())
+                    || !HandlerList.class.isAssignableFrom(handlerList.getReturnType())) {
+                throw new ClassNotFoundException(className + " does not expose a static HandlerList getHandlerList()");
+            }
+        } catch (NoSuchMethodException ex) {
+            throw new ClassNotFoundException(className + " does not expose a static HandlerList getHandlerList()", ex);
         }
         @SuppressWarnings("unchecked")
         Class<? extends Event> eventType = (Class<? extends Event>) clazz;
