@@ -25,7 +25,7 @@ from bridge.errors import *
 from bridge.types import *
 from bridge.api import *
 
-from bridge.types import NamespacedKey, async_task
+from bridge.types import NamespacedKey, PDCType, async_task
 
 # ── Module-level globals ──────────────────────────────────────────────
 _connection: BridgeConnection | None = None
@@ -263,6 +263,7 @@ __all__ = [
     "CommandFields",
     "CommandContext",
     "NamespacedKey",
+    "PDCType",
     "WorldBorderSettings",
     "BlockSnapshotEntry",
     "BatchSpawnSpec",
