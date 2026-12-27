@@ -52,8 +52,9 @@ class FakeConnection:
             future.set_result(None)
         return BridgeCall(future)
 
-    def call_fire_forget(self, method: str, args=None, handle=None, target=None, **kwargs) -> None:
+    def call_fire_forget(self, method: str, args=None, handle=None, target=None, **kwargs) -> BridgeCall:
         self.fired.append({"method": method, "args": args, "handle": handle, "target": target, **kwargs})
+        return self.completed_call(None)
 
     def completed_call(self, result: Any) -> BridgeCall:
         future = self._loop.create_future()
