@@ -162,30 +162,33 @@ Remove an item from the inventory.
 ### get_item
 
 ```python
-item = inventory[slot]
+item = await inventory.get_item(slot)
 ```
 
-Get the item in a specific slot.
+Get the item in a specific slot. Returns `None` when the slot is empty or beyond the inventory size. Negative indices are rejected.
 
 - **Parameters:**
   - `slot` (`int`) — Slot index (0-based).
-- **Returns:** `Awaitable[Item]` — The item, or `None` if empty.
+- **Returns:** `Awaitable[Item | None]` for server-backed inventories; a local `Item | None` for standalone inventories.
 
 ### set_item
 
 ```python
-inventory.item = slot, item
+await inventory.set_item(slot, item)
 ```
 
-Set the item in a specific slot.
+Set the item in a specific slot. Invalid indices are rejected before Bukkit can leak an array-bounds exception.
 
 - **Parameters:**
   - `slot` (`int`) — Slot index (0-based).
-  - `item` (`Item`) — The item to place.
-- **Returns:** `Awaitable[None]`
+  - `item` (`Item | None`) — The item to place, or `None` to clear the slot.
+- **Returns:** `Awaitable[None]` for server-backed inventories; `None` for standalone inventories.
+
+Standalone inventories are local builders, so their item operations are synchronous until the inventory is opened.
 
 ```python
-inventory.item = 13, Item("NETHER_STAR", name="§eSpecial")
+await player.inventory.set_item(13, Item("NETHER_STAR", name="§eSpecial"))
+gui.set_item(13, Item("NETHER_STAR", name="§eSpecial"))
 ```
 
 ### contains
