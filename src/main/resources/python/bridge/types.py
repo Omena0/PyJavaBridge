@@ -57,13 +57,6 @@ class NamespacedKey:
         if isinstance(other, NamespacedKey):
             return self.namespace == other.namespace and self.key == other.key
 
-        if isinstance(other, str):
-            try:
-                parsed = NamespacedKey.from_string(other)
-            except ValueError:
-                return False
-            return self == parsed
-
         return NotImplemented
 
 _EV = TypeVar("_EV", bound="EnumValue")
