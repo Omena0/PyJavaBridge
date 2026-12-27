@@ -167,6 +167,8 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         "array": block.has_persistent_data_value(block_array_key, PDCType.BYTE_ARRAY),
     }
 
+    block_string_map_value = block.persistent_data.get(str(block_string_key))
+
     for suffix, value_type, _ in player_cases:
         await player.remove_persistent_data(NamespacedKey("pjb_test", f"{token}/{suffix}"))
     await block.remove_persistent_data(block_long_key)
@@ -186,5 +188,6 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         "invalid_array_stored": invalid_array_stored,
         "block_values": block_values,
         "block_has": block_has,
+        "block_string_map_value": block_string_map_value,
         "block_reset": str((await world.block_at(x, y, z)).type),
     }
