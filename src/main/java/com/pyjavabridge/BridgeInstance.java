@@ -1681,6 +1681,104 @@ public class BridgeInstance {
         return new NamespacedKey(plugin, text);
     }
 
+    private NamespacedKey toNamespacedKey(Object value) {
+        if (value instanceof NamespacedKey key) {
+            return key;
+        }
+        if (value == null) {
+            throw new IllegalArgumentException("Persistent data key cannot be null");
+        }
+
+        String text = String.valueOf(value);
+        if (text.indexOf(':') >= 0) {
+            NamespacedKey key = NamespacedKey.fromString(text);
+            if (key == null) {
+                throw new IllegalArgumentException("Invalid namespaced key: " + text);
+            }
+            return key;
+        }
+
+        return new NamespacedKey(plugin, text);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private PersistentDataType persistentDataType(Object value) {
+        String name = String.valueOf(value);
+        return switch (name) {
+            case "BYTE" -> PersistentDataType.BYTE;
+            case "SHORT" -> PersistentDataType.SHORT;
+            case "INTEGER" -> PersistentDataType.INTEGER;
+            case "LONG" -> PersistentDataType.LONG;
+            case "FLOAT" -> PersistentDataType.FLOAT;
+            case "DOUBLE" -> PersistentDataType.DOUBLE;
+            case "STRING" -> PersistentDataType.STRING;
+            default -> throw new IllegalArgumentException("Unsupported persistent data type: " + name);
+        };
+    }
+
+    private Object coercePersistentDataValue(Object typeValue, Object value) {
+        String type = String.valueOf(typeValue);
+        if (value == null) {
+            throw new IllegalArgumentException("Persistent data values cannot be null; remove the key instead");
+        }
+
+        if ("STRING".equals(type)) {
+            if (value instanceof String text) return text;
+            throw new IllegalArgumentException("STRING persistent data values must be strings");
+        }
+        if (!(value instanceof Number number)) {
+            throw new IllegalArgumentException(type + " persistent data values must be numeric");
+        }
+
+        return switch (type) {
+            case "BYTE" -> {
+                long n = number.longValue();
+                if (n < Byte.MIN_VALUE || n > Byte.MAX_VALUE) throw new IllegalArgumentException("BYTE value out of range");
+                yield (byte) n;
+            }
+            case "SHORT" -> {
+                long n = number.longValue();
+                if (n < Short.MIN_VALUE || n > Short.MAX_VALUE) throw new IllegalArgumentException("SHORT value out of range");
+                yield (short) n;
+            }
+            case "INTEGER" -> {
+                long n = number.longValue();
+                if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) throw new IllegalArgumentException("INTEGER value out of range");
+                yield (int) n;
+            }
+            case "LONG" -> number.longValue();
+            case "FLOAT" -> number.floatValue();
+            case "DOUBLE" -> number.doubleValue();
+            default -> throw new IllegalArgumentException("Unsupported persistent data type: " + type);
+        };
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Object getPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
+        if (args.size() < 2) throw new IllegalArgumentException("get PDC value requires key and type");
+        NamespacedKey key = toNamespacedKey(args.get(0));
+        PersistentDataType type = persistentDataType(args.get(1));
+        return pdc.get(key, type);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Object setPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
+        if (args.size() < 3) throw new IllegalArgumentException("set PDC value requires key, type, and value");
+        NamespacedKey key = toNamespacedKey(args.get(0));
+        PersistentDataType type = persistentDataType(args.get(1));
+        Object value = coercePersistentDataValue(args.get(1), args.get(2));
+        pdc.set(key, type, value);
+        return null;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private boolean hasPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
+        if (args.size() < 2) throw new IllegalArgumentException("has PDC value requires key and type");
+        NamespacedKey key = toNamespacedKey(args.get(0));
+        PersistentDataType type = persistentDataType(args.get(1));
+        return pdc.has(key, type);
+    }
+
     private Location toLocation(Object arg, Entity context) {
         if (arg instanceof Location loc) return loc;
         if (arg instanceof List<?> list && list.size() >= 3) {
