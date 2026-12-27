@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -72,7 +73,7 @@ class ScriptCommand extends Command {
             return;
         }
 
-        String commandName = name.toLowerCase();
+        String commandName = name.toLowerCase(Locale.ROOT);
         boolean rebound = rebindExistingScriptCommands(map, commandName, instance, permission, completions,
                 hasDynamicTabComplete, description, aliases, usage, logger);
         if (rebound) {
@@ -104,7 +105,10 @@ class ScriptCommand extends Command {
         if (!(existing instanceof ScriptCommand)) {
             existing = map.getCommand("pyjavabridge:" + commandName);
         }
-        if (!(existing instanceof ScriptCommand scriptCommand)) {
+        if (!(existing instanceof ScriptCommand scriptCommand)
+                || !scriptCommand.getName().equalsIgnoreCase(commandName)) {
+            // A script command alias is not a command registration with this
+            // canonical name. Never let a new command silently steal its owner.
             return false;
         }
 
@@ -284,7 +288,7 @@ class ScriptCommand extends Command {
 
         // Static tab completion from registered completions map
         int argIndex = args.length - 1;
-        String partial = args[argIndex].toLowerCase();
+        String partial = args[argIndex].toLowerCase(Locale.ROOT);
 
         List<String> options = completions.get(argIndex);
         if (options == null) {
@@ -294,7 +298,7 @@ class ScriptCommand extends Command {
 
         List<String> results = new ArrayList<>(options.size());
         for (String option : options) {
-            if (option.toLowerCase().startsWith(partial)) {
+            if (option.toLowerCase(Locale.ROOT).startsWith(partial)) {
                 results.add(option);
             }
         }
