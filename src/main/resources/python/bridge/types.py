@@ -7,7 +7,7 @@ import inspect
 import logging
 import threading
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, TypeVar, TypedDict
+from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, Required, TypeVar, TypedDict
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
@@ -63,15 +63,15 @@ EventFields = TypedDict(
 CommandFields = TypedDict(
     "CommandFields",
     {
-        "sender": "Any",
-        "player": "Any",
+        "event": Any,
+        "sender": Any,
+        "player": Any,
         "location": "Location | None",
         "world": "World | None",
         "label": str,
         "args": "list[str]",
         "command": str,
     },
-    total=False,
 )
 
 
@@ -79,6 +79,7 @@ class CommandContext(Protocol):
     """Structural typing surface for the context passed to @command handlers."""
 
     fields: CommandFields
+    event: Any
     sender: Any
     player: Any
     location: Any
@@ -135,8 +136,8 @@ BlockRayTraceResult = TypedDict(
 MerchantRecipeData = TypedDict(
     "MerchantRecipeData",
     {
-        "result": "dict[str, Any]",
-        "ingredients": "list[dict[str, Any]]",
+        "result": Required[dict[str, Any]],
+        "ingredients": Required[list[dict[str, Any]]],
         "maxUses": int,
         "uses": int,
         "experienceReward": bool,
@@ -152,7 +153,7 @@ MerchantRecipeData = TypedDict(
 FireworkEffectData = TypedDict(
     "FireworkEffectData",
     {
-        "type": str,
+        "type": Required[str],
         "colors": "list[Any]",
         "fade_colors": "list[Any]",
         "flicker": bool,
