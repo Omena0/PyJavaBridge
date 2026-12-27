@@ -2093,15 +2093,15 @@ class Player(Entity):
         """Compatibility method; prefer the ``persistent_data`` property."""
         return self.persistent_data
 
-    def set_persistent_data(self, key: str, value: str) -> BridgeCall:
+    def set_persistent_data(self, key: NamespacedKey | str, value: str) -> BridgeCall:
         """Set the persistent data."""
         return self._call_ff("setPDC", key, value)
 
-    def remove_persistent_data(self, key: str) -> Any:
+    def remove_persistent_data(self, key: NamespacedKey | str) -> BridgeCall:
         """Remove a persistent data."""
         return self._call("removePDC", key)
 
-    def has_persistent_data(self, key: str) -> bool:
+    def has_persistent_data(self, key: NamespacedKey | str) -> bool:
         """Check if persistent data exists."""
         return self._call_sync("hasPDC", key)
 
@@ -3151,7 +3151,7 @@ class Block(ProxyBase):
         """Compatibility method; prefer the ``persistent_data`` property."""
         return self.persistent_data
 
-    def set_persistent_data(self, key: str, value: str) -> Any:
+    def set_persistent_data(self, key: NamespacedKey | str, value: str) -> BridgeCall:
         """Set the persistent data."""
         return self._call("setBlockPDC", key, value)
 
