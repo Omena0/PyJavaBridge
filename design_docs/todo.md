@@ -166,10 +166,11 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 
 ### 12. Persistence and metadata
 
-- [ ] Implement full PersistentDataContainer with primitive, array, nested-container, container-array, and custom data types.
+- [x] Add typed scalar and primitive-array PDC value access for BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, STRING, BYTE_ARRAY, INTEGER_ARRAY, and LONG_ARRAY.
+- [ ] Add TAG_CONTAINER, TAG_CONTAINER_ARRAY, custom PDC types, and PDC support for the remaining Bukkit holders.
 - [ ] Support PDC on entities, chunks, worlds, items, block states, offline players, and players.
 - [ ] Add Bukkit Metadatable, MetadataValue, and plugin-owned metadata.
-- [ ] Make NamespacedKey a first-class Python type.
+- [x] Make NamespacedKey a first-class Python type.
 
 ### 13. Text, chat, and client-facing UI
 
