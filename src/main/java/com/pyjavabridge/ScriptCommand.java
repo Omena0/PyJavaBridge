@@ -246,8 +246,15 @@ class ScriptCommand extends Command {
         }
 
         if (permission != null && !sender.hasPermission(permission)) {
-            sender.sendMessage("\u00a7cYou don't have permission to use this command.");
-            return true;
+            // Bukkit treats unknown permission nodes as denied even for ops.
+            // Script-declared permissions default to operator access unless a
+            // plugin has explicitly registered the node with another default.
+            boolean unregisteredOpPermission = Bukkit.getPluginManager().getPermission(permission) == null
+                    && sender.isOp();
+            if (!unregisteredOpPermission) {
+                sender.sendMessage("\u00a7cYou don't have permission to use this command.");
+                return true;
+            }
         }
 
         JsonObject payload = new JsonObject();
