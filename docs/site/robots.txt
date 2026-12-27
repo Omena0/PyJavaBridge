@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://omena0.dev/PyJavaBridge/sitemap.txt
