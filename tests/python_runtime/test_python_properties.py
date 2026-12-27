@@ -19,9 +19,9 @@ class TypedPersistentDataTest(unittest.TestCase):
         self.assertEqual(call_sync.call_args_list[0].args, ("getPDCValue", key, "INTEGER"))
         self.assertEqual(call_sync.call_args_list[1].args, ("hasPDCValue", key, "INTEGER"))
 
-        with patch.object(Player, "_call_ff", return_value="queued") as call_ff:
-            self.assertEqual(player.set_persistent_data_value(key, PDCType.STRING, "hello"), "queued")
-        self.assertEqual(call_ff.call_args.args, ("setPDCValue", key, "STRING", "hello"))
+        with patch.object(Player, "_call", return_value="completed") as call:
+            self.assertEqual(player.set_persistent_data_value(key, PDCType.STRING, "hello"), "completed")
+        self.assertEqual(call.call_args.args, ("setPDCValue", key, "STRING", "hello"))
 
     def test_block_typed_pdc_methods_pass_the_type_name(self) -> None:
         block = Block.__new__(Block)
