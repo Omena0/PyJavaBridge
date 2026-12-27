@@ -115,6 +115,17 @@ public class EventSubscription implements Listener {
         HandlerList.unregisterAll(this);
     }
 
+    public static Class<? extends Event> resolveExplicitEventClass(String className, ClassLoader classLoader)
+            throws ClassNotFoundException {
+        Class<?> clazz = Class.forName(className, false, classLoader);
+        if (!Event.class.isAssignableFrom(clazz)) {
+            throw new ClassNotFoundException(className + " is not a Bukkit event type");
+        }
+        @SuppressWarnings("unchecked")
+        Class<? extends Event> eventType = (Class<? extends Event>) clazz;
+        return eventType;
+    }
+
     static Class<? extends Event> resolveEventClass(String eventName) throws ClassNotFoundException {
         String key = eventName.toLowerCase(Locale.ROOT);
         Class<? extends Event> cached = eventClassCache.get(key);
