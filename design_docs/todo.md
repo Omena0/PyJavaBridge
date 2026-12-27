@@ -25,6 +25,7 @@ These unblock multiple API groups and should be implemented before broad surface
 - [x] Add optional `EventFields` and `CommandFields` TypedDicts, a structural `CommandContext` protocol, and parameter-preserving command decorator typing.
 - [x] Expose the command handler's dynamic `.tab_complete` decorator in the type stub while preserving command argument signatures, and type `@preserve` as a generic value factory.
 - [x] Add structured TypedDicts for world-border settings, block snapshots, batch-spawn inputs, block ray-trace results, merchant recipes, and firework effect data; specialize related wrapper and stub annotations.
+- [x] Add generic `Event[Payload]` typing and specific payload maps for player movement/interactions, entity damage/targeting, and inventory clicks.
 - [ ] Complete public annotations and __init__.pyi stubs, including event-specific payloads, remaining callbacks, and remaining generic containers.
 - [ ] Define shared first-class types used across APIs: NamespacedKey, typed PDC values, Adventure components, profiles, and registry keys.
 - [ ] Keep reflection-only functionality out of the supported API until a stable PJB abstraction exists.
