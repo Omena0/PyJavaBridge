@@ -51,6 +51,7 @@ def event(
     priority: str | EventPriority = "NORMAL",
     throttle_ms: int = 0,
     non_blocking: bool = False,
+    ignore_cancelled: bool = False,
 ) -> Callable[[Callable[[object], R]], Callable[[object], R]] | Callable[[object], R]:
     """
     :decorator: event()
@@ -65,6 +66,7 @@ def event(
     :type priority: EventPriority or string
     :param int throttle_ms: Throttle to only run every n milliseconds.
     :param bool non_blocking: Ignore the return value of the event. Server will not wait for event completion.
+    :param bool ignore_cancelled: Skip this handler when the Bukkit event is already cancelled.
     """
 
     def decorator(handler: Callable[[object], R]) -> Callable[[object], R]:
@@ -74,7 +76,7 @@ def event(
         conn.on(event_name, cast(Callable[[object], Awaitable[None]], handler))
         # Preserve backwards-compatible subscribe signature while forwarding
         # the optional `non_blocking` flag which some scripts may declare.
-        conn.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking)
+        conn.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking, ignore_cancelled)
 
         def _unregister() -> None:
             """Remove this handler from the event bus."""
