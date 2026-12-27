@@ -5,6 +5,7 @@ import unittest
 from typing import Any
 
 from bridge import decorators
+from bridge.connection import BridgeConnection
 
 
 class RecordingConnection:
@@ -38,6 +39,26 @@ class EventDecoratorOptionTests(unittest.TestCase):
             self.connection.subscriptions[0],
             ("player_interact", False, "NORMAL", 0, False, True, None),
         )
+
+    def test_connection_serializes_event_subscription_options(self) -> None:
+        connection = object.__new__(BridgeConnection)
+        sent: list[dict[str, Any]] = []
+        connection.send = sent.append  # type: ignore[method-assign]
+
+        connection.subscribe(
+            "custom_event", False, "HIGH", 5, True, True, "example.plugin.CustomEvent"
+        )
+
+        self.assertEqual(sent, [{
+            "type": "subscribe",
+            "event": "custom_event",
+            "once_per_tick": False,
+            "priority": "HIGH",
+            "throttle_ms": 5,
+            "non_blocking": True,
+            "ignore_cancelled": True,
+            "event_type": "example.plugin.CustomEvent",
+        }])
 
     def test_explicit_event_type_is_forwarded(self) -> None:
         @decorators.event(event_type="example.plugin.CustomEvent")
