@@ -16,10 +16,11 @@ def print(*args: object) -> None:
     _print(*args, file=sys.stderr)
 
 # ── Sub-module imports ────────────────────────────────────────────────
-from bridge.connection import BridgeConnection
+from bridge.connection import BridgeConnection, AtomicAbortCount
 from bridge.decorators import *
 from bridge.wrappers import *
 from bridge.helpers import *
+from bridge.helpers import ConsolePlayer
 from bridge.errors import *
 from bridge.types import *
 from bridge.api import *
@@ -130,6 +131,11 @@ def _bootstrap(script_path: str) -> None:
 # Explicit star-import surface. Internal modules, implementation helpers, and
 # imported standard-library names are intentionally excluded.
 __all__ = [
+    "ProxyBase",
+    "EnumValue",
+    "RaycastResult",
+    "BridgeCall",
+    "BridgeMethod",
     "BridgeError",
     "EntityGoneException",
     "ConnectionError",
