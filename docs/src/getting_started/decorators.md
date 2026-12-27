@@ -135,8 +135,10 @@ async def player_quit(e):
 
 The `aliases` option registers additional labels for the same command. Invoking an alias dispatches to the original handler, and aliases are replaced along with the command during script reload.
 
+If `description` is omitted, the handler's docstring supplies it. The `usage` option sets the usage text shown by the server's command help system.
+
 ```python
-@command("Open the market", aliases=["market", "bazaar"])
+@command(aliases=["market", "bazaar"], usage="/shop [item]")
 async def shop(e):
     pass
 ```
