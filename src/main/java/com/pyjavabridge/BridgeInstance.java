@@ -1692,6 +1692,9 @@ public class BridgeInstance {
             case "FLOAT" -> PersistentDataType.FLOAT;
             case "DOUBLE" -> PersistentDataType.DOUBLE;
             case "STRING" -> PersistentDataType.STRING;
+            case "BYTE_ARRAY" -> PersistentDataType.BYTE_ARRAY;
+            case "INTEGER_ARRAY" -> PersistentDataType.INTEGER_ARRAY;
+            case "LONG_ARRAY" -> PersistentDataType.LONG_ARRAY;
             default -> throw new IllegalArgumentException("Unsupported persistent data type: " + name);
         };
     }
@@ -1713,6 +1716,52 @@ public class BridgeInstance {
         if ("STRING".equals(type)) {
             if (value instanceof String text) return text;
             throw new IllegalArgumentException("STRING persistent data values must be strings");
+        }
+        if (type.endsWith("_ARRAY")) {
+            if (!(value instanceof List<?> values)) {
+                throw new IllegalArgumentException(type + " persistent data values must be lists of integers");
+            }
+            return switch (type) {
+                case "BYTE_ARRAY" -> {
+                    byte[] array = new byte[values.size()];
+                    for (int i = 0; i < values.size(); i++) {
+                        if (!(values.get(i) instanceof Number number)) {
+                            throw new IllegalArgumentException("BYTE_ARRAY entries must be integers");
+                        }
+                        long n = integralPersistentDataValue(type, number);
+                        if (n < Byte.MIN_VALUE || n > Byte.MAX_VALUE) {
+                            throw new IllegalArgumentException("BYTE_ARRAY entry out of range at index " + i);
+                        }
+                        array[i] = (byte) n;
+                    }
+                    yield array;
+                }
+                case "INTEGER_ARRAY" -> {
+                    int[] array = new int[values.size()];
+                    for (int i = 0; i < values.size(); i++) {
+                        if (!(values.get(i) instanceof Number number)) {
+                            throw new IllegalArgumentException("INTEGER_ARRAY entries must be integers");
+                        }
+                        long n = integralPersistentDataValue(type, number);
+                        if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) {
+                            throw new IllegalArgumentException("INTEGER_ARRAY entry out of range at index " + i);
+                        }
+                        array[i] = (int) n;
+                    }
+                    yield array;
+                }
+                case "LONG_ARRAY" -> {
+                    long[] array = new long[values.size()];
+                    for (int i = 0; i < values.size(); i++) {
+                        if (!(values.get(i) instanceof Number number)) {
+                            throw new IllegalArgumentException("LONG_ARRAY entries must be integers");
+                        }
+                        array[i] = integralPersistentDataValue(type, number);
+                    }
+                    yield array;
+                }
+                default -> throw new IllegalArgumentException("Unsupported persistent data type: " + type);
+            };
         }
         if (!(value instanceof Number number)) {
             throw new IllegalArgumentException(type + " persistent data values must be numeric");
