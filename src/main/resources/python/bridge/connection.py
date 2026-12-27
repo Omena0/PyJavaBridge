@@ -491,7 +491,7 @@ class BridgeConnection:
             return
 
         try:
-            counter.set(int(self._loop.run_until_complete(self.flush())))
+            counter._set(int(self._loop.run_until_complete(self.flush())))
         except Exception:
             counter._set(self._last_batch_aborted_calls)
             raise
