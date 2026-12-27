@@ -80,17 +80,22 @@ describe('Real events (join/chat/block break, unregister, exception isolation)',
     await waitUntil(() => blockName(bot, x, y, z) === 'air', { label: 'block actually removed' })
   })
 
-  test('ignore_cancelled skips cancelled events without changing default delivery', async () => {
+  test('ignore_cancelled skips cancelled block interactions without changing default delivery', async () => {
     const before = bot.__chatHistory.length
     bot.chat('/give @s minecraft:stick')
     await waitUntil(() => bot.inventory.items().some(item => item.name === 'stick'), {
       label: 'stick available for right-click interaction',
     })
     await bot.equip(bot.inventory.items().find(item => item.name === 'stick'), 'hand')
-    bot.activateItem()
+    const block = bot.blockAt(bot.entity.position.offset(0, -1, 0))
+    assert.ok(block && block.name !== 'air', 'solid block beneath bot for interaction')
+    await bot.activateBlock(block)
 
     await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-INTERACT-OBSERVED'), {
-      label: 'default subscription receives cancelled interaction',
+      label: 'default subscription receives cancelled block interaction',
+    }).catch(error => {
+      error.message += ` | history=${JSON.stringify(bot.__chatHistory.slice(before))}`
+      throw error
     })
     assert.ok(
       !bot.__chatHistory.slice(before).includes('IGNORE-CANCELLED-INTERACT-RAN'),
