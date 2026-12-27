@@ -103,6 +103,8 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
     assert.equal(result.mismatch_has, false)
     assert.equal(result.mismatch_value, null)
     assert.equal(result.string_map_value, 'persistent-value')
+    assert.equal(result.invalid_range_rejected, true)
+    assert.equal(result.invalid_value_stored, false)
     assert.deepEqual(result.block_values, {
       long: 1234567890123,
       string: 'block-value',
