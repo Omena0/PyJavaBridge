@@ -1034,6 +1034,7 @@ public class BridgeInstance {
     private void handleSubscribe(JsonObject message) {
         String eventName = message.get("event").getAsString();
         boolean nonBlocking = message.has("non_blocking") && message.get("non_blocking").getAsBoolean();
+        boolean ignoreCancelled = message.has("ignore_cancelled") && message.get("ignore_cancelled").getAsBoolean();
         // Store non-blocking preference for diagnostics and dispatch decisions
         boolean oncePerTick = message.has("once_per_tick") && message.get("once_per_tick").getAsBoolean();
         long throttleMs = message.has("throttle_ms") ? message.get("throttle_ms").getAsLong() : 0L;
@@ -1055,13 +1056,13 @@ public class BridgeInstance {
 
                 if (eventName.equalsIgnoreCase("block_explode")) {
                 EventSubscription blockSub = new EventSubscription(plugin, this, eventName, oncePerTick,
-                        priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class);
+                        priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class, ignoreCancelled);
 
                 blockSub.register();
                 subscriptions.put(eventName + "#block", blockSub);
                 subscriptionNonBlocking.put(eventName + "#block", nonBlocking);
                 EventSubscription entitySub = new EventSubscription(plugin, this, eventName, oncePerTick,
-                        priority, throttleMs, org.bukkit.event.entity.EntityExplodeEvent.class);
+                        priority, throttleMs, org.bukkit.event.entity.EntityExplodeEvent.class, ignoreCancelled);
 
                 entitySub.register();
                 subscriptions.put(eventName + "#entity", entitySub);
@@ -1070,7 +1071,7 @@ public class BridgeInstance {
             } else {
                 try {
                     EventSubscription subscription = new EventSubscription(plugin, this, eventName, oncePerTick,
-                            priority, throttleMs);
+                            priority, throttleMs, null, ignoreCancelled);
 
                     subscription.register();
                     subscriptions.put(eventName, subscription);
