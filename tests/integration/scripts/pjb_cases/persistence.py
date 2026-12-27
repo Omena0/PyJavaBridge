@@ -138,6 +138,14 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         invalid_range_rejected = True
     invalid_value_stored = player.has_persistent_data_value(invalid_key, PDCType.BYTE)
 
+    invalid_array_rejected = False
+    invalid_array_key = NamespacedKey("pjb_test", f"{token}/invalid_byte_array")
+    try:
+        await player.set_persistent_data_value(invalid_array_key, PDCType.BYTE_ARRAY, [1, 128])
+    except Exception:
+        invalid_array_rejected = True
+    invalid_array_stored = player.has_persistent_data_value(invalid_array_key, PDCType.BYTE_ARRAY)
+
     x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
     world = await server.world(str(data.get("world", "world")))
     await world.set_block(x, y, z, Material.CHEST)
@@ -174,6 +182,8 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         "string_map_value": string_map_value,
         "invalid_range_rejected": invalid_range_rejected,
         "invalid_value_stored": invalid_value_stored,
+        "invalid_array_rejected": invalid_array_rejected,
+        "invalid_array_stored": invalid_array_stored,
         "block_values": block_values,
         "block_has": block_has,
         "block_reset": str((await world.block_at(x, y, z)).type),
