@@ -1,6 +1,8 @@
 """Tests for event decorator options forwarded to the Java subscription."""
 from __future__ import annotations
 
+import asyncio
+import threading
 import unittest
 from typing import Any
 
@@ -115,6 +117,31 @@ class EventDecoratorOptionTests(unittest.TestCase):
             return None
 
         self.assertEqual(self.connection.subscriptions[0][-2:], (False, None))
+
+    def test_fire_and_forget_calls_return_awaitables(self) -> None:
+        connection = object.__new__(BridgeConnection)
+        connection._loop = asyncio.new_event_loop()
+        connection._batch_lock = threading.Lock()
+        connection._batch_stack = []
+        connection._batch_messages = []
+        connection._maybe_flush_releases = lambda: None  # type: ignore[method-assign]
+        connection._next_id = lambda: 7  # type: ignore[method-assign]
+        connection._build_call_message = lambda *args: {"id": args[0]}  # type: ignore[method-assign]
+        sent: list[dict[str, Any]] = []
+        connection.send = sent.append  # type: ignore[method-assign]
+
+        try:
+            call = connection.call_fire_forget("teleport")
+            self.assertIsNone(connection._loop.run_until_complete(call))
+            self.assertEqual(sent, [{"id": 7, "no_response": True}])
+
+            connection._batch_stack.append("frame")
+            batched = connection.call_fire_forget("sendMessage")
+            self.assertIsNone(connection._loop.run_until_complete(batched))
+            self.assertEqual(len(connection._batch_messages), 1)
+            self.assertEqual(len(sent), 1)
+        finally:
+            connection._loop.close()
 
 
 if __name__ == "__main__":
