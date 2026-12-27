@@ -6,7 +6,7 @@ import inspect
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import bridge
-from bridge.extensions.bank import Bank
+from .bank import Bank
 
 class TradeWindow:
     """Two-player trading window backed by a chest GUI.
