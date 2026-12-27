@@ -7,9 +7,23 @@ import inspect
 import logging
 import threading
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, Required, TypeVar, TypedDict
+from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, Required, TYPE_CHECKING, TypeVar, TypedDict
 
 _EV = TypeVar("_EV", bound="EnumValue")
+
+if TYPE_CHECKING:
+    from bridge.helpers import ConsolePlayer
+    from bridge.wrappers import (
+        Block,
+        Chunk,
+        Entity,
+        Inventory,
+        Item,
+        Location,
+        Player,
+        Vector,
+        World,
+    )
 
 @dataclass
 class RaycastResult:
