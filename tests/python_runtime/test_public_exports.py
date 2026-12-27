@@ -49,6 +49,7 @@ class EventSpecificPayloadTypesTest(unittest.TestCase):
             with self.subTest(payload=payload.__name__):
                 self.assertTrue(is_typeddict(payload))
                 self.assertEqual(payload.__required_keys__, frozenset(required))
+                self.assertTrue(bridge.EventFields.__optional_keys__.issubset(payload.__optional_keys__ | payload.__required_keys__))
 
     def test_event_class_accepts_payload_type_parameters(self) -> None:
         typed_event = bridge.Event[bridge.PlayerMoveEventFields]
