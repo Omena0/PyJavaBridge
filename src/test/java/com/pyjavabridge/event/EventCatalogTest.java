@@ -20,6 +20,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -108,6 +109,19 @@ class EventCatalogTest {
         assertTrue(unresolved.isEmpty(),
                 "Paper event classes not correctly resolved by the subscription system: "
                         + String.join(", ", unresolved));
+    }
+
+    @Test
+    void explicitEventTypesRequireAConcreteEventWithAStaticHandlerList() throws Exception {
+        assertEquals(
+                org.bukkit.event.player.PlayerJoinEvent.class,
+                EventSubscription.resolveExplicitEventClass(
+                        org.bukkit.event.player.PlayerJoinEvent.class.getName(), Event.class.getClassLoader())
+        );
+        assertThrows(ClassNotFoundException.class, () ->
+                EventSubscription.resolveExplicitEventClass(String.class.getName(), Event.class.getClassLoader()));
+        assertThrows(ClassNotFoundException.class, () ->
+                EventSubscription.resolveExplicitEventClass(Event.class.getName(), Event.class.getClassLoader()));
     }
 
     @Test
