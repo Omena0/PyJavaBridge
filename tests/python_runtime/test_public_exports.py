@@ -102,6 +102,9 @@ class PDCTypeTest(unittest.TestCase):
             "FLOAT": float,
             "DOUBLE": float,
             "STRING": str,
+            "BYTE_ARRAY": list,
+            "INTEGER_ARRAY": list,
+            "LONG_ARRAY": list,
         }
         for name in expected:
             with self.subTest(name=name):
