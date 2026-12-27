@@ -1661,6 +1661,26 @@ public class BridgeInstance {
         return result;
     }
 
+    private NamespacedKey toNamespacedKey(Object value) {
+        if (value instanceof NamespacedKey key) {
+            return key;
+        }
+        if (value == null) {
+            throw new IllegalArgumentException("Persistent data key cannot be null");
+        }
+
+        String text = String.valueOf(value);
+        if (text.indexOf(':') >= 0) {
+            NamespacedKey key = NamespacedKey.fromString(text);
+            if (key == null) {
+                throw new IllegalArgumentException("Invalid namespaced key: " + text);
+            }
+            return key;
+        }
+
+        return new NamespacedKey(plugin, text);
+    }
+
     private Location toLocation(Object arg, Entity context) {
         if (arg instanceof Location loc) return loc;
         if (arg instanceof List<?> list && list.size() >= 3) {
@@ -2071,8 +2091,7 @@ public class BridgeInstance {
         if ("setBlockPDC".equals(method) && args.size() >= 2) {
             BlockState state = block.getState();
             if (state instanceof org.bukkit.block.TileState tile) {
-                String keyStr = String.valueOf(args.get(0));
-                NamespacedKey key = new NamespacedKey(plugin, keyStr);
+                NamespacedKey key = toNamespacedKey(args.get(0));
                 tile.getPersistentDataContainer().set(key, PersistentDataType.STRING, String.valueOf(args.get(1)));
                 tile.update();
             }
@@ -2081,8 +2100,7 @@ public class BridgeInstance {
         if ("removeBlockPDC".equals(method) && !args.isEmpty()) {
             BlockState state = block.getState();
             if (state instanceof org.bukkit.block.TileState tile) {
-                String keyStr = String.valueOf(args.get(0));
-                NamespacedKey key = new NamespacedKey(plugin, keyStr);
+                NamespacedKey key = toNamespacedKey(args.get(0));
                 tile.getPersistentDataContainer().remove(key);
                 tile.update();
             }
@@ -2378,8 +2396,7 @@ public class BridgeInstance {
             }
             case "setPDC", "setPersistentData" -> {
                 if (args.size() >= 2) {
-                    String keyStr = String.valueOf(args.get(0));
-                    NamespacedKey key = new NamespacedKey(plugin, keyStr);
+                    NamespacedKey key = toNamespacedKey(args.get(0));
                     String val = String.valueOf(args.get(1));
                     player.getPersistentDataContainer().set(key, PersistentDataType.STRING, val);
                 }
@@ -2387,16 +2404,14 @@ public class BridgeInstance {
             }
             case "removePDC", "removePersistentData" -> {
                 if (!args.isEmpty()) {
-                    String keyStr = String.valueOf(args.get(0));
-                    NamespacedKey key = new NamespacedKey(plugin, keyStr);
+                    NamespacedKey key = toNamespacedKey(args.get(0));
                     player.getPersistentDataContainer().remove(key);
                 }
                 return null;
             }
             case "hasPDC", "hasPersistentData" -> {
                 if (!args.isEmpty()) {
-                    String keyStr = String.valueOf(args.get(0));
-                    NamespacedKey key = new NamespacedKey(plugin, keyStr);
+                    NamespacedKey key = toNamespacedKey(args.get(0));
                     return player.getPersistentDataContainer().has(key, PersistentDataType.STRING);
                 }
                 return false;
