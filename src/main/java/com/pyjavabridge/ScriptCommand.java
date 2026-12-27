@@ -97,6 +97,10 @@ class ScriptCommand extends Command {
             BridgeInstance instance, String permission, Map<Integer, List<String>> completions,
             boolean hasDynamicTabComplete, String description, List<String> aliases, String usage, Logger logger) {
         Command existing = map.getCommand(commandName);
+        if (existing instanceof ScriptCommand directScriptCommand
+                && !directScriptCommand.getName().equalsIgnoreCase(commandName)) {
+            existing = null; // The requested label is only an alias of another command.
+        }
         if (!(existing instanceof ScriptCommand)) {
             existing = map.getCommand("pyjavabridge:" + commandName);
         }
