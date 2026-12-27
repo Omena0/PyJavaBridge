@@ -36,6 +36,16 @@ class EventFieldsTest(unittest.TestCase):
         self.assertIn("damage", fields.__optional_keys__)
 
 
+class EventOptionalFieldsTest(unittest.TestCase):
+    def test_missing_optional_payload_fields_resolve_to_none(self) -> None:
+        event = bridge.Event.__new__(bridge.Event)
+        event.fields = {}
+
+        for name in ("player", "entity", "block", "damage", "damage_cause", "target"):
+            with self.subTest(name=name):
+                self.assertIsNone(getattr(event, name))
+
+
 class EventSpecificPayloadTypesTest(unittest.TestCase):
     def test_common_event_payload_typed_dicts_have_expected_required_keys(self) -> None:
         expected = {
