@@ -712,6 +712,22 @@ Remove a persistent data key.
   - `key` (`NamespacedKey | str`) — The key to remove. A plain string uses this plugin's namespace.
 - **Returns:** `Awaitable[None]`
 
+### Typed persistent values
+
+Use `PDCType` when a stored value should retain a primitive type other than a string. `get_persistent_data_value()` and `has_persistent_data_value()` are synchronous; `set_persistent_data_value()` returns an awaitable:
+
+```python
+from bridge import NamespacedKey, PDCType
+
+score_key = NamespacedKey("my_plugin", "score")
+await player.set_persistent_data_value(score_key, PDCType.INTEGER, 42)
+score = player.get_persistent_data_value(score_key, PDCType.INTEGER)
+if player.has_persistent_data_value(score_key, PDCType.INTEGER):
+    print(score)
+```
+
+Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, and `STRING`. Numeric types are range-checked before writing. The `persistent_data` convenience mapping continues to expose string values only.
+
 ### has_persistent_data
 
 ```python
