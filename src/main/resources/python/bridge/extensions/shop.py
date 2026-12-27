@@ -5,7 +5,7 @@ import asyncio
 import inspect
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from bridge.extensions.bank import Bank
+from .bank import Bank
 
 def _item_fields(item: Any) -> Dict[str, Any]:
     """Return local fields for a builder-created item (no server handle)."""
