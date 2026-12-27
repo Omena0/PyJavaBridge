@@ -178,6 +178,9 @@ export class TestServer {
     await fsp.mkdir(path.join(this.dir, 'plugins'), { recursive: true })
     await fsp.mkdir(path.join(this.dir, 'config'), { recursive: true })
     await fsp.mkdir(path.join(this.dataDir, 'scripts'), { recursive: true })
+    // Allow synchronous cancellable-event handlers the full supported timeout
+    // during functional tests; the production default remains 10 ms.
+    writeFile(path.join(this.dataDir, 'config.yml'), 'sync-event-timeout-ms: 50\\n')
     await fsp.mkdir(this.requestDir, { recursive: true })
     await fsp.mkdir(this.resultDir, { recursive: true })
     await fsp.mkdir(path.join(this.dir, 'logs'), { recursive: true })
