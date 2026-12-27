@@ -49,6 +49,19 @@ class CommandFieldsTest(unittest.TestCase):
         self.assertTrue(hasattr(bridge.CommandContext, "__annotations__"))
         self.assertIn("fields", bridge.CommandContext.__annotations__)
 
+class StructuredContainerTypesTest(unittest.TestCase):
+    def test_world_and_block_payloads_are_typed_dicts(self) -> None:
+        self.assertTrue(is_typeddict(bridge.WorldBorderSettings))
+        self.assertEqual(bridge.WorldBorderSettings.__required_keys__, frozenset())
+        self.assertTrue(is_typeddict(bridge.BlockSnapshotEntry))
+        self.assertEqual(bridge.BlockSnapshotEntry.__required_keys__, frozenset({"x", "y", "z", "type"}))
+
+    def test_spawn_raytrace_recipe_and_firework_payloads_are_typed_dicts(self) -> None:
+        for payload in (bridge.BatchSpawnSpec, bridge.BlockRayTraceResult, bridge.MerchantRecipeData, bridge.FireworkEffectData):
+            with self.subTest(payload=payload.__name__):
+                self.assertTrue(is_typeddict(payload))
+        self.assertEqual(bridge.BatchSpawnSpec.__required_keys__, frozenset({"location", "type"}))
+
 class AtomicAbortCountTest(unittest.TestCase):
     def test_count_is_int_like_and_clamped(self) -> None:
         count = bridge.AtomicAbortCount()
