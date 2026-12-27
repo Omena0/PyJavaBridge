@@ -73,7 +73,7 @@ import os
 import sys
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
-from bridge import spawn
+from bridge import BridgeCall, spawn
 
 _print = __builtins__["print"] if isinstance(__builtins__, dict) else __builtins__.print  # type: ignore[index]
 def _log(msg: str) -> None:
@@ -895,8 +895,9 @@ class PlacedSchematic:
 
         return bulk
 
-    def paste(self, world: Any) -> None:
-        spawn(self._paste_task(world))
+    def paste(self, world: Any) -> BridgeCall:
+        """Start pasting and return an awaitable for completion."""
+        return BridgeCall(self._paste_task(world))
 
     async def _paste_task(self, world: Any) -> None:
         """Paste the schematic blocks into the world and save originals.
@@ -918,8 +919,9 @@ class PlacedSchematic:
 
         _log(f"paste: {self.schematic.name!r} done in {time.perf_counter()-t0:.3f}s")
 
-    def restore(self, world: Any) -> None:
-        spawn(self._restore_task(world))
+    def restore(self, world: Any) -> BridgeCall:
+        """Start restoration and return an awaitable for completion."""
+        return BridgeCall(self._restore_task(world))
 
     async def _restore_task(self, world: Any) -> None:
         """Restore original blocks (cleanup) in a single bulk call."""
