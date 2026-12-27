@@ -56,7 +56,7 @@ These unblock multiple API groups and should be implemented before broad surface
 #### Commands
 
 - [x] Add command aliases through `@command(aliases=[...])`.
-- [ ] Extend the existing decorator with descriptions, usage, permission, and other command metadata.
+- [x] Extend the command decorator with docstring/explicit descriptions, usage, permission, aliases, and tab-completion metadata.
 - [ ] Infer command name, argument types, defaults, and return behavior from function signatures and annotations.
 - [ ] Improve argument conversion errors and expose typed argument objects.
 - [ ] Add a native Paper Commands / BasicCommand integration.
