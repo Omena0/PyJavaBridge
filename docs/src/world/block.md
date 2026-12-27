@@ -355,15 +355,17 @@ Change the biome at this block's position. Property syntax: `block.biome = Biome
 
 Store custom data on blocks that persists across restarts.
 
-### get_persistent_data
+### persistent_data
 
 ```python
-data = await block.get_persistent_data()
+data = block.persistent_data
 ```
 
-Get all persistent data as a dictionary.
+Read all persistent data through this synchronous property.
 
-- **Returns:** `Awaitable[dict]`
+- **Returns:** `dict`
+
+The legacy `get_persistent_data()` method remains available; prefer `block.persistent_data`.
 
 ### set_persistent_data
 
@@ -392,6 +394,6 @@ Remove a persistent data key.
 
 ```python
 block.set_persistent_data("owner", player.name)
-data = await block.get_persistent_data()
+data = block.persistent_data
 print(data["owner"])  # "Steve"
 ```
