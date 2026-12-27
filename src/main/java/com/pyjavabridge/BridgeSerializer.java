@@ -126,6 +126,16 @@ public class BridgeSerializer {
             return gson.toJsonTree(value);
         }
 
+        if (value instanceof NamespacedKey key) {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("__value__", "NamespacedKey");
+            JsonObject fields = new JsonObject();
+            fields.addProperty("namespace", key.getNamespace());
+            fields.addProperty("key", key.getKey());
+            obj.add("fields", fields);
+            return obj;
+        }
+
         if (value instanceof UUID uuid) {
             JsonObject obj = new JsonObject();
             obj.addProperty("__uuid__", uuid.toString());
@@ -605,6 +615,14 @@ public class BridgeSerializer {
         JsonObject fields = obj.has("fields") ? obj.getAsJsonObject("fields") : new JsonObject();
 
         return switch (valueType) {
+            case "NamespacedKey" -> {
+                String namespace = fields.has("namespace") ? fields.get("namespace").getAsString() : null;
+                String key = fields.has("key") ? fields.get("key").getAsString() : null;
+                if (namespace == null || key == null) {
+                    throw new IllegalArgumentException("NamespacedKey requires namespace and key");
+                }
+                yield new NamespacedKey(namespace, key);
+            }
 
             case "Location" -> {
                 double x = fields.has("x") ? fields.get("x").getAsDouble() : 0.0;
@@ -956,6 +974,11 @@ public class BridgeSerializer {
     public Object convertArg(Class<?> parameterType, Object arg) {
         if (arg == null) {
             return null;
+        }
+
+        if (NamespacedKey.class.equals(parameterType) && arg instanceof String text) {
+            NamespacedKey key = NamespacedKey.fromString(text);
+            return key != null ? key : CONVERSION_FAIL;
         }
 
         // PotionEffectType is a registry-backed class (not a Java enum), so the
