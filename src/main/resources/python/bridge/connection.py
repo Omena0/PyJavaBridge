@@ -16,7 +16,7 @@ from bridge.types import async_task
 from bridge.errors import (
     AtomicAbortError, ConnectionError, _make_bridge_error,
 )
-from bridge.types import BridgeCall, EnumValue, _SyncWait
+from bridge.types import BridgeCall, EnumValue, NamespacedKey, _SyncWait
 
 # MessagePack is optional; the standard-library JSON codec is the only fallback.
 try:
@@ -988,6 +988,12 @@ class BridgeConnection:
         if isinstance(value, EnumValue):
             return {"__enum__": value.type, "name": value.name}
 
+        if isinstance(value, NamespacedKey):
+            return {
+                "__value__": "NamespacedKey",
+                "fields": {"namespace": value.namespace, "key": value.key},
+            }
+
         if isinstance(value, _uuid_mod.UUID):
             return {"__uuid__": str(value)}
 
@@ -1037,6 +1043,10 @@ class BridgeConnection:
 
             if "__uuid__" in d:
                 return _uuid_mod.UUID(d["__uuid__"])
+
+            if d.get("__value__") == "NamespacedKey":
+                fields = d.get("fields") or {}
+                return NamespacedKey(fields["namespace"], fields["key"])
 
             if "__enum__" in d:
                 assert _enum_from_fn is not None
