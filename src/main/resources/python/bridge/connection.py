@@ -328,8 +328,13 @@ class BridgeConnection:
         self.send(message)
         return BridgeCall(future)
 
-    def call_fire_forget(self, method: str, args: Optional[List[Any]] = None, handle: Optional[int] = None, target: Optional[str] = None, **kwargs: Any) -> None:
-        """Send a call without waiting for a response (fire-and-forget)."""
+    def call_fire_forget(self, method: str, args: Optional[List[Any]] = None, handle: Optional[int] = None, target: Optional[str] = None, **kwargs: Any) -> BridgeCall:
+        """Queue a fire-and-forget call and return an awaitable for queue completion.
+
+        The awaitable resolves once the message has been written to the bridge
+        transport (or added to the active batch). It does not wait for the
+        server-side operation to finish.
+        """
         self._maybe_flush_releases()
         request_id = self._next_id()
         message = self._build_call_message(request_id, method, args, handle, target, kwargs)
@@ -339,10 +344,10 @@ class BridgeConnection:
             if in_batch:
                 self._batch_messages.append(message)
 
-        if in_batch:
-            return
+        if not in_batch:
+            self.send(message)
 
-        self.send(message)
+        return self.completed_call(None)
 
     def call_sync(self, method: str, args: Optional[List[Any]] = None, handle: Optional[int] = None, target: Optional[str] = None, **kwargs: Any) -> Any:
         """Send a synchronous call that blocks the current thread until a response."""
