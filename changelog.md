@@ -20,6 +20,8 @@
 
 ### Python API Correctness
 
+- Defined a curated `bridge.__all__` for predictable `from bridge import *` imports and synchronized root runtime helper declarations in the type stub.
+
 - Fire-and-forget bridge operations now return awaitables that resolve when the call is queued to the transport; they do not wait for server-side completion. This makes them consistent with the documented asynchronous API and usable with `await` or asyncio task helpers.
 - `BridgeCall` now normalizes arbitrary awaitables, and extension callbacks consistently recognize them instead of only accepting native coroutine objects.
 - Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
