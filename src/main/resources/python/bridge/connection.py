@@ -179,6 +179,11 @@ class _AtomicAbortCount:
 
     __str__ = __repr__
 
+
+# Public result type returned by Server.atomic().
+AtomicAbortCount = _AtomicAbortCount
+
+
 class BridgeConnection:
     """Stdin/stdout bridge connection and dispatcher."""
 
