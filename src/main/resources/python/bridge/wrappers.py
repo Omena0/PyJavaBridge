@@ -2047,9 +2047,14 @@ class Player(Entity):
         self._call_sync("setCompassTarget", location)
 
     # --- PersistentDataContainer ---
-    def get_persistent_data(self) -> dict:
-        """Access the persistent data container."""
+    @property
+    def persistent_data(self) -> dict:
+        """Return the player's persistent data as a dictionary."""
         return self._call_sync("getPDC")
+
+    def get_persistent_data(self) -> dict:
+        """Compatibility method; prefer the ``persistent_data`` property."""
+        return self.persistent_data
 
     def set_persistent_data(self, key: str, value: str) -> BridgeCall:
         """Set the persistent data."""
@@ -3100,9 +3105,14 @@ class Block(ProxyBase):
         return self.get_drops()
 
     # --- PersistentDataContainer ---
-    def get_persistent_data(self) -> dict:
-        """Access the persistent data container."""
+    @property
+    def persistent_data(self) -> dict:
+        """Return the block's persistent data as a dictionary."""
         return self._call_sync("getBlockPDC")
+
+    def get_persistent_data(self) -> dict:
+        """Compatibility method; prefer the ``persistent_data`` property."""
+        return self.persistent_data
 
     def set_persistent_data(self, key: str, value: str) -> Any:
         """Set the persistent data."""
