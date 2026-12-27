@@ -726,7 +726,7 @@ if player.has_persistent_data_value(score_key, PDCType.INTEGER):
     print(score)
 ```
 
-Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, and `STRING`. Numeric types are range-checked before writing. The `persistent_data` convenience mapping continues to expose string values only.
+Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`, `BYTE_ARRAY`, `INTEGER_ARRAY`, and `LONG_ARRAY`. Array values use `list[int]`; integer entries are range-checked before writing. The `persistent_data` convenience mapping continues to expose string values only.
 
 ### has_persistent_data
 
