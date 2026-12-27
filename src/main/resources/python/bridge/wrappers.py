@@ -3255,7 +3255,7 @@ class Inventory(ProxyBase):
             if slot >= self.size:
                 raise BridgeError(f"Slot out of range: {slot}")
             self[slot] = item
-            return _connection.completed_call(None) if _connection is not None else None
+            return None
         return self._call("setItem", slot, item)
 
     def get_item(self, slot: int) -> Any:
@@ -3264,7 +3264,7 @@ class Inventory(ProxyBase):
             raise BridgeError(f"Slot out of range: {slot}")
         if self._handle is None and self._target != "ref":
             value = self[slot] if slot < self.size else None
-            return _connection.completed_call(value) if _connection is not None else value
+            return value
         return self._call("getItem", slot)
 
     def remove_item(self, item: Item) -> Any:
