@@ -123,8 +123,8 @@ public class EventSubscription implements Listener {
             throw new ClassNotFoundException(className + " is not a concrete Bukkit event type");
         }
         try {
-            Method handlerList = clazz.getMethod("getHandlerList");
-            if (!Modifier.isStatic(handlerList.getModifiers())
+            Method handlerList = clazz.getDeclaredMethod("getHandlerList");
+            if (!Modifier.isPublic(handlerList.getModifiers()) || !Modifier.isStatic(handlerList.getModifiers())
                     || !HandlerList.class.isAssignableFrom(handlerList.getReturnType())) {
                 throw new ClassNotFoundException(className + " does not expose a static HandlerList getHandlerList()");
             }
