@@ -10,22 +10,20 @@ import threading
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, ClassVar, Optional, Protocol, Required, TYPE_CHECKING, TypeVar, TypedDict
 
+@dataclass(frozen=True, slots=True, eq=False)
 class NamespacedKey:
     """Immutable namespace/key pair matching Bukkit's NamespacedKey syntax."""
 
-    __slots__ = ("namespace", "key")
+    namespace: str
+    key: str
+    _NAMESPACE_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^[a-z0-9._-]+$")
+    _KEY_PATTERN: ClassVar[re.Pattern[str]] = re.compile(r"^[a-z0-9/._-]+$")
 
-    _NAMESPACE_PATTERN = re.compile(r"^[a-z0-9._-]+$")
-    _KEY_PATTERN = re.compile(r"^[a-z0-9/._-]+$")
-
-    def __init__(self, namespace: str, key: str) -> None:
-        if not isinstance(namespace, str) or not self._NAMESPACE_PATTERN.fullmatch(namespace):
-            raise ValueError(f"Invalid namespace: {namespace!r}")
-        if not isinstance(key, str) or not self._KEY_PATTERN.fullmatch(key):
-            raise ValueError(f"Invalid key: {key!r}")
-
-        self.namespace = namespace
-        self.key = key
+    def __post_init__(self) -> None:
+        if not isinstance(self.namespace, str) or not self._NAMESPACE_PATTERN.fullmatch(self.namespace):
+            raise ValueError(f"Invalid namespace: {self.namespace!r}")
+        if not isinstance(self.key, str) or not self._KEY_PATTERN.fullmatch(self.key):
+            raise ValueError(f"Invalid key: {self.key!r}")
 
     @classmethod
     def from_string(cls, value: str, default_namespace: str = "minecraft") -> "NamespacedKey":
