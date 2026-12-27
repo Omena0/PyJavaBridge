@@ -305,6 +305,17 @@ async def give_complete(sender, args):
     return []
 ```
 
+### Command context typing
+
+The first handler parameter is typed as `CommandContext`. It exposes the command sender, optional player/location/world information, the command label, command name, and parsed argument strings. Its `fields` mapping uses the optional `CommandFields` TypedDict.
+
+The decorator preserves annotations on parameters after the context parameter, so IDEs and type checkers retain argument types such as `str`, `int`, `float`, and `bool`:
+
+```python
+@command("Give items")
+async def give(context, material: str, amount: int = 1):
+    ...
+```
 ### Command arguments
 
 Extra function parameters after the event become command arguments. They are parsed positionally from the player's input and converted according to the parameter annotations:
