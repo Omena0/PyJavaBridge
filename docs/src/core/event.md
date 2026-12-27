@@ -120,7 +120,7 @@ The final damage after all modifiers for `entity_damage` events.
 
 ### damage_cause
 
-- **Type:** `str | None`
+- **Type:** `DamageCause | None`
 
 The [DamageCause](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/event/entity/EntityDamageEvent.DamageCause.html) for damage events (e.g. `"ENTITY_ATTACK"`, `"FALL"`, `"FIRE"`).
 
