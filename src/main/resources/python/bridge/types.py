@@ -7,7 +7,7 @@ import inspect
 import logging
 import threading
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, ClassVar, Optional, TypeVar
+from typing import Any, Awaitable, Callable, ClassVar, Optional, TypeVar, TypedDict
 
 _EV = TypeVar("_EV", bound="EnumValue")
 
@@ -26,6 +26,95 @@ class RaycastResult:
     pitch: float
     distance: float = 0.0
     hit_face: Optional[str] = None
+
+
+EventFields = TypedDict(
+    "EventFields",
+    {
+        "id": int,
+        "__event_id__": int,
+        "__cancelled__": bool,
+        "player": "Player",
+        "entity": "Entity",
+        "damager": "Entity",
+        "block": "Block",
+        "world": "World",
+        "location": "Location",
+        "item": "Item | None",
+        "inventory": "Inventory",
+        "chunk": "Chunk",
+        "damage": float,
+        "final_damage": float,
+        "damage_cause": "DamageCause",
+        "from": "Location",
+        "to": "Any",
+        "source": "Entity | Block",
+        "cause": "Any",
+        "reason": "Any",
+        "action": "Any",
+        "hand": "EquipmentSlot",
+        "click": "Any",
+        "slot": int,
+        "new_slot": int,
+        "previous_slot": int,
+        "velocity": "Vector",
+        "message": str,
+        "recipients": "Any",
+        "is_flying": bool,
+        "is_sneaking": bool,
+        "is_sprinting": bool,
+        "target": "Entity | None",
+        "drops": "list[Item]",
+        "death_message": str,
+        "join_message": str,
+        "quit_message": str,
+        "amount": "float | int",
+        "old_level": int,
+        "new_level": int,
+        "owner": "Player | None",
+        "mount": "Entity",
+        "dismounted": "Entity",
+        "combuster": "Entity",
+        "duration": float,
+        "force": float,
+        "bow": "Item",
+        "projectile": "Entity",
+        "hit_entity": "Entity | None",
+        "hit_block": "Block | None",
+        "blocks": "list[Block]",
+        "new_state": "Any",
+        "to_block": "Block",
+        "direction": "Any",
+        "old_current": int,
+        "new_current": int,
+        "material": "Material",
+        "insta_break": bool,
+        "vehicle": "Entity",
+        "attacker": "Entity | None",
+        "advancement": "Advancement",
+        "animation": "Any",
+        "new_game_mode": "GameMode",
+        "repair_amount": int,
+        "statistic": "Any",
+        "locale": str,
+        "hostname": str,
+        "address": "Any",
+        "remover": "Entity | None",
+        "lightning": "Entity",
+        "previous_location": "Location",
+        "species": "Any",
+        "fuel": "Any",
+        "power": int,
+        "result": "Any",
+        "recipe": "Any",
+        "enchants": "Any",
+        "offers": "Any",
+        "lines": "list[str]",
+        "sender": "Any",
+        "command": str,
+    },
+    total=False,
+)
 
 class _EnumMeta(type):
     """Metaclass enabling class-level attribute access (e.g., Material.DIAMOND)."""
