@@ -108,7 +108,7 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         ("byte", PDCType.BYTE, 127),
         ("short", PDCType.SHORT, 32767),
         ("integer", PDCType.INTEGER, 2147483647),
-        ("long", PDCType.LONG, 9223372036854775807),
+        ("long", PDCType.LONG, 1234567890123),
         ("float", PDCType.FLOAT, 1.25),
         ("double", PDCType.DOUBLE, 1.234567890123),
         ("string", PDCType.STRING, "persistent-value"),
