@@ -10,6 +10,7 @@ from bridge.types import (
     BridgeCall as BridgeCall,
     async_task as async_task,
     BridgeMethod as BridgeMethod,
+    EventFields as EventFields,
 )
 
 # ── Errors ────────────────────────────────────────────────────────────
@@ -462,7 +463,7 @@ class Enchantment(EnumValue):
 # ── Event ─────────────────────────────────────────────────────────────
 
 class Event(ProxyBase):
-    fields: dict[str, Any]
+    fields: EventFields
     def cancel(self) -> BridgeCall: ...
     @property
     def cancelled(self) -> bool: ...
@@ -1750,7 +1751,7 @@ _connection: BridgeConnection
 
 def fire_event(event_name: str, data: dict | None = None) -> None: ...
 def spawn(coro: Awaitable[Any]) -> None: ...
-def subscribe_event(event_name: str, handler: Callable[[Any], Any]) -> None: ...
+def subscribe_event(event_name: str, handler: Callable[[Event], Any]) -> None: ...
 
 # Decorators (from decorators.py)
 _F = TypeVar("_F", bound=Callable[..., Any])
