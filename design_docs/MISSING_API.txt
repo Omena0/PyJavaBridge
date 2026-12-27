@@ -208,7 +208,7 @@ not a complete wrapper around Bukkit's native LootTable API.
     offline players and players.
 - Bukkit Metadatable API.
 - MetadataValue and plugin-owned metadata.
-- NamespacedKey as a first-class Python type.
+- [x] NamespacedKey as a first-class Python type.
 
 Current Player/Block persistence helpers are primarily
 string-based and are not a complete PDC wrapper.
