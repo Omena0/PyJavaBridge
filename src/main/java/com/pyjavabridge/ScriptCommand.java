@@ -121,7 +121,7 @@ class ScriptCommand extends Command {
 
                 Command cmd = entry.getValue();
                 if (cmd instanceof ScriptCommand scriptCommand) {
-                    applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete);
+                    applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, aliases);
                     updated = true;
                 }
             }
