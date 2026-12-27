@@ -95,41 +95,30 @@ class ScriptCommand extends Command {
     private static boolean rebindExistingScriptCommands(CommandMap map, String commandName,
             BridgeInstance instance, String permission, Map<Integer, List<String>> completions,
             boolean hasDynamicTabComplete, List<String> aliases, Logger logger) {
-        boolean updated = false;
-
-        Command direct = map.getCommand(commandName);
-        if (direct instanceof ScriptCommand scriptCommand) {
-            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, aliases);
-            updated = true;
+        Command existing = map.getCommand(commandName);
+        if (!(existing instanceof ScriptCommand)) {
+            existing = map.getCommand("pyjavabridge:" + commandName);
         }
-
-        if (!(map instanceof SimpleCommandMap simpleMap)) {
-            return updated;
+        if (!(existing instanceof ScriptCommand scriptCommand)) {
+            return false;
         }
 
         try {
-            Field knownCommandsField = SimpleCommandMap.class.getDeclaredField("knownCommands");
-            knownCommandsField.setAccessible(true);
-            Map<String, Command> knownCommands = (Map<String, Command>) knownCommandsField.get(simpleMap);
-
-            String namespacedKey = "pyjavabridge:" + commandName;
-            for (Map.Entry<String, Command> entry : knownCommands.entrySet()) {
-                String key = entry.getKey();
-                if (!(commandName.equals(key) || namespacedKey.equals(key))) {
-                    continue;
-                }
-
-                Command cmd = entry.getValue();
-                if (cmd instanceof ScriptCommand scriptCommand) {
-                    applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, aliases);
-                    updated = true;
-                }
+            if (map instanceof SimpleCommandMap simpleMap) {
+                Field knownCommandsField = SimpleCommandMap.class.getDeclaredField("knownCommands");
+                knownCommandsField.setAccessible(true);
+                Map<String, Command> knownCommands = (Map<String, Command>) knownCommandsField.get(simpleMap);
+                knownCommands.entrySet().removeIf(entry -> entry.getValue() == scriptCommand);
             }
-        } catch (Exception e) {
-            logger.fine("Could not inspect knownCommands for /" + commandName + ": " + e.getMessage());
-        }
 
-        return updated;
+            scriptCommand.unregister(map);
+            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, aliases);
+            map.register("pyjavabridge", scriptCommand);
+            return true;
+        } catch (Exception e) {
+            logger.fine("Could not rebind script command /" + commandName + ": " + e.getMessage());
+            return false;
+        }
     }
 
     private static void applyRegistration(ScriptCommand scriptCommand, BridgeInstance instance,
