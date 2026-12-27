@@ -382,7 +382,7 @@ Set a persistent data key.
 
 ### Typed persistent values
 
-Blocks expose the same scalar `PDCType` helpers as players. Typed reads and existence checks are synchronous; writes return an awaitable:
+Blocks expose the same `PDCType` helpers as players. Typed reads and existence checks are synchronous; writes return an awaitable:
 
 ```python
 from bridge import NamespacedKey, PDCType
