@@ -55,6 +55,19 @@ async def player_chat(e):
     await http_post("https://discord.example.com/log", {"msg": e.message})
 ```
 
+#### event_type
+
+- **Type:** `str | None`
+- **Default:** `None`
+
+Override name-based event discovery with a fully qualified Java event class name. This also allows subscriptions to event classes supplied by other plugins. The selected class must extend Bukkit's `Event` and expose the standard static `getHandlerList()` method.
+
+```python
+@event(event_type="com.example.plugin.CustomEvent")
+async def custom_event(e):
+    pass
+```
+
 #### ignore_cancelled
 
 - **Type:** `bool`
