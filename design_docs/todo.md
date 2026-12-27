@@ -46,8 +46,8 @@ These unblock multiple API groups and should be implemented before broad surface
 #### Events
 
 - [x] Generate the CLI event catalogue from concrete Bukkit/Paper Event classes with a static HandlerList; cover the supported Paper API packages and test catalogue completeness.
-- [ ] Add subscription by explicit event class/type, in addition to function-name discovery.
-- [ ] Support third-party plugin events and custom event classes.
+- [x] Add subscription by explicit event type name, in addition to function-name discovery.
+- [x] Support third-party plugin events and custom event classes through explicit fully qualified event type names.
 - [x] Add `ignore_cancelled` subscription behavior (defaults to receiving cancelled events).
 - [ ] Replace catch-all payloads with event-specific Python classes and precise annotations.
 - [ ] Expand event-specific enums, mutation methods, and supported return-value overrides.
