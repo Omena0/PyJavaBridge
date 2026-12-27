@@ -91,7 +91,7 @@ import re
 import sys
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
-from bridge.extensions.region import Region
+from .region import Region
 from bridge.extensions.schematic import (
     FACING, FACING_NAME, _opposite_facing,
     TRANSFORM_NONE, TRANSFORM_CW_90, TRANSFORM_CW_180, TRANSFORM_CW_270,
