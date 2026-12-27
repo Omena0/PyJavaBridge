@@ -65,7 +65,7 @@ CommandFields = TypedDict(
     {
         "event": Any,
         "sender": Any,
-        "player": Any,
+        "player": "Player | ConsolePlayer | None",
         "location": "Location | None",
         "world": "World | None",
         "label": str,
@@ -81,9 +81,9 @@ class CommandContext(Protocol):
     fields: CommandFields
     event: Any
     sender: Any
-    player: Any
-    location: Any
-    world: Any
+    player: "Player | ConsolePlayer | None"
+    location: "Location | None"
+    world: "World | None"
     label: str
     args: list[str]
     command: str
