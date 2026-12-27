@@ -7,7 +7,8 @@ class InventorySubscriptTest(unittest.TestCase):
     def make(self):
         inv = wrappers.Inventory.__new__(wrappers.Inventory)
         inv._handle = None
-        inv.fields = {}
+        inv.fields = {"size": 9}
+        inv._target = None
         return inv
 
     def test_empty_and_out_of_range_slots_read_as_none(self):
@@ -20,7 +21,9 @@ class InventorySubscriptTest(unittest.TestCase):
         inv[3] = "item"
         self.assertEqual("item", inv[3])
         self.assertIsNone(inv[1])
-        self.assertFalse(hasattr(wrappers.Inventory, "get_item"))
+        self.assertTrue(hasattr(wrappers.Inventory, "get_item"))
+        self.assertEqual("item", inv.get_item(3))
+        self.assertIsNone(inv.get_item(99))
 
     def test_negative_slot_is_rejected(self):
         inv = self.make()

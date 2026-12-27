@@ -34,8 +34,8 @@ def material(value: Any) -> Any:
     return Material.from_name(str(value).upper())
 
 
-def world(data: Dict[str, Any]) -> Any:
+async def world(data: Dict[str, Any]) -> Any:
     """Resolve the test world name supplied by the harness."""
     from bridge import server
 
-    return server.world(str(data.get("world", "world")))
+    return await server.world(str(data.get("world", "world")))

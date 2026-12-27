@@ -12,6 +12,22 @@
 - Released TCP connection slots on disconnect, replacement, player quit, and shutdown.
 - Corrected the PJBClient status-request schema and included the player UUID in the session handshake.
 
+### Events and Commands
+
+- Added explicit event subscriptions with `@event(event_type=...)`, including events supplied by other plugins.
+- Added `ignore_cancelled=True` to event subscriptions; the default continues to receive cancelled events.
+- Added command aliases through `@command(aliases=[...])`, plus docstring-derived descriptions and explicit `usage=` metadata.
+
+### Python API Correctness
+
+- Fire-and-forget bridge operations now return awaitables that resolve when the call is queued to the transport; they do not wait for server-side completion. This makes them consistent with the documented asynchronous API and usable with `await` or asyncio task helpers.
+- `BridgeCall` now normalizes arbitrary awaitables, and extension callbacks consistently recognize them instead of only accepting native coroutine objects.
+- Fixed `NPC.spawn()` class binding and made `VisualEffect.trigger()` awaitable so callers can wait for the full effect sequence.
+- Explicit event type registration now rejects abstract/non-event classes and classes without a public static `HandlerList` accessor; command alias collisions no longer rebind another command's registration. Event throttling now uses an atomic timestamp update so concurrent async events cannot bypass the throttle.
+- `Inventory.set_item()` and `get_item()` now validate slot indices before invoking Bukkit, returning a clear `Slot out of range` error instead of leaking an array-bounds exception.
+- Fixed command permission defaults for operators when a script permission node has not been registered by another plugin; explicitly registered permission defaults remain authoritative.
+- Schematic paste/restore operations now return awaitables. Explicit `@command(usage=...)` text is used in argument-validation replies, while commands without custom usage receive `/<name>` as their Bukkit default.
+- Explicit `event_type` subscriptions take precedence over synthetic event-name handling.
 ### Security
 
 - Removed the vulnerable `orjson` fallback; Python now uses MessagePack or the standard-library JSON codec. A console warning explains the performance impact when `msgpack` is unavailable.

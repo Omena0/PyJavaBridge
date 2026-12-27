@@ -33,8 +33,8 @@ Reflection is an escape hatch, NOT feature coverage.
   - Suggestion providers.
   - Redirects and forks.
   - Rich command execution context.
-- Command aliases. (via @alias("name"))
-- Full command metadata and descriptions. (add to existing decorator)
+- [x] Command aliases via `@command(aliases=[...])`.
+- [x] Command descriptions (explicit or docstring), usage, permissions, aliases, and tab-completion metadata.
 - Native Paper Commands / BasicCommand integration.
 - Better command argument parsers and typed argument objects.
 
@@ -46,9 +46,9 @@ Use decorators for the actual code execution instead of passing in function as a
 
 [EVENTS]
 - [x] Complete event catalogue for concrete Bukkit/Paper Event subclasses with a static HandlerList, generated from the supported Paper API and checked by EventCatalogTest.
-- Subscription directly by event class, not only function-name mapping.
-- Third-party plugin and custom event registration.
-- ignoreCancelled option.
+- [x] Explicit event type selection by fully qualified class name.
+- [x] Third-party plugin and custom event registration by explicit event type name.
+- [x] `ignore_cancelled` subscription option.
 - Better event-specific payloads and typed event wrappers. (better enums too)
 - Generalized event modification mechanism.
 - More event return-value overrides.

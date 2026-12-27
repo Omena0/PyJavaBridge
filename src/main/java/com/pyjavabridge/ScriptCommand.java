@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -25,9 +26,11 @@ class ScriptCommand extends Command {
     private final Map<Integer, List<String>> completions = new HashMap<>();
     private volatile boolean hasDynamicTabComplete = false;
 
-    ScriptCommand(String name, BridgeInstance instance, String description) {
+    ScriptCommand(String name, BridgeInstance instance, String description, List<String> aliases, String usage) {
         super(name);
         this.instance = instance;
+        setAliases(aliases != null ? aliases : List.of());
+        setUsage(usage != null && !usage.isBlank() ? usage : "/" + name);
         if (description != null && !description.isBlank()) {
             setDescription(description);
         }
@@ -62,7 +65,7 @@ class ScriptCommand extends Command {
         this.hasDynamicTabComplete = dynamic;
     }
 
-    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, Logger logger) {
+    static synchronized void registerScriptCommand(String name, BridgeInstance instance, String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, List<String> aliases, String usage, Logger logger) {
         CommandMap map = getCommandMap(logger);
 
         if (map == null) {
@@ -70,9 +73,9 @@ class ScriptCommand extends Command {
             return;
         }
 
-        String commandName = name.toLowerCase();
+        String commandName = name.toLowerCase(Locale.ROOT);
         boolean rebound = rebindExistingScriptCommands(map, commandName, instance, permission, completions,
-                hasDynamicTabComplete, logger);
+                hasDynamicTabComplete, description, aliases, usage, logger);
         if (rebound) {
             return;
         }
@@ -83,7 +86,7 @@ class ScriptCommand extends Command {
             logger.warning("Command /" + commandName + " already registered by another plugin.");
         }
 
-        ScriptCommand cmd = new ScriptCommand(commandName, instance, description);
+        ScriptCommand cmd = new ScriptCommand(commandName, instance, description, aliases, usage);
         cmd.setScriptPermission(permission);
         cmd.setCompletions(completions);
         cmd.setDynamicTabComplete(hasDynamicTabComplete);
@@ -93,50 +96,49 @@ class ScriptCommand extends Command {
     @SuppressWarnings("unchecked")
     private static boolean rebindExistingScriptCommands(CommandMap map, String commandName,
             BridgeInstance instance, String permission, Map<Integer, List<String>> completions,
-            boolean hasDynamicTabComplete, Logger logger) {
-        boolean updated = false;
-
-        Command direct = map.getCommand(commandName);
-        if (direct instanceof ScriptCommand scriptCommand) {
-            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete);
-            updated = true;
+            boolean hasDynamicTabComplete, String description, List<String> aliases, String usage, Logger logger) {
+        Command existing = map.getCommand(commandName);
+        if (existing instanceof ScriptCommand directScriptCommand
+                && !directScriptCommand.getName().equalsIgnoreCase(commandName)) {
+            existing = null; // The requested label is only an alias of another command.
         }
-
-        if (!(map instanceof SimpleCommandMap simpleMap)) {
-            return updated;
+        if (!(existing instanceof ScriptCommand)) {
+            existing = map.getCommand("pyjavabridge:" + commandName);
+        }
+        if (!(existing instanceof ScriptCommand scriptCommand)
+                || !scriptCommand.getName().equalsIgnoreCase(commandName)) {
+            // A script command alias is not a command registration with this
+            // canonical name. Never let a new command silently steal its owner.
+            return false;
         }
 
         try {
-            Field knownCommandsField = SimpleCommandMap.class.getDeclaredField("knownCommands");
-            knownCommandsField.setAccessible(true);
-            Map<String, Command> knownCommands = (Map<String, Command>) knownCommandsField.get(simpleMap);
-
-            String namespacedKey = "pyjavabridge:" + commandName;
-            for (Map.Entry<String, Command> entry : knownCommands.entrySet()) {
-                String key = entry.getKey();
-                if (!(commandName.equals(key) || namespacedKey.equals(key))) {
-                    continue;
-                }
-
-                Command cmd = entry.getValue();
-                if (cmd instanceof ScriptCommand scriptCommand) {
-                    applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete);
-                    updated = true;
-                }
+            if (map instanceof SimpleCommandMap simpleMap) {
+                Field knownCommandsField = SimpleCommandMap.class.getDeclaredField("knownCommands");
+                knownCommandsField.setAccessible(true);
+                Map<String, Command> knownCommands = (Map<String, Command>) knownCommandsField.get(simpleMap);
+                knownCommands.entrySet().removeIf(entry -> entry.getValue() == scriptCommand);
             }
-        } catch (Exception e) {
-            logger.fine("Could not inspect knownCommands for /" + commandName + ": " + e.getMessage());
-        }
 
-        return updated;
+            scriptCommand.unregister(map);
+            applyRegistration(scriptCommand, instance, permission, completions, hasDynamicTabComplete, description, aliases, usage);
+            map.register("pyjavabridge", scriptCommand);
+            return true;
+        } catch (Exception e) {
+            logger.fine("Could not rebind script command /" + commandName + ": " + e.getMessage());
+            return false;
+        }
     }
 
     private static void applyRegistration(ScriptCommand scriptCommand, BridgeInstance instance,
-            String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete) {
+            String permission, Map<Integer, List<String>> completions, boolean hasDynamicTabComplete, String description, List<String> aliases, String usage) {
         scriptCommand.setInstance(instance);
         scriptCommand.setScriptPermission(permission);
         scriptCommand.setCompletions(completions);
         scriptCommand.setDynamicTabComplete(hasDynamicTabComplete);
+        scriptCommand.setDescription(description != null ? description : "");
+        scriptCommand.setAliases(aliases != null ? aliases : List.of());
+        scriptCommand.setUsage(usage != null && !usage.isBlank() ? usage : "/" + scriptCommand.getName());
     }
 
     private static CommandMap getCommandMap(Logger logger) {
@@ -244,8 +246,15 @@ class ScriptCommand extends Command {
         }
 
         if (permission != null && !sender.hasPermission(permission)) {
-            sender.sendMessage("\u00a7cYou don't have permission to use this command.");
-            return true;
+            // Bukkit treats unknown permission nodes as denied even for ops.
+            // Script-declared permissions default to operator access unless a
+            // plugin has explicitly registered the node with another default.
+            boolean unregisteredOpPermission = Bukkit.getPluginManager().getPermission(permission) == null
+                    && sender.isOp();
+            if (!unregisteredOpPermission) {
+                sender.sendMessage("\u00a7cYou don't have permission to use this command.");
+                return true;
+            }
         }
 
         JsonObject payload = new JsonObject();
@@ -286,7 +295,7 @@ class ScriptCommand extends Command {
 
         // Static tab completion from registered completions map
         int argIndex = args.length - 1;
-        String partial = args[argIndex].toLowerCase();
+        String partial = args[argIndex].toLowerCase(Locale.ROOT);
 
         List<String> options = completions.get(argIndex);
         if (options == null) {
@@ -296,7 +305,7 @@ class ScriptCommand extends Command {
 
         List<String> results = new ArrayList<>(options.size());
         for (String option : options) {
-            if (option.toLowerCase().startsWith(partial)) {
+            if (option.toLowerCase(Locale.ROOT).startsWith(partial)) {
                 results.add(option);
             }
         }

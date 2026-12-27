@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import time
 from typing import Any, Callable, Dict, Optional
 
@@ -93,7 +94,7 @@ class Ability:
 
         if self._on_use_handler is not None:
             result = self._on_use_handler(self, player)
-            if asyncio.iscoroutine(result):
+            if inspect.isawaitable(result):
                 asyncio.ensure_future(result)
 
         if self.display_bossbar:

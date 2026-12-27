@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from typing import Any, Callable, List, Optional
-from bridge import spawn
+from bridge import BridgeCall
 
 class VisualEffect:
     """A reusable sequence of particle effects, sounds, and delays.
@@ -38,13 +39,14 @@ class VisualEffect:
         """Imperatively add a step."""
         self._steps.append(func)
 
-    def trigger(self, location: Any) -> None:
-        spawn(self._trigger_task(location))
+    def trigger(self, location: Any) -> BridgeCall:
+        """Start the sequence and return an awaitable for its completion."""
+        return BridgeCall(self._trigger_task(location))
 
     async def _trigger_task(self, location: Any) -> None:
         """Play the full effect sequence at *location*."""
         for step in self._steps:
             result = step(location)
-            if asyncio.iscoroutine(result) or asyncio.isfuture(result):
+            if inspect.isawaitable(result):
                 await result
 

@@ -11,10 +11,12 @@ import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.RegisteredListener;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.TimeUnit;
 
 public class EventSubscription implements Listener {
     // Cache resolved event classes to avoid repeated Class.forName() calls.
@@ -52,21 +54,30 @@ public class EventSubscription implements Listener {
     private final Class<?> eventClass;
     private final EventPriority priority;
     private final AtomicLong lastTick = new AtomicLong(-1);
-    private volatile long lastDispatchNano = 0;
+    private final AtomicLong lastDispatchNano = new AtomicLong(Long.MIN_VALUE);
     private final EventExecutor executor;
+    private final boolean ignoreCancelled;
 
     public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
             boolean oncePerTick, EventPriority priority, long throttleMs)
             throws ClassNotFoundException {
-        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, null);
+        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, null, false);
     }
 
     public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
             boolean oncePerTick, EventPriority priority, long throttleMs, Class<? extends Event> overrideClass)
             throws ClassNotFoundException {
+        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, overrideClass, false);
+    }
+
+    public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
+            boolean oncePerTick, EventPriority priority, long throttleMs, Class<? extends Event> overrideClass,
+            boolean ignoreCancelled)
+            throws ClassNotFoundException {
         this.pluginRef = plugin;
         this.eventClass = overrideClass != null ? overrideClass : resolveEventClass(eventName);
         this.priority = priority != null ? priority : EventPriority.NORMAL;
+        this.ignoreCancelled = ignoreCancelled;
         final BridgeInstance instanceRef = instance;
         final String eventNameRef = eventName;
         final boolean oncePerTickRef = oncePerTick;
@@ -87,24 +98,49 @@ public class EventSubscription implements Listener {
             }
             if (throttleMsRef > 0) {
                 long now = System.nanoTime();
-                if (now - lastDispatchNano < throttleMsRef * 1_000_000L) {
-                    return;
+                long throttleNanos = TimeUnit.MILLISECONDS.toNanos(throttleMsRef);
+                while (true) {
+                    long previous = lastDispatchNano.get();
+                    if (previous != Long.MIN_VALUE && now - previous < throttleNanos) {
+                        return;
+                    }
+                    if (lastDispatchNano.compareAndSet(previous, now)) {
+                        break;
+                    }
                 }
-                lastDispatchNano = now;
             }
             instanceRef.sendEvent(event, eventNameRef);
         };
     }
 
     public void register() {
-        // Do not ignore cancelled events: some events (e.g. interact air) are pre-cancelled by Bukkit.
         HandlerList handlerList = resolveHandlerList(this.eventClass);
-        RegisteredListener listener = new RegisteredListener(this, this.executor, this.priority, this.pluginRef, false);
+        RegisteredListener listener = new RegisteredListener(this, this.executor, this.priority, this.pluginRef, this.ignoreCancelled);
         handlerList.register(listener);
     }
 
     public void unregister() {
         HandlerList.unregisterAll(this);
+    }
+
+    public static Class<? extends Event> resolveExplicitEventClass(String className, ClassLoader classLoader)
+            throws ClassNotFoundException {
+        Class<?> clazz = Class.forName(className, false, classLoader);
+        if (!Event.class.isAssignableFrom(clazz) || Modifier.isAbstract(clazz.getModifiers())) {
+            throw new ClassNotFoundException(className + " is not a concrete Bukkit event type");
+        }
+        try {
+            Method handlerList = clazz.getDeclaredMethod("getHandlerList");
+            if (!Modifier.isPublic(handlerList.getModifiers()) || !Modifier.isStatic(handlerList.getModifiers())
+                    || !HandlerList.class.isAssignableFrom(handlerList.getReturnType())) {
+                throw new ClassNotFoundException(className + " does not expose a static HandlerList getHandlerList()");
+            }
+        } catch (NoSuchMethodException ex) {
+            throw new ClassNotFoundException(className + " does not expose a static HandlerList getHandlerList()", ex);
+        }
+        @SuppressWarnings("unchecked")
+        Class<? extends Event> eventType = (Class<? extends Event>) clazz;
+        return eventType;
     }
 
     static Class<? extends Event> resolveEventClass(String eventName) throws ClassNotFoundException {
@@ -205,6 +241,10 @@ public class EventSubscription implements Listener {
 
         try {
             Method method = type.getMethod("getHandlerList");
+            if (!Modifier.isStatic(method.getModifiers())
+                    || !HandlerList.class.isAssignableFrom(method.getReturnType())) {
+                throw new IllegalStateException("Event type has an invalid getHandlerList(): " + type.getName());
+            }
             Object value = method.invoke(null);
             if (value instanceof HandlerList) {
                 return (HandlerList) value;

@@ -36,6 +36,9 @@ describe('Real commands (registration, args, permissions, failures)', () => {
 
     const b = await sendAndCollect(bot, '/pjbgreet Bob')
     assert.ok(b.includes('GREET:Bob:1'), `default times applied: ${JSON.stringify(b)}`)
+
+    const alias = await sendAndCollect(bot, '/pjbhello Alias 2')
+    assert.ok(alias.includes('GREET:Alias:2'), `alias dispatches to the original handler: ${JSON.stringify(alias)}`)
   })
 
   test('invalid numeric argument is rejected without running the command', async () => {

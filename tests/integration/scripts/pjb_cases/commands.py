@@ -7,7 +7,7 @@ from typing import Any
 from bridge import command, Material, server
 
 
-@command("Probe greeting command", name="pjbgreet")
+@command("Probe greeting command", name="pjbgreet", aliases=["pjbhello"], usage="/pjbgreet <name> [times]")
 async def pjbgreet(event: Any, name: str, times: int = 1) -> None:
     """Reply with a deterministic greeting; exercises typed/default args."""
     for _ in range(times):
@@ -17,7 +17,7 @@ async def pjbgreet(event: Any, name: str, times: int = 1) -> None:
 @command("Probe permission-gated marker command", name="pjbmark", permission="pjb.test.mark")
 async def pjbmark(event: Any, x: int, y: int, z: int, material: str) -> None:
     """Set a real block only if the sender has the command permission."""
-    w = server.world("world")
+    w = await server.world("world")
     await w.set_block(x, y, z, Material.from_name(material.upper()))
     event.player.send_message(f"MARK-OK:{x},{y},{z},{material.upper()}")
 

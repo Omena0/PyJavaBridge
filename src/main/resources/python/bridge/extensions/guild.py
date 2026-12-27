@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 import re
@@ -140,7 +141,7 @@ class Guild:
         for handler in self._on_disband:
             try:
                 result = handler(self)
-                if asyncio.iscoroutine(result):
+                if inspect.isawaitable(result):
                     asyncio.ensure_future(result)
             except Exception:
                 pass
@@ -190,7 +191,7 @@ class Guild:
         for handler in handlers:
             try:
                 result = handler(player, self)
-                if asyncio.iscoroutine(result):
+                if inspect.isawaitable(result):
                     asyncio.ensure_future(result)
             except Exception:
                 pass

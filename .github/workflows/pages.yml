@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: write
   pages: write
   id-token: write
 
@@ -23,3 +24,22 @@ jobs:
           fetch-depth: 0
       - name: Build and Deploy fr-docs Site
         uses: Omena0/fr-docs@main
+      - name: Commit generated docs site
+        shell: bash
+        run: |
+          git add docs/site
+          if git diff --cached --quiet; then
+            echo "Generated docs site is already up to date."
+            exit 0
+          fi
+
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "::notice::Main advanced during the docs build; leaving generated files for the next build."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update generated docs site"
+          git push origin HEAD:main

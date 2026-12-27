@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from typing import Any, Callable, List, Optional, Tuple, Union
 
 import bridge
@@ -96,7 +97,7 @@ class Dialog:
                 await self._play(player, next_step)
             elif callable(next_step):
                 result = next_step(player)
-                if asyncio.iscoroutine(result):
+                if inspect.isawaitable(result):
                     await result
         elif entry.delay is not None:
             try:

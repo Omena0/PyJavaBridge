@@ -222,7 +222,7 @@ class BridgeConnection:
             self._stdout.write(header + handshake)
             self._stdout.flush()
 
-    def subscribe(self, event_name: str, once_per_tick: bool, priority: str | EnumValue = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False) -> None:
+    def subscribe(self, event_name: str, once_per_tick: bool, priority: str | EnumValue = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False, ignore_cancelled: bool = False, event_type: str | None = None) -> None:
         """Subscribe to a Bukkit event on the Java side.
 
         Adds support for an optional `non_blocking` flag that scripts may
@@ -239,9 +239,11 @@ class BridgeConnection:
             "priority": priority_name,
             "throttle_ms": throttle_ms,
             "non_blocking": non_blocking,
+            "ignore_cancelled": ignore_cancelled,
+            "event_type": event_type,
         })
 
-    def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None) -> None:
+    def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None, aliases: Optional[List[str]] = None, usage: Optional[str] = None) -> None:
         """Register a command name with the server."""
         msg: Dict[str, Any] = {"type": "register_command", "name": name}
         if permission is not None:
@@ -255,6 +257,12 @@ class BridgeConnection:
 
         if description is not None:
             msg["description"] = description
+
+        if aliases:
+            msg["aliases"] = list(aliases)
+
+        if usage is not None:
+            msg["usage"] = usage
 
         self.send(msg)
 
@@ -320,8 +328,13 @@ class BridgeConnection:
         self.send(message)
         return BridgeCall(future)
 
-    def call_fire_forget(self, method: str, args: Optional[List[Any]] = None, handle: Optional[int] = None, target: Optional[str] = None, **kwargs: Any) -> None:
-        """Send a call without waiting for a response (fire-and-forget)."""
+    def call_fire_forget(self, method: str, args: Optional[List[Any]] = None, handle: Optional[int] = None, target: Optional[str] = None, **kwargs: Any) -> BridgeCall:
+        """Queue a fire-and-forget call and return an awaitable for queue completion.
+
+        The awaitable resolves once the message has been written to the bridge
+        transport (or added to the active batch). It does not wait for the
+        server-side operation to finish.
+        """
         self._maybe_flush_releases()
         request_id = self._next_id()
         message = self._build_call_message(request_id, method, args, handle, target, kwargs)
@@ -331,10 +344,10 @@ class BridgeConnection:
             if in_batch:
                 self._batch_messages.append(message)
 
-        if in_batch:
-            return
+        if not in_batch:
+            self.send(message)
 
-        self.send(message)
+        return self.completed_call(None)
 
     def call_sync(self, method: str, args: Optional[List[Any]] = None, handle: Optional[int] = None, target: Optional[str] = None, **kwargs: Any) -> Any:
         """Send a synchronous call that blocks the current thread until a response."""

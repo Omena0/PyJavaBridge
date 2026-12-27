@@ -9,7 +9,7 @@ Neither tier treats method existence, invocation without an assertion, signature
 
 ## Run Paper + Mineflayer
 
-From the repository root, build the plugin, then:
+The Paper + Mineflayer suite requires Node.js 24 or newer. From the repository root, build the plugin, then:
 
 ```bash
 cd tests/integration

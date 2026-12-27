@@ -51,6 +51,8 @@ def event(
     priority: str | EventPriority = "NORMAL",
     throttle_ms: int = 0,
     non_blocking: bool = False,
+    ignore_cancelled: bool = False,
+    event_type: str | None = None,
 ) -> Callable[[Callable[[object], R]], Callable[[object], R]] | Callable[[object], R]:
     """
     :decorator: event()
@@ -65,6 +67,8 @@ def event(
     :type priority: EventPriority or string
     :param int throttle_ms: Throttle to only run every n milliseconds.
     :param bool non_blocking: Ignore the return value of the event. Server will not wait for event completion.
+    :param bool ignore_cancelled: Skip this handler when the Bukkit event is already cancelled.
+    :param str event_type: Fully qualified Java event class name. Overrides name-based discovery.
     """
 
     def decorator(handler: Callable[[object], R]) -> Callable[[object], R]:
@@ -74,7 +78,7 @@ def event(
         conn.on(event_name, cast(Callable[[object], Awaitable[None]], handler))
         # Preserve backwards-compatible subscribe signature while forwarding
         # the optional `non_blocking` flag which some scripts may declare.
-        conn.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking)
+        conn.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking, ignore_cancelled, event_type)
 
         def _unregister() -> None:
             """Remove this handler from the event bus."""
@@ -271,6 +275,8 @@ def command(
     name: str | None = None,
     permission: str | None = None,
     tab_complete: dict | None = None,
+    aliases: list[str] | tuple[str, ...] | None = None,
+    usage: str | None = None,
 ) -> Callable[[Callable[[object], object]], Callable[[object], object]] | Callable[[object], object]:
     """
     Register a command handler.
@@ -336,7 +342,10 @@ def command(
             return value
 
         def _usage_text(cmd_name: str) -> str:
-            """Build a usage string from the command's parameters."""
+            """Return explicit usage metadata or build it from the signature."""
+            if usage is not None and usage.strip():
+                return usage
+
             parts: list[str] = []
             for param in positional_params:
                 type_name = _format_type(param.annotation)
@@ -359,6 +368,7 @@ def command(
         func_name = func_name.removeprefix("cmd_")
 
         command_name = (name or func_name).lower()
+        command_description = description or inspect.getdoc(handler)
 
         @wraps(handler)
         async def wrapper(event_obj: object) -> object:
@@ -472,14 +482,15 @@ def command(
         conn = _require_connection()
         event_name = f"command_{command_name}"
         conn.on(event_name, cast(Callable[[object], Awaitable[None]], wrapper))
-        conn.register_command(command_name, permission=permission, completions=tab_complete, description=description)
+        command_aliases = list(dict.fromkeys(alias.strip().lower() for alias in (aliases or ()) if alias.strip()))
+        conn.register_command(command_name, permission=permission, completions=tab_complete, description=command_description, aliases=command_aliases, usage=usage)
         setattr(wrapper, "__command_args__", [p.name for p in positional_params])
-        setattr(wrapper, "__command_desc__", description)
+        setattr(wrapper, "__command_desc__", command_description)
 
         def _tab_complete_decorator(tc_handler: Callable[..., object]) -> Callable[..., object]:
             """Register *tc_handler* as the tab-completion provider for this command."""
             conn.register_tab_complete(command_name, tc_handler)
-            conn.register_command(command_name, permission=permission, has_tab_complete=True, description=description)
+            conn.register_command(command_name, permission=permission, has_tab_complete=True, description=command_description, aliases=command_aliases, usage=usage)
             return tc_handler
 
         setattr(wrapper, "tab_complete", _tab_complete_decorator)

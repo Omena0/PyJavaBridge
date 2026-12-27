@@ -94,11 +94,11 @@ async def ext_region(event: Any, data: Dict[str, Any]) -> Any:
 
     p = event.player
     inside_initial = region.is_inside(p)
-    w = server.world("world")
+    w = await server.world("world")
     await p.teleport(Location(float(data["in_x"]), float(data["in_y"]), float(data["in_z"]), world=w))
     await server.after(30)
     inside_after = region.is_inside(p)
-    p.teleport(Location(float(data["out_x"]), float(data["out_y"]), float(data["out_z"]), world=w))
+    await p.teleport(Location(float(data["out_x"]), float(data["out_y"]), float(data["out_z"]), world=w))
     await server.after(30)
     inside_final = region.is_inside(p)
     region.remove()

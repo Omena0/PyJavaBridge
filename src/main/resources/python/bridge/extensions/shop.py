@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from bridge.extensions.bank import Bank
@@ -154,7 +155,7 @@ class Shop:
         for handler in self._on_purchase_handlers:
             try:
                 result = handler(player, item, price)
-                if asyncio.iscoroutine(result):
+                if inspect.isawaitable(result):
                     await result
             except Exception:
                 pass

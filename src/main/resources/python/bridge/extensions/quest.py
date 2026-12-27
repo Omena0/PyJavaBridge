@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -89,7 +90,7 @@ class Quest:
         self._end_times[puuid] = time.time()
         if self._on_complete is not None:
             result = self._on_complete(self, player)
-            if asyncio.iscoroutine(result) or asyncio.isfuture(result):
+            if inspect.isawaitable(result):
                 asyncio.ensure_future(result)
 
     def fail(self, player: Any) -> None:

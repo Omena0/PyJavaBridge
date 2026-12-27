@@ -80,6 +80,19 @@ describe('Real events (join/chat/block break, unregister, exception isolation)',
     await waitUntil(() => blockName(bot, x, y, z) === 'air', { label: 'block actually removed' })
   })
 
+  test('ignore_cancelled skips cancelled events without changing default delivery', async () => {
+    const before = bot.__chatHistory.length
+    bot.activateItem()
+
+    await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-INTERACT-OBSERVED'), {
+      label: 'default subscription receives cancelled interaction',
+    })
+    assert.ok(
+      !bot.__chatHistory.slice(before).includes('IGNORE-CANCELLED-INTERACT-RAN'),
+      'ignore_cancelled handler was skipped',
+    )
+  })
+
   test('unregistered handler stops firing; re-registration restores it', async () => {
     const n = bot.__chatHistory.length
     bot.chat('/pjbunregister')

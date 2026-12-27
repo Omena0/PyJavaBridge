@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -60,7 +61,7 @@ class CombatSystem:
                     for handler in self._combat_log_handlers:
                         try:
                             result = handler(player)
-                            if asyncio.iscoroutine(result):
+                            if inspect.isawaitable(result):
                                 await result
                         except Exception:
                             pass

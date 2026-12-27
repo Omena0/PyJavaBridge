@@ -635,7 +635,20 @@ public class BridgeInstance {
 
         String permission = message.has("permission") ? message.get("permission").getAsString() : null;
         String description = message.has("description") ? message.get("description").getAsString() : null;
+        String usage = message.has("usage") ? message.get("usage").getAsString() : null;
         boolean hasDynamicTabComplete = message.has("has_tab_complete") && message.get("has_tab_complete").getAsBoolean();
+        List<String> aliases = new ArrayList<>();
+        if (message.has("aliases") && message.get("aliases").isJsonArray()) {
+            for (JsonElement aliasElement : message.getAsJsonArray("aliases")) {
+                String alias = aliasElement.getAsString().trim().toLowerCase(java.util.Locale.ROOT);
+                if (!alias.isEmpty() && !alias.equalsIgnoreCase(commandName) && alias.matches("[a-z0-9_-]+")
+                        && !aliases.contains(alias)) {
+                    aliases.add(alias);
+                } else if (!alias.isEmpty()) {
+                    plugin.getLogger().warning("[" + name + "] Ignoring invalid or duplicate command alias: " + alias);
+                }
+            }
+        }
 
         Map<Integer, List<String>> completions = null;
         if (message.has("completions")) {
@@ -657,8 +670,10 @@ public class BridgeInstance {
         // when the server iterates the command map (e.g. SimpleHelpMap.initializeCommands).
         final Map<Integer, List<String>> finalCompletions = completions;
         final String finalDescription = description;
+        final String finalUsage = usage;
+        final List<String> finalAliases = List.copyOf(aliases);
         plugin.runOnMainThread(this, () -> {
-            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription);
+            plugin.registerScriptCommand(commandName, BridgeInstance.this, permission, finalCompletions, hasDynamicTabComplete, finalDescription, finalAliases, finalUsage);
             return null;
         });
     }
@@ -1034,17 +1049,21 @@ public class BridgeInstance {
     private void handleSubscribe(JsonObject message) {
         String eventName = message.get("event").getAsString();
         boolean nonBlocking = message.has("non_blocking") && message.get("non_blocking").getAsBoolean();
+        boolean ignoreCancelled = message.has("ignore_cancelled") && message.get("ignore_cancelled").getAsBoolean();
+        String eventTypeName = message.has("event_type") && !message.get("event_type").isJsonNull()
+                ? message.get("event_type").getAsString().trim() : null;
+        if (eventTypeName != null && eventTypeName.isEmpty()) eventTypeName = null;
         // Store non-blocking preference for diagnostics and dispatch decisions
         boolean oncePerTick = message.has("once_per_tick") && message.get("once_per_tick").getAsBoolean();
         long throttleMs = message.has("throttle_ms") ? message.get("throttle_ms").getAsLong() : 0L;
         EventPriority priority = EventPriority.NORMAL;
         if (message.has("priority")) {
             try {
-                priority = EventPriority.valueOf(message.get("priority").getAsString().toUpperCase());
+                priority = EventPriority.valueOf(message.get("priority").getAsString().toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException ignored) { }
         }
 
-        if (eventName.equalsIgnoreCase("server_boot")) {
+        if (eventTypeName == null && eventName.equalsIgnoreCase("server_boot")) {
             return;
         }
 
@@ -1053,15 +1072,22 @@ public class BridgeInstance {
             plugin.getLogger().info(
                     "[" + name + "] Subscribing to event " + eventName + " (oncePerTick=" + oncePerTick + ")");
 
-                if (eventName.equalsIgnoreCase("block_explode")) {
+                if (eventTypeName != null) {
+                    Class<? extends Event> eventType = resolveExplicitEventType(eventTypeName);
+                    EventSubscription subscription = new EventSubscription(plugin, this, eventName, oncePerTick,
+                            priority, throttleMs, eventType, ignoreCancelled);
+                    subscription.register();
+                    subscriptions.put(eventName, subscription);
+                    subscriptionNonBlocking.put(eventName, nonBlocking);
+                } else if (eventName.equalsIgnoreCase("block_explode")) {
                 EventSubscription blockSub = new EventSubscription(plugin, this, eventName, oncePerTick,
-                        priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class);
+                        priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class, ignoreCancelled);
 
                 blockSub.register();
                 subscriptions.put(eventName + "#block", blockSub);
                 subscriptionNonBlocking.put(eventName + "#block", nonBlocking);
                 EventSubscription entitySub = new EventSubscription(plugin, this, eventName, oncePerTick,
-                        priority, throttleMs, org.bukkit.event.entity.EntityExplodeEvent.class);
+                        priority, throttleMs, org.bukkit.event.entity.EntityExplodeEvent.class, ignoreCancelled);
 
                 entitySub.register();
                 subscriptions.put(eventName + "#entity", entitySub);
@@ -1070,7 +1096,7 @@ public class BridgeInstance {
             } else {
                 try {
                     EventSubscription subscription = new EventSubscription(plugin, this, eventName, oncePerTick,
-                            priority, throttleMs);
+                            priority, throttleMs, null, ignoreCancelled);
 
                     subscription.register();
                     subscriptions.put(eventName, subscription);
@@ -1087,7 +1113,33 @@ public class BridgeInstance {
 
         } catch (Exception ex) {
             sendError(message, "Failed to subscribe to " + eventName, ex);
+        } catch (LinkageError ex) {
+            sendError(message, "Failed to load event type for " + eventName,
+                    new IllegalStateException("Event class linkage failed", ex));
         }
+    }
+
+    private Class<? extends Event> resolveExplicitEventType(String className) throws ClassNotFoundException {
+        java.util.LinkedHashSet<ClassLoader> loaders = new java.util.LinkedHashSet<>();
+        ClassLoader contextLoader = Thread.currentThread().getContextClassLoader();
+        if (contextLoader != null) loaders.add(contextLoader);
+        loaders.add(plugin.getClass().getClassLoader());
+        for (org.bukkit.plugin.Plugin candidate : Bukkit.getPluginManager().getPlugins()) {
+            ClassLoader loader = candidate.getClass().getClassLoader();
+            if (loader != null) loaders.add(loader);
+        }
+        ClassNotFoundException failure = null;
+        for (ClassLoader loader : loaders) {
+            try {
+                return EventSubscription.resolveExplicitEventClass(className, loader);
+            } catch (ClassNotFoundException ex) {
+                failure = ex;
+            } catch (LinkageError ex) {
+                failure = new ClassNotFoundException("Could not load event type " + className, ex);
+            }
+        }
+        if (failure != null) throw failure;
+        throw new ClassNotFoundException(className);
     }
 
     private void handleCall(JsonObject message, long startNano) {
@@ -1477,7 +1529,7 @@ public class BridgeInstance {
                 result = invokeBlockMethodWithArgs(block, method, args);
             }
         } else if (target instanceof org.bukkit.inventory.Inventory inv) {
-            result = invokeInventoryMethod(inv, method);
+            result = invokeInventoryMethod(inv, method, args);
         } else if (target instanceof ItemStack itemStack) {
             result = invokeItemStackMethod(itemStack, method, args);
         } else if (target instanceof org.bukkit.Server server) {
@@ -2039,7 +2091,22 @@ public class BridgeInstance {
         return UNHANDLED;
     }
 
-    private Object invokeInventoryMethod(org.bukkit.inventory.Inventory inventory, String method) {
+    private Object invokeInventoryMethod(org.bukkit.inventory.Inventory inventory, String method, List<Object> args) {
+        if ("setItem".equals(method) || "getItem".equals(method)) {
+            if (args.isEmpty() || !(args.get(0) instanceof Number number)) {
+                throw new IllegalArgumentException("Inventory slot must be an integer");
+            }
+            int slot = number.intValue();
+            if (slot < 0) {
+                throw new IllegalArgumentException("Slot out of range: " + slot);
+            }
+            if (slot >= inventory.getSize()) {
+                if ("getItem".equals(method)) {
+                    return null;
+                }
+                throw new IllegalArgumentException("Slot out of range: " + slot);
+            }
+        }
         if ("close".equals(method)) {
             try {
                 for (org.bukkit.entity.HumanEntity viewer : new ArrayList<>(inventory.getViewers())) {

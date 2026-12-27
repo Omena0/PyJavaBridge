@@ -47,6 +47,36 @@ async def block_break(event: Any) -> None:
         event.player.send_message(f"BREAK-ERR:{type(exc).__name__}:{exc}")
 
 
+_PLAYER_INTERACT_EVENT = "org.bukkit.event.player.PlayerInteractEvent"
+
+
+def _is_right_click_air(event: Any) -> bool:
+    action = getattr(event, "action", None)
+    action_name = getattr(action, "name", action)
+    return str(action_name).upper().endswith("RIGHT_CLICK_AIR")
+
+
+@event(priority="LOWEST", event_type=_PLAYER_INTERACT_EVENT)
+async def cancel_test_interaction(event: Any) -> None:
+    """Cancel right-click-air interactions for the filtering regression test."""
+    if _is_right_click_air(event):
+        await event.cancel()
+
+
+@event(priority="HIGH", ignore_cancelled=True, event_type=_PLAYER_INTERACT_EVENT)
+async def ignore_cancelled_test_interaction(event: Any) -> None:
+    """This must not run for the interaction cancelled at LOWEST priority."""
+    if _is_right_click_air(event):
+        event.player.send_message("IGNORE-CANCELLED-INTERACT-RAN")
+
+
+@event(priority="MONITOR", event_type=_PLAYER_INTERACT_EVENT)
+async def observe_cancelled_test_interaction(event: Any) -> None:
+    """Default subscriptions continue to receive already-cancelled interactions."""
+    if _is_right_click_air(event):
+        event.player.send_message("CANCELLED-INTERACT-OBSERVED")
+
+
 @command("Disable the join event handler", name="pjbunregister")
 async def pjbunregister(event: Any) -> None:
     """Unregister the join handler through its public decorator handle."""

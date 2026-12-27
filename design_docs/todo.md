@@ -46,17 +46,17 @@ These unblock multiple API groups and should be implemented before broad surface
 #### Events
 
 - [x] Generate the CLI event catalogue from concrete Bukkit/Paper Event classes with a static HandlerList; cover the supported Paper API packages and test catalogue completeness.
-- [ ] Add subscription by explicit event class/type, in addition to function-name discovery.
-- [ ] Support third-party plugin events and custom event classes.
-- [ ] Add ignore_cancelled subscription behavior.
+- [x] Add subscription by explicit event type name, in addition to function-name discovery.
+- [x] Support third-party plugin events and custom event classes through explicit fully qualified event type names.
+- [x] Add `ignore_cancelled` subscription behavior (defaults to receiving cancelled events).
 - [ ] Replace catch-all payloads with event-specific Python classes and precise annotations.
 - [ ] Expand event-specific enums, mutation methods, and supported return-value overrides.
 - [ ] Add a generalized, typed event mutation model where multiple events share the same operation.
 
 #### Commands
 
-- [ ] Add command aliases (for example, @alias("name")).
-- [ ] Extend the existing decorator with descriptions, usage, permission, and other command metadata.
+- [x] Add command aliases through `@command(aliases=[...])`.
+- [x] Extend the command decorator with docstring/explicit descriptions, usage, permission, aliases, and tab-completion metadata.
 - [ ] Infer command name, argument types, defaults, and return behavior from function signatures and annotations.
 - [ ] Improve argument conversion errors and expose typed argument objects.
 - [ ] Add a native Paper Commands / BasicCommand integration.

@@ -54,8 +54,8 @@ async def player_send_action_bar(event: Any, data: Dict[str, Any]) -> Any:
 async def player_teleport(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import Location, server
 
-    world = server.world(str(data.get("world", "world")))
-    event.player.teleport(Location(float(data["x"]), float(data["y"]), float(data["z"]), world=world))
+    world = await server.world(str(data.get("world", "world")))
+    await event.player.teleport(Location(float(data["x"]), float(data["y"]), float(data["z"]), world=world))
     await server.after(2)
     position = event.player.location
     return {"x": position.x, "y": position.y, "z": position.z}

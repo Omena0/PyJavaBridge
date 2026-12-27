@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import inspect
 import logging
 import threading
 from dataclasses import dataclass
@@ -87,14 +88,16 @@ def _bridge_call_done(future: "asyncio.Future[Any]") -> None:
 class BridgeCall(Awaitable[Any]):
     """Awaitable wrapper for async bridge calls.
 
-    Accepts either an ``asyncio.Future`` or a coroutine.  Coroutines are
-    automatically scheduled as tasks so they run in the background even
-    if the caller never awaits the result.
+    Accepts any awaitable or ``asyncio.Future``. Awaitables are automatically
+    scheduled as tasks so they run in the background even if the caller never
+    awaits the result.
     """
     def __init__(self, future_or_coro: Any) -> None:
         """Wrap a future or coroutine as a BridgeCall."""
-        if asyncio.iscoroutine(future_or_coro):
+        if inspect.isawaitable(future_or_coro) and not asyncio.isfuture(future_or_coro):
             future_or_coro = asyncio.ensure_future(future_or_coro)
+        if not asyncio.isfuture(future_or_coro):
+            raise TypeError("BridgeCall requires an awaitable or asyncio Future")
 
         self._future = future_or_coro
         future_or_coro.add_done_callback(_bridge_call_done)

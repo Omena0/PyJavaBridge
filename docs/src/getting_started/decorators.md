@@ -55,6 +55,33 @@ async def player_chat(e):
     await http_post("https://discord.example.com/log", {"msg": e.message})
 ```
 
+#### event_type
+
+- **Type:** `str | None`
+- **Default:** `None`
+
+Override name-based event discovery with a fully qualified Java event class name. This also allows subscriptions to event classes supplied by other plugins. The selected class must extend Bukkit's `Event` and expose the standard static `getHandlerList()` method.
+
+```python
+@event(event_type="com.example.plugin.CustomEvent")
+async def custom_event(e):
+    pass
+```
+
+#### ignore_cancelled
+
+- **Type:** `bool`
+- **Default:** `False`
+
+When `True`, this subscription skips events that are already cancelled when Bukkit dispatches them to the listener. The default continues to receive cancelled events.
+
+```python
+@event(ignore_cancelled=True)
+async def player_interact(e):
+    # Only receives interactions that are not already cancelled.
+    pass
+```
+
 #### priority
 
 - **Type:** `str`
@@ -106,6 +133,17 @@ async def player_quit(e):
 
 ## @command
 
+The `aliases` option registers additional labels for the same command. Invoking an alias dispatches to the original handler, and aliases are replaced along with the command during script reload.
+
+If `description` is omitted, the handler's docstring supplies it. The `usage` option sets the usage text shown by the server's command help system.
+
+```python
+@command(aliases=["market", "bazaar"], usage="/shop [item]")
+async def shop(e):
+    pass
+```
+
+
 ```python
 @command("Greet a player", permission="myplugin.greet")
 async def greet(e):
@@ -117,7 +155,7 @@ Register a function as a script command. The command is automatically available 
 ### Signature
 
 ```py
-@command(description=None, *, name=None, permission=None, tab_complete=None)
+@command(description=None, *, name=None, permission=None, tab_complete=None, aliases=None, usage=None)
 ```
 
 ### Parameters
@@ -136,6 +174,20 @@ async def spawn(e):
 ```
 
 The description appears in `/help` and tab completion.
+
+#### aliases
+
+- **Type:** `list[str] | tuple[str, ...] | None`
+- **Default:** `None`
+
+Additional command labels that invoke the same handler. Aliases are normalized to lowercase and refreshed when the script reloads.
+
+#### usage
+
+- **Type:** `str | None`
+- **Default:** `None`
+
+Usage text shown by Bukkit's command help system. When omitted, the command uses its default `/<name>` usage.
 
 #### name
 
