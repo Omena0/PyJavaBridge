@@ -92,6 +92,28 @@ class StructuredContainerTypesTest(unittest.TestCase):
         self.assertEqual(bridge.MerchantRecipeData.__required_keys__, frozenset({"result", "ingredients"}))
         self.assertEqual(bridge.FireworkEffectData.__required_keys__, frozenset({"type"}))
 
+class PDCTypeTest(unittest.TestCase):
+    def test_supported_scalar_types_are_typed_descriptors(self) -> None:
+        expected = {
+            "BYTE": int,
+            "SHORT": int,
+            "INTEGER": int,
+            "LONG": int,
+            "FLOAT": float,
+            "DOUBLE": float,
+            "STRING": str,
+        }
+        for name in expected:
+            with self.subTest(name=name):
+                value_type = getattr(bridge.PDCType, name)
+                self.assertEqual(value_type.name, name)
+                self.assertIsInstance(value_type, bridge.PDCType)
+        self.assertEqual(bridge.PDCType[int].__origin__, bridge.PDCType)
+
+    def test_unsupported_persistent_types_are_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            bridge.PDCType("UNKNOWN")
+
 class NamespacedKeyTest(unittest.TestCase):
     def test_namespace_and_key_validation(self) -> None:
         key = bridge.NamespacedKey("my_plugin", "quest/stage")
