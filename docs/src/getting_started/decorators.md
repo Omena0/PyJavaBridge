@@ -55,6 +55,20 @@ async def player_chat(e):
     await http_post("https://discord.example.com/log", {"msg": e.message})
 ```
 
+#### ignore_cancelled
+
+- **Type:** `bool`
+- **Default:** `False`
+
+When `True`, this subscription skips events that are already cancelled when Bukkit dispatches them to the listener. The default continues to receive cancelled events.
+
+```python
+@event(ignore_cancelled=True)
+async def player_interact(e):
+    # Only receives interactions that are not already cancelled.
+    pass
+```
+
 #### priority
 
 - **Type:** `str`
