@@ -3247,6 +3247,15 @@ class Inventory(ProxyBase):
 
         return self._call("addItem", item)
 
+    def set_item(self, slot: int, item: Any) -> Any:
+        """Set an item in a slot, validating the index before calling Bukkit."""
+        if slot < 0 or slot >= self.size:
+            raise BridgeError(f"Slot out of range: {slot}")
+        if self._handle is None and self._target != "ref":
+            self[slot] = item
+            return None
+        return self._call("setItem", slot, item)
+
     def remove_item(self, item: Item) -> Any:
         """Remove a item."""
         if self._handle is None and self._target != "ref":
