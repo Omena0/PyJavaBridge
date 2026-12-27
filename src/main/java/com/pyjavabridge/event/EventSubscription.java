@@ -54,7 +54,7 @@ public class EventSubscription implements Listener {
     private final Class<?> eventClass;
     private final EventPriority priority;
     private final AtomicLong lastTick = new AtomicLong(-1);
-    private final AtomicLong lastDispatchNano = new AtomicLong();
+    private final AtomicLong lastDispatchNano = new AtomicLong(Long.MIN_VALUE);
     private final EventExecutor executor;
     private final boolean ignoreCancelled;
 
@@ -101,7 +101,7 @@ public class EventSubscription implements Listener {
                 long throttleNanos = TimeUnit.MILLISECONDS.toNanos(throttleMsRef);
                 while (true) {
                     long previous = lastDispatchNano.get();
-                    if (now - previous < throttleNanos) {
+                    if (previous != Long.MIN_VALUE && now - previous < throttleNanos) {
                         return;
                     }
                     if (lastDispatchNano.compareAndSet(previous, now)) {
