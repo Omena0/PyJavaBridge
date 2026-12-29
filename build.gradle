@@ -22,7 +22,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     compileOnly "io.papermc.paper:paper-api:${paperVersion}"
     testImplementation "io.papermc.paper:paper-api:${paperVersion}"
-    implementation 'org.msgpack:msgpack-core:0.9.12'
+    implementation 'org.msgpack:msgpack-core:0.9.15'
 }
 
 repositories {
