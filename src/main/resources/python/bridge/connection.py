@@ -16,7 +16,7 @@ from bridge.types import async_task
 from bridge.errors import (
     AtomicAbortError, ConnectionError, _make_bridge_error,
 )
-from bridge.types import BridgeCall, EnumValue, NamespacedKey, _SyncWait
+from bridge.types import BridgeCall, EnumValue, NamespacedKey, ProfileProperty, _SyncWait
 
 # MessagePack is optional; the standard-library JSON codec is the only fallback.
 try:
@@ -182,6 +182,9 @@ class AtomicAbortCount:
 
 
 
+# How long scripts may spend on shutdown handlers once the server is gone.
+_DISCONNECT_GRACE_SECONDS = 5.0
+
 class BridgeConnection:
     """Stdin/stdout bridge connection and dispatcher."""
 
@@ -212,6 +215,9 @@ class BridgeConnection:
 
         self._release_queue: set[int] = set()
         self._release_lock = threading.Lock()
+
+        self._shutting_down = False
+        self._shutdown_task: Optional["asyncio.Task[None]"] = None
 
         self._stdin_fd = sys.stdin.fileno()
         self._thread = threading.Thread(target=self._reader, daemon=True)
@@ -656,7 +662,17 @@ class BridgeConnection:
             for wait in pending_waits:
                 wait.error = disconnect_error
                 wait.event.set()
-            self._loop.call_soon_threadsafe(self._handle_reader_error, disconnect_error)
+
+            # Without the server this process has no purpose, and nothing else
+            # will stop it if the server was killed. Arm the hard deadline first:
+            # blocking script code may keep the event loop from ever running.
+            watchdog = threading.Timer(_DISCONNECT_GRACE_SECONDS, os._exit, args=(1,))
+            watchdog.daemon = True
+            watchdog.start()
+            try:
+                self._loop.call_soon_threadsafe(self._handle_disconnect, disconnect_error)
+            except RuntimeError:
+                pass  # The loop is already closed; the process is exiting.
 
     def _handle_message(self, message: dict[str, object]) -> None:
         """Dispatch a decoded message to the appropriate handler on the event loop."""
@@ -924,7 +940,10 @@ class BridgeConnection:
                 self.send({"type": "event_done", "event": event_name, "id": event_id})
 
     async def _handle_shutdown(self) -> None:
-        """Handle server shutdown."""
+        """Run shutdown handlers once, then stop the event loop."""
+        if self._shutting_down:
+            return
+        self._shutting_down = True
         _ensure_lazy_imports()
         try:
             # Prevent proxy __del__ methods from issuing bridge calls while tearing down.
@@ -958,6 +977,11 @@ class BridgeConnection:
             self._stop_reader()
             if self._loop.is_running():
                 self._loop.call_soon(self._loop.stop)
+
+    def _handle_disconnect(self, exc: Exception) -> None:
+        """Fail pending work and shut down after the server side goes away."""
+        self._handle_reader_error(exc)
+        self._shutdown_task = self._loop.create_task(self._handle_shutdown())
 
     def _handle_reader_error(self, exc: Exception) -> None:
         """Fail every pending future and clear all pending state."""
@@ -997,6 +1021,12 @@ class BridgeConnection:
                 "__value__": "NamespacedKey",
                 "fields": {"namespace": value.namespace, "key": value.key},
             }
+
+        if isinstance(value, ProfileProperty):
+            fields = {"name": value.name, "value": value.value}
+            if value.signature is not None:
+                fields["signature"] = value.signature
+            return {"__value__": "ProfileProperty", "fields": fields}
 
         if isinstance(value, _uuid_mod.UUID):
             return {"__uuid__": str(value)}
@@ -1051,6 +1081,10 @@ class BridgeConnection:
             if d.get("__value__") == "NamespacedKey":
                 fields = d.get("fields") or {}
                 return NamespacedKey(fields["namespace"], fields["key"])
+
+            if d.get("__value__") == "ProfileProperty":
+                fields = d.get("fields") or {}
+                return ProfileProperty(fields["name"], fields["value"], fields.get("signature"))
 
             if "__enum__" in d:
                 assert _enum_from_fn is not None

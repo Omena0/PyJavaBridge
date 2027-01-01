@@ -30,6 +30,7 @@ from bridge.types import (
     MerchantRecipeData as MerchantRecipeData,
     FireworkEffectData as FireworkEffectData,
     NamespacedKey as NamespacedKey,
+    ProfileProperty as ProfileProperty,
     PDCType as PDCType,
 )
 
@@ -866,6 +867,11 @@ class PlayerProfile(ProxyBase):
     name: str | None
     uuid: str | None
     is_complete: bool
+    properties: list[ProfileProperty]
+    def has_property(self, name: str) -> bool: ...
+    def set_property(self, property: ProfileProperty) -> Awaitable[None]: ...
+    def remove_property(self, name: str) -> Awaitable[bool]: ...
+    def clear_properties(self) -> Awaitable[None]: ...
 
 class OfflinePlayer(ProxyBase):
     def __init__(self, uuid: str | None = None, name: str | None = None) -> None: ...

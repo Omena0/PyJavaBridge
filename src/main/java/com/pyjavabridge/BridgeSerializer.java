@@ -142,6 +142,19 @@ public class BridgeSerializer {
             return obj;
         }
 
+        if (value instanceof com.destroystokyo.paper.profile.ProfileProperty property) {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("__value__", "ProfileProperty");
+            JsonObject fields = new JsonObject();
+            fields.addProperty("name", property.getName());
+            fields.addProperty("value", property.getValue());
+            if (property.getSignature() != null) {
+                fields.addProperty("signature", property.getSignature());
+            }
+            obj.add("fields", fields);
+            return obj;
+        }
+
         if (value instanceof UUID uuid) {
             JsonObject obj = new JsonObject();
             obj.addProperty("__uuid__", uuid.toString());
@@ -675,6 +688,18 @@ public class BridgeSerializer {
                     throw new IllegalArgumentException("NamespacedKey requires namespace and key");
                 }
                 yield new NamespacedKey(namespace, key);
+            }
+            case "ProfileProperty" -> {
+                String name = fields.has("name") ? fields.get("name").getAsString() : null;
+                String value = fields.has("value") ? fields.get("value").getAsString() : null;
+                String signature = fields.has("signature") && !fields.get("signature").isJsonNull()
+                        ? fields.get("signature").getAsString() : null;
+                if (name == null || value == null) {
+                    throw new IllegalArgumentException("ProfileProperty requires name and value");
+                }
+                yield signature == null
+                        ? new com.destroystokyo.paper.profile.ProfileProperty(name, value)
+                        : new com.destroystokyo.paper.profile.ProfileProperty(name, value, signature);
             }
 
             case "Location" -> {

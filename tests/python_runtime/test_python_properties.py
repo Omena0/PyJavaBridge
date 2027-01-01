@@ -5,7 +5,7 @@ import unittest
 import uuid
 from unittest.mock import AsyncMock, patch
 
-from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, PlayerProfile, Plugin, PluginManager, ResourcePackStatus, Server, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, PlayerProfile, ProfileProperty, Plugin, PluginManager, ResourcePackStatus, Server, WeatherType, World
 
 
 class OfflinePlayerTest(unittest.TestCase):
@@ -94,6 +94,10 @@ class OfflinePlayerTest(unittest.TestCase):
 
 
 class PlayerProfileTest(unittest.TestCase):
+    def test_profile_property_signed_state_tracks_signature_presence(self) -> None:
+        self.assertTrue(ProfileProperty("textures", "opaque-value", "").is_signed)
+        self.assertFalse(ProfileProperty("textures", "opaque-value").is_signed)
+
     def test_profile_properties_read_through_synchronously(self) -> None:
         profile = PlayerProfile.__new__(PlayerProfile)
 
@@ -112,6 +116,28 @@ class PlayerProfileTest(unittest.TestCase):
 
         with patch.object(PlayerProfile, "_call_sync", return_value=None):
             self.assertIsNone(profile.uuid)
+
+    def test_profile_property_management_uses_typed_values(self) -> None:
+        profile = PlayerProfile.__new__(PlayerProfile)
+        property_value = ProfileProperty("textures", "opaque-value", "signature")
+
+        with patch.object(PlayerProfile, "_call_sync", return_value=[property_value]) as call_sync:
+            self.assertEqual(profile.properties, [property_value])
+            self.assertTrue(profile.has_property("textures"))
+        self.assertEqual(call_sync.call_args_list[0].args, ("getProperties",))
+        self.assertEqual(call_sync.call_args_list[1].args, ("hasProperty", "textures"))
+
+        with patch.object(PlayerProfile, "_call_ff", return_value="queued") as call_ff:
+            self.assertEqual(profile.set_property(property_value), "queued")
+            self.assertEqual(call_ff.call_args.args, ("setProperty", property_value))
+            with self.assertRaisesRegex(TypeError, "property must be a ProfileProperty"):
+                profile.set_property("textures")
+            self.assertEqual(profile.clear_properties(), "queued")
+            self.assertEqual(call_ff.call_args.args, ("clearProperties",))
+
+        with patch.object(PlayerProfile, "_call", return_value="queued") as call:
+            self.assertEqual(profile.remove_property("textures"), "queued")
+        self.assertEqual(call.call_args.args, ("removeProperty", "textures"))
 
     def test_server_profile_factory_validates_and_selects_native_overloads(self) -> None:
         server = Server.__new__(Server)

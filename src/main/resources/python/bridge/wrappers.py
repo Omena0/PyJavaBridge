@@ -1566,7 +1566,7 @@ class AreaEffectCloud(Entity):
         self._call_sync("setParticle", value)
 
 class PlayerProfile(ProxyBase):
-    """Read-only identity and completeness information for a player profile."""
+    """Identity, properties, and completeness information for a player profile."""
 
     @property
     def name(self) -> Optional[str]:
@@ -1583,6 +1583,29 @@ class PlayerProfile(ProxyBase):
     def is_complete(self) -> bool:
         """Whether the profile has the required identity and texture data."""
         return self._call_sync("isComplete")
+
+    @property
+    def properties(self) -> list[ProfileProperty]:
+        """The profile's properties."""
+        return self._call_sync("getProperties")
+
+    def has_property(self, name: str) -> bool:
+        """Check whether the profile has a property with this name."""
+        return self._call_sync("hasProperty", name)
+
+    def set_property(self, property: ProfileProperty) -> BridgeCall:
+        """Set a profile property."""
+        if not isinstance(property, ProfileProperty):
+            raise TypeError("property must be a ProfileProperty")
+        return self._call_ff("setProperty", property)
+
+    def remove_property(self, name: str) -> BridgeCall:
+        """Remove a profile property by name."""
+        return self._call("removeProperty", name)
+
+    def clear_properties(self) -> BridgeCall:
+        """Remove all profile properties."""
+        return self._call_ff("clearProperties")
 
 
 class OfflinePlayer(ProxyBase):

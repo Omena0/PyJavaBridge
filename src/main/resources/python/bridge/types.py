@@ -59,6 +59,20 @@ class NamespacedKey:
 
         return False
 
+
+@dataclass(frozen=True, slots=True)
+class ProfileProperty:
+    """Immutable Paper player-profile property value."""
+
+    name: str
+    value: str
+    signature: str | None = None
+
+    @property
+    def is_signed(self) -> bool:
+        return self.signature is not None
+
+
 _PDCValueT = TypeVar("_PDCValueT")
 
 

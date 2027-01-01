@@ -1558,6 +1558,8 @@ public class BridgeInstance {
             }
         } else if (target instanceof org.bukkit.OfflinePlayer offlinePlayer) {
             result = invokeOfflinePlayerMethod(offlinePlayer, method, args);
+        } else if (target instanceof com.destroystokyo.paper.profile.PlayerProfile profile) {
+            result = invokePlayerProfileMethod(profile, method);
         } else if (target instanceof Entity entity) {
             if (target instanceof Display) {
                 result = invokeDisplayMethod(target, method, args);
@@ -2775,6 +2777,14 @@ public class BridgeInstance {
 
     private static String enumName(Object value) {
         return value instanceof EnumValue enumValue ? enumValue.name : String.valueOf(value);
+    }
+
+    private Object invokePlayerProfileMethod(
+            com.destroystokyo.paper.profile.PlayerProfile profile, String method) {
+        if ("getProperties".equals(method)) {
+            return new ArrayList<>(profile.getProperties());
+        }
+        return UNHANDLED;
     }
 
     private Object invokePlayerMethod(Player player, String method, List<Object> args) throws Exception {

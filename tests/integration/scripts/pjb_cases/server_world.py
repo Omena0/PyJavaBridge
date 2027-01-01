@@ -18,7 +18,7 @@ async def server_create_existing_world(event: Any, data: Dict[str, Any]) -> Any:
 async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     from uuid import uuid4
 
-    from bridge import NamespacedKey, OfflinePlayer, PDCType, server
+    from bridge import NamespacedKey, OfflinePlayer, PDCType, ProfileProperty, server
 
     player_uuid = str(event.player.uuid)
     player_name = str(event.player.name)
@@ -28,6 +28,15 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     profile_by_name = await server.create_profile(name=player_name)
     profile_by_uuid = await server.create_profile(uuid=player_uuid)
     profile_by_pair = await server.create_profile(uuid=player_uuid, name=player_name)
+    test_profile_property = ProfileProperty("pjb_test", "profile-property", "test-signature")
+    await profile_by_pair.set_property(test_profile_property)
+    profile_property_readback = next(
+        (property for property in profile_by_pair.properties if property.name == "pjb_test"),
+        None,
+    )
+    property_was_present = profile_by_pair.has_property("pjb_test")
+    property_removed = await profile_by_pair.remove_property("pjb_test")
+    property_after_remove = profile_by_pair.has_property("pjb_test")
     original_op = by_uuid.is_op
     try:
         await by_uuid.set_op(not original_op)
@@ -89,6 +98,11 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "created_profile_name": profile_by_name.name,
         "created_profile_uuid": profile_by_uuid.uuid,
         "created_profile_pair_uuid": profile_by_pair.uuid,
+        "profile_property_value": profile_property_readback.value if profile_property_readback else None,
+        "profile_property_signature": profile_property_readback.signature if profile_property_readback else None,
+        "profile_property_present": property_was_present,
+        "profile_property_removed": property_removed,
+        "profile_property_after_remove": property_after_remove,
         "pdc_value": offline_pdc_value,
         "pdc_present": offline_pdc_present,
         "statistic_before": original_blocks_mined,

@@ -22,5 +22,8 @@ Provide a UUID, a name, or both. Invalid UUIDs and empty names raise `ValueError
 | `name` | `str \| None` | Profile name, if known. |
 | `uuid` | `str \| None` | Profile UUID, if known. |
 | `is_complete` | `bool` | Whether identity and texture data are complete. |
+| `properties` | `list[ProfileProperty]` | Properties attached to this profile. |
 
-The wrapper currently exposes read-only profile identity. Texture and property management and profile mutation remain separate APIs.
+Use `has_property`, `set_property`, `remove_property`, and `clear_properties` to manage properties. `ProfileProperty` is an immutable value with `name`, `value`, and optional `signature`.
+
+Texture management and profile identity mutation remain separate APIs.
