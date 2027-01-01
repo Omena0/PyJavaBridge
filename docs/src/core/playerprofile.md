@@ -23,7 +23,13 @@ Provide a UUID, a name, or both. Invalid UUIDs and empty names raise `ValueError
 | `uuid` | `str \| None` | Profile UUID, if known. |
 | `is_complete` | `bool` | Whether identity and texture data are complete. |
 | `properties` | `list[ProfileProperty]` | Properties attached to this profile. |
+| `skin_url` | `str \| None` | Skin texture URL, if set. |
+| `cape_url` | `str \| None` | Cape texture URL, if set. |
+| `skin_model` | `str \| None` | Skin model (`CLASSIC` or `SLIM`). |
+| `textures_are_signed` | `bool` | Whether texture properties are signed. |
+| `texture_timestamp` | `int` | Texture timestamp in milliseconds. |
+| `textures_are_empty` | `bool` | Whether no skin or cape is set. |
 
 Use `has_property`, `set_property`, `remove_property`, and `clear_properties` to manage properties. `ProfileProperty` is an immutable value with `name`, `value`, and optional `signature`.
 
-Texture management remains a separate API.
+Use `set_skin(url, model="CLASSIC")`, `set_cape(url)`, and `clear_textures()` to update the profile. Texture URLs must use HTTP or HTTPS and include a host. Mutations are awaitable; reads are synchronous.

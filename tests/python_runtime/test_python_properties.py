@@ -117,6 +117,36 @@ class PlayerProfileTest(unittest.TestCase):
                 ("setId", uuid.UUID("550e8400-e29b-41d4-a716-446655440000")),
             )
 
+    def test_profile_texture_api_validates_urls_and_skin_models(self) -> None:
+        profile = PlayerProfile.__new__(PlayerProfile)
+        skin_url = "https://textures.minecraft.net/texture/example"
+        cape_url = "https://textures.minecraft.net/texture/cape"
+
+        with patch.object(PlayerProfile, "_call_sync", side_effect=[skin_url, cape_url, "SLIM", False, 0, False]) as call_sync:
+            self.assertEqual(profile.skin_url, skin_url)
+            self.assertEqual(profile.cape_url, cape_url)
+            self.assertEqual(profile.skin_model, "SLIM")
+            self.assertFalse(profile.textures_are_signed)
+            self.assertEqual(profile.texture_timestamp, 0)
+            self.assertFalse(profile.textures_are_empty)
+
+        with patch.object(PlayerProfile, "_call", return_value="queued") as call:
+            self.assertEqual(profile.set_skin(skin_url, "slim"), "queued")
+            self.assertEqual(call.call_args.args, ("setSkin", skin_url, "SLIM"))
+            self.assertEqual(profile.set_cape(cape_url), "queued")
+            self.assertEqual(call.call_args.args, ("setCape", cape_url))
+            self.assertEqual(profile.clear_textures(), "queued")
+            self.assertEqual(call.call_args.args, ("clearTextures",))
+
+        with self.assertRaisesRegex(ValueError, "HTTP or HTTPS"):
+            profile.set_skin("file:///etc/passwd")
+        with self.assertRaisesRegex(ValueError, "CLASSIC.*SLIM"):
+            profile.set_skin(skin_url, "INVALID")
+        with self.assertRaisesRegex(TypeError, "skin model must be a string"):
+            profile.set_skin(skin_url, None)
+        with self.assertRaisesRegex(TypeError, "texture URL must be a string"):
+            profile.set_cape(None)
+
     def test_profile_properties_read_through_synchronously(self) -> None:
         profile = PlayerProfile.__new__(PlayerProfile)
 

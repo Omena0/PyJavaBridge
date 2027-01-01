@@ -127,7 +127,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add PlayerProfile creation and identity/completeness lookup.
 - [x] Add ProfileProperty values and PlayerProfile property management.
 - [x] Add PlayerProfile identity modification.
-- [ ] Add PlayerProfile texture management.
+- [x] Add PlayerProfile texture read/write APIs.
 - [x] Add per-account whitelist state updates.
 - [ ] Add profile/IP ban lists, ban entries, temporary bans, expiry, lookup, and removal.
 - [ ] Add whitelist management.

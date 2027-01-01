@@ -31,6 +31,15 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     mutable_profile = await server.create_profile(name="PJBProfileTest")
     await mutable_profile.set_name("PJBProfileNew")
     await mutable_profile.set_uuid(str(uuid4()))
+    test_skin_url = "https://textures.minecraft.net/texture/pjb-test-skin"
+    test_cape_url = "https://textures.minecraft.net/texture/pjb-test-cape"
+    await mutable_profile.set_skin(test_skin_url, "SLIM")
+    await mutable_profile.set_cape(test_cape_url)
+    profile_skin_url = mutable_profile.skin_url
+    profile_cape_url = mutable_profile.cape_url
+    profile_skin_model = mutable_profile.skin_model
+    profile_textures_empty = mutable_profile.textures_are_empty
+    await mutable_profile.clear_textures()
     test_profile_property = ProfileProperty("pjb_test", "profile-property", "test-signature")
     await profile_by_pair.set_property(test_profile_property)
     profile_property_readback = next(
@@ -103,6 +112,11 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "created_profile_pair_uuid": profile_by_pair.uuid,
         "modified_profile_name": mutable_profile.name,
         "modified_profile_uuid": mutable_profile.uuid,
+        "profile_skin_url": profile_skin_url,
+        "profile_cape_url": profile_cape_url,
+        "profile_skin_model": profile_skin_model,
+        "profile_textures_empty": profile_textures_empty,
+        "profile_textures_empty_after_clear": mutable_profile.textures_are_empty,
         "profile_property_value": profile_property_readback.value if profile_property_readback else None,
         "profile_property_signature": profile_property_readback.signature if profile_property_readback else None,
         "profile_property_present": property_was_present,

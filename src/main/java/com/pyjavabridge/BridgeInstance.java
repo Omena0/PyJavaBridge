@@ -2799,9 +2799,73 @@ public class BridgeInstance {
                 profile.setId(uuid);
                 return null;
             }
+            case "getSkinUrl" -> {
+                java.net.URL skin = profile.getTextures().getSkin();
+                return skin == null ? null : skin.toExternalForm();
+            }
+            case "getCapeUrl" -> {
+                java.net.URL cape = profile.getTextures().getCape();
+                return cape == null ? null : cape.toExternalForm();
+            }
+            case "getSkinModel" -> {
+                var model = profile.getTextures().getSkinModel();
+                return model == null ? null : model.name();
+            }
+            case "isTextureSigned" -> {
+                return profile.getTextures().isSigned();
+            }
+            case "getTextureTimestamp" -> {
+                return profile.getTextures().getTimestamp();
+            }
+            case "areTexturesEmpty" -> {
+                return profile.getTextures().isEmpty();
+            }
+            case "setSkin" -> {
+                if (args.size() != 2 || !(args.get(1) instanceof String model)) {
+                    throw new IllegalArgumentException("setSkin expects a URL and skin model");
+                }
+                var skinModel = org.bukkit.profile.PlayerTextures.SkinModel.valueOf(
+                        model.toUpperCase(java.util.Locale.ROOT));
+                var textures = profile.getTextures();
+                textures.setSkin(profileTextureUrl(args.get(0)), skinModel);
+                profile.setTextures(textures);
+                return null;
+            }
+            case "setCape" -> {
+                if (args.size() != 1) {
+                    throw new IllegalArgumentException("setCape expects a URL");
+                }
+                var textures = profile.getTextures();
+                textures.setCape(profileTextureUrl(args.get(0)));
+                profile.setTextures(textures);
+                return null;
+            }
+            case "clearTextures" -> {
+                var textures = profile.getTextures();
+                textures.clear();
+                profile.setTextures(textures);
+                return null;
+            }
             default -> {
                 return UNHANDLED;
             }
+        }
+    }
+
+    private static java.net.URL profileTextureUrl(Object value) {
+        if (!(value instanceof String text)) {
+            throw new IllegalArgumentException("Profile texture URL must be a string");
+        }
+        try {
+            java.net.URI uri = new java.net.URI(text);
+            String scheme = uri.getScheme();
+            if (scheme == null || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                    || uri.getHost() == null || uri.getHost().isBlank()) {
+                throw new IllegalArgumentException("Profile texture URL must use HTTP or HTTPS and include a host");
+            }
+            return uri.toURL();
+        } catch (java.net.URISyntaxException | java.net.MalformedURLException ex) {
+            throw new IllegalArgumentException("Invalid profile texture URL: " + text, ex);
         }
     }
 

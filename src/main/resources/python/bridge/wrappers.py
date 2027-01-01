@@ -8,6 +8,7 @@ import math
 import threading
 import sys
 import uuid
+from urllib.parse import urlsplit
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, Generic, List, Optional, TypeVar, cast
 
@@ -1583,6 +1584,63 @@ class PlayerProfile(ProxyBase):
     def is_complete(self) -> bool:
         """Whether the profile has the required identity and texture data."""
         return self._call_sync("isComplete")
+
+    @property
+    def skin_url(self) -> Optional[str]:
+        """The skin texture URL, if set."""
+        return self._call_sync("getSkinUrl")
+
+    @property
+    def cape_url(self) -> Optional[str]:
+        """The cape texture URL, if set."""
+        return self._call_sync("getCapeUrl")
+
+    @property
+    def skin_model(self) -> Optional[str]:
+        """The skin model, either ``CLASSIC`` or ``SLIM``."""
+        return self._call_sync("getSkinModel")
+
+    @property
+    def textures_are_signed(self) -> bool:
+        """Whether the texture properties are signed."""
+        return self._call_sync("isTextureSigned")
+
+    @property
+    def texture_timestamp(self) -> int:
+        """The texture timestamp in milliseconds."""
+        return self._call_sync("getTextureTimestamp")
+
+    @property
+    def textures_are_empty(self) -> bool:
+        """Whether the profile has no skin or cape textures."""
+        return self._call_sync("areTexturesEmpty")
+
+    @staticmethod
+    def _validate_texture_url(url: str) -> str:
+        if not isinstance(url, str):
+            raise TypeError("texture URL must be a string")
+        parsed = urlsplit(url)
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+            raise ValueError("texture URL must use HTTP or HTTPS and include a host")
+        return url
+
+    def set_skin(self, url: str, model: str = "CLASSIC") -> BridgeCall:
+        """Set the skin URL and model."""
+        texture_url = self._validate_texture_url(url)
+        if not isinstance(model, str):
+            raise TypeError("skin model must be a string")
+        normalized_model = model.upper()
+        if normalized_model not in ("CLASSIC", "SLIM"):
+            raise ValueError("skin model must be 'CLASSIC' or 'SLIM'")
+        return self._call("setSkin", texture_url, normalized_model)
+
+    def set_cape(self, url: str) -> BridgeCall:
+        """Set the cape URL."""
+        return self._call("setCape", self._validate_texture_url(url))
+
+    def clear_textures(self) -> BridgeCall:
+        """Clear skin and cape textures from the profile."""
+        return self._call("clearTextures")
 
     def set_name(self, name: str) -> BridgeCall:
         """Set the profile name."""
