@@ -121,7 +121,8 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 
 - [x] Add OfflinePlayer lookup, online/played-time data, operator, whitelist, and ban state.
 - [x] Add OfflinePlayer statistics.
-- [ ] Add OfflinePlayer profile and PDC APIs.
+- [x] Add OfflinePlayer read-only PDC access.
+- [ ] Add OfflinePlayer profile APIs.
 - [ ] Add PlayerProfile creation/lookup, textures, properties, and modification.
 - [ ] Add profile/IP ban lists, ban entries, temporary bans, expiry, lookup, and removal.
 - [ ] Add whitelist management.

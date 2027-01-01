@@ -62,6 +62,21 @@ class OfflinePlayerTest(unittest.TestCase):
             self.assertEqual(account.decrement_statistic("JUMP"), "queued")
             self.assertEqual(call_ff.call_args.args, ("decrementStatistic", "JUMP"))
 
+    def test_persistent_data_access_is_typed_and_read_only(self) -> None:
+        account = OfflinePlayer.__new__(OfflinePlayer)
+        key = NamespacedKey("my_plugin", "offline_value")
+
+        with patch.object(OfflinePlayer, "_call_sync", side_effect=[42, True]) as call_sync:
+            self.assertEqual(account.get_persistent_data_value(key, PDCType.INTEGER), 42)
+            self.assertTrue(account.has_persistent_data_value(key, PDCType.INTEGER))
+        self.assertEqual(call_sync.call_args_list[0].args, ("getPDCValue", key, "INTEGER"))
+        self.assertEqual(call_sync.call_args_list[1].args, ("hasPDCValue", key, "INTEGER"))
+
+        with self.assertRaisesRegex(TypeError, "value_type must be a PDCType"):
+            account.get_persistent_data_value(key, "INTEGER")
+        with self.assertRaisesRegex(TypeError, "value_type must be a PDCType"):
+            account.has_persistent_data_value(key, "INTEGER")
+
 
 class EntityBooleanTest(unittest.TestCase):
     def test_removed_entity_is_false(self) -> None:

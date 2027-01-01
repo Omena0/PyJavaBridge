@@ -16,12 +16,21 @@ async def server_create_existing_world(event: Any, data: Dict[str, Any]) -> Any:
 
 @case("offline_player_state")
 async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
-    from bridge import OfflinePlayer
+    from uuid import uuid4
+
+    from bridge import NamespacedKey, OfflinePlayer, PDCType
 
     player_uuid = str(event.player.uuid)
     player_name = str(event.player.name)
     by_uuid = OfflinePlayer(uuid=player_uuid)
     by_name = OfflinePlayer(name=player_name)
+    pdc_key = NamespacedKey("pjb_test", f"offline_view_{uuid4().hex}")
+    try:
+        await event.player.set_persistent_data_value(pdc_key, PDCType.INTEGER, 42)
+        offline_pdc_value = by_uuid.get_persistent_data_value(pdc_key, PDCType.INTEGER)
+        offline_pdc_present = by_uuid.has_persistent_data_value(pdc_key, PDCType.INTEGER)
+    finally:
+        await event.player.remove_persistent_data(pdc_key)
     original_blocks_mined = by_uuid.get_statistic("MINE_BLOCK", "STONE")
     try:
         await by_uuid.set_statistic("MINE_BLOCK", original_blocks_mined + 7, "STONE")
@@ -52,6 +61,8 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "is_op": by_uuid.is_op,
         "is_whitelisted": by_uuid.is_whitelisted,
         "is_banned": by_uuid.is_banned,
+        "pdc_value": offline_pdc_value,
+        "pdc_present": offline_pdc_present,
         "statistic_before": original_blocks_mined,
         "statistic_after_set": statistic_after_set,
         "statistic_after_increment": statistic_after_increment,

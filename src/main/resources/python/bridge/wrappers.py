@@ -1691,6 +1691,22 @@ class OfflinePlayer(ProxyBase):
             return self._call_ff("decrementStatistic", stat, amount)
         return self._call_ff("decrementStatistic", stat)
 
+    def get_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]
+    ) -> _PDCValueT | None:
+        """Get a typed value from the offline account's persistent data."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getPDCValue", key, value_type.name)
+
+    def has_persistent_data_value(
+        self, key: NamespacedKey | str, value_type: PDCType[Any]
+    ) -> bool:
+        """Return whether the offline account has a value of this type."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasPDCValue", key, value_type.name)
+
 
 class Player(Entity):
     """Player API (inherits Entity)."""

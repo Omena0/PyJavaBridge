@@ -62,6 +62,14 @@ public class RefFacade {
         if (target instanceof org.bukkit.entity.Player player && !player.isOnline()) {
             throw new EntityGoneException("Player is no longer online");
         }
+        if (target instanceof org.bukkit.OfflinePlayer offlinePlayer) {
+            if ("getPDCValue".equals(method)) {
+                return instance.getOfflinePlayerPersistentDataValue(offlinePlayer, args);
+            }
+            if ("hasPDCValue".equals(method)) {
+                return instance.hasOfflinePlayerPersistentDataValue(offlinePlayer, args);
+            }
+        }
         if (target instanceof org.bukkit.entity.Entity entity) {
             if (entity.isDead()) {
                 throw new EntityGoneException("Entity is no longer valid");

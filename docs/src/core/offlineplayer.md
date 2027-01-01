@@ -44,6 +44,17 @@ await account.set_statistic("JUMP", 10)
 
 `get_statistic` accepts a statistic name and an optional material or entity type name. `set_statistic`, `increment_statistic`, and `decrement_statistic` return awaitables.
 
+## Persistent data
+
+Offline accounts expose Paper's read-only persistent data view. Read typed values with `PDCType`; writes remain available through an online `Player`.
+
+```python
+key = NamespacedKey("my_plugin", "score")
+score = account.get_persistent_data_value(key, PDCType.INTEGER)
+if account.has_persistent_data_value(key, PDCType.INTEGER):
+    print(score)
+```
+
 ```python
 account = OfflinePlayer(name="Steve")
 if account.is_online:

@@ -23,6 +23,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
+import io.papermc.paper.persistence.PersistentDataContainerView;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import org.bukkit.World;
@@ -1844,7 +1845,7 @@ public class BridgeInstance {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private Object getPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
+    private Object getPersistentDataValue(PersistentDataContainerView pdc, List<Object> args) {
         if (args.size() < 2) throw new IllegalArgumentException("get PDC value requires key and type");
         NamespacedKey key = toNamespacedKey(args.get(0));
         String typeName = String.valueOf(args.get(1));
@@ -1865,6 +1866,14 @@ public class BridgeInstance {
             return values;
         }
         return pdc.get(key, type);
+    }
+
+    public Object getOfflinePlayerPersistentDataValue(org.bukkit.OfflinePlayer player, List<Object> args) {
+        return getPersistentDataValue(player.getPersistentDataContainer(), args);
+    }
+
+    public boolean hasOfflinePlayerPersistentDataValue(org.bukkit.OfflinePlayer player, List<Object> args) {
+        return hasPersistentDataValue(player.getPersistentDataContainer(), args);
     }
 
     private Object normalizePersistentDataValue(Object value) {
@@ -1937,7 +1946,7 @@ public class BridgeInstance {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private boolean hasPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
+    private boolean hasPersistentDataValue(PersistentDataContainerView pdc, List<Object> args) {
         if (args.size() < 2) throw new IllegalArgumentException("has PDC value requires key and type");
         NamespacedKey key = toNamespacedKey(args.get(0));
         PersistentDataType type = persistentDataType(args.get(1));
@@ -2751,6 +2760,12 @@ public class BridgeInstance {
                     }
                 }
                 return null;
+            }
+            case "getPDCValue" -> {
+                return getPersistentDataValue(player.getPersistentDataContainer(), args);
+            }
+            case "hasPDCValue" -> {
+                return hasPersistentDataValue(player.getPersistentDataContainer(), args);
             }
             default -> {
                 return UNHANDLED;

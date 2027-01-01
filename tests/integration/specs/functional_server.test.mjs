@@ -47,6 +47,8 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.equal(result.is_op, true)
     assert.equal(result.is_whitelisted, false)
     assert.equal(result.is_banned, false)
+    assert.equal(result.pdc_value, 42)
+    assert.equal(result.pdc_present, true)
     assert.equal(result.statistic_after_set, result.statistic_before + 7)
     assert.equal(result.statistic_after_increment, result.statistic_after_set + 2)
     assert.equal(result.statistic_after_decrement, result.statistic_after_set)
