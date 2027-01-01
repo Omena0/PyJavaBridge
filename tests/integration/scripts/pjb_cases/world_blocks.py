@@ -151,6 +151,29 @@ async def world_chunk_entities(event: Any, data: Dict[str, Any]) -> Any:
         await entity.remove()
 
 
+@case("world_batch_spawn")
+async def world_batch_spawn(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import EntityType, Location
+
+    w = await world(data)
+    x, z = int(data["x"]), int(data["z"])
+    entities = w.batch_spawn([
+        {"location": Location(x + 0.5, -59, z + 0.5, world=w), "type": EntityType.ARMOR_STAND},
+        {"location": Location(x + 1.5, -59, z + 0.5, world=w), "type": EntityType.ARMOR_STAND},
+    ])
+    try:
+        chunk = await w.chunk_at(x // 16, z // 16)
+        spawned_ids = [str(entity.uuid) for entity in entities]
+        chunk_ids = {str(entity.uuid) for entity in chunk.entities}
+        return {
+            "count": len(entities),
+            "all_present": all(entity_id in chunk_ids for entity_id in spawned_ids),
+        }
+    finally:
+        for entity in entities:
+            await entity.remove()
+
+
 @case("world_biome")
 async def world_biome(event: Any, data: Dict[str, Any]) -> Any:
     """Set and read a biome at a block coordinate, restoring the original."""

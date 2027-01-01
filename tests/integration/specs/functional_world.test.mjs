@@ -110,6 +110,12 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
     assert.equal(r.found, true, `chunk entity list contains ${r.entity_uuid}`)
   })
 
+  test('World.batch_spawn creates every mapped entity spec', async () => {
+    const r = await runCase(server, bot, 'world_batch_spawn', { x: X, z: Z })
+    assert.equal(r.count, 2)
+    assert.equal(r.all_present, true)
+  })
+
   test('world biome lookup and modification read back the selected biome', async () => {
     const r = await runCase(server, bot, 'world_biome', { x: X, y: Y, z: Z })
 

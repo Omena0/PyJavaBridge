@@ -2258,17 +2258,24 @@ public class BridgeInstance {
         if ("batchSpawn".equals(method) && !args.isEmpty() && args.get(0) instanceof List<?> batch) {
             List<Entity> spawned = new ArrayList<>(batch.size());
             for (Object entry : batch) {
-                if (entry instanceof Map<?, ?> spec) {
-                    Object locObj = spec.get("location");
-                    Object typeObj = spec.get("type");
-                    Location loc = locObj instanceof Location l ? l : toLocation(locObj, null);
-                    if (loc != null && typeObj != null) {
-                        loc.setWorld(world);
-                        String typeName = typeObj instanceof EnumValue ev ? ev.name : String.valueOf(typeObj);
-                        EntityType et = EntityType.valueOf(typeName.toUpperCase());
-                        spawned.add(world.spawnEntity(loc, et));
-                    }
+                Map<?, ?> spec;
+                if (entry instanceof JsonObject jsonObject) {
+                    spec = serializer.deserializeArgsObject(jsonObject);
+                } else if (entry instanceof Map<?, ?> specMap) {
+                    spec = specMap;
+                } else {
+                    throw new IllegalArgumentException("batchSpawn entries must be mappings");
                 }
+                Object locObj = spec.get("location");
+                Object typeObj = spec.get("type");
+                Location loc = locObj instanceof Location location ? location : toLocation(locObj, null);
+                if (loc == null || typeObj == null) {
+                    throw new IllegalArgumentException("each batchSpawn entry requires a location and type");
+                }
+                loc.setWorld(world);
+                String typeName = typeObj instanceof EnumValue ev ? ev.name : String.valueOf(typeObj);
+                EntityType et = EntityType.valueOf(typeName.toUpperCase());
+                spawned.add(world.spawnEntity(loc, et));
             }
             return spawned;
         }
