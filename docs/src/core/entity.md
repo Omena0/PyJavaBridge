@@ -143,6 +143,12 @@ Whether the entity is alive.
 
 Whether the entity handle is still valid. Becomes `False` when the entity is removed from the server. Always check this before interacting with an entity you've stored across ticks.
 
+### is_on_ground
+
+- **Type:** `bool`
+
+Whether the entity is currently on the ground.
+
 ### fire_ticks
 
 - **Type:** `int`

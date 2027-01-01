@@ -611,6 +611,7 @@ class Entity(ProxyBase):
     is_dead: bool
     is_alive: bool
     is_valid: bool
+    is_on_ground: bool
     height: float
     width: float
     bounding_box: dict[str, float]

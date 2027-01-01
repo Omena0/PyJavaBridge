@@ -791,6 +791,11 @@ class Entity(ProxyBase):
         return self._call_sync("isValid")
 
     @property
+    def is_on_ground(self) -> bool:
+        """Whether the entity is currently on the ground."""
+        return self._call_sync("isOnGround")
+
+    @property
     def fire_ticks(self) -> Any:
         """The fire ticks value."""
         return self._call_sync("getFireTicks")

@@ -40,6 +40,20 @@ async def entity_spawn(event: Any, data: Dict[str, Any]) -> Any:
     return await _describe(entity)
 
 
+@case("entity_on_ground")
+async def entity_on_ground(event: Any, data: Dict[str, Any]) -> Any:
+    """Read on-ground state from an entity spawned on the world's highest block."""
+    from bridge import Entity, Location, server
+
+    w = await _world(str(data.get("world", "world")))
+    ground = w.get_highest_block_at(0, 0)
+    entity = await Entity.spawn("ARMOR_STAND", Location(0.5, ground.y + 1, 0.5, world=w))
+    await server.after(2)
+    is_on_ground = entity.is_on_ground
+    entity.remove()
+    return {"is_on_ground": is_on_ground}
+
+
 @case("entity_teleport")
 async def entity_teleport(event: Any, data: Dict[str, Any]) -> Any:
     """Teleport a previously spawned entity and report its new location."""

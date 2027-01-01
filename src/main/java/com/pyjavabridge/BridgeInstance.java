@@ -3072,6 +3072,7 @@ public class BridgeInstance {
             case "hasEntityPDCValue" -> {
                 return hasPersistentDataValue(entity.getPersistentDataContainer(), args);
             }
+            case "isOnGround" -> { return entity.isOnGround(); }
         }
         if (!(entity instanceof org.bukkit.entity.Mob mob)) return UNHANDLED;
         switch (method) {

@@ -35,6 +35,11 @@ describe('Entities (oracle: real bot entity view)', () => {
     assert.ok(entity.position.distanceTo(new Vec3(x, y, z)) < 2)
   })
 
+  test('Entity.is_on_ground reports true for a grounded entity', async () => {
+    const r = await runCase(server, bot, 'entity_on_ground', {})
+    assert.equal(r.is_on_ground, true)
+  })
+
   test('teleporting the entity moves the real entity', async () => {
     const x = 10.5, y = -59, z = 10.5
     await runCase(server, bot, 'entity_teleport', { token, x, y, z })
