@@ -16,6 +16,8 @@ class EventDispatcherTest {
 
         assertFalse(EventDispatcher.awaitCompletion(handler, 0, () -> { }));
         assertEquals(1, handler.getCount());
+        handler.countDown();
+        assertEquals(0, handler.getCount());
     }
 
     @Test

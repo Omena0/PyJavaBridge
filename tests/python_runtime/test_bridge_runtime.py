@@ -154,6 +154,37 @@ class ErrorPropagationTest(unittest.IsolatedAsyncioTestCase):
         self.fake._handle_message({"type": "error", "id": 9, "message": "late"})
         self.assertEqual({}, self.fake._pending)
 
+    async def test_event_handler_and_bridge_calls_continue_after_waiter_timeout(self) -> None:
+        started = asyncio.Event()
+        continue_handler = asyncio.Event()
+        late_operations: list[str] = []
+        original_call = self.fake.call
+
+        def record_call(method: str, *args: Any, **kwargs: Any) -> BridgeCall:
+            late_operations.append(method)
+            return original_call(method, *args, **kwargs)
+
+        self.fake.call = record_call  # type: ignore[method-assign]
+
+        async def handler(_event: object) -> None:
+            started.set()
+            await continue_handler.wait()
+            await self.fake.call("after")
+
+        self.fake.on("player_join", handler)
+        dispatch = asyncio.create_task(self.fake._dispatch_event("player_join", {"id": 12}))
+        await started.wait()
+
+        completed, _ = await asyncio.wait({dispatch}, timeout=0.01)
+        self.assertFalse(completed)
+        self.assertEqual([], late_operations)
+
+        continue_handler.set()
+        await dispatch
+
+        self.assertEqual(["after"], late_operations)
+        self.assertIn({"type": "event_done", "event": "player_join", "id": 12}, self.fake.sent)
+
     async def test_sync_handle_decode_before_loop_initialises_proxies(self) -> None:
         # Regression: reloaded scripts have online players, so the first sync
         # response contains handles before the event loop has populated the
