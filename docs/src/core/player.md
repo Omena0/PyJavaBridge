@@ -1001,6 +1001,8 @@ await player.remove_resource_packs()
 
 Use namespaced keys and bytes to store or retrieve client cookies. Retrieval is
 asynchronous and returns `None` when the client has no value for that key.
+It completes only after the client responds, so clients without cookie-request
+support may leave the returned awaitable pending.
 
 ```python
 key = NamespacedKey("my_plugin", "session")
