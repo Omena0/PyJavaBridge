@@ -149,6 +149,20 @@ Whether the entity handle is still valid. Becomes `False` when the entity is rem
 
 Whether the entity is currently on the ground.
 
+### is_invulnerable
+
+- **Type:** `bool`
+
+Whether the entity is invulnerable to damage.
+
+Use `set_invulnerable(value)` to change this state; the operation is asynchronous.
+
+```python
+await entity.set_invulnerable(True)
+if entity.is_invulnerable:
+    print("Damage is disabled for this entity")
+```
+
 ### fall_distance
 
 - **Type:** `float`

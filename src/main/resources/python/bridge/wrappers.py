@@ -796,6 +796,15 @@ class Entity(ProxyBase):
         return self._call_sync("isOnGround")
 
     @property
+    def is_invulnerable(self) -> bool:
+        """Whether the entity is invulnerable to damage."""
+        return self._call_sync("isInvulnerable")
+
+    def set_invulnerable(self, value: bool) -> BridgeCall:
+        """Set whether the entity is invulnerable to damage."""
+        return self._call("setInvulnerable", value)
+
+    @property
     def fall_distance(self) -> float:
         """The entity's current fall distance."""
         return self._call_sync("getFallDistance")

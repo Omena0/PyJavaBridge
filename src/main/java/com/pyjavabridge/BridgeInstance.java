@@ -3111,6 +3111,14 @@ public class BridgeInstance {
                 return hasPersistentDataValue(entity.getPersistentDataContainer(), args);
             }
             case "isOnGround" -> { return entity.isOnGround(); }
+            case "isInvulnerable" -> { return entity.isInvulnerable(); }
+            case "setInvulnerable" -> {
+                if (args.isEmpty() || !(args.get(0) instanceof Boolean invulnerable)) {
+                    throw new IllegalArgumentException("setInvulnerable requires a boolean value");
+                }
+                entity.setInvulnerable(invulnerable);
+                return null;
+            }
             case "getFallDistance" -> { return entity.getFallDistance(); }
             case "setFallDistance" -> {
                 if (args.isEmpty() || !(args.get(0) instanceof Number distance)) {

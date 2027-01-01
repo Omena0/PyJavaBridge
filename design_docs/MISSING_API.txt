@@ -94,6 +94,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
 [ENTITY API]
 - [x] Add synchronous base Entity on-ground state.
 - [x] Add Entity fall-distance read and update operations.
+- [x] Add Entity invulnerability read and update operations.
 - Full typed Bukkit entity hierarchy:
   - LivingEntity, Mob, Creature, Animals, Ageable, Tameable.
   - Damageable, Projectile, ProjectileSource.

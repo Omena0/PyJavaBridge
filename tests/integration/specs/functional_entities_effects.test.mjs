@@ -45,6 +45,12 @@ describe('Entities (oracle: real bot entity view)', () => {
     assert.equal(r.fall_distance, 3.25)
   })
 
+  test('Entity invulnerability can be read and updated asynchronously', async () => {
+    const r = await runCase(server, bot, 'entity_invulnerability', {})
+    assert.equal(r.before, false)
+    assert.equal(r.after, true)
+  })
+
   test('teleporting the entity moves the real entity', async () => {
     const x = 10.5, y = -59, z = 10.5
     await runCase(server, bot, 'entity_teleport', { token, x, y, z })
