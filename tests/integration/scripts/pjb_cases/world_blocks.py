@@ -134,3 +134,17 @@ async def world_chunk_entities(event: Any, data: Dict[str, Any]) -> Any:
         return {"entity_uuid": entity_uuid, "found": found}
     finally:
         await entity.remove()
+
+
+@case("world_biome")
+async def world_biome(event: Any, data: Dict[str, Any]) -> Any:
+    """Set and read a biome at a block coordinate, restoring the original."""
+    w = await world(data)
+    x, y, z = int(data["x"]), int(data["y"]), int(data["z"])
+    original = w.biome_at(x, y, z)
+    try:
+        await w.set_biome(x, y, z, "DESERT")
+        observed = w.biome_at(x, y, z)
+    finally:
+        await w.set_biome(x, y, z, original)
+    return {"observed": str(observed)}

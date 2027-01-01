@@ -191,6 +191,23 @@ block = await world.block_at(0, 64, 0)
 print(block.type)  # Material.GRASS_BLOCK
 ```
 
+### biome_at
+
+```python
+biome = world.biome_at(x, y, z)
+```
+
+Read the biome at the given block coordinates.
+
+### set_biome
+
+```python
+await world.set_biome(x, y, z, Biome.DESERT)
+```
+
+Set the biome at the given block coordinates. A `Biome` value or enum-name
+string is accepted.
+
 ### chunk_at
 
 ```python

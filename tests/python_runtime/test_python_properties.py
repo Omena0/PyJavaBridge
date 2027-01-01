@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Block, Chunk, NamespacedKey, PDCType, Player
+from bridge import Biome, Block, Chunk, NamespacedKey, PDCType, Player, World
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -98,6 +98,23 @@ class ChunkEntitiesTest(unittest.TestCase):
         with patch.object(Chunk, "_call_sync", return_value=expected) as call_sync:
             self.assertIs(chunk.entities, expected)
         self.assertEqual(call_sync.call_args.args, ("getEntities",))
+
+
+class WorldBiomeTest(unittest.TestCase):
+    def test_biome_lookup_is_sync_and_setter_accepts_enum_or_name(self) -> None:
+        world = World.__new__(World)
+
+        with patch.object(World, "_call_sync", return_value=Biome.DESERT) as call_sync:
+            self.assertEqual(world.biome_at(1, 64, 2), Biome.DESERT)
+        self.assertEqual(call_sync.call_args.args, ("getBiome", 1, 64, 2))
+
+        with patch.object(World, "_call", return_value="queued") as call:
+            self.assertEqual(world.set_biome(1, 64, 2, "plains"), "queued")
+        self.assertEqual(call.call_args.args, ("setBiome", 1, 64, 2, Biome.PLAINS))
+
+        with patch.object(World, "_call", return_value="queued") as call:
+            self.assertEqual(world.set_biome(1, 64, 2, Biome.DESERT), "queued")
+        self.assertEqual(call.call_args.args, ("setBiome", 1, 64, 2, Biome.DESERT))
 
 
 if __name__ == "__main__":

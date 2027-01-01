@@ -2177,6 +2177,16 @@ class World(ProxyBase):
         """Get the block at the given coordinates."""
         return self._call("getBlockAt", x, y, z)
 
+    def biome_at(self, x: int, y: int, z: int) -> Biome:
+        """Get the biome at the given block coordinates."""
+        return self._call_sync("getBiome", x, y, z)
+
+    def set_biome(self, x: int, y: int, z: int, biome: Biome | str) -> BridgeCall:
+        """Set the biome at the given block coordinates."""
+        if isinstance(biome, str):
+            biome = Biome.from_name(biome)
+        return self._call("setBiome", x, y, z, biome)
+
     def spawn_entity(self, location: Location, entity_type: EntityType | str, **kwargs: Any) -> Any:
         """Spawn an entity at the given location."""
         if isinstance(entity_type, str):

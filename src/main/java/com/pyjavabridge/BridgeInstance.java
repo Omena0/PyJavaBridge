@@ -2082,6 +2082,40 @@ public class BridgeInstance {
                 return hasPersistentDataValue(world.getPersistentDataContainer(), args);
             }
         }
+        if ("setBiome".equals(method)) {
+            if (args.size() < 4 || !(args.get(0) instanceof Number x) || !(args.get(1) instanceof Number y)
+                    || !(args.get(2) instanceof Number z)) {
+                throw new IllegalArgumentException("setBiome requires x, y, z, and a Biome");
+            }
+            Object biomeArg = args.get(3);
+            org.bukkit.block.Biome biome;
+            if (biomeArg instanceof org.bukkit.block.Biome biomeValue) {
+                biome = biomeValue;
+            } else {
+                String biomeName;
+                if (biomeArg instanceof EnumValue value
+                        && org.bukkit.block.Biome.class.getName().equals(value.type)) {
+                    biomeName = value.name;
+                } else if (biomeArg instanceof String value) {
+                    biomeName = value;
+                } else {
+                    throw new IllegalArgumentException("setBiome requires a Biome value");
+                }
+                String normalizedBiomeName = biomeName.toLowerCase(java.util.Locale.ROOT);
+                NamespacedKey biomeKey = normalizedBiomeName.contains(":")
+                        ? NamespacedKey.fromString(normalizedBiomeName)
+                        : NamespacedKey.minecraft(normalizedBiomeName);
+                if (biomeKey == null) {
+                    throw new IllegalArgumentException("Invalid biome key: " + biomeName);
+                }
+                biome = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).get(biomeKey);
+                if (biome == null) {
+                    throw new IllegalArgumentException("Unknown biome: " + biomeName);
+                }
+            }
+            world.getBlockAt(x.intValue(), y.intValue(), z.intValue()).setBiome(biome);
+            return null;
+        }
         if (args.size() == 2 && ("spawnEntity".equals(method) || "spawn".equals(method))) {
             Object locationObj = args.get(0);
             Object typeObj = args.get(1);

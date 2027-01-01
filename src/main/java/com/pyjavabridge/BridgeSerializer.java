@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -144,6 +145,18 @@ public class BridgeSerializer {
 
         if (value instanceof java.util.Optional<?> optional) {
             return serialize(optional.orElse(null), seen);
+        }
+
+        if (value instanceof org.bukkit.block.Biome biome) {
+            NamespacedKey key = RegistryAccess.registryAccess().getRegistry(RegistryKey.BIOME).getKey(biome);
+            if (key != null) {
+                JsonObject obj = new JsonObject();
+                obj.addProperty("__enum__", org.bukkit.block.Biome.class.getName());
+                obj.addProperty("name", key.getNamespace().equals("minecraft")
+                        ? key.getKey().toUpperCase(Locale.ROOT)
+                        : key.toString());
+                return obj;
+            }
         }
 
         if (value.getClass().isEnum()) {

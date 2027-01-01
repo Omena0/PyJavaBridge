@@ -109,4 +109,10 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
 
     assert.equal(r.found, true, `chunk entity list contains ${r.entity_uuid}`)
   })
+
+  test('world biome lookup and modification read back the selected biome', async () => {
+    const r = await runCase(server, bot, 'world_biome', { x: X, y: Y, z: Z })
+
+    assert.equal(r.observed, 'DESERT')
+  })
 })
