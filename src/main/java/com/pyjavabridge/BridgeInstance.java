@@ -11,6 +11,7 @@ import com.pyjavabridge.util.EntitySpawner;
 import com.pyjavabridge.util.ObjectRegistry;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -103,7 +104,8 @@ public class BridgeInstance {
     private final Path scriptPath;
     private final Path scriptsDir;
     private final Path runtimeDir;
-    private final Gson gson = new Gson();
+    // Keep null map values, matching the MessagePack encoder, so both formats deliver the same keys.
+    private final Gson gson = new GsonBuilder().serializeNulls().create();
     private final ObjectRegistry registry = new ObjectRegistry();
     private final Map<String, EventSubscription> subscriptions = new ConcurrentHashMap<>();
     private final Set<String> scriptOnlySubscriptions = ConcurrentHashMap.newKeySet();
