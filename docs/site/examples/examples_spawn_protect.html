@@ -1,54 +1,166 @@
-<!DOCTYPE html><html lang=en data-site-prefix=/PyJavaBridge/><head><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Spawn Protect Example — PyJavaBridge</title><meta property=og:title content="Spawn Protect Example — PyJavaBridge"><meta name=description content="Prevent building near spawn with block events"><meta property=og:description content="Prevent building near spawn with block events"><meta property=og:type content=website><meta property=og:site_name content="PyJavaBridge Docs"><meta name=theme-color content=#6366f1><meta name=color-scheme content=dark><link rel=icon href=/PyJavaBridge/favicon.svg type=image/svg+xml><link rel=stylesheet href=/PyJavaBridge/style.css><link rel=stylesheet href=/PyJavaBridge/fonts.css media=print onload='this.media="all"'></head><body><header class=site-header><button class=menu-toggle aria-label="Toggle menu"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button><div class=header-brand-row><a rel=prefetch href=/PyJavaBridge/examples/index.html class=header-brand><span class=logo>P</span> PyJavaBridge</a><div class=version-selector-wrap><select id=version-selector class=version-selector aria-label="Select version">{config.get("_version_options", "")}</select></div></div><div class=header-search><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="header-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type=text id=header-search placeholder="Search docs… (Ctrl+K)"autocomplete=off><div id=search-results class=search-results></div></div><nav class=header-nav><a rel=prefetch href=/PyJavaBridge/examples/index.html>Docs</a> <a rel=prefetch href=/PyJavaBridge/examples/index.html>Home</a> <a rel=prefetch href=/PyJavaBridge/examples/client/index.html>Client</a></nav></header><aside class=sidebar><div class=search-box><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> <input type=text id=sidebar-search placeholder="Search docs…"></div><div class=sidebar-section><div class=sidebar-heading data-section=getting-started>Getting started</div><ul class=sidebar-links><li><a rel=prefetch href=/PyJavaBridge/index.html>Home</a></li></ul></div></aside><div class=sidebar-overlay></div><main class=main><div class=content><p class=subtitle>Prevent building near spawn with block events</p><h1>Spawn Protect Example</h1><p>A compact script that prevents players from breaking, placing, or exploding blocks within 15 blocks of spawn. It shows how to listen for block-related events and cancel them conditionally.</p><p>Drop this file into <code>plugins/PyJavaBridge/scripts/</code> and reload the server.</p><pre><code class=language-python><span class=hl-keyword>from</span> <span class=hl-variable>bridge</span> <span class=hl-keyword>import</span> <span class=hl-operator>*</span>
+<!DOCTYPE html>
+<html lang="en" data-site-prefix="/PyJavaBridge/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spawn Protect Example — PyJavaBridge</title>
+  <meta property="og:title" content="Spawn Protect Example — PyJavaBridge">
+  <meta name="description" content="Prevent building near spawn with block events">
+  <meta property="og:description" content="Prevent building near spawn with block events">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PyJavaBridge Docs">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/PyJavaBridge/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/PyJavaBridge/style.css">
+  <link rel="stylesheet" href="/PyJavaBridge/fonts.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <button class="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <div class="header-brand-row">
+      <a rel="prefetch" href="/PyJavaBridge/examples/index.html" class="header-brand">
+          <span class="logo">P</span>
+          PyJavaBridge
+      </a>
+      <div class="version-selector-wrap">  <select id="version-selector" class="version-selector" aria-label="Select version">    <option value="">Live</option>
+<option value="4C" data-label="release commit (empty)" data-commit="1b976e60">  4C</option>
+<option value="4C" data-label="Changelog: proto-v2 TCP transport, server-list status, rich MOTD API, integration suite" data-commit="5fa5aebc">  4C</option>
+<option value="4C" data-label="Merge branch &#x27;main&#x27; of https://github.com/Omena0/PyJavaBridge" data-commit="6e78c483">  4C</option>
+<option value="4C" data-label="Proto-v2 TCP transport, rich server-list status, session auth policy, offline-mode refusal" data-commit="c499f7f4">  4C</option>
+<option value="4B" data-label="Client mod improvements, robustness fixes, docs SEO and load time improvements" data-commit="c0323e85">  4B</option>
+<option value="4B" data-label="Client mod improvements, robustness fixes, docs SEO and load time improvements" data-commit="fe63c824">  4B</option>
+<option value="4A" data-label="fix workflow" data-commit="715f7ae5">  4A</option>
+<option value="4A" data-label="fix workflow" data-commit="88968a6e">  4A</option>
+<option value="3D" data-label="Performance improvements" data-commit="f06ca272">  3D</option>
+<option value="3D" data-label="Performance improvements" data-commit="6311929d">  3D</option>
+<option value="3C" data-label="Plugging some old holes in the API. Full codebase cleanup. New extensions." data-commit="a5a81a45">  3C</option>
+<option value="3C" data-label="Plugging some old holes in the API. Full codebase cleanup. New extensions." data-commit="7978fc5b">  3C</option>
+<option value="3B" data-label="Optimization update" data-commit="248f0f32">  3B</option>
+<option value="3B" data-label="Optimization update" data-commit="8fa4252a">  3B</option>
+<option value="3A" data-label="Extensions update" data-commit="67944ee4">  3A</option>
+<option value="3A" data-label="Extensions update" data-commit="e051d830">  3A</option>
+<option value="2A" data-label="First non-beta release" data-commit="fb49e8f4">  2A</option>
+<option value="2A" data-label="First non-beta release" data-commit="d24c7ec6">  2A</option>
+<option value="1D" data-label="Damage events and entity ownership" data-commit="252e5361">  1D</option>
+<option value="1C" data-label="Bugfixes and  QoL" data-commit="04ab4566">  1C</option>
+<option value="1B" data-label="Add docs" data-commit="7c133cac">  1B</option>
+<option value="1A" data-label="Initial release" data-commit="3659ac05">  1A</option>  </select></div>
+    </div>
+    <div class="header-search">
+      <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
+    </div>
+    <nav class="header-nav">
+      <a rel="prefetch" href="/PyJavaBridge/examples/index.html">Docs</a>
+      <a rel="prefetch" href="/PyJavaBridge/examples/index.html">Home</a>
+      <a rel="prefetch" href="/PyJavaBridge/examples/client/index.html">Client</a>
+    </nav>
+  </header>
 
-<span class=hl-comment># ─── Server Load Event ──────────────────────────────────────────────</span>
-<span class=hl-comment># The &quot;load&quot; event fires once when the script is first loaded by the</span>
-<span class=hl-comment># plugin.  It's a good place for initialization or broadcast messages.</span>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="search-box">
+  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+  </svg>
+  <input type="text" id="sidebar-search" placeholder="Search docs…">
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading" data-section="getting-started">Getting started</div>
+  <ul class="sidebar-links">
+    <li><a rel="prefetch" href="/PyJavaBridge/index.html">Home</a></li>
+  </ul>
+</div>
+  </aside>
+  <div class="sidebar-overlay"></div>
 
-<span class=hl-function>@</span><span class=hl-function>event</span>
-<span class=hl-keyword>async</span> <span class=hl-keyword>def</span> <span class=hl-function>load</span>(<span class=hl-variable>event</span>: <span class=hl-type>Event</span>):
-    <span class=hl-string>&quot;&quot;&quot;Broadcast a start message on server load.&quot;&quot;&quot;</span>
-    <span class=hl-comment># server.broadcast() sends a message to every online player.</span>
-    <span class=hl-variable>server</span>.<span class=hl-property>broadcast</span>(<span class=hl-string>&quot;server start&quot;</span>)
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <p class="subtitle">Prevent building near spawn with block events</p>
+      <h1>Spawn Protect Example</h1>
+<p>A compact script that prevents players from breaking, placing, or
+exploding blocks within 15 blocks of spawn.  It shows how to listen
+for block-related events and cancel them conditionally.</p>
+<p>Drop this file into <code>plugins/PyJavaBridge/scripts/</code> and reload the server.</p>
+<pre><code class="language-python"><span class="hl-keyword">from</span> <span class="hl-variable">bridge</span> <span class="hl-keyword">import</span> <span class="hl-operator">*</span>
 
+<span class="hl-comment"># ─── Server Load Event ──────────────────────────────────────────────</span>
+<span class="hl-comment"># The &quot;load&quot; event fires once when the script is first loaded by the</span>
+<span class="hl-comment"># plugin.  It&#39;s a good place for initialization or broadcast messages.</span>
 
-<span class=hl-comment># ─── Block Break Protection ────────────────────────────────────────</span>
-<span class=hl-comment># The function name &quot;block_break&quot; matches the Bukkit BlockBreakEvent.</span>
-<span class=hl-comment># PJB automatically routes it to this handler.</span>
-<span class=hl-comment>#</span>
-<span class=hl-comment># event.block gives you the Block being broken, which has .x, .y, .z</span>
-<span class=hl-comment># coordinates.  We use the Manhattan distance on the X/Z plane to</span>
-<span class=hl-comment># define a diamond-shaped protected zone around (0, 0).</span>
-
-<span class=hl-function>@</span><span class=hl-function>event</span>
-<span class=hl-keyword>async</span> <span class=hl-keyword>def</span> <span class=hl-function>block_break</span>(<span class=hl-variable>event</span>: <span class=hl-type>Event</span>):
-    <span class=hl-string>&quot;&quot;&quot;Cancel block breaking near spawn.&quot;&quot;&quot;</span>
-    <span class=hl-comment># Manhattan distance from spawn on the horizontal plane.</span>
-    <span class=hl-keyword>if</span> (<span class=hl-function-builtin>abs</span>(<span class=hl-variable>event</span>.<span class=hl-property>block</span>.<span class=hl-property>x</span>) <span class=hl-operator>+</span> <span class=hl-function-builtin>abs</span>(<span class=hl-variable>event</span>.<span class=hl-property>block</span>.<span class=hl-property>z</span>)) <span class=hl-operator>&lt;</span> <span class=hl-number>15</span>:
-        <span class=hl-comment># Tell the player why their action was denied.</span>
-        <span class=hl-variable>event</span>.<span class=hl-property>player</span>.<span class=hl-property>send_message</span>(<span class=hl-string>&quot;You cannot break blocks there!&quot;</span>)
-        <span class=hl-comment># event.cancel() prevents the block from actually being broken.</span>
-        <span class=hl-keyword>await</span> <span class=hl-variable>event</span>.<span class=hl-property>cancel</span>()
-
-
-<span class=hl-comment># ─── Block Place Protection ────────────────────────────────────────</span>
-<span class=hl-comment># Same logic as block_break, but for BlockPlaceEvent.  Both events</span>
-<span class=hl-comment># expose event.block and event.player.</span>
-
-<span class=hl-function>@</span><span class=hl-function>event</span>
-<span class=hl-keyword>async</span> <span class=hl-keyword>def</span> <span class=hl-function>block_place</span>(<span class=hl-variable>event</span>: <span class=hl-type>Event</span>):
-    <span class=hl-string>&quot;&quot;&quot;Cancel block placing near spawn.&quot;&quot;&quot;</span>
-    <span class=hl-keyword>if</span> (<span class=hl-function-builtin>abs</span>(<span class=hl-variable>event</span>.<span class=hl-property>block</span>.<span class=hl-property>x</span>) <span class=hl-operator>+</span> <span class=hl-function-builtin>abs</span>(<span class=hl-variable>event</span>.<span class=hl-property>block</span>.<span class=hl-property>z</span>)) <span class=hl-operator>&lt;</span> <span class=hl-number>15</span>:
-        <span class=hl-variable>event</span>.<span class=hl-property>player</span>.<span class=hl-property>send_message</span>(<span class=hl-string>&quot;You cannot place blocks there!&quot;</span>)
-        <span class=hl-keyword>await</span> <span class=hl-variable>event</span>.<span class=hl-property>cancel</span>()
+<span class="hl-function">@</span><span class="hl-function">event</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">load</span>(<span class="hl-variable">event</span>: <span class="hl-type">Event</span>):
+    <span class="hl-string">&quot;&quot;&quot;Broadcast a start message on server load.&quot;&quot;&quot;</span>
+    <span class="hl-comment"># server.broadcast() sends a message to every online player.</span>
+    <span class="hl-variable">server</span>.<span class="hl-property">broadcast</span>(<span class="hl-string">&quot;server start&quot;</span>)
 
 
-<span class=hl-comment># ─── Explosion Protection ──────────────────────────────────────────</span>
-<span class=hl-comment># block_explode covers TNT, creepers, and other explosions.  Note that</span>
-<span class=hl-comment># there is no event.player here (explosions aren't always caused by a</span>
-<span class=hl-comment># player), so we just silently cancel without a message.</span>
+<span class="hl-comment"># ─── Block Break Protection ────────────────────────────────────────</span>
+<span class="hl-comment"># The function name &quot;block_break&quot; matches the Bukkit BlockBreakEvent.</span>
+<span class="hl-comment"># PJB automatically routes it to this handler.</span>
+<span class="hl-comment">#</span>
+<span class="hl-comment"># event.block gives you the Block being broken, which has .x, .y, .z</span>
+<span class="hl-comment"># coordinates.  We use the Manhattan distance on the X/Z plane to</span>
+<span class="hl-comment"># define a diamond-shaped protected zone around (0, 0).</span>
 
-<span class=hl-function>@</span><span class=hl-function>event</span>
-<span class=hl-keyword>async</span> <span class=hl-keyword>def</span> <span class=hl-function>block_explode</span>(<span class=hl-variable>event</span>: <span class=hl-type>Event</span>):
-    <span class=hl-string>&quot;&quot;&quot;Cancel explosions near spawn.&quot;&quot;&quot;</span>
-    <span class=hl-keyword>if</span> (<span class=hl-function-builtin>abs</span>(<span class=hl-variable>event</span>.<span class=hl-property>block</span>.<span class=hl-property>x</span>) <span class=hl-operator>+</span> <span class=hl-function-builtin>abs</span>(<span class=hl-variable>event</span>.<span class=hl-property>block</span>.<span class=hl-property>z</span>)) <span class=hl-operator>&lt;</span> <span class=hl-number>15</span>:
-        <span class=hl-variable>event</span>.<span class=hl-property>cancel</span>()</code></pre></div><footer class=site-footer>&copy; 2026 Omena0 &middot; PyJavaBridge Documentation</footer></main><button class=back-to-top aria-label="Back to top"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button><script id=zstd-data type=text/plain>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</script><script id=code-refs-data type=application/json>[]</script><script id=search-config type=application/json>{"pages":true,"titles":true,"headings":true,"content":true,"symbols":true,"files":true}</script><script id=features-config type=application/json>{"backlinks":true,"related":true,"auto_link":true,"versioning":true,"search":true,"code_references":true,"link_preview":true,"code_highlighting":true,"blockquotes":true,"ext_tags":true,"inline_copy":true}</script><script id=custom-tags-config type=application/json>{"ext":{"label":"Extensions","display":"ext","class":"ext-tag"}}</script><script src=/PyJavaBridge/script.js defer></script></body></html>
+<span class="hl-function">@</span><span class="hl-function">event</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">block_break</span>(<span class="hl-variable">event</span>: <span class="hl-type">Event</span>):
+    <span class="hl-string">&quot;&quot;&quot;Cancel block breaking near spawn.&quot;&quot;&quot;</span>
+    <span class="hl-comment"># Manhattan distance from spawn on the horizontal plane.</span>
+    <span class="hl-keyword">if</span> (<span class="hl-function-builtin">abs</span>(<span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">x</span>) <span class="hl-operator">+</span> <span class="hl-function-builtin">abs</span>(<span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">z</span>)) <span class="hl-operator">&lt;</span> <span class="hl-number">15</span>:
+        <span class="hl-comment"># Tell the player why their action was denied.</span>
+        <span class="hl-variable">event</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;You cannot break blocks there!&quot;</span>)
+        <span class="hl-comment"># event.cancel() prevents the block from actually being broken.</span>
+        <span class="hl-keyword">await</span> <span class="hl-variable">event</span>.<span class="hl-property">cancel</span>()
+
+
+<span class="hl-comment"># ─── Block Place Protection ────────────────────────────────────────</span>
+<span class="hl-comment"># Same logic as block_break, but for BlockPlaceEvent.  Both events</span>
+<span class="hl-comment"># expose event.block and event.player.</span>
+
+<span class="hl-function">@</span><span class="hl-function">event</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">block_place</span>(<span class="hl-variable">event</span>: <span class="hl-type">Event</span>):
+    <span class="hl-string">&quot;&quot;&quot;Cancel block placing near spawn.&quot;&quot;&quot;</span>
+    <span class="hl-keyword">if</span> (<span class="hl-function-builtin">abs</span>(<span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">x</span>) <span class="hl-operator">+</span> <span class="hl-function-builtin">abs</span>(<span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">z</span>)) <span class="hl-operator">&lt;</span> <span class="hl-number">15</span>:
+        <span class="hl-variable">event</span>.<span class="hl-property">player</span>.<span class="hl-property">send_message</span>(<span class="hl-string">&quot;You cannot place blocks there!&quot;</span>)
+        <span class="hl-keyword">await</span> <span class="hl-variable">event</span>.<span class="hl-property">cancel</span>()
+
+
+<span class="hl-comment"># ─── Explosion Protection ──────────────────────────────────────────</span>
+<span class="hl-comment"># block_explode covers TNT, creepers, and other explosions.  Note that</span>
+<span class="hl-comment"># there is no event.player here (explosions aren&#39;t always caused by a</span>
+<span class="hl-comment"># player), so we just silently cancel without a message.</span>
+
+<span class="hl-function">@</span><span class="hl-function">event</span>
+<span class="hl-keyword">async</span> <span class="hl-keyword">def</span> <span class="hl-function">block_explode</span>(<span class="hl-variable">event</span>: <span class="hl-type">Event</span>):
+    <span class="hl-string">&quot;&quot;&quot;Cancel explosions near spawn.&quot;&quot;&quot;</span>
+    <span class="hl-keyword">if</span> (<span class="hl-function-builtin">abs</span>(<span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">x</span>) <span class="hl-operator">+</span> <span class="hl-function-builtin">abs</span>(<span class="hl-variable">event</span>.<span class="hl-property">block</span>.<span class="hl-property">z</span>)) <span class="hl-operator">&lt;</span> <span class="hl-number">15</span>:
+        <span class="hl-variable">event</span>.<span class="hl-property">cancel</span>()
+</code></pre>
+    </div>
+    <footer class="site-footer">
+      &copy; 2027 Omena0 &middot; PyJavaBridge Documentation
+    </footer>
+  </main>
+
+  <!-- Back to top -->
+  <button class="back-to-top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <script id="zstd-data" type="text/plain">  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</script>
+    <script id="code-refs-data" type="application/json">[]</script>
+    <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
+    <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>
+    <script id="custom-tags-config" type="application/json">{"ext": {"label": "Extensions", "display": "ext", "class": "ext-tag"}}</script>
+    <script src="/PyJavaBridge/script.js" defer></script>
+</body>
+</html>
