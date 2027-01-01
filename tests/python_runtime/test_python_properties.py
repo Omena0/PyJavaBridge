@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Biome, Block, ChatVisibility, Chunk, Entity, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -339,6 +339,41 @@ class PlayerClientOptionsTest(unittest.TestCase):
         with patch.object(Player, "_call_sync", return_value=skin_parts) as call_sync:
             self.assertIs(player.skin_parts, skin_parts)
         self.assertEqual(call_sync.call_args.args, ("getSkinParts",))
+
+
+class PlayerResourcePackTest(unittest.TestCase):
+    def test_resource_pack_state_is_read_synchronously(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", side_effect=[ResourcePackStatus.ACCEPTED, False]) as call_sync:
+            self.assertIs(player.resource_pack_status, ResourcePackStatus.ACCEPTED)
+            self.assertFalse(player.has_resource_pack)
+
+        self.assertEqual(
+            [call.args for call in call_sync.call_args_list],
+            [("getResourcePackStatus",), ("hasResourcePack",)],
+        )
+
+    def test_resource_pack_mutations_use_awaitable_calls_and_preserve_arguments(self) -> None:
+        player = Player.__new__(Player)
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_resource_pack("https://example.test/pack.zip", "abc", "prompt", True), "queued")
+            self.assertEqual(call.call_args.args, ("setResourcePack", "https://example.test/pack.zip", "abc", True, "prompt"))
+
+            self.assertEqual(
+                player.add_resource_pack("66ae4e5e-c45b-4c79-8b78-65e6a10d2fd0", "https://example.test/second.zip", "a" * 40, "second", True),
+                "queued",
+            )
+            self.assertEqual(
+                call.call_args.args,
+                ("addResourcePack", "66ae4e5e-c45b-4c79-8b78-65e6a10d2fd0", "https://example.test/second.zip", "a" * 40, "second", True),
+            )
+
+            self.assertEqual(player.remove_resource_pack("66ae4e5e-c45b-4c79-8b78-65e6a10d2fd0"), "queued")
+            self.assertEqual(call.call_args.args, ("removeResourcePack", "66ae4e5e-c45b-4c79-8b78-65e6a10d2fd0"))
+
+            self.assertEqual(player.remove_resource_packs(), "queued")
+            self.assertEqual(call.call_args.args, ("removeResourcePacks",))
 
 
 class PlayerCurrentInputTest(unittest.TestCase):

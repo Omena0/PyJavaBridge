@@ -568,6 +568,10 @@ class ParticleVisibility(EnumValue):
     """The player's client particle display setting."""
     TYPE_NAME = "com.destroystokyo.paper.ClientOption$ParticleVisibility"
 
+class ResourcePackStatus(EnumValue):
+    """Status reported by the player's client for its resource pack."""
+    TYPE_NAME = "org.bukkit.event.player.PlayerResourcePackStatusEvent$Status"
+
 class DyeColor(EnumValue):
     """Dye or wool colour, e.g. RED, BLUE, WHITE."""
     TYPE_NAME = "org.bukkit.DyeColor"

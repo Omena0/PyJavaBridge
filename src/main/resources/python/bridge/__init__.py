@@ -171,6 +171,7 @@ __all__ = [
     "MainHand",
     "ChatVisibility",
     "ParticleVisibility",
+    "ResourcePackStatus",
     "DyeColor",
     "SpawnReason",
     "EntityCategory",

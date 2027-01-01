@@ -2009,8 +2009,37 @@ class Player(Entity):
         self._invalidate_field("foodLevel", "food_level")
         self._call_sync("setFoodLevel", level)
     def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> BridgeCall:
-        """Set the resource pack."""
-        return self._call_ff("setResourcePack", url, hash, required, prompt)
+        """Set the player's resource pack."""
+        return self._call("setResourcePack", url, hash, required, prompt)
+
+    @property
+    def resource_pack_status(self) -> ResourcePackStatus | None:
+        """Return the latest resource-pack status reported by the client, if available."""
+        return self._call_sync("getResourcePackStatus")
+
+    @property
+    def has_resource_pack(self) -> bool:
+        """Return whether the client currently has a resource pack."""
+        return self._call_sync("hasResourcePack")
+
+    def add_resource_pack(
+        self,
+        pack_id: str,
+        url: str,
+        hash: str,
+        prompt: str | None = None,
+        required: bool = False,
+    ) -> BridgeCall:
+        """Add a resource pack with a stable UUID, allowing multiple packs per player."""
+        return self._call("addResourcePack", pack_id, url, hash, prompt, required)
+
+    def remove_resource_pack(self, pack_id: str) -> BridgeCall:
+        """Remove the resource pack identified by its UUID."""
+        return self._call("removeResourcePack", pack_id)
+
+    def remove_resource_packs(self) -> BridgeCall:
+        """Remove all resource packs currently sent to the player."""
+        return self._call("removeResourcePacks")
 
     @property
     def inventory(self) -> Any:

@@ -976,10 +976,25 @@ Send a resource pack to the player.
 ```python
 player.set_resource_pack(
     "https://example.com/pack.zip",
-    hash="a1b2c3d4e5f6...",
+    hash="a1b2c3d4e5f60123456789abcdef0123456789ab",
     prompt="Download our custom textures!",
     required=True
 )
+```
+
+`resource_pack_status` and `has_resource_pack` report the latest status and
+pack state exposed by Paper. The status is a
+`ResourcePackStatus` value or `None` before the client reports one.
+
+Use a stable UUID to manage multiple packs. `add_resource_pack` requires a
+40-character SHA-1 hex digest; `remove_resource_pack` removes one
+identified pack, and `remove_resource_packs` removes all packs:
+
+```python
+pack_id = "66ae4e5e-c45b-4c79-8b78-65e6a10d2fd0"
+await player.add_resource_pack(pack_id, "https://example.com/second.zip")
+await player.remove_resource_pack(pack_id)
+await player.remove_resource_packs()
 ```
 
 ### send_action_bar

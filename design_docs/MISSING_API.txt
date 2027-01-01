@@ -83,7 +83,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
   - [x] Spectator target.
   - [x] Health scaling.
   - [x] Idle duration.
-  - Resource-pack status and multiple resource packs.
+  - [x] Resource-pack status and multiple resource packs.
   - Cookies.
   - [x] Custom chat completions.
   - [x] Player-list ordering.

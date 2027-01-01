@@ -2726,6 +2726,39 @@ public class BridgeInstance {
                 }
                 return null;
             }
+            case "getResourcePackStatus" -> {
+                return player.getResourcePackStatus();
+            }
+            case "hasResourcePack" -> {
+                return player.hasResourcePack();
+            }
+            case "addResourcePack" -> {
+                if (args.size() < 2) {
+                    throw new IllegalArgumentException("addResourcePack requires a UUID and URL");
+                }
+                UUID packId = UUID.fromString(String.valueOf(args.get(0)));
+                String url = String.valueOf(args.get(1));
+                String hash = args.size() > 2 && args.get(2) != null ? String.valueOf(args.get(2)) : "";
+                byte[] sha1 = java.util.HexFormat.of().parseHex(hash);
+                if (sha1.length != 20) {
+                    throw new IllegalArgumentException("Resource pack SHA-1 hash must be 40 hexadecimal characters");
+                }
+                String prompt = args.size() > 3 && args.get(3) != null ? String.valueOf(args.get(3)) : null;
+                boolean required = args.size() > 4 && args.get(4) instanceof Boolean b && b;
+                player.addResourcePack(packId, url, sha1, prompt, required);
+                return null;
+            }
+            case "removeResourcePack" -> {
+                if (args.isEmpty()) {
+                    throw new IllegalArgumentException("removeResourcePack requires a UUID");
+                }
+                player.removeResourcePack(UUID.fromString(String.valueOf(args.get(0))));
+                return null;
+            }
+            case "removeResourcePacks" -> {
+                player.removeResourcePacks();
+                return null;
+            }
             case "hidePlayer" -> {
                 if (!args.isEmpty() && args.get(0) instanceof Player other) {
                     player.hidePlayer(plugin, other);

@@ -266,6 +266,10 @@ class ItemFlag(EnumValue):
 class EquipmentSlot(EnumValue):
     HAND: ClassVar[EquipmentSlot]
     OFF_HAND: ClassVar[EquipmentSlot]
+    HEAD: ClassVar[EquipmentSlot]
+    CHEST: ClassVar[EquipmentSlot]
+    LEGS: ClassVar[EquipmentSlot]
+    FEET: ClassVar[EquipmentSlot]
 
 class MainHand(EnumValue):
     LEFT: ClassVar[MainHand]
@@ -281,10 +285,16 @@ class ParticleVisibility(EnumValue):
     ALL: ClassVar[ParticleVisibility]
     DECREASED: ClassVar[ParticleVisibility]
     MINIMAL: ClassVar[ParticleVisibility]
-    HEAD: ClassVar[EquipmentSlot]
-    CHEST: ClassVar[EquipmentSlot]
-    LEGS: ClassVar[EquipmentSlot]
-    FEET: ClassVar[EquipmentSlot]
+
+class ResourcePackStatus(EnumValue):
+    SUCCESSFULLY_LOADED: ClassVar[ResourcePackStatus]
+    DECLINED: ClassVar[ResourcePackStatus]
+    FAILED_DOWNLOAD: ClassVar[ResourcePackStatus]
+    ACCEPTED: ClassVar[ResourcePackStatus]
+    DOWNLOADED: ClassVar[ResourcePackStatus]
+    INVALID_URL: ClassVar[ResourcePackStatus]
+    FAILED_RELOAD: ClassVar[ResourcePackStatus]
+    DISCARDED: ClassVar[ResourcePackStatus]
 
 class DyeColor(EnumValue):
     WHITE: ClassVar[DyeColor]
@@ -998,6 +1008,13 @@ class Player(Entity):
     def set_custom_chat_completions(self, completions: list[str]) -> Awaitable[None]: ...
     def add_custom_chat_completions(self, completions: list[str]) -> Awaitable[None]: ...
     def remove_custom_chat_completions(self, completions: list[str]) -> Awaitable[None]: ...
+    @property
+    def resource_pack_status(self) -> ResourcePackStatus | None: ...
+    @property
+    def has_resource_pack(self) -> bool: ...
+    def add_resource_pack(self, pack_id: str, url: str, hash: str, prompt: str | None = None, required: bool = False) -> Awaitable[None]: ...
+    def remove_resource_pack(self, pack_id: str) -> Awaitable[None]: ...
+    def remove_resource_packs(self) -> Awaitable[None]: ...
     def set_resource_pack(self, url: str, hash: str = "", prompt: str | None = None, required: bool = False) -> Awaitable[None]: ...
     def hide_player(self, other: Player) -> Awaitable[None]: ...
     def show_player(self, other: Player) -> Awaitable[None]: ...

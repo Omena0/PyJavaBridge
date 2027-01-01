@@ -73,6 +73,7 @@ _ENUM_TYPE_MAPPING: Dict[str, type] = {
     "org.bukkit.inventory.MainHand": MainHand,
     "com.destroystokyo.paper.ClientOption$ChatVisibility": ChatVisibility,
     "com.destroystokyo.paper.ClientOption$ParticleVisibility": ParticleVisibility,
+    "org.bukkit.event.player.PlayerResourcePackStatusEvent$Status": ResourcePackStatus,
     "org.bukkit.DyeColor": DyeColor,
     "org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason": SpawnReason,
     "org.bukkit.entity.EntityCategory": EntityCategory,

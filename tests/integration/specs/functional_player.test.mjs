@@ -135,6 +135,17 @@ describe('Player operations (oracle: real bot state)', () => {
       'cape', 'hat', 'jacket', 'left_pants', 'left_sleeve', 'right_pants', 'right_sleeve'
     ])
     assert.ok(Object.values(result.skin_parts).every(value => typeof value === 'boolean'))
+    assert.equal(typeof result.has_resource_pack, 'boolean')
+    assert.ok(result.resource_pack_status === null || [
+      'SUCCESSFULLY_LOADED', 'DECLINED', 'FAILED_DOWNLOAD', 'ACCEPTED',
+      'DOWNLOADED', 'INVALID_URL', 'FAILED_RELOAD', 'DISCARDED'
+    ].includes(result.resource_pack_status))
+  })
+
+  test('resource-pack set/add/remove operations complete and clean up', async () => {
+    const result = await runCase(server, bot, 'player_resource_pack_controls', {})
+    assert.equal(result.completed, true)
+    assert.equal(result.invalid_hash_rejected, true)
   })
 
   test('current input reports movement controls pressed by the client', async () => {

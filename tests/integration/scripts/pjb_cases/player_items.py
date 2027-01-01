@@ -154,6 +154,7 @@ async def player_distances(event: Any, data: Dict[str, Any]) -> Any:
 @case("player_client_options")
 async def player_client_options(event: Any, data: Dict[str, Any]) -> Any:
     player = event.player
+    resource_pack_status = player.resource_pack_status
     return {
         "allowing_server_listings": player.is_allowing_server_listings,
         "chat_colors_enabled": player.is_chat_colors_enabled,
@@ -162,7 +163,30 @@ async def player_client_options(event: Any, data: Dict[str, Any]) -> Any:
         "main_hand": player.main_hand.name,
         "particle_visibility": player.particle_visibility.name,
         "skin_parts": player.skin_parts,
+        "resource_pack_status": resource_pack_status.name if resource_pack_status else None,
+        "has_resource_pack": player.has_resource_pack,
     }
+
+
+@case("player_resource_pack_controls")
+async def player_resource_pack_controls(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import BridgeError
+
+    player = event.player
+    pack_id = "66ae4e5e-c45b-4c79-8b78-65e6a10d2fd0"
+    invalid_hash_rejected = False
+    try:
+        await player.set_resource_pack("http://127.0.0.1:1/pjb-test-pack.zip")
+        try:
+            await player.add_resource_pack(pack_id, "http://127.0.0.1:1/pjb-test-pack.zip", "not-a-sha1")
+        except BridgeError:
+            invalid_hash_rejected = True
+        await player.add_resource_pack(pack_id, "http://127.0.0.1:1/pjb-test-pack.zip", "a" * 40)
+        await player.remove_resource_pack(pack_id)
+        await player.add_resource_pack(pack_id, "http://127.0.0.1:1/pjb-test-pack.zip", "a" * 40)
+    finally:
+        await player.remove_resource_packs()
+    return {"completed": True, "invalid_hash_rejected": invalid_hash_rejected}
 
 
 @case("player_current_input")

@@ -1,7 +1,7 @@
 import unittest
 
 from bridge import EffectType, Enchantment, GameMode, Material
-from bridge import ChatVisibility, MainHand, ParticleVisibility
+from bridge import ChatVisibility, MainHand, ParticleVisibility, ResourcePackStatus
 from bridge.utils import _enum_from
 
 
@@ -36,6 +36,7 @@ class PublicEnumBehaviorTest(unittest.TestCase):
             ("com.destroystokyo.paper.ClientOption$ChatVisibility", "FULL", ChatVisibility),
             ("org.bukkit.inventory.MainHand", "RIGHT", MainHand),
             ("com.destroystokyo.paper.ClientOption$ParticleVisibility", "ALL", ParticleVisibility),
+            ("org.bukkit.event.player.PlayerResourcePackStatusEvent$Status", "ACCEPTED", ResourcePackStatus),
         )
         for type_name, name, expected_type in values:
             with self.subTest(type_name=type_name):
