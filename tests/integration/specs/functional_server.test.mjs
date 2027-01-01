@@ -57,6 +57,8 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.equal(result.created_profile_name, result.name)
     assert.equal(result.created_profile_uuid, result.uuid)
     assert.equal(result.created_profile_pair_uuid, result.uuid)
+    assert.equal(result.modified_profile_name, 'PJBProfileNew')
+    assert.match(result.modified_profile_uuid, /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i)
     assert.equal(result.profile_property_value, 'profile-property')
     assert.equal(result.profile_property_signature, 'test-signature')
     assert.equal(result.profile_property_present, true)

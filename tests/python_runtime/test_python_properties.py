@@ -98,6 +98,25 @@ class PlayerProfileTest(unittest.TestCase):
         self.assertTrue(ProfileProperty("textures", "opaque-value", "").is_signed)
         self.assertFalse(ProfileProperty("textures", "opaque-value").is_signed)
 
+    def test_profile_identity_mutation_validates_then_queues(self) -> None:
+        profile = PlayerProfile.__new__(PlayerProfile)
+        with patch.object(PlayerProfile, "_call", return_value="queued") as call:
+            with self.assertRaisesRegex(ValueError, "name cannot be empty"):
+                profile.set_name("")
+            with self.assertRaisesRegex(ValueError, "Invalid player profile UUID"):
+                profile.set_uuid("not-a-uuid")
+
+            self.assertEqual(profile.set_name("Steve"), "queued")
+            self.assertEqual(call.call_args.args, ("setName", "Steve"))
+            self.assertEqual(
+                profile.set_uuid("550e8400-e29b-41d4-a716-446655440000"),
+                "queued",
+            )
+            self.assertEqual(
+                call.call_args.args,
+                ("setId", uuid.UUID("550e8400-e29b-41d4-a716-446655440000")),
+            )
+
     def test_profile_properties_read_through_synchronously(self) -> None:
         profile = PlayerProfile.__new__(PlayerProfile)
 

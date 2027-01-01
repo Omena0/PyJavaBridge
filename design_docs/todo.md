@@ -126,7 +126,8 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add OfflinePlayer profile identity and completeness lookup.
 - [x] Add PlayerProfile creation and identity/completeness lookup.
 - [x] Add ProfileProperty values and PlayerProfile property management.
-- [ ] Add PlayerProfile textures and identity modification.
+- [x] Add PlayerProfile identity modification.
+- [ ] Add PlayerProfile texture management.
 - [x] Add per-account whitelist state updates.
 - [ ] Add profile/IP ban lists, ban entries, temporary bans, expiry, lookup, and removal.
 - [ ] Add whitelist management.

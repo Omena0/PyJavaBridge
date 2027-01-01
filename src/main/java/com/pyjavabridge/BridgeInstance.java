@@ -1559,7 +1559,7 @@ public class BridgeInstance {
         } else if (target instanceof org.bukkit.OfflinePlayer offlinePlayer) {
             result = invokeOfflinePlayerMethod(offlinePlayer, method, args);
         } else if (target instanceof com.destroystokyo.paper.profile.PlayerProfile profile) {
-            result = invokePlayerProfileMethod(profile, method);
+            result = invokePlayerProfileMethod(profile, method, args);
         } else if (target instanceof Entity entity) {
             if (target instanceof Display) {
                 result = invokeDisplayMethod(target, method, args);
@@ -2780,11 +2780,29 @@ public class BridgeInstance {
     }
 
     private Object invokePlayerProfileMethod(
-            com.destroystokyo.paper.profile.PlayerProfile profile, String method) {
-        if ("getProperties".equals(method)) {
-            return new ArrayList<>(profile.getProperties());
+            com.destroystokyo.paper.profile.PlayerProfile profile, String method, List<Object> args) {
+        switch (method) {
+            case "getProperties" -> {
+                return new ArrayList<>(profile.getProperties());
+            }
+            case "setName" -> {
+                if (args.size() != 1 || !(args.get(0) instanceof String name)) {
+                    throw new IllegalArgumentException("setName expects a name");
+                }
+                profile.setName(name);
+                return null;
+            }
+            case "setId" -> {
+                if (args.size() != 1 || !(args.get(0) instanceof UUID uuid)) {
+                    throw new IllegalArgumentException("setId expects a UUID");
+                }
+                profile.setId(uuid);
+                return null;
+            }
+            default -> {
+                return UNHANDLED;
+            }
         }
-        return UNHANDLED;
     }
 
     private Object invokePlayerMethod(Player player, String method, List<Object> args) throws Exception {

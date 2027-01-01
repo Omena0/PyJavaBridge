@@ -28,6 +28,9 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     profile_by_name = await server.create_profile(name=player_name)
     profile_by_uuid = await server.create_profile(uuid=player_uuid)
     profile_by_pair = await server.create_profile(uuid=player_uuid, name=player_name)
+    mutable_profile = await server.create_profile(name="PJBProfileTest")
+    await mutable_profile.set_name("PJBProfileNew")
+    await mutable_profile.set_uuid(str(uuid4()))
     test_profile_property = ProfileProperty("pjb_test", "profile-property", "test-signature")
     await profile_by_pair.set_property(test_profile_property)
     profile_property_readback = next(
@@ -98,6 +101,8 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "created_profile_name": profile_by_name.name,
         "created_profile_uuid": profile_by_uuid.uuid,
         "created_profile_pair_uuid": profile_by_pair.uuid,
+        "modified_profile_name": mutable_profile.name,
+        "modified_profile_uuid": mutable_profile.uuid,
         "profile_property_value": profile_property_readback.value if profile_property_readback else None,
         "profile_property_signature": profile_property_readback.signature if profile_property_readback else None,
         "profile_property_present": property_was_present,

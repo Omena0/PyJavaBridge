@@ -1566,7 +1566,7 @@ class AreaEffectCloud(Entity):
         self._call_sync("setParticle", value)
 
 class PlayerProfile(ProxyBase):
-    """Identity, properties, and completeness information for a player profile."""
+    """Mutable identity, properties, and completeness information for a player profile."""
 
     @property
     def name(self) -> Optional[str]:
@@ -1583,6 +1583,22 @@ class PlayerProfile(ProxyBase):
     def is_complete(self) -> bool:
         """Whether the profile has the required identity and texture data."""
         return self._call_sync("isComplete")
+
+    def set_name(self, name: str) -> BridgeCall:
+        """Set the profile name."""
+        if not name:
+            raise ValueError("Player profile name cannot be empty")
+        return self._call("setName", name)
+
+    def set_uuid(self, uuid: str) -> BridgeCall:
+        """Set the profile UUID."""
+        import uuid as uuid_mod
+
+        try:
+            uuid_value = uuid_mod.UUID(str(uuid))
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid player profile UUID: {uuid!r}") from exc
+        return self._call("setId", uuid_value)
 
     @property
     def properties(self) -> list[ProfileProperty]:
