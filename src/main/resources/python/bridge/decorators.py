@@ -8,13 +8,14 @@ import os
 import re
 import sys
 from functools import wraps
-from typing import Any, Awaitable, Callable, Dict, List, Optional, ParamSpec, Protocol, TypeVar, cast
+from types import UnionType
+from typing import Annotated, Any, Awaitable, Callable, Dict, List, Literal, Optional, ParamSpec, Protocol, TypeVar, Union, cast, get_args, get_origin, get_type_hints
 
 __all__ = ["event", "task", "on_tick", "TickEvent", "command", "preserve"]
 
 from bridge.utils import _command_signature_params, _parse_command_tokens
 from bridge.connection import BridgeConnection
-from bridge.types import EventPriority
+from bridge.types import EnumValue, EventPriority
 
 
 class _Sendable(Protocol):
@@ -270,7 +271,7 @@ def task(
 
 
 def command(
-    description: str | None = None,
+    description: str | Callable[[object], object] | None = None,
     *,
     name: str | None = None,
     permission: str | None = None,
@@ -291,6 +292,9 @@ def command(
             event.player.send_message(f"Hello, {name}!")
     """
 
+    direct_handler = description if callable(description) else None
+    description_text = description if isinstance(description, str) else None
+
     def decorator(handler: Callable[[object], object]) -> Callable[[object], object]:
         """Register *handler* as a slash command."""
         from bridge.wrappers import ProxyBase, Player
@@ -298,14 +302,49 @@ def command(
 
         sig = inspect.signature(handler)
         positional_params, keyword_only_names, has_varargs, has_varkw = _command_signature_params(sig)
+        try:
+            resolved_hints = get_type_hints(handler, include_extras=True)
+        except (NameError, TypeError):
+            resolved_hints = {}
+
+        vararg_parameter = next(
+            (param for param in sig.parameters.values() if param.kind is inspect.Parameter.VAR_POSITIONAL),
+            None,
+        )
+        varkw_parameter = next(
+            (param for param in sig.parameters.values() if param.kind is inspect.Parameter.VAR_KEYWORD),
+            None,
+        )
+
+        def _resolved_annotation(parameter: inspect.Parameter) -> object:
+            annotation = resolved_hints.get(parameter.name, parameter.annotation)
+            if isinstance(annotation, str):
+                return _TYPE_MAP.get(annotation, handler.__globals__.get(annotation, annotation))
+            return annotation
+
+        def _coerce_named_argument(
+            key: str,
+            value: object,
+            parameters_by_name: dict[str, inspect.Parameter],
+        ) -> object:
+            parameter = parameters_by_name.get(key, varkw_parameter)
+            if parameter is None:
+                return value
+            return _coerce_token(value, _resolved_annotation(parameter))
 
         def _format_type(annotation: object) -> str:
             """Return a human-readable type name from a parameter annotation."""
             if annotation is inspect.Parameter.empty:
                 return "str"
 
+            if get_origin(annotation) in (Union, UnionType):
+                return " | ".join(_format_type(option) for option in get_args(annotation))
+
             if isinstance(annotation, str):
                 return annotation
+
+            if get_origin(annotation) is Annotated:
+                return _format_type(get_args(annotation)[0])
 
             n = getattr(annotation, "__name__", None)
             if n:
@@ -319,13 +358,38 @@ def command(
 
         def _coerce_token(value: object, annotation: object) -> object:
             """Convert a raw command token to the annotated Python type."""
-            target = _TYPE_MAP.get(annotation) if isinstance(annotation, str) else annotation
-            if target is None:
-                target = {"int": int, "float": float, "bool": bool, "str": str}.get(
-                    getattr(annotation, "__name__", "")
-                )
-            if target is None or target is str:
-                return str(value) if target is str else value
+            target = _TYPE_MAP.get(annotation, handler.__globals__.get(annotation, annotation)) if isinstance(annotation, str) else annotation
+            origin = get_origin(target)
+            if origin is Annotated:
+                return _coerce_token(value, get_args(target)[0])
+            if origin is Literal:
+                choices = get_args(target)
+                for choice in choices:
+                    try:
+                        converted = _coerce_token(value, type(choice))
+                    except (TypeError, ValueError):
+                        continue
+                    if converted == choice:
+                        return converted
+                expected = ", ".join(repr(choice) for choice in choices)
+                raise ValueError(f"expected one of {expected}, got {value!r}")
+            if origin in (Union, UnionType):
+                choices = get_args(target)
+                text = str(value).strip()
+                if type(None) in choices and text.lower() in ("none", "null"):
+                    return None
+                for choice in choices:
+                    if choice is type(None):
+                        continue
+                    try:
+                        return _coerce_token(value, choice)
+                    except (TypeError, ValueError):
+                        continue
+                expected = " or ".join(_format_type(choice) for choice in choices if choice is not type(None))
+                raise ValueError(f"expected {expected}, got {value!r}")
+
+            if target is None or target is inspect.Parameter.empty:
+                return value
             if target is bool:
                 if isinstance(value, bool):
                     return value
@@ -334,11 +398,21 @@ def command(
                     return True
                 if text in ("0", "false", "no", "off"):
                     return False
-                raise ValueError(f"expected a boolean, got {value!r}")
+                raise ValueError(f"expected true/false, yes/no, on/off, or 1/0; got {value!r}")
             if target is int:
-                return int(str(value))
+                try:
+                    return int(str(value))
+                except ValueError:
+                    raise ValueError(f"expected an integer, got {value!r}") from None
             if target is float:
-                return float(str(value))
+                try:
+                    return float(str(value))
+                except ValueError:
+                    raise ValueError(f"expected a number, got {value!r}") from None
+            if target is str:
+                return str(value)
+            if isinstance(target, type) and issubclass(target, EnumValue):
+                return target.from_name(str(value))
             return value
 
         def _usage_text(cmd_name: str) -> str:
@@ -368,7 +442,7 @@ def command(
         func_name = func_name.removeprefix("cmd_")
 
         command_name = (name or func_name).lower()
-        command_description = description or inspect.getdoc(handler)
+        command_description = description_text or inspect.getdoc(handler)
 
         @wraps(handler)
         async def wrapper(event_obj: object) -> object:
@@ -390,32 +464,53 @@ def command(
 
                 raw_args = list(cast(list[str], evt.get("args", []) or []))
 
-            pos_args, var_args, kwargs, positional_tokens, allowed_kw_names = _parse_command_tokens(
-                raw_args,
-                positional_params,
-                keyword_only_names,
-                has_varargs,
-                has_varkw,
-            )
+            try:
+                pos_args, var_args, kwargs, positional_tokens, allowed_kw_names = _parse_command_tokens(
+                    raw_args,
+                    positional_params,
+                    keyword_only_names,
+                    has_varargs,
+                    has_varkw,
+                )
+                used_names = {p.name for p in positional_params[: len(pos_args)]}
+                duplicate_names = used_names.intersection(kwargs)
+                if duplicate_names:
+                    duplicate = sorted(duplicate_names)[0]
+                    raise ValueError(f"argument {duplicate!r} was provided both positionally and by name")
+            except ValueError as exc:
+                target: _Sendable | None = None
+                if isinstance(event_obj, ProxyBase):
+                    target = cast(_Sendable | None, event_obj.fields.get("player") or event_obj.fields.get("sender"))
+                elif isinstance(event_obj, dict):
+                    evt_parse = cast(Dict[str, object], event_obj)
+                    target = cast(_Sendable | None, evt_parse.get("player") or evt_parse.get("sender"))
+                if target is not None:
+                    result = target.send_message(f"Invalid argument: {exc}")
+                    if inspect.isawaitable(result):
+                        await result
+                return None
 
             if not has_varkw:
                 kwargs = {k: v for k, v in kwargs.items() if k in allowed_kw_names}
 
-            used_names = {p.name for p in positional_params[: len(pos_args)]}
             kwargs = {k: v for k, v in kwargs.items() if k not in used_names}
 
             try:
                 pos_args = [
-                    _coerce_token(value, positional_params[i].annotation)
+                    _coerce_token(value, _resolved_annotation(positional_params[i]))
                     for i, value in enumerate(pos_args)
                 ]
                 by_name = {p.name: p for p in positional_params}
                 by_name.update({name: sig.parameters[name] for name in keyword_only_names})
                 kwargs = {
-                    key: _coerce_token(value, by_name[key].annotation)
-                    if key in by_name else value
+                    key: _coerce_named_argument(key, value, by_name)
                     for key, value in kwargs.items()
                 }
+                if vararg_parameter is not None:
+                    var_args = [
+                        _coerce_token(value, _resolved_annotation(vararg_parameter))
+                        for value in var_args
+                    ]
             except (TypeError, ValueError) as exc:
                 target = None
                 if isinstance(event_obj, ProxyBase):
@@ -496,6 +591,8 @@ def command(
         setattr(wrapper, "tab_complete", _tab_complete_decorator)
         return wrapper
 
+    if direct_handler is not None:
+        return decorator(direct_handler)
     return decorator
 
 

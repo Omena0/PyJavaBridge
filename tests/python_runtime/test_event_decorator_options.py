@@ -6,7 +6,7 @@ import threading
 import unittest
 from typing import Any
 
-from bridge import decorators
+from bridge import Material, decorators
 from bridge.connection import BridgeConnection
 from bridge.types import BridgeCall
 
@@ -77,6 +77,14 @@ class EventDecoratorOptionTests(unittest.TestCase):
 
         self.assertEqual(self.connection.commands[0]["aliases"], ["market", "bazaar"])
 
+    def test_command_supports_bare_decorator_syntax(self) -> None:
+        @decorators.command
+        async def bare_command(event: object, amount: int) -> None:
+            return None
+
+        self.assertEqual(self.connection.commands[0]["name"], "bare_command")
+        self.assertEqual(self.connection.handlers[0][0], "command_bare_command")
+
     def test_connection_serializes_command_metadata(self) -> None:
         connection = object.__new__(BridgeConnection)
         sent: list[dict[str, Any]] = []
@@ -118,6 +126,45 @@ class EventDecoratorOptionTests(unittest.TestCase):
 
         asyncio.run(shop({"player": Player(), "args": []}))
         self.assertEqual(messages, ["/shop <item> [amount]"])
+
+    def test_command_coerces_optional_and_enum_annotations_and_typed_keywords(self) -> None:
+        received: list[tuple[Any, ...]] = []
+
+        @decorators.command(name="typed")
+        async def typed(
+            event: object,
+            count: int | None,
+            material: Material,
+            *,
+            enabled: bool = True,
+            **options: int,
+        ) -> None:
+            received.append((count, material, enabled, options))
+
+        asyncio.run(typed({
+            "args": ["none", "minecraft:diamond", "enabled:false", "limit:8"],
+        }))
+
+        self.assertEqual(received, [(None, Material.DIAMOND, False, {"limit": 8})])
+
+    def test_invalid_and_duplicate_command_arguments_get_specific_feedback(self) -> None:
+        messages: list[str] = []
+
+        class Player:
+            def send_message(self, message: str) -> None:
+                messages.append(message)
+
+        @decorators.command(name="typed")
+        async def typed(event: object, count: int) -> None:
+            return None
+
+        asyncio.run(typed({"player": Player(), "args": ["not-a-number"]}))
+        asyncio.run(typed({"player": Player(), "args": ["3", "count:4"]}))
+        asyncio.run(typed({"player": Player(), "args": ["count:3", "count:4"]}))
+
+        self.assertEqual(messages[0], "Invalid argument: expected an integer, got 'not-a-number'")
+        self.assertEqual(messages[1], "Invalid argument: argument 'count' was provided both positionally and by name")
+        self.assertEqual(messages[2], "Invalid argument: argument 'count' was provided more than once")
 
     def test_explicit_event_type_is_forwarded(self) -> None:
         @decorators.event(event_type="example.plugin.CustomEvent")

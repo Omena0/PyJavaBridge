@@ -4,6 +4,7 @@ from __future__ import annotations
 import inspect
 import json
 import os
+import re
 import sys
 import uuid
 from types import SimpleNamespace
@@ -197,6 +198,22 @@ def _command_signature_params(sig: inspect.Signature) -> Any:
 def _parse_command_tokens(raw_args: List[str], positional_params: List[inspect.Parameter], keyword_only_names: List[str], has_varargs: bool, has_varkw: bool) -> Any:
     """Parse raw command tokens into positional args, varargs, and keyword args."""
     allowed_kw_names = {p.name for p in positional_params} | set(keyword_only_names)
+
+    def is_named_argument(token: str) -> bool:
+        if ":" not in token:
+            return False
+        key, value = token.split(":", 1)
+        if not key.isidentifier():
+            return False
+        if key in allowed_kw_names:
+            return True
+        if not has_varkw:
+            return False
+        # Preserve resource identifiers like ``minecraft:diamond`` as positional
+        # values while allowing generic ``name:value`` keyword arguments.
+        is_resource_key = re.fullmatch(r"[a-z0-9._-]+:[a-z0-9/._-]+", token) is not None
+        return not is_resource_key or value.isdecimal()
+
     positional_tokens: List[str] = []
     kwargs: Dict[str, str] = {}
     index = 0
@@ -204,15 +221,15 @@ def _parse_command_tokens(raw_args: List[str], positional_params: List[inspect.P
         token = str(raw_args[index])
         if ":" in token:
             key, value_part = token.split(":", 1)
-            if key.isidentifier() and (has_varkw or key in allowed_kw_names):
+            if is_named_argument(token):
+                if key in kwargs:
+                    raise ValueError(f"argument {key!r} was provided more than once")
                 value_tokens = [value_part] if value_part else []
                 index += 1
                 while index < len(raw_args):
                     next_token = str(raw_args[index])
-                    if ":" in next_token:
-                        next_key = next_token.split(":", 1)[0]
-                        if next_key.isidentifier() and (has_varkw or next_key in allowed_kw_names):
-                            break
+                    if is_named_argument(next_token):
+                        break
 
                     value_tokens.append(next_token)
                     index += 1

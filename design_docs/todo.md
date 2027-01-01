@@ -66,8 +66,10 @@ These unblock multiple API groups and should be implemented before broad surface
 
 - [x] Add command aliases through `@command(aliases=[...])`.
 - [x] Extend the command decorator with docstring/explicit descriptions, usage, permission, aliases, and tab-completion metadata.
-- [ ] Infer command name, argument types, defaults, and return behavior from function signatures and annotations.
-- [ ] Improve argument conversion errors and expose typed argument objects.
+- [x] Infer command names, argument types, and defaults from function signatures and annotations.
+- [ ] Infer command return behavior from annotations.
+- [ ] Expose rich typed command argument objects.
+- [x] Coerce annotated primitive, optional/union, and enum arguments; report invalid and duplicate arguments clearly.
 - [ ] Add a native Paper Commands / BasicCommand integration.
 - [ ] Design a separate ergonomic Brigadier API: literal/argument nodes, nested trees, requirements, suggestions, redirects, forks, and execution context. Keep the simple @command API as the common path.
 

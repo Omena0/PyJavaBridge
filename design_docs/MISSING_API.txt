@@ -36,7 +36,8 @@ Reflection is an escape hatch, NOT feature coverage.
 - [x] Command aliases via `@command(aliases=[...])`.
 - [x] Command descriptions (explicit or docstring), usage, permissions, aliases, and tab-completion metadata.
 - Native Paper Commands / BasicCommand integration.
-- Better command argument parsers and typed argument objects.
+- [x] Convert annotated primitive, optional/union, and enum arguments with clear invalid/duplicate-argument feedback.
+- Rich typed command argument objects and return behavior.
 
 Existing @command is considerably more limited than Brigadier.
 

@@ -152,6 +152,23 @@ async def greet(e):
 
 Register a function as a script command. The command is automatically available as `/functionname` (or as specified via the `name` parameter). Command arguments are parsed from the function's additional parameters after `event`.
 
+Parameter annotations convert arguments before the handler runs. The runtime
+supports `str`, `int`, `float`, `bool`, PJB enum types such as `Material`, and
+unions such as `int | None`. Optional parameters use their Python defaults when
+omitted. Named arguments can be supplied as `name:value`; duplicate positional
+and named values are reported to the sender instead of being silently ignored.
+
+```python
+@command()
+async def give_item(event, material: Material, amount: int = 1):
+    ...
+
+@command()
+async def set_limit(event, limit: int | None):
+    # /set_limit none passes None; an integer token passes int.
+    ...
+```
+
 ### Signature
 
 ```py
