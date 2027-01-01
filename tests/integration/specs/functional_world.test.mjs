@@ -126,6 +126,9 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
     const r = await runCase(server, bot, 'world_build_height', {})
     assert.equal(r.min_height, -64)
     assert.equal(r.max_height, 320)
+    assert.ok(Number.isInteger(r.sea_level))
+    assert.ok(r.sea_level >= r.min_height)
+    assert.ok(r.sea_level < r.max_height)
   })
 
   test('World reports the already-generated spawn chunk without loading it', async () => {

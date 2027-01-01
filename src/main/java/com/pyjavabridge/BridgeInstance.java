@@ -2092,6 +2092,9 @@ public class BridgeInstance {
             case "getMaxHeight" -> {
                 return world.getMaxHeight();
             }
+            case "getSeaLevel" -> {
+                return world.getSeaLevel();
+            }
         }
         if ("isChunkGenerated".equals(method)) {
             if (args.size() < 2 || !(args.get(0) instanceof Number chunkX)

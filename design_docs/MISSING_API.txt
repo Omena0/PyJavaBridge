@@ -127,7 +127,7 @@ ArmorStand, Villager, ItemFrame, FallingBlock and AreaEffectCloud.
   - Biome queries and modification.
   - Biome-specific settings and data.
 - [x] Add WorldBorder containment query.
-- [x] Expose World minimum and maximum build height.
+- [x] Expose World build heights and sea level.
 - Complete WorldBorder wrapper.
 - WorldInfo and world configuration.
 - More structure and structure-template functionality.

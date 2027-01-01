@@ -437,17 +437,18 @@ class WorldBorderTest(unittest.TestCase):
         call_sync.assert_called_once_with("isInsideBorder", location)
 
 
-class WorldBuildHeightTest(unittest.TestCase):
-    def test_build_height_properties_are_synchronous(self) -> None:
+class WorldInfoTest(unittest.TestCase):
+    def test_build_height_and_sea_level_properties_are_synchronous(self) -> None:
         world = World.__new__(World)
 
-        with patch.object(World, "_call_sync", side_effect=[-64, 320]) as call_sync:
+        with patch.object(World, "_call_sync", side_effect=[-64, 320, 63]) as call_sync:
             self.assertEqual(world.min_height, -64)
             self.assertEqual(world.max_height, 320)
+            self.assertEqual(world.sea_level, 63)
 
         self.assertEqual(
             [call.args for call in call_sync.call_args_list],
-            [("getMinHeight",), ("getMaxHeight",)],
+            [("getMinHeight",), ("getMaxHeight",), ("getSeaLevel",)],
         )
 
 

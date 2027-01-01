@@ -156,7 +156,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [ ] Complete Chunk snapshots, plugin tickets, block entities, and remaining chunk state.
 - [x] Add World biome lookup and modification by block coordinates.
 - [x] Add synchronous WorldBorder containment query.
-- [x] Add synchronous World minimum and maximum build-height properties.
+- [x] Add synchronous WorldInfo build-height and sea-level properties.
 - [ ] Add biome-specific data.
 - [ ] Add complete WorldBorder, WorldInfo, and world configuration wrappers.
 - [ ] Expand structures and structure templates.

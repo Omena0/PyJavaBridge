@@ -54,6 +54,12 @@ The world's minimum build height.
 
 The world's maximum build height.
 
+### sea_level
+
+- **Type:** `int`
+
+The world's sea level.
+
 ### entities
 
 - **Type:** `list[Entity]`

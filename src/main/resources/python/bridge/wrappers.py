@@ -2652,6 +2652,11 @@ class World(ProxyBase):
         """The world's maximum build height."""
         return self._call_sync("getMaxHeight")
 
+    @property
+    def sea_level(self) -> int:
+        """The world's sea level."""
+        return self._call_sync("getSeaLevel")
+
     def is_chunk_generated(self, chunk_x: int, chunk_z: int) -> bool:
         """Return whether a chunk has been generated without loading it."""
         return self._call_sync("isChunkGenerated", chunk_x, chunk_z)

@@ -15,7 +15,11 @@ from .registry import case, material, world
 @case("world_build_height")
 async def world_build_height(event: Any, data: Dict[str, Any]) -> Any:
     w = await world(data)
-    return {"min_height": w.min_height, "max_height": w.max_height}
+    return {
+        "min_height": w.min_height,
+        "max_height": w.max_height,
+        "sea_level": w.sea_level,
+    }
 
 
 @case("world_chunk_generated")
