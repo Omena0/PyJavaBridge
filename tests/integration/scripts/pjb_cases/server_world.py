@@ -22,6 +22,24 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     player_name = str(event.player.name)
     by_uuid = OfflinePlayer(uuid=player_uuid)
     by_name = OfflinePlayer(name=player_name)
+    original_blocks_mined = by_uuid.get_statistic("MINE_BLOCK", "STONE")
+    try:
+        await by_uuid.set_statistic("MINE_BLOCK", original_blocks_mined + 7, "STONE")
+        statistic_after_set = by_uuid.get_statistic("MINE_BLOCK", "STONE")
+        await by_uuid.increment_statistic("MINE_BLOCK", 2, "STONE")
+        statistic_after_increment = by_uuid.get_statistic("MINE_BLOCK", "STONE")
+        await by_uuid.decrement_statistic("MINE_BLOCK", 2, "STONE")
+        statistic_after_decrement = by_uuid.get_statistic("MINE_BLOCK", "STONE")
+    finally:
+        await by_uuid.set_statistic("MINE_BLOCK", original_blocks_mined, "STONE")
+    statistic_after_restore = by_uuid.get_statistic("MINE_BLOCK", "STONE")
+    original_zombie_kills = by_uuid.get_statistic("KILL_ENTITY", "ZOMBIE")
+    try:
+        await by_uuid.increment_statistic("KILL_ENTITY", 1, "ZOMBIE")
+        statistic_after_entity_increment = by_uuid.get_statistic("KILL_ENTITY", "ZOMBIE")
+    finally:
+        await by_uuid.set_statistic("KILL_ENTITY", original_zombie_kills, "ZOMBIE")
+    statistic_after_entity_restore = by_uuid.get_statistic("KILL_ENTITY", "ZOMBIE")
     return {
         "uuid": by_uuid.uuid,
         "uuid_by_name": by_name.uuid,
@@ -34,6 +52,13 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "is_op": by_uuid.is_op,
         "is_whitelisted": by_uuid.is_whitelisted,
         "is_banned": by_uuid.is_banned,
+        "statistic_before": original_blocks_mined,
+        "statistic_after_set": statistic_after_set,
+        "statistic_after_increment": statistic_after_increment,
+        "statistic_after_decrement": statistic_after_decrement,
+        "statistic_after_restore": statistic_after_restore,
+        "statistic_after_entity_increment": statistic_after_entity_increment,
+        "statistic_after_entity_restore": statistic_after_entity_restore,
     }
 
 

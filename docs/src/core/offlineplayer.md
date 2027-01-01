@@ -32,6 +32,18 @@ Provide exactly one of `uuid` or `name`. Invalid UUIDs and empty names raise `Va
 
 These are synchronous reads. Use `Player` for operations that require the player to be online.
 
+## Statistics
+
+Statistics can be read synchronously and changed asynchronously, whether the player is online or offline.
+
+```python
+blocks_mined = account.get_statistic("MINE_BLOCK", "STONE")
+await account.increment_statistic("MINE_BLOCK", 1, "STONE")
+await account.set_statistic("JUMP", 10)
+```
+
+`get_statistic` accepts a statistic name and an optional material or entity type name. `set_statistic`, `increment_statistic`, and `decrement_statistic` return awaitables.
+
 ```python
 account = OfflinePlayer(name="Steve")
 if account.is_online:

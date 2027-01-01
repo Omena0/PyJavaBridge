@@ -47,6 +47,21 @@ class OfflinePlayerTest(unittest.TestCase):
             ["getName", "getUniqueId", "isOnline", "hasPlayedBefore", "getFirstPlayed", "getLastPlayed", "isOp", "isWhitelisted", "isBanned"],
         )
 
+    def test_statistics_read_synchronously_and_mutate_asynchronously(self) -> None:
+        account = OfflinePlayer.__new__(OfflinePlayer)
+
+        with patch.object(OfflinePlayer, "_call_sync", return_value=42) as call_sync:
+            self.assertEqual(account.get_statistic("MINE_BLOCK", "STONE"), 42)
+        self.assertEqual(call_sync.call_args.args, ("getStatistic", "MINE_BLOCK", "STONE"))
+
+        with patch.object(OfflinePlayer, "_call_ff", return_value="queued") as call_ff:
+            self.assertEqual(account.set_statistic("MINE_BLOCK", 9, "STONE"), "queued")
+            self.assertEqual(call_ff.call_args.args, ("setStatistic", "MINE_BLOCK", "STONE", 9))
+            self.assertEqual(account.increment_statistic("MINE_BLOCK", 2, "STONE"), "queued")
+            self.assertEqual(call_ff.call_args.args, ("incrementStatistic", "MINE_BLOCK", "STONE", 2))
+            self.assertEqual(account.decrement_statistic("JUMP"), "queued")
+            self.assertEqual(call_ff.call_args.args, ("decrementStatistic", "JUMP"))
+
 
 class EntityBooleanTest(unittest.TestCase):
     def test_removed_entity_is_false(self) -> None:

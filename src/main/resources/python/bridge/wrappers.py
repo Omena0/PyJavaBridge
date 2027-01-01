@@ -1653,6 +1653,44 @@ class OfflinePlayer(ProxyBase):
         """Whether the account is banned."""
         return self._call_sync("isBanned")
 
+    def get_statistic(self, stat: str, material_or_entity: str | None = None) -> int:
+        """Get the value of an account statistic."""
+        if material_or_entity is not None:
+            return self._call_sync("getStatistic", stat, material_or_entity)
+        return self._call_sync("getStatistic", stat)
+
+    def set_statistic(self, stat: str, value: int, material_or_entity: str | None = None) -> BridgeCall:
+        """Set an account statistic."""
+        if material_or_entity is not None:
+            return self._call_ff("setStatistic", stat, material_or_entity, value)
+        return self._call_ff("setStatistic", stat, value)
+
+    def increment_statistic(
+        self,
+        stat: str,
+        amount: int = 1,
+        material_or_entity: str | None = None,
+    ) -> BridgeCall:
+        """Increment an account statistic."""
+        if material_or_entity is not None:
+            return self._call_ff("incrementStatistic", stat, material_or_entity, amount)
+        if amount != 1:
+            return self._call_ff("incrementStatistic", stat, amount)
+        return self._call_ff("incrementStatistic", stat)
+
+    def decrement_statistic(
+        self,
+        stat: str,
+        amount: int = 1,
+        material_or_entity: str | None = None,
+    ) -> BridgeCall:
+        """Decrement an account statistic."""
+        if material_or_entity is not None:
+            return self._call_ff("decrementStatistic", stat, material_or_entity, amount)
+        if amount != 1:
+            return self._call_ff("decrementStatistic", stat, amount)
+        return self._call_ff("decrementStatistic", stat)
+
 
 class Player(Entity):
     """Player API (inherits Entity)."""

@@ -47,6 +47,11 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.equal(result.is_op, true)
     assert.equal(result.is_whitelisted, false)
     assert.equal(result.is_banned, false)
+    assert.equal(result.statistic_after_set, result.statistic_before + 7)
+    assert.equal(result.statistic_after_increment, result.statistic_after_set + 2)
+    assert.equal(result.statistic_after_decrement, result.statistic_after_set)
+    assert.equal(result.statistic_after_restore, result.statistic_before)
+    assert.equal(result.statistic_after_entity_increment, result.statistic_after_entity_restore + 1)
   })
 
   test('server metadata and player list match the real server and broadcast reaches both players', async () => {

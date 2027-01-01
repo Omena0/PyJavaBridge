@@ -781,7 +781,7 @@ Check if a material has an active cooldown.
 ### get_statistic
 
 ```python
-value = await player.get_statistic(stat, material_or_entity=None)
+value = player.get_statistic(stat, material_or_entity=None)
 ```
 
 Get a player statistic value.
@@ -789,11 +789,11 @@ Get a player statistic value.
 - **Parameters:**
   - `stat` (`str`) — The statistic name (e.g. `"PLAY_ONE_MINUTE"`, `"MINE_BLOCK"`).
   - `material_or_entity` (`str | None`) — Sub-type for material/entity statistics.
-- **Returns:** `Awaitable[int]`
+- **Returns:** `int`
 
 ```python
-playtime = await player.get_statistic("PLAY_ONE_MINUTE")
-blocks_mined = await player.get_statistic("MINE_BLOCK", "DIAMOND_ORE")
+playtime = player.get_statistic("PLAY_ONE_MINUTE")
+blocks_mined = player.get_statistic("MINE_BLOCK", "DIAMOND_ORE")
 ```
 
 ### set_statistic

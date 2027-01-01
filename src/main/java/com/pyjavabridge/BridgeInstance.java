@@ -1548,10 +1548,15 @@ public class BridgeInstance {
             result = invokeWorldMethod(world, method, args, argsObj);
         } else if (target instanceof Player player) {
             // Player before Entity since Player extends Entity
-            result = invokePlayerMethod(player, method, args);
+            result = invokeOfflinePlayerMethod(player, method, args);
+            if (result == UNHANDLED) {
+                result = invokePlayerMethod(player, method, args);
+            }
             if (result == UNHANDLED) {
                 result = invokeMobMethod(player, method, args);
             }
+        } else if (target instanceof org.bukkit.OfflinePlayer offlinePlayer) {
+            result = invokeOfflinePlayerMethod(offlinePlayer, method, args);
         } else if (target instanceof Entity entity) {
             if (target instanceof Display) {
                 result = invokeDisplayMethod(target, method, args);
@@ -2671,6 +2676,92 @@ public class BridgeInstance {
         return UNHANDLED;
     }
 
+    private Object invokeOfflinePlayerMethod(org.bukkit.OfflinePlayer player, String method, List<Object> args) {
+        switch (method) {
+            case "getStatistic" -> {
+                if (args.isEmpty() || args.size() > 2) {
+                    throw new IllegalArgumentException("getStatistic expects a statistic and optional material or entity type");
+                }
+                Statistic statistic = Statistic.valueOf(enumName(args.get(0)).toUpperCase(java.util.Locale.ROOT));
+                if (args.size() == 1) {
+                    return player.getStatistic(statistic);
+                }
+                String subtype = enumName(args.get(1));
+                Material material = Material.matchMaterial(subtype);
+                return material != null
+                        ? player.getStatistic(statistic, material)
+                        : player.getStatistic(statistic, EntityType.valueOf(subtype.toUpperCase(java.util.Locale.ROOT)));
+            }
+            case "setStatistic" -> {
+                if (args.size() != 2 && args.size() != 3) {
+                    throw new IllegalArgumentException("setStatistic expects a statistic, value, and optional material or entity type");
+                }
+                Statistic statistic = Statistic.valueOf(enumName(args.get(0)).toUpperCase(java.util.Locale.ROOT));
+                if (args.size() == 2) {
+                    player.setStatistic(statistic, ((Number) args.get(1)).intValue());
+                } else {
+                    int value = ((Number) args.get(2)).intValue();
+                    String subtype = enumName(args.get(1));
+                    Material material = Material.matchMaterial(subtype);
+                    if (material != null) {
+                        player.setStatistic(statistic, material, value);
+                    } else {
+                        player.setStatistic(statistic, EntityType.valueOf(subtype.toUpperCase(java.util.Locale.ROOT)), value);
+                    }
+                }
+                return null;
+            }
+            case "incrementStatistic", "decrementStatistic" -> {
+                if (args.isEmpty() || args.size() > 3) {
+                    throw new IllegalArgumentException(method + " expects a statistic and optional subtype and amount");
+                }
+                Statistic statistic = Statistic.valueOf(enumName(args.get(0)).toUpperCase(java.util.Locale.ROOT));
+                boolean increment = "incrementStatistic".equals(method);
+                if (args.size() == 1) {
+                    if (increment) player.incrementStatistic(statistic);
+                    else player.decrementStatistic(statistic);
+                } else if (args.get(1) instanceof Number amount) {
+                    if (args.size() != 2) {
+                        throw new IllegalArgumentException(method + " amount must not be followed by a subtype");
+                    }
+                    if (increment) player.incrementStatistic(statistic, amount.intValue());
+                    else player.decrementStatistic(statistic, amount.intValue());
+                } else if (args.size() == 2) {
+                    String subtype = enumName(args.get(1));
+                    Material material = Material.matchMaterial(subtype);
+                    if (material != null) {
+                        if (increment) player.incrementStatistic(statistic, material);
+                        else player.decrementStatistic(statistic, material);
+                    } else {
+                        EntityType entityType = EntityType.valueOf(subtype.toUpperCase(java.util.Locale.ROOT));
+                        if (increment) player.incrementStatistic(statistic, entityType);
+                        else player.decrementStatistic(statistic, entityType);
+                    }
+                } else {
+                    int amount = ((Number) args.get(2)).intValue();
+                    String subtype = enumName(args.get(1));
+                    Material material = Material.matchMaterial(subtype);
+                    if (material != null) {
+                        if (increment) player.incrementStatistic(statistic, material, amount);
+                        else player.decrementStatistic(statistic, material, amount);
+                    } else {
+                        EntityType entityType = EntityType.valueOf(subtype.toUpperCase(java.util.Locale.ROOT));
+                        if (increment) player.incrementStatistic(statistic, entityType, amount);
+                        else player.decrementStatistic(statistic, entityType, amount);
+                    }
+                }
+                return null;
+            }
+            default -> {
+                return UNHANDLED;
+            }
+        }
+    }
+
+    private static String enumName(Object value) {
+        return value instanceof EnumValue enumValue ? enumValue.name : String.valueOf(value);
+    }
+
     private Object invokePlayerMethod(Player player, String method, List<Object> args) throws Exception {
         switch (method) {
             case "getWalkSpeed" -> {
@@ -2964,42 +3055,6 @@ public class BridgeInstance {
                     if (mat != null) return player.hasCooldown(mat);
                 }
                 return false;
-            }
-            case "getStatistic" -> {
-                if (!args.isEmpty()) {
-                    String statName = args.get(0) instanceof EnumValue ev ? ev.name : String.valueOf(args.get(0));
-                    Statistic stat = Statistic.valueOf(statName.toUpperCase());
-                    if (args.size() == 1) {
-                        return player.getStatistic(stat);
-                    } else if (args.size() >= 2) {
-                        String arg2 = args.get(1) instanceof EnumValue ev ? ev.name : String.valueOf(args.get(1));
-                        Material mat = Material.matchMaterial(arg2);
-                        if (mat != null) return player.getStatistic(stat, mat);
-                        EntityType et = EntityType.valueOf(arg2.toUpperCase());
-                        return player.getStatistic(stat, et);
-                    }
-                }
-                return 0;
-            }
-            case "setStatistic" -> {
-                if (args.size() >= 2) {
-                    String statName = args.get(0) instanceof EnumValue ev ? ev.name : String.valueOf(args.get(0));
-                    Statistic stat = Statistic.valueOf(statName.toUpperCase());
-                    if (args.size() == 2) {
-                        player.setStatistic(stat, ((Number) args.get(1)).intValue());
-                    } else if (args.size() >= 3) {
-                        int val = ((Number) args.get(2)).intValue();
-                        String arg2 = args.get(1) instanceof EnumValue ev ? ev.name : String.valueOf(args.get(1));
-                        Material mat = Material.matchMaterial(arg2);
-                        if (mat != null) {
-                            player.setStatistic(stat, mat, val);
-                        } else {
-                            EntityType et = EntityType.valueOf(arg2.toUpperCase());
-                            player.setStatistic(stat, et, val);
-                        }
-                    }
-                }
-                return null;
             }
             case "getMaxHealth" -> {
                 org.bukkit.attribute.AttributeInstance attr = player.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
