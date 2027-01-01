@@ -150,6 +150,42 @@ async def player_distances(event: Any, data: Dict[str, Any]) -> Any:
     }
 
 
+@case("player_spectator_target")
+async def player_spectator_target(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import EntityType, GameMode, Location
+
+    player = event.player
+    world = player.world
+    original_mode = player.game_mode
+    original_target = player.spectator_target
+    entity = None
+    try:
+        player.game_mode = GameMode.SPECTATOR
+        location = player.location
+        entity = await world.spawn_entity(
+            Location(location.x + 2, location.y, location.z, world=world),
+            EntityType.ARMOR_STAND,
+        )
+        await player.set_spectator_target(entity)
+        target_uuid = str(player.spectator_target.uuid)
+        expected_uuid = str(entity.uuid)
+    finally:
+        if player.game_mode == GameMode.SPECTATOR:
+            await player.set_spectator_target(
+                original_target if original_mode == GameMode.SPECTATOR else None
+            )
+        player.game_mode = original_mode
+        if entity is not None:
+            await entity.remove()
+
+    return {
+        "target_uuid": target_uuid,
+        "expected_uuid": expected_uuid,
+        "restored_mode": player.game_mode.name,
+        "original_mode": original_mode.name,
+    }
+
+
 @case("player_reset_inventory")
 async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     inventory = event.player.inventory

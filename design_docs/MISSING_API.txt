@@ -77,7 +77,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
   - Client options and current input.
   - [x] Client view distance and simulation distance.
   - [x] Player-specific time and weather.
-  - Spectator target.
+  - [x] Spectator target.
   - [x] Health scaling.
   - Idle duration.
   - Resource-pack status and multiple resource packs.

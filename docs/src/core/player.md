@@ -553,6 +553,16 @@ await player.set_simulation_distance(2)
 
 The server may cap these values according to its configured distances.
 
+### Spectator target
+
+`player.spectator_target` is the entity currently followed by a spectator, or
+`None`. Set or clear it while the player is in spectator mode:
+
+```python
+await player.set_spectator_target(target_entity)
+await player.set_spectator_target(None)
+```
+
 ### scoreboard (setter)
 
 ```python

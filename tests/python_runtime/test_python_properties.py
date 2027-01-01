@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Biome, Block, Chunk, NamespacedKey, PDCType, Player, Plugin, PluginManager, WeatherType, World
+from bridge import Biome, Block, Chunk, Entity, NamespacedKey, PDCType, Player, Plugin, PluginManager, WeatherType, World
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -247,6 +247,24 @@ class PlayerDistanceTest(unittest.TestCase):
         with patch.object(Player, "_call", return_value="queued") as call:
             self.assertEqual(player.set_simulation_distance(4), "queued")
         self.assertEqual(call.call_args.args, ("setSimulationDistance", 4))
+
+
+class PlayerSpectatorTargetTest(unittest.TestCase):
+    def test_spectator_target_reads_and_setter_accepts_entity_or_none(self) -> None:
+        player = Player.__new__(Player)
+        target = Entity.__new__(Entity)
+
+        with patch.object(Player, "_call_sync", return_value=target) as call_sync:
+            self.assertIs(player.spectator_target, target)
+        self.assertEqual(call_sync.call_args.args, ("getSpectatorTarget",))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_spectator_target(target), "queued")
+        self.assertEqual(call.call_args.args, ("setSpectatorTarget", target))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_spectator_target(None), "queued")
+        self.assertEqual(call.call_args.args, ("setSpectatorTarget", None))
 
 
 if __name__ == "__main__":

@@ -121,4 +121,12 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.equal(result.simulation_distance, 2)
     assert.ok(result.client_view_distance > 0)
   })
+
+  test('spectator target follows an entity and restores the original game mode', async () => {
+    const result = await runCase(server, bot, 'player_spectator_target', {})
+
+    assert.ok(result.target_uuid)
+    assert.equal(result.target_uuid, result.expected_uuid)
+    assert.equal(result.restored_mode, result.original_mode)
+  })
 })

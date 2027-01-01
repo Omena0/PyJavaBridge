@@ -1839,6 +1839,15 @@ class Player(Entity):
         return self._call("setSimulationDistance", distance)
 
     @property
+    def spectator_target(self) -> Optional[Entity]:
+        """Return the entity this spectator is following, or None."""
+        return self._call_sync("getSpectatorTarget")
+
+    def set_spectator_target(self, target: Optional[Entity]) -> BridgeCall:
+        """Set the spectator camera target; the player must be in spectator mode."""
+        return self._call("setSpectatorTarget", target)
+
+    @property
     def name(self) -> Any:
         """The name value."""
         return self.fields.get("name")
