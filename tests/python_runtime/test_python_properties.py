@@ -90,5 +90,15 @@ class ChunkInhabitedTimeTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("setInhabitedTime", 1800))
 
 
+class ChunkEntitiesTest(unittest.TestCase):
+    def test_entities_property_reads_chunk_entities_synchronously(self) -> None:
+        chunk = Chunk.__new__(Chunk)
+        expected = [object()]
+
+        with patch.object(Chunk, "_call_sync", return_value=expected) as call_sync:
+            self.assertIs(chunk.entities, expected)
+        self.assertEqual(call_sync.call_args.args, ("getEntities",))
+
+
 if __name__ == "__main__":
     unittest.main()

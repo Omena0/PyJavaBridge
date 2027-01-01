@@ -103,4 +103,10 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
 
     assert.ok(r.observed >= r.requested)
   })
+
+  test('Chunk.entities includes a spawned entity in that chunk', async () => {
+    const r = await runCase(server, bot, 'world_chunk_entities', { x: X, z: Z })
+
+    assert.equal(r.found, true, `chunk entity list contains ${r.entity_uuid}`)
+  })
 })

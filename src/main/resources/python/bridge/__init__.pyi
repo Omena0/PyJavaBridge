@@ -1228,6 +1228,7 @@ class Chunk(ProxyBase):
     def set_force_loaded(self, force_loaded: bool) -> Awaitable[None]: ...
     inhabited_time: int
     def set_inhabited_time(self, ticks: int) -> Awaitable[None]: ...
+    entities: list[Entity]
 
 # ── Inventory ─────────────────────────────────────────────────────────
 

@@ -117,3 +117,20 @@ async def world_chunk_inhabited_time(event: Any, data: Dict[str, Any]) -> Any:
     finally:
         await chunk.set_inhabited_time(original)
     return {"requested": requested, "observed": observed}
+
+
+@case("world_chunk_entities")
+async def world_chunk_entities(event: Any, data: Dict[str, Any]) -> Any:
+    """Verify a spawned entity is present in its chunk's live entity list."""
+    from bridge import EntityType, Location
+
+    w = await world(data)
+    x, z = int(data["x"]), int(data["z"])
+    chunk = await w.chunk_at(x // 16, z // 16)
+    entity = await w.spawn_entity(Location(x + 0.5, -59, z + 0.5, world=w), EntityType.ARMOR_STAND)
+    try:
+        entity_uuid = str(entity.uuid)
+        found = any(str(chunk_entity.uuid) == entity_uuid for chunk_entity in chunk.entities)
+        return {"entity_uuid": entity_uuid, "found": found}
+    finally:
+        await entity.remove()

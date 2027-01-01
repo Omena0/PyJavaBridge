@@ -74,6 +74,12 @@ Whether this chunk is kept loaded even when no players are nearby.
 
 The number of ticks this chunk has been inhabited.
 
+### entities
+
+- **Type:** `list[Entity]`
+
+The entities currently present in the chunk.
+
 ---
 
 ## Methods
