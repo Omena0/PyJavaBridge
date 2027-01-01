@@ -546,6 +546,22 @@ class Server(ProxyBase):
         """The players value."""
         return self._call_sync("getOnlinePlayers")
 
+    @property
+    def whitelist_enabled(self) -> bool:
+        """Whether the server requires players to be whitelisted to join."""
+        return self._call_sync("hasWhitelist")
+
+    @property
+    def whitelisted_players(self) -> list[OfflinePlayer]:
+        """A fresh snapshot of accounts on the server whitelist."""
+        return self._call_sync("getWhitelistedPlayers")
+
+    def set_whitelist_enabled(self, enabled: bool) -> BridgeCall:
+        """Enable or disable the server whitelist."""
+        if not isinstance(enabled, bool):
+            raise TypeError("enabled must be a bool")
+        return self._call("setWhitelist", enabled)
+
     def get_player(self, name: str) -> Player | None:
         """Return the online player with this exact name, or ``None`` when no such player is online."""
         for player in self.players or []:

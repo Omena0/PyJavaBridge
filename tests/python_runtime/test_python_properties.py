@@ -55,6 +55,20 @@ class OfflinePlayerTest(unittest.TestCase):
             self.assertEqual(account.set_whitelisted(True), "queued")
         self.assertEqual(call_ff.call_args.args, ("setWhitelisted", True))
 
+    def test_server_whitelist_management_reads_fresh_state_and_awaits_updates(self) -> None:
+        server = Server.__new__(Server)
+        with patch.object(Server, "_call_sync", side_effect=[True, ["account"]]) as call_sync:
+            self.assertTrue(server.whitelist_enabled)
+            self.assertEqual(server.whitelisted_players, ["account"])
+        self.assertEqual([call.args[0] for call in call_sync.call_args_list], ["hasWhitelist", "getWhitelistedPlayers"])
+
+        with patch.object(Server, "_call", return_value="completed") as call:
+            self.assertEqual(server.set_whitelist_enabled(False), "completed")
+        self.assertEqual(call.call_args.args, ("setWhitelist", False))
+
+        with self.assertRaisesRegex(TypeError, "enabled must be a bool"):
+            server.set_whitelist_enabled(1)
+
     def test_operator_state_mutates_asynchronously(self) -> None:
         account = OfflinePlayer.__new__(OfflinePlayer)
 

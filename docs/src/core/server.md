@@ -28,6 +28,21 @@ for p in server.players:
     p.send_message("Hello everyone!")
 ```
 
+### whitelist_enabled
+
+- **Type:** `bool`
+
+Whether players must be on the server whitelist to join.
+
+### whitelisted_players
+
+- **Type:** `list[OfflinePlayer]`
+
+A fresh snapshot of accounts currently on the whitelist.
+
+Use `await server.set_whitelist_enabled(enabled)` to enable or disable whitelist enforcement. Use
+`account.set_whitelisted(enabled)` to add or remove a specific account.
+
 ### worlds
 
 - **Type:** `list[World]`

@@ -3638,6 +3638,19 @@ public class BridgeInstance {
     }
 
     private Object invokeServerMethod(org.bukkit.Server server, String method, List<Object> args) {
+        if ("hasWhitelist".equals(method)) {
+            return server.hasWhitelist();
+        }
+        if ("getWhitelistedPlayers".equals(method)) {
+            return new ArrayList<>(server.getWhitelistedPlayers());
+        }
+        if ("setWhitelist".equals(method)) {
+            if (args.size() != 1 || !(args.get(0) instanceof Boolean enabled)) {
+                throw new IllegalArgumentException("setWhitelist expects a boolean");
+            }
+            server.setWhitelist(enabled);
+            return null;
+        }
         if ("execute".equals(method) && !args.isEmpty()) {
             String commandLine = String.valueOf(args.get(0));
             if (commandLine.startsWith("/")) {

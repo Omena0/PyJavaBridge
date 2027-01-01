@@ -130,7 +130,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add PlayerProfile texture read/write APIs.
 - [x] Add per-account whitelist state updates.
 - [ ] Add profile/IP ban lists, ban entries, temporary bans, expiry, lookup, and removal.
-- [ ] Add whitelist management.
+- [x] Add whitelist management.
 - [x] Add per-player time and weather controls.
 - [x] Add player health scaling controls.
 - [x] Add per-player view and simulation distance controls.

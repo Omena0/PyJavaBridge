@@ -60,9 +60,17 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     try:
         await by_uuid.set_whitelisted(not original_whitelisted)
         whitelist_after_update = by_uuid.is_whitelisted
+        whitelist_contains_account = any(account.uuid == by_uuid.uuid for account in server.whitelisted_players)
     finally:
         await by_uuid.set_whitelisted(original_whitelisted)
     whitelist_after_restore = by_uuid.is_whitelisted
+    whitelist_enabled_before = server.whitelist_enabled
+    try:
+        await server.set_whitelist_enabled(not whitelist_enabled_before)
+        whitelist_enabled_after_update = server.whitelist_enabled
+    finally:
+        await server.set_whitelist_enabled(whitelist_enabled_before)
+    whitelist_enabled_after_restore = server.whitelist_enabled
     pdc_key = NamespacedKey("pjb_test", f"offline_view_{uuid4().hex}")
     try:
         await event.player.set_persistent_data_value(pdc_key, PDCType.INTEGER, 42)
@@ -103,6 +111,10 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "is_whitelisted": by_uuid.is_whitelisted,
         "whitelist_after_update": whitelist_after_update,
         "whitelist_after_restore": whitelist_after_restore,
+        "whitelist_contains_account": whitelist_contains_account,
+        "whitelist_enabled_before": whitelist_enabled_before,
+        "whitelist_enabled_after_update": whitelist_enabled_after_update,
+        "whitelist_enabled_after_restore": whitelist_enabled_after_restore,
         "is_banned": by_uuid.is_banned,
         "profile_uuid": profile.uuid,
         "profile_name": profile.name,
