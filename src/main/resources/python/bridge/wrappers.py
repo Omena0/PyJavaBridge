@@ -1848,6 +1848,15 @@ class Player(Entity):
         return self._call("setSpectatorTarget", target)
 
     @property
+    def player_list_order(self) -> int:
+        """Return this player's ordering value in the player list."""
+        return self._call_sync("getPlayerListOrder")
+
+    def set_player_list_order(self, order: int) -> BridgeCall:
+        """Set this player's ordering value in the player list."""
+        return self._call("setPlayerListOrder", order)
+
+    @property
     def name(self) -> Any:
         """The name value."""
         return self.fields.get("name")

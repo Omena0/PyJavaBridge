@@ -267,5 +267,18 @@ class PlayerSpectatorTargetTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("setSpectatorTarget", None))
 
 
+class PlayerListOrderTest(unittest.TestCase):
+    def test_player_list_order_uses_synchronous_read_and_async_write(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", return_value=7) as call_sync:
+            self.assertEqual(player.player_list_order, 7)
+        self.assertEqual(call_sync.call_args.args, ("getPlayerListOrder",))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_player_list_order(42), "queued")
+        self.assertEqual(call.call_args.args, ("setPlayerListOrder", 42))
+
+
 if __name__ == "__main__":
     unittest.main()

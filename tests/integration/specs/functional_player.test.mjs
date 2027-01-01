@@ -129,4 +129,10 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.equal(result.target_uuid, result.expected_uuid)
     assert.equal(result.restored_mode, result.original_mode)
   })
+
+  test('player-list order can be changed and read back', async () => {
+    const result = await runCase(server, bot, 'player_list_order', {})
+
+    assert.equal(result.order, 42)
+  })
 })

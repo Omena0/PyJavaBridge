@@ -83,7 +83,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
   - Resource-pack status and multiple resource packs.
   - Cookies.
   - Custom chat completions.
-  - Player-list ordering.
+  - [x] Player-list ordering.
   - Additional player controls and state.
 
 [ENTITY API]

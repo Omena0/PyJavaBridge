@@ -563,6 +563,15 @@ await player.set_spectator_target(target_entity)
 await player.set_spectator_target(None)
 ```
 
+### Player-list ordering
+
+Read or set the player's ordering value in the server player list:
+
+```python
+order = player.player_list_order
+await player.set_player_list_order(order + 1)
+```
+
 ### scoreboard (setter)
 
 ```python

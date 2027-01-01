@@ -127,7 +127,8 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add player health scaling controls.
 - [x] Add per-player view and simulation distance controls.
 - [x] Add spectator target control.
-- [ ] Complete other Paper player features: client options/input, idle duration, resource-pack status/multiple packs, cookies, chat completions, and player-list ordering.
+- [x] Add player-list ordering controls.
+- [ ] Complete other Paper player features: client options/input, idle duration, resource-pack status/multiple packs, cookies, and chat completions.
 
 ### 8. Entity hierarchy and behavior
 

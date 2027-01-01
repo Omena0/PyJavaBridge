@@ -186,6 +186,19 @@ async def player_spectator_target(event: Any, data: Dict[str, Any]) -> Any:
     }
 
 
+@case("player_list_order")
+async def player_list_order(event: Any, data: Dict[str, Any]) -> Any:
+    player = event.player
+    original_order = player.player_list_order
+    try:
+        await player.set_player_list_order(42)
+        observed_order = player.player_list_order
+    finally:
+        await player.set_player_list_order(original_order)
+
+    return {"order": observed_order}
+
+
 @case("player_reset_inventory")
 async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     inventory = event.player.inventory
