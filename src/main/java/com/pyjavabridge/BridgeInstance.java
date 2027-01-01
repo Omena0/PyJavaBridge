@@ -3111,6 +3111,14 @@ public class BridgeInstance {
                 return hasPersistentDataValue(entity.getPersistentDataContainer(), args);
             }
             case "isOnGround" -> { return entity.isOnGround(); }
+            case "getFallDistance" -> { return entity.getFallDistance(); }
+            case "setFallDistance" -> {
+                if (args.isEmpty() || !(args.get(0) instanceof Number distance)) {
+                    throw new IllegalArgumentException("setFallDistance requires a numeric distance");
+                }
+                entity.setFallDistance(distance.floatValue());
+                return null;
+            }
         }
         if (!(entity instanceof org.bukkit.entity.Mob mob)) return UNHANDLED;
         switch (method) {

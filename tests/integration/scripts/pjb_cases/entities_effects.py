@@ -54,6 +54,22 @@ async def entity_on_ground(event: Any, data: Dict[str, Any]) -> Any:
     return {"is_on_ground": is_on_ground}
 
 
+@case("entity_fall_distance")
+async def entity_fall_distance(event: Any, data: Dict[str, Any]) -> Any:
+    """Set and read fall distance on a real spawned entity."""
+    from bridge import Entity, Location, server
+
+    w = await _world(str(data.get("world", "world")))
+    ground = w.get_highest_block_at(0, 0)
+    entity = await Entity.spawn("ARMOR_STAND", Location(0.5, ground.y + 1, 0.5, world=w))
+    expected = float(data.get("distance", 3.25))
+    await entity.set_fall_distance(expected)
+    distance = entity.fall_distance
+    entity.remove()
+    await server.after(1)
+    return {"fall_distance": distance}
+
+
 @case("entity_teleport")
 async def entity_teleport(event: Any, data: Dict[str, Any]) -> Any:
     """Teleport a previously spawned entity and report its new location."""

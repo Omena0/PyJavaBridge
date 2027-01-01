@@ -796,6 +796,15 @@ class Entity(ProxyBase):
         return self._call_sync("isOnGround")
 
     @property
+    def fall_distance(self) -> float:
+        """The entity's current fall distance."""
+        return self._call_sync("getFallDistance")
+
+    def set_fall_distance(self, distance: float) -> BridgeCall:
+        """Set the entity's fall distance."""
+        return self._call("setFallDistance", distance)
+
+    @property
     def fire_ticks(self) -> Any:
         """The fire ticks value."""
         return self._call_sync("getFireTicks")

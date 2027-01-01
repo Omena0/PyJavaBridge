@@ -40,6 +40,11 @@ describe('Entities (oracle: real bot entity view)', () => {
     assert.equal(r.is_on_ground, true)
   })
 
+  test('Entity fall distance can be read synchronously after an async update', async () => {
+    const r = await runCase(server, bot, 'entity_fall_distance', { distance: 3.25 })
+    assert.equal(r.fall_distance, 3.25)
+  })
+
   test('teleporting the entity moves the real entity', async () => {
     const x = 10.5, y = -59, z = 10.5
     await runCase(server, bot, 'entity_teleport', { token, x, y, z })

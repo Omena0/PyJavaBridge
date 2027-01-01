@@ -149,6 +149,19 @@ Whether the entity handle is still valid. Becomes `False` when the entity is rem
 
 Whether the entity is currently on the ground.
 
+### fall_distance
+
+- **Type:** `float`
+
+The entity's current fall distance.
+
+Use `set_fall_distance(distance)` to change it; the operation is asynchronous.
+
+```python
+await entity.set_fall_distance(3.0)
+distance = entity.fall_distance
+```
+
 ### fire_ticks
 
 - **Type:** `int`
