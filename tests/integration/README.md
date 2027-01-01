@@ -25,6 +25,13 @@ npm run test:one -- specs/functional_player.test.mjs
 ```
 
 The single-spec runner keeps the same serialized server configuration and timeout as `npm test`.
+To run one named test within a spec, pass Node's `--test-name-pattern` option:
+
+```bash
+npm run test:one -- --test-name-pattern='client settings expose booleans' specs/functional_player.test.mjs
+```
+
+This skips the other test bodies in that file; Paper startup is still required.
 
 ## Run Paper + Fabric client
 
