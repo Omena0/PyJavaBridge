@@ -93,6 +93,14 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
       byte_array: [1, -2, 127],
       integer_array: [1, -2, 2147483647],
       long_array: [1, -2, 1234567890123],
+      container: {
+        'pjb_test:score': 12,
+        'pjb_test:nested': { 'pjb_test:label': 'deep' },
+      },
+      container_array: [
+        { 'pjb_test:name': 'first' },
+        { 'pjb_test:nested': { 'pjb_test:count': 2 } },
+      ],
     })
     assert.deepEqual(result.player_has, {
       byte: true,
@@ -105,6 +113,8 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
       byte_array: true,
       integer_array: true,
       long_array: true,
+      container: true,
+      container_array: true,
     })
     assert.equal(result.mismatch_has, false)
     assert.equal(result.mismatch_value, null)

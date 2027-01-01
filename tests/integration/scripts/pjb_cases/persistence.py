@@ -99,7 +99,7 @@ async def cooldown_sequence(event: Any, data: Dict[str, Any]) -> Any:
 
 @case("typed_pdc_roundtrip")
 async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
-    """Round-trip scalar and primitive-array PDC values on a player and tile-state block."""
+    """Round-trip scalar, array, and nested-container PDC values."""
     from bridge import NamespacedKey, PDCType, server, Material
 
     player = event.player
@@ -115,6 +115,18 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         ("byte_array", PDCType.BYTE_ARRAY, [1, -2, 127]),
         ("integer_array", PDCType.INTEGER_ARRAY, [1, -2, 2147483647]),
         ("long_array", PDCType.LONG_ARRAY, [1, -2, 1234567890123]),
+        ("container", PDCType.TAG_CONTAINER, {
+            "pjb_test:score": {"type": "INTEGER", "value": 12},
+            "pjb_test:nested": {
+                "pjb_test:label": {"type": "STRING", "value": "deep"},
+            },
+        }),
+        ("container_array", PDCType.TAG_CONTAINER_ARRAY, [
+            {"pjb_test:name": {"type": "STRING", "value": "first"}},
+            {"pjb_test:nested": {
+                "pjb_test:count": {"type": "INTEGER", "value": 2},
+            }},
+        ]),
     ]
 
     player_values = {}

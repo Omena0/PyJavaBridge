@@ -1862,20 +1862,58 @@ public class BridgeInstance {
         return pdc.get(key, type);
     }
 
+    private Object normalizePersistentDataValue(Object value) {
+        if (value instanceof JsonElement element) {
+            if (element.isJsonNull()) return null;
+            if (element.isJsonPrimitive()) {
+                var primitive = element.getAsJsonPrimitive();
+                if (primitive.isBoolean()) return primitive.getAsBoolean();
+                if (primitive.isNumber()) return primitive.getAsNumber();
+                return primitive.getAsString();
+            }
+            if (element.isJsonArray()) {
+                List<Object> values = new ArrayList<>();
+                for (JsonElement child : element.getAsJsonArray()) {
+                    values.add(normalizePersistentDataValue(child));
+                }
+                return values;
+            }
+            Map<String, Object> values = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+                values.put(entry.getKey(), normalizePersistentDataValue(entry.getValue()));
+            }
+            return values;
+        }
+        if (value instanceof List<?> list) {
+            List<Object> values = new ArrayList<>(list.size());
+            for (Object item : list) values.add(normalizePersistentDataValue(item));
+            return values;
+        }
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> values = new LinkedHashMap<>();
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                values.put(entry.getKey(), normalizePersistentDataValue(entry.getValue()));
+            }
+            return values;
+        }
+        return value;
+    }
+
     @SuppressWarnings({"rawtypes", "unchecked"})
     private Object setPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
         if (args.size() < 3) throw new IllegalArgumentException("set PDC value requires key, type, and value");
         NamespacedKey key = toNamespacedKey(args.get(0));
         String typeName = String.valueOf(args.get(1));
         PersistentDataType type = persistentDataType(typeName);
+        Object rawValue = normalizePersistentDataValue(args.get(2));
         Object value;
         if ("TAG_CONTAINER".equals(typeName)) {
-            if (!(args.get(2) instanceof Map<?, ?> map)) {
+            if (!(rawValue instanceof Map<?, ?> map)) {
                 throw new IllegalArgumentException("TAG_CONTAINER persistent data values must be maps");
             }
             value = buildPersistentContainer(pdc, map);
         } else if ("TAG_CONTAINER_ARRAY".equals(typeName)) {
-            if (!(args.get(2) instanceof List<?> entries)) {
+            if (!(rawValue instanceof List<?> entries)) {
                 throw new IllegalArgumentException("TAG_CONTAINER_ARRAY persistent data values must be lists of maps");
             }
             PersistentDataContainer[] containers = new PersistentDataContainer[entries.size()];
@@ -1887,7 +1925,7 @@ public class BridgeInstance {
             }
             value = containers;
         } else {
-            value = coercePersistentDataValue(typeName, args.get(2));
+            value = coercePersistentDataValue(typeName, rawValue);
         }
         pdc.set(key, type, value);
         return null;
