@@ -7,11 +7,11 @@ import json
 import os
 import re
 import sys
-from functools import wraps
+from functools import update_wrapper, wraps
 from types import UnionType
 from typing import Annotated, Any, Awaitable, Callable, Dict, List, Literal, Optional, ParamSpec, Protocol, TypeVar, Union, cast, get_args, get_origin, get_type_hints
 
-__all__ = ["event", "task", "on_tick", "TickEvent", "command", "preserve"]
+__all__ = ["event", "task", "on_tick", "ScheduledTask", "TickEvent", "command", "preserve"]
 
 from bridge.utils import _command_signature_params, _parse_command_tokens
 from bridge.connection import BridgeConnection, _DEFAULT_SYNC_TIMEOUT
@@ -113,12 +113,108 @@ def event(
     return decorator(func)
 
 
+class ScheduledTask:
+    """A repeating callback created by :func:`task` or :func:`on_tick`.
+
+    Calling it runs the decorated function directly, outside the schedule.
+    """
+
+    def __init__(self, handler: Callable[..., object], interval: int, delay: int, pass_tick: bool) -> None:
+        """Schedule *handler*; use the decorators instead of creating this directly."""
+        update_wrapper(self, handler)
+        self._handler = handler
+        self._interval = interval
+        self._delay = delay
+        self._pass_tick = pass_tick
+        self._cancelled = False
+        self._calling = False
+        self._loop_task: asyncio.Task[None] | None = None
+        self._conn = _require_connection()
+
+        async def _auto_start(_: object = None) -> None:
+            """Start the schedule unless the script cancelled it first."""
+            if not self._cancelled:
+                self.start()
+
+        async def _start_after_load() -> None:
+            """Start scripts loaded after boot, which never receive server_boot."""
+            await asyncio.sleep(0.25)
+            await _auto_start()
+
+        self._conn.on("server_boot", _auto_start)
+        self._load_task = self._conn._loop.create_task(_start_after_load())
+
+    def __call__(self, *args: object, **kwargs: object) -> object:
+        """Run the decorated function once."""
+        return self._handler(*args, **kwargs)
+
+    def __repr__(self) -> str:
+        """Show the function name and state."""
+        state = "cancelled" if self._cancelled else "scheduled"
+        return f"<ScheduledTask {getattr(self._handler, '__name__', '?')} {state}>"
+
+    @property
+    def cancelled(self) -> bool:
+        """Whether the schedule is stopped."""
+        return self._cancelled
+
+    def cancel(self) -> None:
+        """Stop future runs. A run already in progress finishes normally."""
+        self._cancelled = True
+        if self._loop_task is not None and not self._calling:
+            self._loop_task.cancel()
+            self._loop_task = None
+
+    def start(self) -> None:
+        """Start the schedule, or restart it after :meth:`cancel`. Does nothing if it is running."""
+        self._cancelled = False
+        if self._loop_task is None or self._loop_task.done():
+            self._loop_task = self._conn._loop.create_task(self._run())
+
+    def _connected(self) -> bool:
+        """Return whether the server side of the bridge is still there."""
+        return self._conn._thread.is_alive()
+
+    async def _wait(self, ticks: int) -> None:
+        """Wait for server ticks, falling back to wall time if the bridge call fails."""
+        from bridge import server
+
+        try:
+            await server.after(ticks)
+        except Exception as e:
+            if self._connected():
+                print(f"[PyJavaBridge] Task {self._handler.__name__} wait error: {e}")
+                await asyncio.sleep(max(ticks / 20.0, 0.05))
+
+    async def _run(self) -> None:
+        """Call the handler repeatedly until cancelled or disconnected."""
+        if self._delay > 0:
+            await self._wait(self._delay)
+
+        calls = 0
+        while self._connected():
+            calls += 1
+            self._calling = True
+            try:
+                result = self._handler(TickEvent(calls)) if self._pass_tick else self._handler()
+                if inspect.isawaitable(result):
+                    await result
+            except Exception as e:
+                print(f"[PyJavaBridge] Task {self._handler.__name__} error: {e}")
+            finally:
+                self._calling = False
+
+            if self._cancelled:
+                return
+            await self._wait(max(1, self._interval))
+
+
 def on_tick(
-    func: Callable[[object], R] | None = None, *, interval: int = 1, delay: int = 0
-) -> Callable[[Callable[[object], R]], Callable[[object], R]] | Callable[[object], R]:
+    func: Callable[[TickEvent], object] | None = None, *, interval: int = 1, delay: int = 0
+) -> ScheduledTask | Callable[[Callable[[TickEvent], object]], ScheduledTask]:
     """Register a handler called on every server tick (or every ``interval`` ticks).
 
-    The handler receives a :class:`TickEvent` with the tick counter. It may be sync or
+    The handler receives a :class:`TickEvent` with the call counter. It may be sync or
     async. One error in a handler does not stop the tick loop.
 
     Args:
@@ -133,74 +229,18 @@ def on_tick(
                 server.broadcast(f"tick {event.tick}")
     """
 
-    def decorator(handler: Callable[[object], R]) -> Callable[[object], R]:
+    def decorator(handler: Callable[[TickEvent], object]) -> ScheduledTask:
         """Register *handler* as a tick callback."""
-        from bridge import server
+        return ScheduledTask(handler, interval, delay, pass_tick=True)
 
-        counter = {"value": 0}
-        started = False
-
-        async def _loop() -> None:
-            try:
-                if delay > 0:
-                    await server.after(delay)
-                conn = _require_connection()
-                while conn is not None and getattr(conn, "_thread").is_alive():
-                    counter["value"] += 1
-                    try:
-                        result = handler(TickEvent(counter["value"]))
-                        if inspect.isawaitable(result):
-                            await result
-                    except Exception as e:
-                        print(f"[PyJavaBridge] on_tick {handler.__name__} error: {e}")
-                    await server.after(max(1, interval))
-            except Exception:
-                pass
-
-        def _start_loop(_: object = None) -> None:
-            """Start the tick loop once."""
-            nonlocal started
-            if started:
-                return
-            started = True
-            asyncio.ensure_future(_loop())
-
-        conn = _require_connection()
-        async def _on_server_boot(_: object) -> None:
-            """Start the tick loop when the server boots."""
-            _start_loop()
-
-        conn.on("server_boot", cast(Callable[[object], Awaitable[None]], _on_server_boot))
-
-        # Auto-start when the connection is already up (script reload), and
-        # fall back to a delayed start if the boot event was missed.
-        try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            pass
-        else:
-            if _connection is not None:
-                _start_loop()
-            else:
-                async def _start_fallback_once() -> None:
-                    await asyncio.sleep(0.25)
-                    _start_loop()
-
-                asyncio.ensure_future(_start_fallback_once())
-
-        setattr(handler, "start", _start_loop)
-        return handler
-
-    if func is None:
-        return decorator
-    return decorator(func)
+    return decorator if func is None else decorator(func)
 
 
 class TickEvent:
     """The value passed to :func:`on_tick` handlers.
 
     Attributes:
-        tick: Number of ticks since the handler started.
+        tick: Number of times the handler has been called since it started, including this call.
     """
 
     __slots__ = ("tick",)
@@ -215,8 +255,8 @@ class TickEvent:
 
 
 def task(
-    func: Callable[[], R] | None = None, *, interval: int = 20, delay: int = 0
-) -> Callable[[Callable[[], R]], Callable[[], R]] | Callable[[], R]:
+    func: Callable[[], object] | None = None, *, interval: int = 20, delay: int = 0
+) -> ScheduledTask | Callable[[Callable[[], object]], ScheduledTask]:
     """
     Register a repeating async task.
 
@@ -225,68 +265,11 @@ def task(
         delay: Ticks to wait before the first call (default 0).
     """
 
-    def decorator(handler: Callable[[], R]) -> Callable[[], R]:
+    def decorator(handler: Callable[[], object]) -> ScheduledTask:
         """Register *handler* as a repeating async task."""
-        from bridge import server
+        return ScheduledTask(handler, interval, delay, pass_tick=False)
 
-        started = False
-
-        async def _loop() -> None:
-            """Run the task repeatedly at the configured interval."""
-            try:
-                if delay > 0:
-                    try:
-                        await server.after(delay)
-                    except Exception:
-                        # Fallback to local sleep if bridge wait is briefly unavailable.
-                        await asyncio.sleep(max(delay / 20.0, 0.05))
-
-                conn = _require_connection()
-                while conn is not None and getattr(conn, "_thread").is_alive():
-                    try:
-                        result = handler()
-                        if inspect.isawaitable(result):
-                            await result
-                    except Exception as e:
-                        print(f"[PyJavaBridge] Task {handler.__name__} error: {e}")
-
-                    try:
-                        await server.after(interval)
-                    except Exception as e:
-                        # Do not terminate the task loop on transient bridge/scheduler issues.
-                        print(f"[PyJavaBridge] Task {handler.__name__} wait error: {e}")
-                        await asyncio.sleep(max(interval / 20.0, 0.05))
-            except Exception:
-                pass
-
-        def _start_loop(_: object = None) -> None:
-            """Start the task loop once."""
-            nonlocal started
-            if started:
-                return
-
-            started = True
-            asyncio.ensure_future(_loop())
-
-        async def _on_server_boot(_: object) -> None:
-            """Async wrapper for server_boot registration type expectations."""
-            _start_loop()
-
-        conn = _require_connection()
-        conn.on("server_boot", cast(Callable[[object], Awaitable[None]], _on_server_boot))
-
-        async def _start_fallback_once() -> None:
-            """Fallback starter if server_boot is missed during a reload race."""
-            await asyncio.sleep(0.25)
-            _start_loop()
-
-        asyncio.ensure_future(_start_fallback_once())
-        return handler
-
-    if func is None:
-        return decorator
-
-    return decorator(func)
+    return decorator if func is None else decorator(func)
 
 
 def command(

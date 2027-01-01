@@ -24,6 +24,40 @@ describe('Script reload restores commands and event listeners', () => {
     await closeBot(bot)
   })
 
+  async function ask (message, reply) {
+    const mark = bot.__chatHistory.length
+    const find = () => bot.__chatHistory.slice(mark).map(line => line.match(reply)).find(Boolean)
+    bot.chat(message)
+    await waitUntil(() => !!find(), { label: `reply to ${message}` })
+    return find()
+  }
+  const readTicks = async () => Number((await ask('RELOAD-TICKS', /RELOAD-TICKS=(\d+)/))[1])
+
+  async function assertTicking (label) {
+    const first = await readTicks()
+    await delay(600)
+    const second = await readTicks()
+    assert.ok(second > first, `${label}: expected ticks to advance, got ${first} then ${second}`)
+  }
+
+  test('a tick handler can be cancelled, restarted, and survives a script reload', async () => {
+    await assertTicking('initial load')
+
+    await ask('RELOAD-CANCEL', /RELOAD-CANCELLED/)
+    const stopped = await readTicks()
+    await delay(600)
+    assert.equal(await readTicks(), stopped)
+
+    await ask('RELOAD-START', /RELOAD-STARTED/)
+    await assertTicking('after restart')
+
+    const logStart = server.stdout.length
+    bot.chat('/bridge reload pjb_reload.py')
+    await waitForNewLog(server, logStart, 'Registering command /pjbreloadcmd')
+    await delay(600)
+    await assertTicking('after reload')
+  })
+
   test('per-script reload removes old listeners and re-registers working ones', async () => {
     bot.chat('RELOAD-CHAT')
     await waitUntil(() => hasLine(bot, 'RELOAD-CHAT-OK'), { label: 'chat listener before reload' })

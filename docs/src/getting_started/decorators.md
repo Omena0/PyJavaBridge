@@ -435,7 +435,45 @@ async def auto_save():
 
 - Task functions take **no arguments** (unlike event/command handlers).
 - The task is cancelled automatically when the script is unloaded.
-- If the function is still running when the next invocation is due, the next invocation is skipped.
+- The next interval starts after the function finishes, so runs never overlap.
+- An error in one run is logged and does not stop later runs.
+
+### Stopping and restarting
+
+`@task` and `@on_tick` return a `ScheduledTask`:
+
+- `.cancel()` stops future runs. A run already in progress finishes normally, so a task can cancel itself.
+- `.start()` restarts a cancelled task, including its initial `delay`. It does nothing if the task is running.
+- `.cancelled` is `True` while the task is stopped.
+
+Calling the task, such as `countdown()`, runs the function once without affecting the schedule.
+
+```python
+remaining = 10
+
+@task(interval=20)
+async def countdown():
+    global remaining
+    server.broadcast(f"Starting in {remaining}")
+    remaining -= 1
+    if remaining == 0:
+        countdown.cancel()
+```
+
+---
+
+## @on_tick
+
+```python
+@on_tick
+def tick(event: TickEvent):
+    if event.tick % 20 == 0:
+        server.broadcast(f"tick {event.tick}")
+```
+
+Run a function every server tick, or every `interval` ticks with `@on_tick(interval=5, delay=0)`. It works like
+`@task`, including `.cancel()` and `.start()`, but passes a `TickEvent` whose `tick` counts the calls since the
+handler started.
 
 ---
 

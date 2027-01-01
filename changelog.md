@@ -14,6 +14,8 @@
 
 ### Events and Commands
 
+- `@task` and `@on_tick` now return a `ScheduledTask` with `cancel()`, `start()`, and `cancelled`.
+- Fixed `@on_tick` handlers never running again after a script reload.
 - Added explicit event subscriptions with `@event(event_type=...)`, including events supplied by other plugins.
 - Added `ignore_cancelled=True` to event subscriptions; the default continues to receive cancelled events.
 - Added command aliases through `@command(aliases=[...])`, plus docstring-derived descriptions and explicit `usage=` metadata.

@@ -80,7 +80,7 @@ These unblock multiple API groups and should be implemented before broad surface
 - [ ] Track every PJB-managed event handler, command, subscription, service, channel, and scheduled callback by owning script.
 - [ ] Remove owned registrations on unload and on failed load, without undoing unrelated external side effects.
 - [ ] Make reload an unload followed by fresh execution; a failed reload remains unloaded.
-- [ ] Add explicit handles and cancellation for scheduled tasks.
+- [x] Add explicit handles and cancellation for scheduled tasks (`ScheduledTask` from `@task` and `@on_tick`).
 - [x] Keep server_boot tied to server startup, not individual script reloads.
 - [ ] Add lifecycle regression tests for load, failure, unload, reload, and repeated registration.
 

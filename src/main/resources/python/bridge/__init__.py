@@ -255,6 +255,7 @@ __all__ = [
     "preserve",
     "on_tick",
     "TickEvent",
+    "ScheduledTask",
     "script_send",
     "on_script_message",
     "get_scripts",
