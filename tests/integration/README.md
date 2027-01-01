@@ -18,6 +18,14 @@ PJB_SERVER_JAR=/path/to/paper-1.21.11.jar npm test
 
 `npm test` runs Node's test runner with concurrency 1. It reuses one Paper server for the suite and starts Mineflayer bots only where needed. By default Paper 1.21.11 build 132 is downloaded/cached under `.cache`; `PJB_TEST_PORT`, `PJB_SERVER_DIR`, `PJB_MC_VERSION`, and `PJB_PAPER_BUILD` can isolate or configure a run. The functional harness does not launch Fabric and uses `/pjbprobe`, distinct from the test-mode-only Java `/pjbtest` interface.
 
+During development, run a single spec instead of the full suite to shorten the feedback loop:
+
+```bash
+npm run test:one -- specs/functional_player.test.mjs
+```
+
+The single-spec runner keeps the same serialized server configuration and timeout as `npm test`.
+
 ## Run Paper + Fabric client
 
 From the `client_mod` repository:
