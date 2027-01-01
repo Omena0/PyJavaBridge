@@ -54,6 +54,13 @@ class OfflinePlayerTest(unittest.TestCase):
             self.assertEqual(account.set_whitelisted(True), "queued")
         self.assertEqual(call_ff.call_args.args, ("setWhitelisted", True))
 
+    def test_operator_state_mutates_asynchronously(self) -> None:
+        account = OfflinePlayer.__new__(OfflinePlayer)
+
+        with patch.object(OfflinePlayer, "_call_ff", return_value="queued") as call_ff:
+            self.assertEqual(account.set_op(False), "queued")
+        self.assertEqual(call_ff.call_args.args, ("setOp", False))
+
     def test_statistics_read_synchronously_and_mutate_asynchronously(self) -> None:
         account = OfflinePlayer.__new__(OfflinePlayer)
 

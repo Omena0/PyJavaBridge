@@ -25,6 +25,13 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     by_uuid = OfflinePlayer(uuid=player_uuid)
     by_name = OfflinePlayer(name=player_name)
     profile = by_uuid.profile
+    original_op = by_uuid.is_op
+    try:
+        await by_uuid.set_op(not original_op)
+        operator_after_update = by_uuid.is_op
+    finally:
+        await by_uuid.set_op(original_op)
+    operator_after_restore = by_uuid.is_op
     original_whitelisted = by_uuid.is_whitelisted
     try:
         await by_uuid.set_whitelisted(not original_whitelisted)
@@ -67,6 +74,8 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "first_played": by_uuid.first_played,
         "last_played": by_uuid.last_played,
         "is_op": by_uuid.is_op,
+        "operator_after_update": operator_after_update,
+        "operator_after_restore": operator_after_restore,
         "is_whitelisted": by_uuid.is_whitelisted,
         "whitelist_after_update": whitelist_after_update,
         "whitelist_after_restore": whitelist_after_restore,

@@ -876,6 +876,7 @@ class OfflinePlayer(ProxyBase):
     first_played: int
     last_played: int
     is_op: bool
+    def set_op(self, value: bool) -> BridgeCall: ...
     is_whitelisted: bool
     is_banned: bool
     def set_whitelisted(self, value: bool) -> BridgeCall: ...

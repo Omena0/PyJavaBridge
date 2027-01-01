@@ -45,6 +45,8 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.ok(Number.isInteger(result.first_played) && result.first_played >= 0)
     assert.ok(Number.isInteger(result.last_played) && result.last_played >= 0)
     assert.equal(result.is_op, true)
+    assert.equal(result.operator_after_update, false)
+    assert.equal(result.operator_after_restore, true)
     assert.equal(result.is_whitelisted, false)
     assert.equal(result.is_banned, false)
     assert.equal(result.whitelist_after_update, true)

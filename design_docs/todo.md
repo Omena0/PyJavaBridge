@@ -120,6 +120,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 ### 7. Player identity and player management
 
 - [x] Add OfflinePlayer lookup, online/played-time data, operator, whitelist, and ban state.
+- [x] Add per-account operator state updates.
 - [x] Add OfflinePlayer statistics.
 - [x] Add OfflinePlayer read-only PDC access.
 - [x] Add OfflinePlayer profile identity and completeness lookup.

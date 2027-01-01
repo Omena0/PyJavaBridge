@@ -33,7 +33,7 @@ Provide exactly one of `uuid` or `name`. Invalid UUIDs and empty names raise `Va
 
 These are synchronous reads. Use `Player` for operations that require the player to be online.
 
-Use `await account.set_whitelisted(value)` to change whitelist state.
+Use `await account.set_op(value)` and `await account.set_whitelisted(value)` to change operator and whitelist state.
 
 ## Statistics
 

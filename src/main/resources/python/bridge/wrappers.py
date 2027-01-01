@@ -1662,6 +1662,10 @@ class OfflinePlayer(ProxyBase):
         """Whether the account is an operator."""
         return self._call_sync("isOp")
 
+    def set_op(self, value: bool) -> BridgeCall:
+        """Set whether the account is an operator."""
+        return self._call_ff("setOp", value)
+
     @property
     def is_whitelisted(self) -> bool:
         """Whether the account is on the server whitelist."""
