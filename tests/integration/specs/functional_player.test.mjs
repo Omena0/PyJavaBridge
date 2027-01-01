@@ -148,6 +148,11 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.equal(result.invalid_hash_rejected, true)
   })
 
+  test('cookies are stored using Paper client cookie API', async () => {
+    const result = await runCase(server, bot, 'player_cookie', {})
+    assert.equal(result.stored, true)
+  })
+
   test('current input reports movement controls pressed by the client', async () => {
     bot.setControlState('sneak', true)
     try {

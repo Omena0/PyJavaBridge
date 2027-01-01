@@ -2759,6 +2759,34 @@ public class BridgeInstance {
                 player.removeResourcePacks();
                 return null;
             }
+            case "retrieveCookie" -> {
+                if (args.isEmpty() || !(args.get(0) instanceof NamespacedKey key)) {
+                    throw new IllegalArgumentException("retrieveCookie requires a NamespacedKey");
+                }
+                return player.retrieveCookie(key);
+            }
+            case "storeCookie" -> {
+                if (args.size() < 2 || !(args.get(0) instanceof NamespacedKey key)) {
+                    throw new IllegalArgumentException("storeCookie requires a NamespacedKey and byte data");
+                }
+                if (!(args.get(1) instanceof List<?> values)) {
+                    throw new IllegalArgumentException("Cookie data must be a byte sequence");
+                }
+                byte[] cookie = new byte[values.size()];
+                for (int i = 0; i < values.size(); i++) {
+                    Object value = values.get(i);
+                    if (!(value instanceof Number number)) {
+                        throw new IllegalArgumentException("Cookie data must contain only integers");
+                    }
+                    int unsignedByte = number.intValue();
+                    if (number.doubleValue() != unsignedByte || unsignedByte < 0 || unsignedByte > 255) {
+                        throw new IllegalArgumentException("Cookie byte values must be between 0 and 255");
+                    }
+                    cookie[i] = (byte) unsignedByte;
+                }
+                player.storeCookie(key, cookie);
+                return null;
+            }
             case "hidePlayer" -> {
                 if (!args.isEmpty() && args.get(0) instanceof Player other) {
                     player.hidePlayer(plugin, other);

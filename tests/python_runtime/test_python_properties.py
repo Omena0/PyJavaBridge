@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from bridge import Biome, Block, ChatVisibility, Chunk, Entity, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
 
@@ -374,6 +374,34 @@ class PlayerResourcePackTest(unittest.TestCase):
 
             self.assertEqual(player.remove_resource_packs(), "queued")
             self.assertEqual(call.call_args.args, ("removeResourcePacks",))
+
+
+class PlayerCookieTest(unittest.IsolatedAsyncioTestCase):
+    async def test_retrieve_cookie_converts_signed_java_bytes_to_python_bytes(self) -> None:
+        player = Player.__new__(Player)
+        key = NamespacedKey("pyjavabridge", "test_cookie")
+        with patch.object(Player, "_call", new_callable=AsyncMock, return_value=[0, 127, -128, -1]) as call:
+            self.assertEqual(await player.retrieve_cookie(key), bytes([0, 127, 128, 255]))
+        call.assert_awaited_once_with("retrieveCookie", key)
+
+    async def test_retrieve_cookie_preserves_missing_value(self) -> None:
+        player = Player.__new__(Player)
+        key = NamespacedKey("pyjavabridge", "missing_cookie")
+        with patch.object(Player, "_call", new_callable=AsyncMock, return_value=None):
+            self.assertIsNone(await player.retrieve_cookie(key))
+
+    def test_store_cookie_serializes_bytes_as_transport_safe_integer_list(self) -> None:
+        player = Player.__new__(Player)
+        key = NamespacedKey("pyjavabridge", "test_cookie")
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.store_cookie(key, bytearray([0, 128, 255])), "queued")
+        call.assert_called_once_with("storeCookie", key, [0, 128, 255])
+
+    def test_store_cookie_rejects_non_bytes_input(self) -> None:
+        player = Player.__new__(Player)
+        key = NamespacedKey("pyjavabridge", "test_cookie")
+        with self.assertRaises(TypeError):
+            player.store_cookie(key, "not bytes")  # type: ignore[arg-type]
 
 
 class PlayerCurrentInputTest(unittest.TestCase):

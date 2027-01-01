@@ -997,6 +997,17 @@ await player.remove_resource_pack(pack_id)
 await player.remove_resource_packs()
 ```
 
+### Player cookies
+
+Use namespaced keys and bytes to store or retrieve client cookies. Retrieval is
+asynchronous and returns `None` when the client has no value for that key.
+
+```python
+key = NamespacedKey("my_plugin", "session")
+await player.store_cookie(key, b"\x01\x02\xff")
+cookie = await player.retrieve_cookie(key)
+```
+
 ### send_action_bar
 
 ```python

@@ -189,6 +189,16 @@ async def player_resource_pack_controls(event: Any, data: Dict[str, Any]) -> Any
     return {"completed": True, "invalid_hash_rejected": invalid_hash_rejected}
 
 
+@case("player_cookie")
+async def player_cookie(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import NamespacedKey
+
+    player = event.player
+    key = NamespacedKey("pyjavabridge", "integration_cookie")
+    await player.store_cookie(key, b"\x00\x7f\x80\xff")
+    return {"stored": True}
+
+
 @case("player_current_input")
 async def player_current_input(event: Any, data: Dict[str, Any]) -> Any:
     return event.player.current_input

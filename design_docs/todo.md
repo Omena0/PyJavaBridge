@@ -128,7 +128,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add per-player view and simulation distance controls.
 - [x] Add spectator target control.
 - [x] Add player-list ordering controls.
-- [ ] Complete other Paper player features: cookies.
+- [x] Add Paper Player cookie store/retrieve controls.
 - [x] Add Paper Player resource-pack status and multiple-pack controls.
 - [x] Add Paper Player client display settings and skin parts.
 - [x] Add Paper Player current-input snapshot.

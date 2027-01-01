@@ -2041,6 +2041,22 @@ class Player(Entity):
         """Remove all resource packs currently sent to the player."""
         return self._call("removeResourcePacks")
 
+    @async_task
+    async def retrieve_cookie(self, key: NamespacedKey) -> bytes | None:
+        """Retrieve a client cookie by key, or return None if it is not present."""
+        value = await self._call("retrieveCookie", key)
+        if value is None:
+            return None
+        if not isinstance(value, list) or any(type(item) is not int for item in value):
+            raise TypeError("Paper returned cookie data in an unsupported format")
+        return bytes(item & 0xFF for item in value)
+
+    def store_cookie(self, key: NamespacedKey, value: bytes | bytearray | memoryview) -> BridgeCall:
+        """Store cookie bytes on the player's client under a namespaced key."""
+        if not isinstance(value, (bytes, bytearray, memoryview)):
+            raise TypeError("Cookie data must be bytes-like")
+        return self._call("storeCookie", key, list(value))
+
     @property
     def inventory(self) -> Any:
         """The inventory value."""
