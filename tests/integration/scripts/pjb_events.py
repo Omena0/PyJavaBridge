@@ -48,32 +48,56 @@ async def block_break(event: Any) -> None:
 
 
 _PLAYER_INTERACT_EVENT = "org.bukkit.event.player.PlayerInteractEvent"
+_INTERACTION_TEST_ENABLED = False
 
 
-def _is_right_click(event: Any) -> bool:
+def _is_test_interaction(event: Any) -> bool:
+    if not _INTERACTION_TEST_ENABLED:
+        return False
+
     action = getattr(event, "action", None)
     action_name = getattr(action, "name", action)
-    return str(action_name).upper() in {"RIGHT_CLICK_AIR", "RIGHT_CLICK_BLOCK"}
+    if str(action_name).upper() not in {"RIGHT_CLICK_AIR", "RIGHT_CLICK_BLOCK"}:
+        return False
+
+    item = getattr(event, "item", None)
+    item_type = getattr(item, "type", None)
+    item_name = getattr(item_type, "name", item_type)
+    return str(item_name).upper() == "STICK"
+
+
+@command("Enable interaction filtering regression", name="pjbinteractiontestenable")
+async def pjbinteractiontestenable(event: Any) -> None:
+    global _INTERACTION_TEST_ENABLED
+    _INTERACTION_TEST_ENABLED = True
+    event.player.send_message("INTERACTION-TEST-ENABLED")
+
+
+@command("Disable interaction filtering regression", name="pjbinteractiontestdisable")
+async def pjbinteractiontestdisable(event: Any) -> None:
+    global _INTERACTION_TEST_ENABLED
+    _INTERACTION_TEST_ENABLED = False
+    event.player.send_message("INTERACTION-TEST-DISABLED")
 
 
 @event(priority="LOWEST", event_type=_PLAYER_INTERACT_EVENT)
 async def cancel_test_interaction(event: Any) -> None:
-    """Cancel right-click interactions for the filtering regression test."""
-    if _is_right_click(event):
+    """Cancel the marked stick interaction for the filtering regression test."""
+    if _is_test_interaction(event):
         await event.cancel()
 
 
 @event(priority="HIGH", ignore_cancelled=True, event_type=_PLAYER_INTERACT_EVENT)
 async def ignore_cancelled_test_interaction(event: Any) -> None:
     """This must not run for the interaction cancelled at LOWEST priority."""
-    if _is_right_click(event):
+    if _is_test_interaction(event):
         event.player.send_message("IGNORE-CANCELLED-INTERACT-RAN")
 
 
 @event(priority="MONITOR", event_type=_PLAYER_INTERACT_EVENT)
 async def observe_cancelled_test_interaction(event: Any) -> None:
     """Default subscriptions continue to receive already-cancelled interactions."""
-    if _is_right_click(event):
+    if _is_test_interaction(event):
         event.player.send_message("CANCELLED-INTERACT-OBSERVED")
 
 

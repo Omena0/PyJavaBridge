@@ -2,7 +2,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { getServer } from '../lib/server.mjs'
 import {
-  connectBot, runCase, closeBot, waitUntil, blockName, blockAt, delay,
+  connectBot, runCase, closeBot, waitUntil, blockName, blockAt, delay, command,
 } from '../lib/bot.mjs'
 
 function saw (bot, text, timeout = 10_000) {
@@ -89,18 +89,23 @@ describe('Real events (join/chat/block break, unregister, exception isolation)',
     await bot.equip(bot.inventory.items().find(item => item.name === 'stick'), 'hand')
     const block = bot.blockAt(bot.entity.position.offset(0, -1, 0))
     assert.ok(block && block.name !== 'air', 'solid block beneath bot for interaction')
-    await bot.activateBlock(block)
+    await command(bot, '/pjbinteractiontestenable', { expect: 'INTERACTION-TEST-ENABLED' })
+    try {
+      await bot.activateBlock(block)
 
-    await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-INTERACT-OBSERVED'), {
-      label: 'default subscription receives cancelled block interaction',
-    }).catch(error => {
-      error.message += ` | history=${JSON.stringify(bot.__chatHistory.slice(before))}`
-      throw error
-    })
-    assert.ok(
-      !bot.__chatHistory.slice(before).includes('IGNORE-CANCELLED-INTERACT-RAN'),
-      'ignore_cancelled handler was skipped',
-    )
+      await waitUntil(() => bot.__chatHistory.slice(before).includes('CANCELLED-INTERACT-OBSERVED'), {
+        label: 'default subscription receives cancelled block interaction',
+      }).catch(error => {
+        error.message += ` | history=${JSON.stringify(bot.__chatHistory.slice(before))}`
+        throw error
+      })
+      assert.ok(
+        !bot.__chatHistory.slice(before).includes('IGNORE-CANCELLED-INTERACT-RAN'),
+        'ignore_cancelled handler was skipped',
+      )
+    } finally {
+      await command(bot, '/pjbinteractiontestdisable', { expect: 'INTERACTION-TEST-DISABLED' })
+    }
   })
 
   test('unregistered handler stops firing; re-registration restores it', async () => {
