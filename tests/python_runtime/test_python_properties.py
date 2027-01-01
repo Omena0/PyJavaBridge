@@ -451,6 +451,16 @@ class WorldBuildHeightTest(unittest.TestCase):
         )
 
 
+class WorldChunkGeneratedTest(unittest.TestCase):
+    def test_chunk_generated_query_is_synchronous_and_uses_chunk_coordinates(self) -> None:
+        world = World.__new__(World)
+
+        with patch.object(World, "_call_sync", return_value=True) as call_sync:
+            self.assertTrue(world.is_chunk_generated(-2, 5))
+
+        call_sync.assert_called_once_with("isChunkGenerated", -2, 5)
+
+
 class PlayerCurrentInputTest(unittest.TestCase):
     def test_current_input_is_read_synchronously(self) -> None:
         player = Player.__new__(Player)

@@ -2652,6 +2652,10 @@ class World(ProxyBase):
         """The world's maximum build height."""
         return self._call_sync("getMaxHeight")
 
+    def is_chunk_generated(self, chunk_x: int, chunk_z: int) -> bool:
+        """Return whether a chunk has been generated without loading it."""
+        return self._call_sync("isChunkGenerated", chunk_x, chunk_z)
+
     def set_block(self, x: int, y: int, z: int, material: Any, apply_physics: bool = False) -> Any:
         """Set the block."""
         if isinstance(material, str):

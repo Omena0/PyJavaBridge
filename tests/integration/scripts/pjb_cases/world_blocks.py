@@ -18,6 +18,12 @@ async def world_build_height(event: Any, data: Dict[str, Any]) -> Any:
     return {"min_height": w.min_height, "max_height": w.max_height}
 
 
+@case("world_chunk_generated")
+async def world_chunk_generated(event: Any, data: Dict[str, Any]) -> Any:
+    w = await world(data)
+    return {"generated": w.is_chunk_generated(0, 0)}
+
+
 @case("world_border_contains")
 async def world_border_contains(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import Location

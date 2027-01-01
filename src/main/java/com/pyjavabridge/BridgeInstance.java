@@ -2093,6 +2093,13 @@ public class BridgeInstance {
                 return world.getMaxHeight();
             }
         }
+        if ("isChunkGenerated".equals(method)) {
+            if (args.size() < 2 || !(args.get(0) instanceof Number chunkX)
+                    || !(args.get(1) instanceof Number chunkZ)) {
+                throw new IllegalArgumentException("isChunkGenerated requires chunk x and z coordinates");
+            }
+            return world.isChunkGenerated(chunkX.intValue(), chunkZ.intValue());
+        }
         if ("setBiome".equals(method)) {
             if (args.size() < 4 || !(args.get(0) instanceof Number x) || !(args.get(1) instanceof Number y)
                     || !(args.get(2) instanceof Number z)) {

@@ -246,6 +246,15 @@ Get the chunk at chunk coordinates.
   - `z` (`int`) — Chunk Z (block Z ÷ 16).
 - **Returns:** `Awaitable[Chunk]`
 
+### is_chunk_generated
+
+```python
+generated = world.is_chunk_generated(chunk_x, chunk_z)
+```
+
+Check whether the chunk coordinates have been generated without loading the chunk.
+The arguments are chunk coordinates, like `chunk_at`, not block coordinates.
+
 ### spawn
 
 ```python

@@ -128,6 +128,11 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
     assert.equal(r.max_height, 320)
   })
 
+  test('World reports the already-generated spawn chunk without loading it', async () => {
+    const r = await runCase(server, bot, 'world_chunk_generated', {})
+    assert.equal(r.generated, true)
+  })
+
   test('World.is_inside_border distinguishes points inside and outside the current border', async () => {
     const r = await runCase(server, bot, 'world_border_contains', {})
     assert.equal(r.size, 20)

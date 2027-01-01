@@ -152,6 +152,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add Chunk persistent-data access and force-loaded state control.
 - [x] Add synchronous Chunk inhabited-time reads and async updates.
 - [x] Add synchronous Chunk entity listing.
+- [x] Add synchronous World query for generated chunk state.
 - [ ] Complete Chunk snapshots, plugin tickets, block entities, and remaining chunk state.
 - [x] Add World biome lookup and modification by block coordinates.
 - [x] Add synchronous WorldBorder containment query.

@@ -1071,6 +1071,7 @@ class World(ProxyBase):
     environment: Any
     min_height: int
     max_height: int
+    def is_chunk_generated(self, chunk_x: int, chunk_z: int) -> bool: ...
     entities: list[Entity]
     players: list[Player]
     seed: int

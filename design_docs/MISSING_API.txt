@@ -115,6 +115,7 @@ Current dedicated subtype wrappers are limited to Player,
 ArmorStand, Villager, ItemFrame, FallingBlock and AreaEffectCloud.
 
 [WORLD AND CHUNK API]
+- [x] Query whether a world chunk has been generated without loading it.
 - Complete Chunk API:
   - ChunkSnapshot.
   - Persistent chunk data.
