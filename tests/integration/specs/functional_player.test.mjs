@@ -122,12 +122,19 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.ok(result.client_view_distance > 0)
   })
 
-  test('client preferences are exposed as booleans', async () => {
+  test('client settings expose booleans, enums, and skin-part state', async () => {
     const result = await runCase(server, bot, 'player_client_options', {})
 
     assert.equal(typeof result.allowing_server_listings, 'boolean')
     assert.equal(typeof result.chat_colors_enabled, 'boolean')
     assert.equal(typeof result.text_filtering_enabled, 'boolean')
+    assert.ok(['FULL', 'SYSTEM', 'HIDDEN', 'UNKNOWN'].includes(result.chat_visibility))
+    assert.ok(['LEFT', 'RIGHT'].includes(result.main_hand))
+    assert.ok(['ALL', 'DECREASED', 'MINIMAL'].includes(result.particle_visibility))
+    assert.deepEqual(Object.keys(result.skin_parts).sort(), [
+      'cape', 'hat', 'jacket', 'left_pants', 'left_sleeve', 'right_pants', 'right_sleeve'
+    ])
+    assert.ok(Object.values(result.skin_parts).every(value => typeof value === 'boolean'))
   })
 
   test('current input reports movement controls pressed by the client', async () => {

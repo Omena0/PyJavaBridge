@@ -557,6 +557,11 @@ The server may cap these values according to its configured distances.
 player to appear in server listings.
 `player.is_chat_colors_enabled` and `player.is_text_filtering_enabled` report
 the corresponding client preferences.
+`player.chat_visibility`, `player.main_hand`, and
+`player.particle_visibility` expose the client's display settings as
+`ChatVisibility`, `MainHand`, and `ParticleVisibility` enum values.
+`player.skin_parts` returns a snapshot with boolean `cape`, `jacket`,
+`left_sleeve`, `right_sleeve`, `left_pants`, `right_pants`, and `hat` fields.
 
 `player.current_input` is a synchronous snapshot of the client's movement
 controls. It provides boolean `forward`, `backward`, `left`, `right`, `jump`,

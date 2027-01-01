@@ -1,6 +1,8 @@
 import unittest
 
 from bridge import EffectType, Enchantment, GameMode, Material
+from bridge import ChatVisibility, MainHand, ParticleVisibility
+from bridge.utils import _enum_from
 
 
 class PublicEnumBehaviorTest(unittest.TestCase):
@@ -28,6 +30,18 @@ class PublicEnumBehaviorTest(unittest.TestCase):
         self.assertEqual(EffectType.SPEED.type, "org.bukkit.potion.PotionEffectType")
         self.assertEqual(str(Enchantment.SHARPNESS), "SHARPNESS")
         self.assertEqual(Enchantment.SHARPNESS.type, "org.bukkit.enchantments.Enchantment")
+
+    def test_paper_client_settings_deserialize_as_public_enum_types(self):
+        values = (
+            ("com.destroystokyo.paper.ClientOption$ChatVisibility", "FULL", ChatVisibility),
+            ("org.bukkit.inventory.MainHand", "RIGHT", MainHand),
+            ("com.destroystokyo.paper.ClientOption$ParticleVisibility", "ALL", ParticleVisibility),
+        )
+        for type_name, name, expected_type in values:
+            with self.subTest(type_name=type_name):
+                value = _enum_from(type_name, name)
+                self.assertIsInstance(value, expected_type)
+                self.assertEqual(value.name, name)
 
 
 if __name__ == "__main__":

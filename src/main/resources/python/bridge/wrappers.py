@@ -1836,6 +1836,26 @@ class Player(Entity):
         return self._call_sync("isTextFilteringEnabled")
 
     @property
+    def chat_visibility(self) -> ChatVisibility:
+        """Return the client's chat visibility setting."""
+        return self._call_sync("getChatVisibility")
+
+    @property
+    def main_hand(self) -> MainHand:
+        """Return the main hand selected in the player's client settings."""
+        return self._call_sync("getMainHand")
+
+    @property
+    def particle_visibility(self) -> ParticleVisibility:
+        """Return the client's particle visibility setting."""
+        return self._call_sync("getParticleVisibility")
+
+    @property
+    def skin_parts(self) -> PlayerSkinParts:
+        """Return a snapshot of the skin parts enabled by the player's client."""
+        return self._call_sync("getSkinParts")
+
+    @property
     def current_input(self) -> PlayerInput:
         """Return a snapshot of the player's current movement controls."""
         return self._call_sync("getCurrentInput")

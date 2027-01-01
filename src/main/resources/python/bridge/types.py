@@ -182,6 +182,19 @@ PlayerInput = TypedDict(
     },
 )
 
+PlayerSkinParts = TypedDict(
+    "PlayerSkinParts",
+    {
+        "cape": bool,
+        "jacket": bool,
+        "left_sleeve": bool,
+        "right_sleeve": bool,
+        "left_pants": bool,
+        "right_pants": bool,
+        "hat": bool,
+    },
+)
+
 class PlayerMoveEventFields(EventFields, total=False):
     __annotations__ = {
         "player": Required["Player"],
@@ -542,6 +555,18 @@ class ItemFlag(EnumValue):
 class EquipmentSlot(EnumValue):
     """Equipment slot on an entity (HAND, OFF_HAND, HEAD, CHEST, LEGS, FEET)."""
     TYPE_NAME = "org.bukkit.inventory.EquipmentSlot"
+
+class MainHand(EnumValue):
+    """The player's client-selected main hand."""
+    TYPE_NAME = "org.bukkit.inventory.MainHand"
+
+class ChatVisibility(EnumValue):
+    """The player's client chat display setting."""
+    TYPE_NAME = "com.destroystokyo.paper.ClientOption$ChatVisibility"
+
+class ParticleVisibility(EnumValue):
+    """The player's client particle display setting."""
+    TYPE_NAME = "com.destroystokyo.paper.ClientOption$ParticleVisibility"
 
 class DyeColor(EnumValue):
     """Dye or wool colour, e.g. RED, BLUE, WHITE."""

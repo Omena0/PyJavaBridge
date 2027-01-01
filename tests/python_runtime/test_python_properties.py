@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Biome, Block, Chunk, Entity, NamespacedKey, PDCType, Player, Plugin, PluginManager, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, WeatherType, World
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -324,6 +324,21 @@ class PlayerClientOptionsTest(unittest.TestCase):
         with patch.object(Player, "_call_sync", return_value=True) as call_sync:
             self.assertTrue(player.is_text_filtering_enabled)
         self.assertEqual(call_sync.call_args.args, ("isTextFilteringEnabled",))
+
+        for property_name, method_name, value in (
+            ("chat_visibility", "getChatVisibility", ChatVisibility.FULL),
+            ("main_hand", "getMainHand", MainHand.RIGHT),
+            ("particle_visibility", "getParticleVisibility", ParticleVisibility.ALL),
+        ):
+            with self.subTest(property_name=property_name):
+                with patch.object(Player, "_call_sync", return_value=value) as call_sync:
+                    self.assertIs(getattr(player, property_name), value)
+                self.assertEqual(call_sync.call_args.args, (method_name,))
+
+        skin_parts = {"cape": True}
+        with patch.object(Player, "_call_sync", return_value=skin_parts) as call_sync:
+            self.assertIs(player.skin_parts, skin_parts)
+        self.assertEqual(call_sync.call_args.args, ("getSkinParts",))
 
 
 class PlayerCurrentInputTest(unittest.TestCase):

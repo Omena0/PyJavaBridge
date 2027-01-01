@@ -2613,6 +2613,31 @@ public class BridgeInstance {
             case "isTextFilteringEnabled" -> {
                 return player.getClientOption(com.destroystokyo.paper.ClientOption.TEXT_FILTERING_ENABLED);
             }
+            case "getChatVisibility" -> {
+                return player.getClientOption(com.destroystokyo.paper.ClientOption.CHAT_VISIBILITY);
+            }
+            case "getMainHand" -> {
+                return player.getClientOption(com.destroystokyo.paper.ClientOption.MAIN_HAND);
+            }
+            case "getParticleVisibility" -> {
+                return player.getClientOption(com.destroystokyo.paper.ClientOption.PARTICLE_VISIBILITY);
+            }
+            case "getSkinParts" -> {
+                com.destroystokyo.paper.SkinParts skinParts =
+                    player.getClientOption(com.destroystokyo.paper.ClientOption.SKIN_PARTS);
+                if (skinParts == null) {
+                    throw new IllegalStateException("Player skin-part settings are unavailable");
+                }
+                Map<String, Object> result = new LinkedHashMap<>();
+                result.put("cape", skinParts.hasCapeEnabled());
+                result.put("jacket", skinParts.hasJacketEnabled());
+                result.put("left_sleeve", skinParts.hasLeftSleeveEnabled());
+                result.put("right_sleeve", skinParts.hasRightSleeveEnabled());
+                result.put("left_pants", skinParts.hasLeftPantsEnabled());
+                result.put("right_pants", skinParts.hasRightPantsEnabled());
+                result.put("hat", skinParts.hasHatsEnabled());
+                return result;
+            }
             case "getCurrentInput" -> {
                 org.bukkit.Input input = player.getCurrentInput();
                 if (input == null) {

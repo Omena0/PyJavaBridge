@@ -158,6 +158,10 @@ async def player_client_options(event: Any, data: Dict[str, Any]) -> Any:
         "allowing_server_listings": player.is_allowing_server_listings,
         "chat_colors_enabled": player.is_chat_colors_enabled,
         "text_filtering_enabled": player.is_text_filtering_enabled,
+        "chat_visibility": player.chat_visibility.name,
+        "main_hand": player.main_hand.name,
+        "particle_visibility": player.particle_visibility.name,
+        "skin_parts": player.skin_parts,
     }
 
 

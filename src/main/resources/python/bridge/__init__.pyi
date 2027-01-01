@@ -15,6 +15,7 @@ from bridge.types import (
     BridgeMethod as BridgeMethod,
     EventFields as EventFields,
     PlayerInput as PlayerInput,
+    PlayerSkinParts as PlayerSkinParts,
     PlayerMoveEventFields as PlayerMoveEventFields,
     PlayerInteractEventFields as PlayerInteractEventFields,
     EntityDamageEventFields as EntityDamageEventFields,
@@ -265,6 +266,21 @@ class ItemFlag(EnumValue):
 class EquipmentSlot(EnumValue):
     HAND: ClassVar[EquipmentSlot]
     OFF_HAND: ClassVar[EquipmentSlot]
+
+class MainHand(EnumValue):
+    LEFT: ClassVar[MainHand]
+    RIGHT: ClassVar[MainHand]
+
+class ChatVisibility(EnumValue):
+    FULL: ClassVar[ChatVisibility]
+    SYSTEM: ClassVar[ChatVisibility]
+    HIDDEN: ClassVar[ChatVisibility]
+    UNKNOWN: ClassVar[ChatVisibility]
+
+class ParticleVisibility(EnumValue):
+    ALL: ClassVar[ParticleVisibility]
+    DECREASED: ClassVar[ParticleVisibility]
+    MINIMAL: ClassVar[ParticleVisibility]
     HEAD: ClassVar[EquipmentSlot]
     CHEST: ClassVar[EquipmentSlot]
     LEGS: ClassVar[EquipmentSlot]
@@ -964,6 +980,10 @@ class Player(Entity):
     is_allowing_server_listings: bool
     is_chat_colors_enabled: bool
     is_text_filtering_enabled: bool
+    chat_visibility: ChatVisibility
+    main_hand: MainHand
+    particle_visibility: ParticleVisibility
+    skin_parts: PlayerSkinParts
     current_input: PlayerInput
     view_distance: int
     def set_view_distance(self, distance: int) -> Awaitable[None]: ...

@@ -76,6 +76,16 @@ class PlayerInputTypeTest(unittest.TestCase):
             frozenset({"forward", "backward", "left", "right", "jump", "sneak", "sprint"}),
         )
 
+    def test_player_skin_parts_and_client_setting_enums_are_public(self) -> None:
+        self.assertTrue(is_typeddict(bridge.PlayerSkinParts))
+        self.assertEqual(
+            bridge.PlayerSkinParts.__required_keys__,
+            frozenset({"cape", "jacket", "left_sleeve", "right_sleeve", "left_pants", "right_pants", "hat"}),
+        )
+        self.assertEqual(bridge.MainHand.RIGHT.name, "RIGHT")
+        self.assertEqual(bridge.ChatVisibility.FULL.name, "FULL")
+        self.assertEqual(bridge.ParticleVisibility.ALL.name, "ALL")
+
 
 class CommandFieldsTest(unittest.TestCase):
     def test_command_fields_are_optional_and_cover_command_payload(self) -> None:
