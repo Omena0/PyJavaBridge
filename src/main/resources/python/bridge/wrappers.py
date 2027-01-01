@@ -1856,6 +1856,15 @@ class Player(Entity):
         """Set this player's ordering value in the player list."""
         return self._call("setPlayerListOrder", order)
 
+    @property
+    def idle_duration_seconds(self) -> float:
+        """Return the time since this player's last activity, in seconds."""
+        return self._call_sync("getIdleDurationSeconds")
+
+    def reset_idle_duration(self) -> BridgeCall:
+        """Reset this player's idle duration."""
+        return self._call("resetIdleDuration")
+
     def set_custom_chat_completions(self, completions: List[str]) -> BridgeCall:
         """Replace this player's custom chat completion suggestions."""
         return self._call("setCustomChatCompletions", completions)

@@ -156,4 +156,12 @@ describe('Player operations (oracle: real bot state)', () => {
       bot._client.off('packet', onPacket)
     }
   })
+
+  test('idle duration resets and then increases with elapsed time', async () => {
+    const result = await runCase(server, bot, 'player_idle_duration', {})
+
+    assert.ok(result.before >= 0)
+    assert.ok(result.immediately_after_reset <= 0.1)
+    assert.ok(result.elapsed_after_reset >= 0.15)
+  })
 })

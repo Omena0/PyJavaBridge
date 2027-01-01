@@ -2599,6 +2599,14 @@ public class BridgeInstance {
 
     private Object invokePlayerMethod(Player player, String method, List<Object> args) throws Exception {
         switch (method) {
+            case "getIdleDurationSeconds" -> {
+                java.time.Duration idleDuration = player.getIdleDuration();
+                return idleDuration.getSeconds() + idleDuration.getNano() / 1_000_000_000.0;
+            }
+            case "resetIdleDuration" -> {
+                player.resetIdleDuration();
+                return null;
+            }
             case "playSound" -> {
                 Sound sound = resolveSound(args.isEmpty() ? null : args.get(0));
                 float volume = args.size() > 1 && args.get(1) instanceof Number n ? n.floatValue() : 1.0f;

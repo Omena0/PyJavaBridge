@@ -296,5 +296,18 @@ class PlayerCustomChatCompletionsTest(unittest.TestCase):
             self.assertEqual(call.call_args.args, ("removeCustomChatCompletions", completions))
 
 
+class PlayerIdleDurationTest(unittest.TestCase):
+    def test_idle_duration_is_synchronous_and_reset_is_async(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", return_value=0.25) as call_sync:
+            self.assertEqual(player.idle_duration_seconds, 0.25)
+        self.assertEqual(call_sync.call_args.args, ("getIdleDurationSeconds",))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.reset_idle_duration(), "queued")
+        self.assertEqual(call.call_args.args, ("resetIdleDuration",))
+
+
 if __name__ == "__main__":
     unittest.main()

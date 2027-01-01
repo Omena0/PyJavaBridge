@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Any, Dict
 
 from .registry import case, material
@@ -211,6 +212,21 @@ async def player_custom_chat_completions(event: Any, data: Dict[str, Any]) -> An
         await player.set_custom_chat_completions([])
 
     return {"updated": True}
+
+
+@case("player_idle_duration")
+async def player_idle_duration(event: Any, data: Dict[str, Any]) -> Any:
+    player = event.player
+    before = player.idle_duration_seconds
+    await player.reset_idle_duration()
+    immediately_after_reset = player.idle_duration_seconds
+    await asyncio.sleep(0.2)
+    elapsed_after_reset = player.idle_duration_seconds
+    return {
+        "before": before,
+        "immediately_after_reset": immediately_after_reset,
+        "elapsed_after_reset": elapsed_after_reset,
+    }
 
 
 @case("player_reset_inventory")

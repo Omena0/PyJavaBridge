@@ -572,6 +572,16 @@ order = player.player_list_order
 await player.set_player_list_order(order + 1)
 ```
 
+### Idle duration
+
+`player.idle_duration_seconds` synchronously reports how many seconds have
+passed since the player's last activity. Reset the measurement when needed:
+
+```python
+await player.reset_idle_duration()
+idle_for = player.idle_duration_seconds
+```
+
 ### Custom chat completions
 
 Set, add, or remove custom suggestions shown to this player while typing chat.
