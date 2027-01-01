@@ -149,6 +149,18 @@ Whether the entity handle is still valid. Becomes `False` when the entity is rem
 
 Whether the entity is currently on the ground.
 
+### is_silent
+
+- **Type:** `bool`
+
+Whether the entity's sounds are suppressed.
+
+Use `set_silent(value)` to change this state; the operation is asynchronous.
+
+```python
+await entity.set_silent(True)
+```
+
 ### is_glowing
 
 - **Type:** `bool`

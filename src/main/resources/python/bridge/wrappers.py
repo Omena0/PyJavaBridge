@@ -796,6 +796,15 @@ class Entity(ProxyBase):
         return self._call_sync("isOnGround")
 
     @property
+    def is_silent(self) -> bool:
+        """Whether the entity's sounds are suppressed."""
+        return self._call_sync("isSilent")
+
+    def set_silent(self, value: bool) -> BridgeCall:
+        """Set whether the entity's sounds are suppressed."""
+        return self._call("setSilent", value)
+
+    @property
     def is_glowing(self) -> bool:
         """Whether the entity has the glowing outline effect."""
         return self._call_sync("isGlowing")

@@ -104,6 +104,23 @@ async def entity_glowing(event: Any, data: Dict[str, Any]) -> Any:
     return {"before": before, "after": after}
 
 
+@case("entity_silent")
+async def entity_silent(event: Any, data: Dict[str, Any]) -> Any:
+    """Read, update, and restore an entity's silent state."""
+    from bridge import Entity, Location, server
+
+    w = await _world(str(data.get("world", "world")))
+    ground = w.get_highest_block_at(0, 0)
+    entity = await Entity.spawn("ARMOR_STAND", Location(0.5, ground.y + 1, 0.5, world=w))
+    before = entity.is_silent
+    await entity.set_silent(True)
+    after = entity.is_silent
+    await entity.set_silent(False)
+    entity.remove()
+    await server.after(1)
+    return {"before": before, "after": after}
+
+
 @case("entity_teleport")
 async def entity_teleport(event: Any, data: Dict[str, Any]) -> Any:
     """Teleport a previously spawned entity and report its new location."""

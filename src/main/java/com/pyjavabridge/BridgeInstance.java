@@ -3111,6 +3111,14 @@ public class BridgeInstance {
                 return hasPersistentDataValue(entity.getPersistentDataContainer(), args);
             }
             case "isOnGround" -> { return entity.isOnGround(); }
+            case "isSilent" -> { return entity.isSilent(); }
+            case "setSilent" -> {
+                if (args.isEmpty() || !(args.get(0) instanceof Boolean silent)) {
+                    throw new IllegalArgumentException("setSilent requires a boolean value");
+                }
+                entity.setSilent(silent);
+                return null;
+            }
             case "isGlowing" -> { return entity.isGlowing(); }
             case "setGlowing" -> {
                 if (args.isEmpty() || !(args.get(0) instanceof Boolean glowing)) {
