@@ -14,6 +14,29 @@ async def server_create_existing_world(event: Any, data: Dict[str, Any]) -> Any:
     return {"requested": name, "actual": str(world.name)}
 
 
+@case("offline_player_state")
+async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import OfflinePlayer
+
+    player_uuid = str(event.player.uuid)
+    player_name = str(event.player.name)
+    by_uuid = OfflinePlayer(uuid=player_uuid)
+    by_name = OfflinePlayer(name=player_name)
+    return {
+        "uuid": by_uuid.uuid,
+        "uuid_by_name": by_name.uuid,
+        "name": by_uuid.name,
+        "online_by_uuid": by_uuid.is_online,
+        "online_by_name": by_name.is_online,
+        "has_played_before": by_uuid.has_played_before,
+        "first_played": by_uuid.first_played,
+        "last_played": by_uuid.last_played,
+        "is_op": by_uuid.is_op,
+        "is_whitelisted": by_uuid.is_whitelisted,
+        "is_banned": by_uuid.is_banned,
+    }
+
+
 @case("server_metadata_broadcast")
 async def server_metadata_broadcast(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import server

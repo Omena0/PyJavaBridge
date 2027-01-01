@@ -33,6 +33,22 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.equal(result.actual, result.requested)
   })
 
+  test('OfflinePlayer resolves UUID and name and reads account state', async () => {
+    const result = await runCase(server, bot, 'offline_player_state', {})
+
+    assert.match(result.uuid, /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i)
+    assert.equal(result.uuid_by_name, result.uuid)
+    assert.equal(result.name, bot.username)
+    assert.equal(result.online_by_uuid, true)
+    assert.equal(result.online_by_name, true)
+    assert.equal(typeof result.has_played_before, 'boolean')
+    assert.ok(Number.isInteger(result.first_played) && result.first_played >= 0)
+    assert.ok(Number.isInteger(result.last_played) && result.last_played >= 0)
+    assert.equal(result.is_op, true)
+    assert.equal(result.is_whitelisted, false)
+    assert.equal(result.is_banned, false)
+  })
+
   test('server metadata and player list match the real server and broadcast reaches both players', async () => {
     const token = `PJB-SERVER-BROADCAST-${Date.now()}`
     const firstReceipt = waitForChat(bot, token, { label: 'broadcast received by first player' })

@@ -82,6 +82,7 @@ public class BridgeSerializer {
             if (org.bukkit.event.Event.class.isAssignableFrom(clazz))
                 return clazz.getSimpleName();
             if (Player.class.isAssignableFrom(clazz))               return "Player";
+            if (org.bukkit.OfflinePlayer.class.isAssignableFrom(clazz)) return "OfflinePlayer";
             if (Entity.class.isAssignableFrom(clazz))               return "Entity";
             if (org.bukkit.World.class.isAssignableFrom(clazz))     return "World";
             if (Block.class.isAssignableFrom(clazz))                return "Block";
@@ -575,6 +576,16 @@ public class BridgeSerializer {
             }
 
             case "player_name" -> Bukkit.getPlayer(refId);
+
+            case "offline_player_uuid" -> {
+                try {
+                    yield Bukkit.getOfflinePlayer(UUID.fromString(refId));
+                } catch (IllegalArgumentException ex) {
+                    yield null;
+                }
+            }
+
+            case "offline_player_name" -> Bukkit.getOfflinePlayer(refId);
 
             case "player_inventory" -> {
                 org.bukkit.entity.Player player = null;

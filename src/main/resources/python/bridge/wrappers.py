@@ -1547,6 +1547,113 @@ class AreaEffectCloud(Entity):
         """Set the particle value."""
         self._call_sync("setParticle", value)
 
+class OfflinePlayer(ProxyBase):
+    """Offline-capable player identity and account state."""
+
+    def __init__(
+        self,
+        handle: Optional[int] = None,
+        type_name: Optional[str] = None,
+        fields: Optional[Dict[str, Any]] = None,
+        target: Optional[str] = None,
+        uuid: Optional[str] = None,
+        name: Optional[str] = None,
+    ) -> None:
+        if (
+            isinstance(handle, str)
+            and uuid is None
+            and name is None
+            and type_name is None
+            and fields is None
+            and target is None
+        ):
+            try:
+                import uuid as uuid_mod
+                uuid = str(uuid_mod.UUID(handle))
+            except ValueError:
+                name = handle
+            handle = None
+
+        if handle is None and uuid is None and name is None:
+            raise ValueError("OfflinePlayer requires either uuid or name")
+        if uuid is not None and name is not None:
+            raise ValueError("Provide either uuid or name, not both")
+
+        if handle is None and uuid is not None:
+            import uuid as uuid_mod
+
+            try:
+                resolved_uuid = str(uuid_mod.UUID(str(uuid)))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Invalid offline player UUID: {uuid!r}") from exc
+            super().__init__(
+                handle=None,
+                type_name=type_name,
+                fields=fields,
+                target="ref",
+                ref_type="offline_player_uuid",
+                ref_id=resolved_uuid,
+            )
+        elif handle is None and name is not None:
+            if not name:
+                raise ValueError("OfflinePlayer name cannot be empty")
+            super().__init__(
+                handle=None,
+                type_name=type_name,
+                fields=fields,
+                target="ref",
+                ref_type="offline_player_name",
+                ref_id=str(name),
+            )
+        else:
+            super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
+
+    @property
+    def name(self) -> Optional[str]:
+        """The known player name, or None if the server has no name for this account."""
+        return self._call_sync("getName")
+
+    @property
+    def uuid(self) -> str:
+        """The player's UUID."""
+        return str(self._call_sync("getUniqueId"))
+
+    @property
+    def is_online(self) -> bool:
+        """Whether the player is currently online."""
+        return self._call_sync("isOnline")
+
+    @property
+    def has_played_before(self) -> bool:
+        """Whether the player has previously joined this server."""
+        return self._call_sync("hasPlayedBefore")
+
+    @property
+    def first_played(self) -> int:
+        """The first-played time in Unix milliseconds, or 0 if unknown."""
+        return self._call_sync("getFirstPlayed")
+
+    @property
+    def last_played(self) -> int:
+        """The last-played time in Unix milliseconds, or 0 if unknown."""
+        return self._call_sync("getLastPlayed")
+
+    @property
+    def is_op(self) -> bool:
+        """Whether the account is an operator."""
+        return self._call_sync("isOp")
+
+    @property
+    def is_whitelisted(self) -> bool:
+        """Whether the account is on the server whitelist."""
+        return self._call_sync("isWhitelisted")
+
+    @property
+    def is_banned(self) -> bool:
+        """Whether the account is banned."""
+        return self._call_sync("isBanned")
+
+
 class Player(Entity):
     """Player API (inherits Entity)."""
     def __init__(self, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, uuid: Optional[str] = None, name: Optional[str] = None) -> None:

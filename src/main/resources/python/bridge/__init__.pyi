@@ -862,6 +862,18 @@ class AreaEffectCloud(Entity):
 
 # ── Player ────────────────────────────────────────────────────────────
 
+class OfflinePlayer(ProxyBase):
+    def __init__(self, uuid: str | None = None, name: str | None = None) -> None: ...
+    name: str | None
+    uuid: str
+    is_online: bool
+    has_played_before: bool
+    first_played: int
+    last_played: int
+    is_op: bool
+    is_whitelisted: bool
+    is_banned: bool
+
 class Player(Entity):
     name: str
     uuid: str

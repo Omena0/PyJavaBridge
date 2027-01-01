@@ -4,7 +4,48 @@ from __future__ import annotations
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
+
+
+class OfflinePlayerTest(unittest.TestCase):
+    def test_reference_constructor_resolves_uuid_or_name(self) -> None:
+        account_by_uuid = OfflinePlayer(uuid="550e8400-e29b-41d4-a716-446655440000")
+        account_by_name = OfflinePlayer(name="Steve")
+
+        self.assertEqual(account_by_uuid._ref_type, "offline_player_uuid")
+        self.assertEqual(account_by_uuid._ref_id, "550e8400-e29b-41d4-a716-446655440000")
+        self.assertEqual(account_by_name._ref_type, "offline_player_name")
+        self.assertEqual(account_by_name._ref_id, "Steve")
+
+    def test_reference_constructor_rejects_missing_or_invalid_identity(self) -> None:
+        with self.assertRaisesRegex(ValueError, "requires either uuid or name"):
+            OfflinePlayer()
+        with self.assertRaisesRegex(ValueError, "either uuid or name"):
+            OfflinePlayer(uuid="550e8400-e29b-41d4-a716-446655440000", name="Steve")
+        with self.assertRaisesRegex(ValueError, "Invalid offline player UUID"):
+            OfflinePlayer(uuid="not-a-uuid")
+        with self.assertRaisesRegex(ValueError, "name cannot be empty"):
+            OfflinePlayer(name="")
+
+    def test_account_properties_use_synchronous_bukkit_reads(self) -> None:
+        account = OfflinePlayer.__new__(OfflinePlayer)
+        values = ["Steve", "550e8400-e29b-41d4-a716-446655440000", True, True, 1, 2, False, True, False]
+
+        with patch.object(OfflinePlayer, "_call_sync", side_effect=values) as call_sync:
+            self.assertEqual(account.name, "Steve")
+            self.assertEqual(account.uuid, "550e8400-e29b-41d4-a716-446655440000")
+            self.assertTrue(account.is_online)
+            self.assertTrue(account.has_played_before)
+            self.assertEqual(account.first_played, 1)
+            self.assertEqual(account.last_played, 2)
+            self.assertFalse(account.is_op)
+            self.assertTrue(account.is_whitelisted)
+            self.assertFalse(account.is_banned)
+
+        self.assertEqual(
+            [call.args[0] for call in call_sync.call_args_list],
+            ["getName", "getUniqueId", "isOnline", "hasPlayedBefore", "getFirstPlayed", "getLastPlayed", "isOp", "isWhitelisted", "isBanned"],
+        )
 
 
 class EntityBooleanTest(unittest.TestCase):

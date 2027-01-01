@@ -199,6 +199,7 @@ __all__ = [
     "ItemFrame",
     "FallingBlock",
     "AreaEffectCloud",
+    "OfflinePlayer",
     "Player",
     "World",
     "Firework",
