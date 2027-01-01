@@ -171,7 +171,7 @@ public class BridgeInstance {
         this.serializer = new BridgeSerializer(registry, gson, plugin);
         this.entitySpawner = new EntitySpawner(plugin.getLogger(), name);
         this.eventDispatcher = new EventDispatcher(plugin, serializer, name, pendingEvents,
-                this::sendNotification, this::send, gson);
+                this::send, gson);
         this.permissionsFacade = new PermissionsFacade(plugin, permissionAttachments);
         this.metricsFacade = new MetricsFacade(plugin);
         this.refFacade = new RefFacade(this);
@@ -3930,31 +3930,6 @@ public class BridgeInstance {
         sendCritical(response);
     }
 
-    /**
-     * Event/notification path: never blocks the caller and may drop under
-     * sustained backpressure. Critical protocol frames use {@link #send}.
-     */
-    public void sendNotification(JsonObject response) {
-        BridgeWriter writer = messageWriter;
-        if (writer == null || !running) {
-            return;
-        }
-        try {
-            byte[] payload = serializePayload(response);
-            if (!writer.submit(payload, false, 0L)) {
-                long dropped = writer.droppedNotifications();
-                if (dropped == 1L || (dropped & 0xFFL) == 0L) {
-                    plugin.getLogger().warning("[" + name + "] Dropped bridge notifications under backpressure: " + dropped);
-                }
-                return;
-            }
-            debugSent(response, null);
-        } catch (IOException e) {
-            logError("Failed to send notification", e);
-            handleWriterFailure(e);
-        }
-    }
-
     private void sendCritical(JsonObject response) {
         BridgeWriter writer = messageWriter;
         if (writer == null || !running) {
@@ -3963,7 +3938,7 @@ public class BridgeInstance {
         try {
             byte[] payload = serializePayload(response);
             long waitMs = BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread());
-            writer.submit(payload, true, waitMs);
+            writer.submit(payload, waitMs);
             debugSent(response, null);
         } catch (IOException e) {
             logError("Failed to send message", e);
@@ -3999,7 +3974,7 @@ public class BridgeInstance {
             payloads.add(serializePayload(response));
         }
         try {
-            writer.submitAll(payloads, true, BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread()));
+            writer.submitAll(payloads, BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread()));
             if (plugin.isDebugEnabled()) {
                 double ms = (System.nanoTime() - startNano) / 1_000_000.0;
                 plugin.broadcastDebug(String.format("[PJB] J2P (%.2fms) %s: batch %d responses",
@@ -4018,7 +3993,7 @@ public class BridgeInstance {
         }
         try {
             byte[] payload = serializePayload(response);
-            writer.submit(payload, true, BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread()));
+            writer.submit(payload, BridgeWriter.defaultWaitMs(Bukkit.isPrimaryThread()));
             debugSent(response, startNano);
         } catch (IOException e) {
             logError("Failed to send message", e);

@@ -50,6 +50,7 @@ The bridge implementation may use IPC, message serialization, queues, shared mem
 - Event handlers are managed by PJB. Async handlers are the default and are scheduled/managed automatically.
 - Every event is delivered to every applicable registered handler unless that registration explicitly declares a rate limit.
 - PJB must not silently discard events because the event stream is busy.
+- A script's event frames share one ordered, bounded outbound queue. If the bridge cannot accept a frame before its bounded capacity wait expires, PJB reports a bridge failure and shuts down that script rather than dropping an event and continuing with incomplete state. Delivery cannot be guaranteed after a bridge/process failure.
 
 **Synchronous events and waiting**
 
@@ -62,9 +63,7 @@ Some Minecraft events require the server thread to wait for Python, for example 
 - The timeout is therefore a limit on server-side waiting, not a Python execution deadline.
 - Late handler work remains the developer's responsibility. The API must not imply that a timed-out handler was cancelled or that its eventual effects are rolled back.
 
-**Open design**
-
-The precise dispatch and queueing strategy for asynchronous events, synchronous events, and bursts must be specified against the server's threading constraints. The no-loss delivery contract is fixed; whether dispatch uses queue draining, grouped transport messages, or another mechanism is an implementation choice. Synchronous events must retain the ability to return a timely decision to the server when required.
+Synchronous events retain the ability to return a timely decision to the server when required. Synchronous and asynchronous event frames use the same ordered writer; blocking behavior applies to waiting for a synchronous decision, not to delivery classification.
 
 ### 3.3 Commands
 

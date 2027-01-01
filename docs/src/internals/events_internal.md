@@ -131,6 +131,11 @@ it with `@event(timeout_ms=None)`.
 
 **While blocking**, Java calls `drainMainThreadQueue()` in a loop. This means Python's event handler can make API calls back to Java and they'll be processed — the event dispatch doesn't deadlock the main thread queue.
 
+Event frames are queued in order for both blocking and fire-and-forget
+subscriptions. If a Python process cannot drain its bounded writer queue before
+capacity expires, PJB fails and shuts down that script rather than dropping
+events and continuing with incomplete state.
+
 ```java
 awaitCompletion(pending.latch, effectiveTimeoutMs, plugin::drainMainThreadQueue);
 ```

@@ -1,7 +1,6 @@
 package com.pyjavabridge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,12 +29,12 @@ class BridgeWriterTest {
         BridgeWriter writer = new BridgeWriter("test", sink, 8, 1_000_000, cause -> { });
         writer.start();
         try {
-            assertTrue(writer.submit(frame("first"), true, 0));
+            writer.submit(frame("first"), 0);
             assertTrue(sink.writeStarted.await(2, TimeUnit.SECONDS), "writer should reach the pipe");
 
             long start = System.nanoTime();
-            assertTrue(writer.submit(frame("second"), true, 0));
-            assertTrue(writer.submit(frame("third"), true, 0));
+            writer.submit(frame("second"), 0);
+            writer.submit(frame("third"), 0);
             long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
             assertTrue(elapsedMs < 200, "enqueue must not wait for the OS pipe; took " + elapsedMs + "ms");
         } finally {
@@ -45,35 +44,22 @@ class BridgeWriterTest {
     }
 
     @Test
-    void saturatedQueueFailsCriticalFramesAndDropsNotifications() throws Exception {
+    void saturatedQueueFailsRatherThanDroppingFrames() throws Exception {
         BlockingOutputStream sink = new BlockingOutputStream();
         BridgeWriter writer = new BridgeWriter("test", sink, 3, 1_000_000, cause -> { });
         writer.start();
         try {
-            assertTrue(writer.submit(frame("in-flight"), true, 0));
+            writer.submit(frame("in-flight"), 0);
             assertTrue(sink.writeStarted.await(2, TimeUnit.SECONDS));
             for (int i = 0; i < 3; i++) {
-                assertTrue(writer.submit(frame("queued-" + i), true, 0));
+                writer.submit(frame("queued-" + i), 0);
             }
 
             long start = System.nanoTime();
-            assertThrows(IOException.class, () -> writer.submit(frame("overflow"), true, 0));
+            assertThrows(IOException.class, () -> writer.submit(frame("overflow"), 0));
             long elapsedMs = (System.nanoTime() - start) / 1_000_000L;
             assertTrue(elapsedMs < 500, "main-thread overflow must fail fast; took " + elapsedMs + "ms");
             assertTrue(writer.isFailed());
-
-            // Non-critical notifications are dropped explicitly once queue capacity remains full.
-            BlockingOutputStream notifySink = new BlockingOutputStream();
-            BridgeWriter notifications = new BridgeWriter("notify", notifySink, 2, 1_000_000, cause -> { });
-            notifications.start();
-            assertTrue(notifications.submit(frame("a"), true, 0));
-            assertTrue(notifySink.writeStarted.await(2, TimeUnit.SECONDS));
-            assertTrue(notifications.submit(frame("b"), true, 0));
-            assertTrue(notifications.submit(frame("c"), true, 0));
-            assertFalse(notifications.submit(frame("drop"), false, 0));
-            assertEquals(1L, notifications.droppedNotifications());
-            notifySink.release();
-            notifications.close(1000);
         } finally {
             sink.release();
             writer.close(1000);
@@ -86,7 +72,7 @@ class BridgeWriterTest {
         BridgeWriter writer = new BridgeWriter("test", sink, 4096, 4_000_000, cause -> { });
         writer.start();
         for (int i = 0; i < 300; i++) {
-            assertTrue(writer.submit(frame("message-" + i), true, 100));
+            writer.submit(frame("message-" + i), 100);
         }
         writer.close(3000);
 
@@ -109,7 +95,7 @@ class BridgeWriterTest {
             pool.submit(() -> {
                 start.await();
                 for (int i = 0; i < 100; i++) {
-                    writer.submit(frame(id + ":" + i), true, 200);
+                    writer.submit(frame(id + ":" + i), 200);
                 }
                 return null;
             });
@@ -152,11 +138,11 @@ class BridgeWriterTest {
             notified.countDown();
         });
         writer.start();
-        assertTrue(writer.submit(frame("boom"), true, 0));
+        writer.submit(frame("boom"), 0);
         assertTrue(notified.await(3, TimeUnit.SECONDS), "failure listener should run");
         assertTrue(writer.isFailed());
         assertTrue(cause.get() instanceof IOException);
-        assertThrows(IOException.class, () -> writer.submit(frame("later"), true, 0));
+        assertThrows(IOException.class, () -> writer.submit(frame("later"), 0));
     }
 
     @Test
@@ -164,7 +150,7 @@ class BridgeWriterTest {
         BlockingOutputStream sink = new BlockingOutputStream();
         BridgeWriter writer = new BridgeWriter("test", sink, 8, 1_000_000, cause -> { });
         writer.start();
-        assertTrue(writer.submit(frame("blocked"), true, 0));
+        writer.submit(frame("blocked"), 0);
         assertTrue(sink.writeStarted.await(2, TimeUnit.SECONDS));
 
         long start = System.nanoTime();

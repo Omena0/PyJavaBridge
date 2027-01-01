@@ -9,7 +9,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Consumer;
@@ -22,13 +21,9 @@ import java.util.function.Consumer;
  * block the Bukkit main thread. Both message count and byte capacity are
  * bounded.</p>
  *
- * <p>Overflow policy:</p>
- * <ul>
- *   <li>Critical protocol frames (calls, responses, errors, shutdown) wait for
- *       capacity only up to the caller-supplied deadline. If capacity is still
- *       unavailable the writer is failed loudly and pending work is aborted.</li>
- *   <li>Non-critical event notifications are dropped when the queue is full.</li>
- * </ul>
+ * <p>Frames wait for capacity only up to the caller-supplied deadline. If
+ * capacity is still unavailable the writer is failed loudly and pending work
+ * is aborted; events are never silently discarded while the script continues.</p>
  */
 final class BridgeWriter {
     interface FailureListener {
@@ -49,8 +44,6 @@ final class BridgeWriter {
     private final Deque<byte[]> queue = new ArrayDeque<>();
     private final AtomicBoolean failed = new AtomicBoolean(false);
     private final AtomicBoolean closed = new AtomicBoolean(false);
-    private final AtomicLong droppedNotifications = new AtomicLong();
-
     private long queuedBytes;
     private boolean draining = true;
     private Throwable failure;
@@ -80,10 +73,6 @@ final class BridgeWriter {
         return failure;
     }
 
-    long droppedNotifications() {
-        return droppedNotifications.get();
-    }
-
     int queuedMessages() {
         lock.lock();
         try {
@@ -106,13 +95,11 @@ final class BridgeWriter {
      * Enqueue one framed payload.
      *
      * @param payload  serialized message bytes (without the 4-byte length)
-     * @param critical whether the frame may be dropped under pressure
-     * @param waitMs   maximum time to wait for capacity (ignored when non-critical)
-     * @return true when enqueued, false when a non-critical frame was dropped
+     * @param waitMs maximum time to wait for capacity
      */
-    boolean submit(byte[] payload, boolean critical, long waitMs) throws IOException {
+    void submit(byte[] payload, long waitMs) throws IOException {
         if (payload == null) {
-            return false;
+            throw new IOException("Bridge message payload cannot be null");
         }
         if (payload.length > maxBytes) {
             throw new IOException("Bridge message exceeds write queue byte capacity");
@@ -127,10 +114,6 @@ final class BridgeWriter {
             while (queue.size() >= maxMessages || queuedBytes + payload.length > maxBytes) {
                 if (failed.get() || closed.get()) {
                     throw new IOException("Bridge writer is closed");
-                }
-                if (!critical) {
-                    droppedNotifications.incrementAndGet();
-                    return false;
                 }
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0L) {
@@ -153,7 +136,6 @@ final class BridgeWriter {
             queue.addLast(payload);
             queuedBytes += payload.length;
             notEmpty.signal();
-            return true;
         } finally {
             lock.unlock();
         }
@@ -163,9 +145,12 @@ final class BridgeWriter {
      * Enqueue a batch atomically with respect to capacity. Either every frame
      * is queued or none is.
      */
-    boolean submitAll(List<byte[]> payloads, boolean critical, long waitMs) throws IOException {
-        if (payloads == null || payloads.isEmpty()) {
-            return true;
+    void submitAll(List<byte[]> payloads, long waitMs) throws IOException {
+        if (payloads == null) {
+            throw new IOException("Bridge batch cannot be null");
+        }
+        if (payloads.isEmpty()) {
+            return;
         }
         long totalBytes = 0L;
         for (byte[] payload : payloads) {
@@ -185,10 +170,6 @@ final class BridgeWriter {
                     || queuedBytes + totalBytes > maxBytes) {
                 if (failed.get() || closed.get()) {
                     throw new IOException("Bridge writer is closed");
-                }
-                if (!critical) {
-                    droppedNotifications.incrementAndGet();
-                    return false;
                 }
                 long remaining = deadline - System.nanoTime();
                 if (remaining <= 0L) {
@@ -212,7 +193,6 @@ final class BridgeWriter {
                 queuedBytes += payload.length;
             }
             notEmpty.signalAll();
-            return true;
         } finally {
             lock.unlock();
         }

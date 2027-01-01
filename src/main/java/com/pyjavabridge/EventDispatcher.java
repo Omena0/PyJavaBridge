@@ -35,35 +35,28 @@ public class EventDispatcher {
     private final String name;
     private final Map<Integer, PendingEvent> pendingEvents;
     private final Consumer<JsonObject> sender;
-    private final Consumer<JsonObject> criticalSender;
     private final Gson gson;
 
     // Cache: (eventClass, methodName) -> Optional<Method> (empty = known-missing)
     private final ConcurrentHashMap<String, Optional<Method>> methodCache = new ConcurrentHashMap<>();
 
     EventDispatcher(PyJavaBridgePlugin plugin, BridgeSerializer serializer, String name,
-                    Map<Integer, PendingEvent> pendingEvents, Consumer<JsonObject> sender,
-                    Consumer<JsonObject> criticalSender, Gson gson) {
+                    Map<Integer, PendingEvent> pendingEvents, Consumer<JsonObject> sender, Gson gson) {
         this.plugin = plugin;
         this.serializer = serializer;
         this.name = name;
         this.pendingEvents = pendingEvents;
         this.sender = sender;
-        this.criticalSender = criticalSender;
         this.gson = gson;
     }
 
     /** Sends a pre-built event payload to the Python script. */
     public void sendEvent(String eventName, JsonObject payload) {
-        sendEvent(eventName, payload, false);
-    }
-
-    private void sendEvent(String eventName, JsonObject payload, boolean critical) {
         JsonObject message = new JsonObject();
         message.addProperty("type", "event");
         message.addProperty("event", eventName);
         message.add("payload", payload);
-        (critical ? criticalSender : sender).accept(message);
+        sender.accept(message);
     }
 
     /** Serializes and sends a Bukkit event to the Python script. */
@@ -178,9 +171,9 @@ public class EventDispatcher {
             pendingEvents.put(eventId, pending);
         }
 
-        // Cancellable decisions are protocol-critical and must not be dropped
-        // under backpressure; ordinary notifications may be dropped.
-        sendEvent(eventName, payload, waitForCompletion);
+        // All event frames use the bounded reliable writer. A saturated writer
+        // fails the script instead of silently losing a notification.
+        sendEvent(eventName, payload);
         if (!waitForCompletion) {
             return false;
         }
@@ -335,7 +328,7 @@ public class EventDispatcher {
         message.addProperty("type", "event_batch");
         message.addProperty("event", eventName);
         message.add("payloads", gson.toJsonTree(payloads));
-        criticalSender.accept(message);
+        sender.accept(message);
     }
 
     private Method getCachedMethod(Class<?> eventClass, String methodName) {

@@ -99,7 +99,7 @@ These unblock multiple API groups and should be implemented before broad surface
 - [ ] Add prefetch hit/miss/cost diagnostics.
 - [x] Implement the global synchronous-event wait limit and per-handler override, including None to disable the timeout.
 - [x] Ensure timeout stops server-thread waiting but does not cancel the Python handler; test late completion and late bridge operations.
-- [ ] Research event-burst and mixed sync/async dispatch behavior without silently dropping non-rate-limited events.
+- [x] Research event-burst and mixed sync/async dispatch behavior without silently dropping non-rate-limited events.
 
 **Acceptance:** property reads are valid at access time; event handlers see the state described by their event; timeouts never imply Python cancellation; delivery is lossless unless a handler explicitly opts into rate limiting.
 
