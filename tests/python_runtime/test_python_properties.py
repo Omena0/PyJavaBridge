@@ -4,7 +4,24 @@ from __future__ import annotations
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from bridge import Biome, Block, ChatVisibility, Chunk, Entity, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
+
+
+class EntityBooleanTest(unittest.TestCase):
+    def test_removed_entity_is_false(self) -> None:
+        entity = Entity.__new__(Entity)
+
+        with patch.object(Entity, "_call_sync", side_effect=EntityGoneException("removed")) as call_sync:
+            self.assertFalse(bool(entity))
+
+        self.assertEqual(call_sync.call_args.args, ("isValid",))
+
+    def test_unexpected_bridge_failure_is_not_hidden(self) -> None:
+        entity = Entity.__new__(Entity)
+
+        with patch.object(Entity, "_call_sync", side_effect=RuntimeError("bridge failed")):
+            with self.assertRaisesRegex(RuntimeError, "bridge failed"):
+                bool(entity)
 
 
 class TypedPersistentDataTest(unittest.TestCase):
