@@ -90,4 +90,11 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
     assert.equal(blockName(bot, X + 1, Y, Z + 1), 'stone')
     assert.equal(blockName(bot, X + 2, Y, Z + 2), 'gold_block')
   })
+
+  test('Chunk.set_force_loaded keeps a chunk loaded until released', async () => {
+    const r = await runCase(server, bot, 'world_chunk_force_loaded', { x: X, z: Z })
+
+    assert.equal(r.during, true)
+    assert.equal(r.after, false)
+  })
 })

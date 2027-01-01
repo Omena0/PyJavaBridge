@@ -4,7 +4,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 
 ## Paper + Mineflayer functional scenarios
 
-- `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, and `world.replace`; verifies preconditions, exact target blocks, unchanged nonmatching blocks, corners, and interior via Mineflayer's world view.
+- `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, `world.replace`, and chunk force-loading; verifies world state via Mineflayer and the chunk force-load lifecycle via the public wrapper.
 - `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, and health/food updates; independently checks Mineflayer inventory, received chat, position, and health.
 - `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
 - `functional_scoreboard.test.mjs`: sidebar objective title, exact score packets and updates, team membership/prefix, and objective/team cleanup; checks Mineflayer's received scoreboard and team packets.

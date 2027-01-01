@@ -3348,6 +3348,15 @@ class Chunk(ProxyBase):
         """The is loaded value."""
         return self._call_sync("isLoaded")
 
+    @property
+    def is_force_loaded(self) -> bool:
+        """Whether the server keeps this chunk loaded without nearby players."""
+        return self._call_sync("isForceLoaded")
+
+    def set_force_loaded(self, force_loaded: bool) -> BridgeCall:
+        """Force-load or release this chunk."""
+        return self._call("setForceLoaded", force_loaded)
+
 class Inventory(ProxyBase):
     """Inventory. Can belong to an entity or block entity, or exist as a standalone open inventory screen."""
     def __init__(self, size: int = 9, title: str = "", contents: Optional[List[Item | None]] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, ref_type: Optional[str] = None, ref_id: Optional[str] = None) -> None:

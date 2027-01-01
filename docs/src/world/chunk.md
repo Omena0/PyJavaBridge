@@ -62,6 +62,12 @@ The world this chunk is in.
 
 Whether this chunk is currently loaded in memory.
 
+### is_force_loaded
+
+- **Type:** `bool`
+
+Whether this chunk is kept loaded even when no players are nearby.
+
 ---
 
 ## Methods
@@ -108,3 +114,12 @@ Allow this chunk to be unloaded from memory. The server will unload it when no p
 - **Returns:** `Awaitable[bool]` — `True` if the chunk was unloaded successfully.
 
 > **Warning:** Unloading a chunk with players in it may cause issues. Only unload chunks you know are safe to release.
+
+### set_force_loaded
+
+```python
+await chunk.set_force_loaded(True)
+```
+
+Keep the chunk loaded independently of nearby players. Pass `False` to release
+the force-load state.

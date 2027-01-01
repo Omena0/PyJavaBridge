@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Block, NamespacedKey, PDCType, Player
+from bridge import Block, Chunk, NamespacedKey, PDCType, Player
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -62,6 +62,19 @@ class PersistentDataPropertyTest(unittest.TestCase):
 
         self.assertEqual(call_sync.call_args_list[0].args, ("getBlockPDC",))
         self.assertEqual(call_sync.call_count, 2)
+
+
+class ChunkForceLoadTest(unittest.TestCase):
+    def test_force_load_state_uses_chunk_api_methods(self) -> None:
+        chunk = Chunk.__new__(Chunk)
+
+        with patch.object(Chunk, "_call_sync", return_value=True) as call_sync:
+            self.assertTrue(chunk.is_force_loaded)
+        self.assertEqual(call_sync.call_args.args, ("isForceLoaded",))
+
+        with patch.object(Chunk, "_call", return_value="queued") as call:
+            self.assertEqual(chunk.set_force_loaded(True), "queued")
+        self.assertEqual(call.call_args.args, ("setForceLoaded", True))
 
 
 if __name__ == "__main__":

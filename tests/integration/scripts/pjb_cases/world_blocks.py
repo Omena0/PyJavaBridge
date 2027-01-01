@@ -88,3 +88,17 @@ async def world_replace(event: Any, data: Dict[str, Any]) -> Any:
             for z in range(z1, z2 + 1):
                 types.append(await _block_type(w, x, y, z))
     return {"types": types}
+
+
+@case("world_chunk_force_loaded")
+async def world_chunk_force_loaded(event: Any, data: Dict[str, Any]) -> Any:
+    """Toggle a real chunk's force-loaded state and release it afterward."""
+    w = await world(data)
+    chunk = await w.chunk_at(int(data["x"]) // 16, int(data["z"]) // 16)
+    await chunk.set_force_loaded(False)
+    try:
+        await chunk.set_force_loaded(True)
+        during = chunk.is_force_loaded
+    finally:
+        await chunk.set_force_loaded(False)
+    return {"during": during, "after": chunk.is_force_loaded}

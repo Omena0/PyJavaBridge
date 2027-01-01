@@ -137,7 +137,8 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 
 ### 9. World, chunk, biome, and block APIs
 
-- [ ] Complete Chunk: snapshots, persistent data, force loading, plugin tickets, entities/block entities, inhabited time, and chunk state.
+- [x] Add Chunk persistent-data access and force-loaded state control.
+- [ ] Complete Chunk snapshots, plugin tickets, entities/block entities, inhabited time, and remaining chunk state.
 - [ ] Add biome lookup/modification and biome-specific data.
 - [ ] Add complete WorldBorder, WorldInfo, and world configuration wrappers.
 - [ ] Expand structures and structure templates.
