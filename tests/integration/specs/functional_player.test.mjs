@@ -173,6 +173,8 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.ok(Number.isFinite(result.fly_speed))
     assert.ok(result.walk_speed >= -1 && result.walk_speed <= 1)
     assert.ok(result.fly_speed >= -1 && result.fly_speed <= 1)
+    assert.equal(typeof result.is_gliding, 'boolean')
+    assert.equal(typeof result.is_swimming, 'boolean')
   })
 
   test('spectator target follows an entity and restores the original game mode', async () => {

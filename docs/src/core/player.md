@@ -124,6 +124,18 @@ Whether the player is a server operator.
 
 Whether the player is currently flying.
 
+### is_gliding
+
+- **Type:** `bool`
+
+Whether the player is currently gliding with an elytra.
+
+### is_swimming
+
+- **Type:** `bool`
+
+Whether the player is currently swimming.
+
 ### walk_speed
 
 - **Type:** `float`

@@ -1715,6 +1715,16 @@ class Player(Entity):
         self._call_sync("setFlying", value)
 
     @property
+    def is_gliding(self) -> bool:
+        """Whether the player is gliding with an elytra."""
+        return self._call_sync("isGliding")
+
+    @property
+    def is_swimming(self) -> bool:
+        """Whether the player is swimming."""
+        return self._call_sync("isSwimming")
+
+    @property
     def is_sneaking(self) -> Any:
         """The is sneaking value."""
         return self._call_sync("isSneaking")

@@ -207,7 +207,12 @@ async def player_current_input(event: Any, data: Dict[str, Any]) -> Any:
 @case("player_movement_speeds")
 async def player_movement_speeds(event: Any, data: Dict[str, Any]) -> Any:
     player = event.player
-    return {"walk_speed": player.walk_speed, "fly_speed": player.fly_speed}
+    return {
+        "walk_speed": player.walk_speed,
+        "fly_speed": player.fly_speed,
+        "is_gliding": player.is_gliding,
+        "is_swimming": player.is_swimming,
+    }
 
 
 @case("player_spectator_target")

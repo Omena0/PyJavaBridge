@@ -486,5 +486,19 @@ class PlayerMovementSpeedsTest(unittest.TestCase):
         )
 
 
+class PlayerMovementStateTest(unittest.TestCase):
+    def test_gliding_and_swimming_properties_are_synchronous(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", side_effect=[True, False]) as call_sync:
+            self.assertTrue(player.is_gliding)
+            self.assertFalse(player.is_swimming)
+
+        self.assertEqual(
+            [call.args for call in call_sync.call_args_list],
+            [("isGliding",), ("isSwimming",)],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2641,6 +2641,12 @@ public class BridgeInstance {
             case "getFlySpeed" -> {
                 return player.getFlySpeed();
             }
+            case "isGliding" -> {
+                return player.isGliding();
+            }
+            case "isSwimming" -> {
+                return player.isSwimming();
+            }
             case "getIdleDurationSeconds" -> {
                 java.time.Duration idleDuration = player.getIdleDuration();
                 return idleDuration.getSeconds() + idleDuration.getNano() / 1_000_000_000.0;

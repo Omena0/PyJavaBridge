@@ -79,6 +79,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
   - [x] Chat-color and text-filtering preferences.
   - [x] Current player input.
   - [x] Current walk and fly speeds.
+  - [x] Current gliding and swimming state.
   - [x] Client view distance and simulation distance.
   - [x] Player-specific time and weather.
   - [x] Spectator target.
