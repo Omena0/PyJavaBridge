@@ -50,6 +50,29 @@ class EventDecoratorOptionTests(unittest.TestCase):
             ("player_interact", False, "NORMAL", 0, False, True, None),
         )
 
+    def test_handler_timeout_override_distinguishes_global_default_from_none(self) -> None:
+        @decorators.event
+        async def player_join(event: object) -> None:
+            return None
+
+        @decorators.event(timeout_ms=None)
+        async def player_quit(event: object) -> None:
+            return None
+
+        @decorators.event(timeout_ms=0)
+        async def player_kick(event: object) -> None:
+            return None
+
+        self.assertEqual(len(self.connection.subscriptions[0]), 7)
+        self.assertEqual(self.connection.subscriptions[1][-1], None)
+        self.assertEqual(self.connection.subscriptions[2][-1], 0)
+
+    def test_invalid_handler_timeout_is_rejected(self) -> None:
+        for value in (-1, True, "10"):
+            with self.subTest(value=value):
+                with self.assertRaises((TypeError, ValueError)):
+                    decorators.event(timeout_ms=value)
+
     def test_connection_serializes_event_subscription_options(self) -> None:
         connection = object.__new__(BridgeConnection)
         sent: list[dict[str, Any]] = []
@@ -69,6 +92,19 @@ class EventDecoratorOptionTests(unittest.TestCase):
             "ignore_cancelled": True,
             "event_type": "example.plugin.CustomEvent",
         }])
+
+    def test_connection_preserves_timeout_override_tri_state(self) -> None:
+        connection = object.__new__(BridgeConnection)
+        sent: list[dict[str, Any]] = []
+        connection.send = sent.append  # type: ignore[method-assign]
+
+        connection.subscribe("player_join", False, sync_timeout_ms=None)
+        connection.subscribe("player_quit", False, sync_timeout_ms=0)
+        connection.subscribe("player_kick", False)
+
+        self.assertIsNone(sent[0]["sync_timeout_ms"])
+        self.assertEqual(sent[1]["sync_timeout_ms"], 0)
+        self.assertNotIn("sync_timeout_ms", sent[2])
 
     def test_command_aliases_are_normalized_and_deduplicated(self) -> None:
         @decorators.command(aliases=["Market", " bazaar ", "market"])

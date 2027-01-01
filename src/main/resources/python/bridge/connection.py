@@ -56,6 +56,7 @@ else:
 
 # Reused constant to avoid recreating the tuple on every call
 _JSON_SEPARATORS = (",", ":")
+_DEFAULT_SYNC_TIMEOUT = object()
 
 # Frozenset for O(1) membership checks in _build_call_message
 _RESERVED_KWARGS = frozenset(("field", "value"))
@@ -224,7 +225,7 @@ class BridgeConnection:
             self._stdout.write(header + handshake)
             self._stdout.flush()
 
-    def subscribe(self, event_name: str, once_per_tick: bool, priority: str | EnumValue = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False, ignore_cancelled: bool = False, event_type: str | None = None) -> None:
+    def subscribe(self, event_name: str, once_per_tick: bool, priority: str | EnumValue = "NORMAL", throttle_ms: int = 0, non_blocking: bool = False, ignore_cancelled: bool = False, event_type: str | None = None, sync_timeout_ms: int | None | object = _DEFAULT_SYNC_TIMEOUT) -> None:
         """Subscribe to a Bukkit event on the Java side.
 
         Adds support for an optional `non_blocking` flag that scripts may
@@ -234,7 +235,7 @@ class BridgeConnection:
         priority_name = priority.name if isinstance(priority, EnumValue) else str(priority)
         if os.environ.get("PJB_DEBUG"):
             print(f"[PyJavaBridge] Subscribing to {event_name} once_per_tick={once_per_tick} priority={priority_name} throttle_ms={throttle_ms} non_blocking={non_blocking}")
-        self.send({
+        message = {
             "type": "subscribe",
             "event": event_name,
             "once_per_tick": once_per_tick,
@@ -243,7 +244,10 @@ class BridgeConnection:
             "non_blocking": non_blocking,
             "ignore_cancelled": ignore_cancelled,
             "event_type": event_type,
-        })
+        }
+        if sync_timeout_ms is not _DEFAULT_SYNC_TIMEOUT:
+            message["sync_timeout_ms"] = sync_timeout_ms
+        self.send(message)
 
     def register_command(self, name: str, permission: Optional[str] = None, completions: Optional[dict] = None, has_tab_complete: bool = False, description: Optional[str] = None, aliases: Optional[List[str]] = None, usage: Optional[str] = None) -> None:
         """Register a command name with the server."""

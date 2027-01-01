@@ -97,7 +97,7 @@ These unblock multiple API groups and should be implemented before broad surface
 - [ ] Research access-count lifetime/decay and fetch-cost estimates; implement a budgeted prefetch planner.
 - [ ] Preserve correct on-demand reads when a value was not prefetched.
 - [ ] Add prefetch hit/miss/cost diagnostics.
-- [ ] Implement the global synchronous-event wait limit and per-handler override, including None to disable the timeout.
+- [x] Implement the global synchronous-event wait limit and per-handler override, including None to disable the timeout.
 - [ ] Ensure timeout stops server-thread waiting but does not cancel the Python handler; test late completion and late bridge operations.
 - [ ] Research event-burst and mixed sync/async dispatch behavior without silently dropping non-rate-limited events.
 

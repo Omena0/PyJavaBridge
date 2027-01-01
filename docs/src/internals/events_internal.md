@@ -124,21 +124,22 @@ Fields are serialized with the full bridge serializer, so you get proper proxy o
 
 The Java event handler thread **blocks** while waiting for Python to respond. This is necessary for cancellation/modification to work — Java must wait for Python's answer before the event proceeds.
 
-**Timeout:** 1 second. If Python doesn't respond in time, the event continues unmodified.
+**Timeout:** the default `sync-event-timeout-ms` is 10 milliseconds. If Python
+doesn't respond in time, the event proceeds without applying that handler's
+late decision. An event handler may override this timeout or explicitly disable
+it with `@event(timeout_ms=None)`.
 
 **While blocking**, Java calls `drainMainThreadQueue()` in a loop. This means Python's event handler can make API calls back to Java and they'll be processed — the event dispatch doesn't deadlock the main thread queue.
 
 ```java
-while (System.currentTimeMillis() < deadline && pending.latch.getCount() > 0) {
-    plugin.drainMainThreadQueue();  // Process API calls while waiting
-    pending.latch.await(5, TimeUnit.MILLISECONDS);
-}
+awaitCompletion(pending.latch, effectiveTimeoutMs, plugin::drainMainThreadQueue);
 ```
 
 ### Implications
 
 - Event handlers should be **fast**. Long operations delay the event (and the server tick).
 - Each script receives events independently with its own timeout.
+- A timeout stops Java's wait only; it does not cancel the Python handler.
 - Non-cancellable events (no `id` field) are fire-and-forget — Java doesn't block.
 
 ---

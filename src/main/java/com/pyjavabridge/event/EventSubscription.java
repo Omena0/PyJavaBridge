@@ -74,6 +74,13 @@ public class EventSubscription implements Listener {
             boolean oncePerTick, EventPriority priority, long throttleMs, Class<? extends Event> overrideClass,
             boolean ignoreCancelled)
             throws ClassNotFoundException {
+        this(plugin, instance, eventName, oncePerTick, priority, throttleMs, overrideClass, ignoreCancelled, null);
+    }
+
+    public EventSubscription(PyJavaBridgePlugin plugin, BridgeInstance instance, String eventName,
+            boolean oncePerTick, EventPriority priority, long throttleMs, Class<? extends Event> overrideClass,
+            boolean ignoreCancelled, Long syncTimeoutOverrideMs)
+            throws ClassNotFoundException {
         this.pluginRef = plugin;
         this.eventClass = overrideClass != null ? overrideClass : resolveEventClass(eventName);
         this.priority = priority != null ? priority : EventPriority.NORMAL;
@@ -82,6 +89,7 @@ public class EventSubscription implements Listener {
         final String eventNameRef = eventName;
         final boolean oncePerTickRef = oncePerTick;
         final long throttleMsRef = throttleMs;
+        final Long syncTimeoutOverrideMsRef = syncTimeoutOverrideMs;
         this.executor = (listener, event) -> {
             if (!eventClass.isInstance(event)) {
                 return;
@@ -109,7 +117,7 @@ public class EventSubscription implements Listener {
                     }
                 }
             }
-            instanceRef.sendEvent(event, eventNameRef);
+            instanceRef.sendEvent(event, eventNameRef, syncTimeoutOverrideMsRef);
         };
     }
 

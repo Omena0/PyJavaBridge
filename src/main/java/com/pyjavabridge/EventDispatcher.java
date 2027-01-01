@@ -76,24 +76,30 @@ public class EventDispatcher {
      * complete handling (non-blocking = true => do not wait).
      */
     public void sendEvent(Event event, String eventName, Boolean nonBlockingOverride) {
+        sendEvent(event, eventName, nonBlockingOverride, null);
+    }
+
+    public void sendEvent(Event event, String eventName, Boolean nonBlockingOverride, Long syncTimeoutOverrideMs) {
         if (eventName.equalsIgnoreCase("block_explode")) {
             if (event instanceof BlockExplodeEvent blockExplodeEvent) {
-                handleBlockExplode(blockExplodeEvent.blockList(), event, eventName);
+                handleBlockExplode(blockExplodeEvent.blockList(), event, eventName, syncTimeoutOverrideMs);
                 return;
             }
             if (event instanceof EntityExplodeEvent entityExplodeEvent) {
-                handleBlockExplode(entityExplodeEvent.blockList(), event, eventName);
+                handleBlockExplode(entityExplodeEvent.blockList(), event, eventName, syncTimeoutOverrideMs);
                 return;
             }
             return;
         }
         if (event instanceof EntityExplodeEvent && eventName.equalsIgnoreCase("entity_explode")) {
             JsonObject payload = baseEventPayload(event, eventName);
-            dispatchCancellableEvent(event, eventName, payload, CancelMode.EVENT, plugin.getEventTimeoutMs(), nonBlockingOverride);
+            dispatchCancellableEvent(event, eventName, payload, CancelMode.EVENT, plugin.getEventTimeoutMs(),
+                    nonBlockingOverride, syncTimeoutOverrideMs);
             return;
         }
         JsonObject payload = baseEventPayload(event, eventName);
-        dispatchCancellableEvent(event, eventName, payload, CancelMode.EVENT, plugin.getEventTimeoutMs(), nonBlockingOverride);
+        dispatchCancellableEvent(event, eventName, payload, CancelMode.EVENT, plugin.getEventTimeoutMs(),
+                nonBlockingOverride, syncTimeoutOverrideMs);
     }
 
     private JsonObject baseEventPayload(Event event, String eventName) {
@@ -147,7 +153,7 @@ public class EventDispatcher {
     }
 
     private boolean dispatchCancellableEvent(Event event, String eventName, JsonObject payload,
-            CancelMode cancelMode, long timeoutMs, Boolean nonBlockingOverride) {
+            CancelMode cancelMode, long timeoutMs, Boolean nonBlockingOverride, Long syncTimeoutOverrideMs) {
         boolean cancellable = event instanceof org.bukkit.event.Cancellable;
         // Only cancellable events require a synchronous decision before Bukkit
         // resumes. Non-cancellable notifications are dispatched asynchronously;
@@ -181,44 +187,49 @@ public class EventDispatcher {
 
         PendingEvent pending = pendingEvents.get(eventId);
         if (pending != null) {
+            long effectiveTimeoutMs = syncTimeoutOverrideMs != null
+                    ? syncTimeoutOverrideMs
+                    : Bukkit.isPrimaryThread() ? plugin.getSyncEventTimeoutMs() : timeoutMs;
+            boolean completed = false;
+            boolean interrupted = false;
             try {
-                long effectiveTimeoutMs = Bukkit.isPrimaryThread()
-                        ? plugin.getSyncEventTimeoutMs()
-                        : timeoutMs;
-                long deadline = System.currentTimeMillis() + effectiveTimeoutMs;
-                try {
-                    while (System.currentTimeMillis() < deadline && pending.latch.getCount() > 0) {
-                        plugin.drainMainThreadQueue();
-                        pending.latch.await(Math.min(2L, Math.max(1L, deadline - System.currentTimeMillis())),
-                                java.util.concurrent.TimeUnit.MILLISECONDS);
+                completed = awaitCompletion(pending.latch, effectiveTimeoutMs, plugin::drainMainThreadQueue);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+                interrupted = true;
+                completed = pending.latch.getCount() == 0;
+            }
+            boolean noTimeout = effectiveTimeoutMs < 0;
+            if (!completed) {
+                pendingEvents.remove(eventId, pending);
+            }
+            if (!noTimeout && !completed && !interrupted) {
+                plugin.getLogger().warning("[" + name + "] Event handler timed out for " + eventName
+                        + " after " + effectiveTimeoutMs + "ms");
+            }
+            try {
+                if (completed) {
+                    boolean cancelRequested = pending.cancelRequested.get();
+                    if (pending.chatOverride != null && isChatEvent(pending.event)) {
+                        if (pending.cancellable != null) {
+                            pending.cancellable.setCancelled(true);
+                        }
+                        String message = pending.chatOverride;
+                        Bukkit.getScheduler().runTask(plugin,
+                                () -> Bukkit.getServer().broadcast(net.kyori.adventure.text.Component.text(message)));
                     }
-                } catch (InterruptedException ignored) {
-                    Thread.currentThread().interrupt();
-                }
-                boolean cancelRequested = pending.cancelRequested.get();
-                if (pending.chatOverride != null && isChatEvent(pending.event)) {
-                    if (pending.cancellable != null) {
+                    if (pending.damageOverride != null && pending.event instanceof EntityDamageEvent damageEvent) {
+                        damageEvent.setDamage(pending.damageOverride);
+                    }
+                    if (pending.respawnOverride != null && pending.event instanceof org.bukkit.event.player.PlayerRespawnEvent respawnEvent) {
+                        respawnEvent.setRespawnLocation(pending.respawnOverride);
+                    }
+                    if (pending.targetOverrideSet && pending.event instanceof EntityTargetEvent targetEvent) {
+                        targetEvent.setTarget(pending.targetOverride instanceof org.bukkit.entity.LivingEntity le ? le : null);
+                    }
+                    if (cancelRequested && cancelMode == CancelMode.EVENT && pending.cancellable != null) {
                         pending.cancellable.setCancelled(true);
                     }
-                    String message = pending.chatOverride;
-                    Bukkit.getScheduler().runTask(plugin,
-                            () -> Bukkit.getServer().broadcast(net.kyori.adventure.text.Component.text(message)));
-                }
-                if (pending.damageOverride != null && pending.event instanceof EntityDamageEvent damageEvent) {
-                    damageEvent.setDamage(pending.damageOverride);
-                }
-                if (pending.respawnOverride != null && pending.event instanceof org.bukkit.event.player.PlayerRespawnEvent respawnEvent) {
-                    respawnEvent.setRespawnLocation(pending.respawnOverride);
-                }
-                if (pending.targetOverrideSet && pending.event instanceof EntityTargetEvent targetEvent) {
-                    targetEvent.setTarget(pending.targetOverride instanceof org.bukkit.entity.LivingEntity le ? le : null);
-                }
-                if (cancelRequested && cancelMode == CancelMode.EVENT && pending.cancellable != null) {
-                    pending.cancellable.setCancelled(true);
-                }
-                if (pending.latch.getCount() > 0) {
-                    plugin.getLogger().warning("[" + name + "] Event handler timed out for " + eventName
-                            + " after " + effectiveTimeoutMs + "ms");
                 }
             } finally {
                 pendingEvents.remove(eventId);
@@ -238,7 +249,8 @@ public class EventDispatcher {
                 || event instanceof io.papermc.paper.event.player.AsyncChatEvent;
     }
 
-    private void handleBlockExplode(List<org.bukkit.block.Block> blocks, Event event, String eventName) {
+    private void handleBlockExplode(List<org.bukkit.block.Block> blocks, Event event, String eventName,
+            Long syncTimeoutOverrideMs) {
         if (blocks.isEmpty()) {
             return;
         }
@@ -264,22 +276,28 @@ public class EventDispatcher {
             payloads.add(payload);
         }
         sendBatch(eventName, payloads);
-        long effectiveTimeoutMs = Bukkit.isPrimaryThread()
-                ? plugin.getSyncExplosionTimeoutMs()
-                : plugin.getExplosionTimeoutMs();
-        long deadline = System.currentTimeMillis() + effectiveTimeoutMs;
+        long effectiveTimeoutMs = syncTimeoutOverrideMs != null
+                ? syncTimeoutOverrideMs
+                : Bukkit.isPrimaryThread() ? plugin.getSyncExplosionTimeoutMs() : plugin.getExplosionTimeoutMs();
+        boolean completed = false;
+        boolean interrupted = false;
         try {
-            while (System.currentTimeMillis() < deadline && batchLatch.getCount() > 0) {
-                plugin.drainMainThreadQueue();
-                batchLatch.await(Math.min(2L, Math.max(1L, deadline - System.currentTimeMillis())),
-                        java.util.concurrent.TimeUnit.MILLISECONDS);
-            }
+            completed = awaitCompletion(batchLatch, effectiveTimeoutMs, plugin::drainMainThreadQueue);
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
+            interrupted = true;
+            completed = batchLatch.getCount() == 0;
         }
-        if (batchLatch.getCount() > 0) {
-            plugin.getLogger().warning("[" + name + "] Explosion handler timed out for " + eventName
-                    + " after " + effectiveTimeoutMs + "ms (" + batchLatch.getCount() + " pending blocks)");
+        if (!completed) {
+            for (PendingEvent pending : batch) {
+                if (pending.latch.getCount() > 0) {
+                    pendingEvents.remove(pending.id, pending);
+                }
+            }
+            if (effectiveTimeoutMs >= 0 && !interrupted) {
+                plugin.getLogger().warning("[" + name + "] Explosion handler timed out for " + eventName
+                        + " after " + effectiveTimeoutMs + "ms (" + batchLatch.getCount() + " pending blocks)");
+            }
         }
         java.util.Iterator<org.bukkit.block.Block> iterator = blocks.iterator();
         // Build identity map for O(1) lookup instead of O(n*m) nested loop
@@ -299,6 +317,17 @@ public class EventDispatcher {
         for (PendingEvent pending : batch) {
             pendingEvents.remove(pending.id);
         }
+    }
+
+    static boolean awaitCompletion(java.util.concurrent.CountDownLatch latch, long timeoutMs,
+            Runnable mainThreadPump) throws InterruptedException {
+        long deadline = timeoutMs < 0 ? Long.MAX_VALUE : System.currentTimeMillis() + timeoutMs;
+        while (latch.getCount() > 0 && (timeoutMs < 0 || System.currentTimeMillis() < deadline)) {
+            mainThreadPump.run();
+            long waitMs = timeoutMs < 0 ? 2L : Math.min(2L, Math.max(1L, deadline - System.currentTimeMillis()));
+            latch.await(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
+        }
+        return latch.getCount() == 0;
     }
 
     private void sendBatch(String eventName, List<JsonObject> payloads) {

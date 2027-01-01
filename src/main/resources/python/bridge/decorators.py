@@ -14,7 +14,7 @@ from typing import Annotated, Any, Awaitable, Callable, Dict, List, Literal, Opt
 __all__ = ["event", "task", "on_tick", "TickEvent", "command", "preserve"]
 
 from bridge.utils import _command_signature_params, _parse_command_tokens
-from bridge.connection import BridgeConnection
+from bridge.connection import BridgeConnection, _DEFAULT_SYNC_TIMEOUT
 from bridge.types import EnumValue, EventPriority
 
 
@@ -54,6 +54,7 @@ def event(
     non_blocking: bool = False,
     ignore_cancelled: bool = False,
     event_type: str | None = None,
+    timeout_ms: int | None | object = _DEFAULT_SYNC_TIMEOUT,
 ) -> Callable[[Callable[[object], R]], Callable[[object], R]] | Callable[[object], R]:
     """
     :decorator: event()
@@ -70,7 +71,13 @@ def event(
     :param bool non_blocking: Ignore the return value of the event. Server will not wait for event completion.
     :param bool ignore_cancelled: Skip this handler when the Bukkit event is already cancelled.
     :param str event_type: Fully qualified Java event class name. Overrides name-based discovery.
+    :param int | None timeout_ms: Override the synchronous event wait timeout; None waits without a deadline.
     """
+    if timeout_ms is not _DEFAULT_SYNC_TIMEOUT and timeout_ms is not None:
+        if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int):
+            raise TypeError("timeout_ms must be a non-negative integer or None")
+        if timeout_ms < 0:
+            raise ValueError("timeout_ms must be non-negative or None")
 
     def decorator(handler: Callable[[object], R]) -> Callable[[object], R]:
         """Register *handler* for the event derived from its name."""
@@ -79,7 +86,19 @@ def event(
         conn.on(event_name, cast(Callable[[object], Awaitable[None]], handler))
         # Preserve backwards-compatible subscribe signature while forwarding
         # the optional `non_blocking` flag which some scripts may declare.
-        conn.subscribe(event_name, once_per_tick, priority, throttle_ms, non_blocking, ignore_cancelled, event_type)
+        subscribe_args = (
+            event_name,
+            once_per_tick,
+            priority,
+            throttle_ms,
+            non_blocking,
+            ignore_cancelled,
+            event_type,
+        )
+        if timeout_ms is _DEFAULT_SYNC_TIMEOUT:
+            conn.subscribe(*subscribe_args)
+        else:
+            conn.subscribe(*subscribe_args, timeout_ms)
 
         def _unregister() -> None:
             """Remove this handler from the event bus."""

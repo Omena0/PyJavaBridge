@@ -21,6 +21,27 @@ from_location = event.fields.get("from")
 
 Event-specific attributes remain convenient for ordinary handlers; `event.fields` is useful for generic handlers and code that needs to inspect which payload keys were actually supplied.
 
+## Synchronous event wait timeout
+
+The global `sync-event-timeout-ms` configuration bounds how long the server
+waits for a Python decision on synchronous cancellable events. A handler can
+override it with `timeout_ms`:
+
+```python
+@event(timeout_ms=25)
+async def player_interact(e):
+    ...
+
+@event(timeout_ms=None)
+async def entity_damage(e):
+    # Wait without a deadline for this handler.
+    ...
+```
+
+Omit `timeout_ms` to use the global setting. `None` explicitly disables the
+deadline; a non-negative integer supplies a per-handler deadline. When a
+deadline expires, Java continues without the handler's decision, but Python
+execution is not cancelled and late side effects are not rolled back.
 
 ## Event-specific payload types
 

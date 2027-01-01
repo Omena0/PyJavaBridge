@@ -1069,6 +1069,19 @@ public class BridgeInstance {
         }
 
         try {
+            Long syncTimeoutOverrideMs = null;
+            if (message.has("sync_timeout_ms")) {
+                if (message.get("sync_timeout_ms").isJsonNull()) {
+                    syncTimeoutOverrideMs = -1L;
+                } else {
+                    long requestedTimeout = message.get("sync_timeout_ms").getAsLong();
+                    if (requestedTimeout < 0 || requestedTimeout > Integer.MAX_VALUE) {
+                        throw new IllegalArgumentException("sync_timeout_ms must be between 0 and "
+                                + Integer.MAX_VALUE + ", or null for no timeout");
+                    }
+                    syncTimeoutOverrideMs = requestedTimeout;
+                }
+            }
 
             plugin.getLogger().info(
                     "[" + name + "] Subscribing to event " + eventName + " (oncePerTick=" + oncePerTick + ")");
@@ -1076,19 +1089,21 @@ public class BridgeInstance {
                 if (eventTypeName != null) {
                     Class<? extends Event> eventType = resolveExplicitEventType(eventTypeName);
                     EventSubscription subscription = new EventSubscription(plugin, this, eventName, oncePerTick,
-                            priority, throttleMs, eventType, ignoreCancelled);
+                            priority, throttleMs, eventType, ignoreCancelled, syncTimeoutOverrideMs);
                     subscription.register();
                     subscriptions.put(eventName, subscription);
                     subscriptionNonBlocking.put(eventName, nonBlocking);
                 } else if (eventName.equalsIgnoreCase("block_explode")) {
                 EventSubscription blockSub = new EventSubscription(plugin, this, eventName, oncePerTick,
-                        priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class, ignoreCancelled);
+                        priority, throttleMs, org.bukkit.event.block.BlockExplodeEvent.class, ignoreCancelled,
+                        syncTimeoutOverrideMs);
 
                 blockSub.register();
                 subscriptions.put(eventName + "#block", blockSub);
                 subscriptionNonBlocking.put(eventName + "#block", nonBlocking);
                 EventSubscription entitySub = new EventSubscription(plugin, this, eventName, oncePerTick,
-                        priority, throttleMs, org.bukkit.event.entity.EntityExplodeEvent.class, ignoreCancelled);
+                        priority, throttleMs, org.bukkit.event.entity.EntityExplodeEvent.class, ignoreCancelled,
+                        syncTimeoutOverrideMs);
 
                 entitySub.register();
                 subscriptions.put(eventName + "#entity", entitySub);
@@ -1097,7 +1112,7 @@ public class BridgeInstance {
             } else {
                 try {
                     EventSubscription subscription = new EventSubscription(plugin, this, eventName, oncePerTick,
-                            priority, throttleMs, null, ignoreCancelled);
+                            priority, throttleMs, null, ignoreCancelled, syncTimeoutOverrideMs);
 
                     subscription.register();
                     subscriptions.put(eventName, subscription);
@@ -3747,6 +3762,10 @@ public class BridgeInstance {
     }
 
     public void sendEvent(Event event, String eventName) {
+        sendEvent(event, eventName, null);
+    }
+
+    public void sendEvent(Event event, String eventName, Long syncTimeoutOverrideMs) {
         // Determine if any local subscriptions for this event declared
         // non-blocking semantics. If the scripts explicitly subscribed
         // with non_blocking=true for all matching keys, treat this as
@@ -3774,7 +3793,7 @@ public class BridgeInstance {
             nonBlockingOverride = allNonBlocking;
         }
 
-        eventDispatcher.sendEvent(event, eventName, nonBlockingOverride);
+        eventDispatcher.sendEvent(event, eventName, nonBlockingOverride, syncTimeoutOverrideMs);
     }
 
     public Entity spawnEntityWithOptions(World world, Object locationObj, Object typeObj,
