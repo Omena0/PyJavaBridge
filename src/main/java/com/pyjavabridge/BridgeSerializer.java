@@ -39,6 +39,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -1141,11 +1142,35 @@ public class BridgeSerializer {
 
         if (argsObj != null) {
             for (Map.Entry<String, JsonElement> entry : argsObj.entrySet()) {
-                options.put(entry.getKey(), deserialize(entry.getValue()));
+                options.put(entry.getKey(), deserializeArgument(entry.getValue()));
             }
         }
 
         return options;
+    }
+
+    private Object deserializeArgument(JsonElement element) {
+        if (element == null || element.isJsonNull()) return null;
+        if (element.isJsonArray()) {
+            List<Object> values = new ArrayList<>();
+            for (JsonElement child : element.getAsJsonArray()) {
+                values.add(deserializeArgument(child));
+            }
+            return values;
+        }
+        if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            if (object.has("__handle__") || object.has("__ref__") || object.has("__value__")
+                    || object.has("__uuid__") || object.has("__enum__")) {
+                return deserialize(element);
+            }
+            Map<String, Object> values = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                values.put(entry.getKey(), deserializeArgument(entry.getValue()));
+            }
+            return values;
+        }
+        return deserialize(element);
     }
 
     public Object getField(Object target, String field) throws Exception {
