@@ -268,6 +268,8 @@ export class TestServer {
       '-XX:+UseG1GC',
       '-Dcom.mojang.eula.agree=true',
       '-Ddisable.watchdog=true',
+      // Reuse Paper's downloaded and patched files instead of rebuilding them in every fresh server directory.
+      `-DbundlerRepoDir=${path.join(CACHE_DIR, 'paper')}`,
       '-jar',
       this.serverJar,
       '--nogui',
