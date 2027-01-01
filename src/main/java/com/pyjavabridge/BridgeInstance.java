@@ -3481,8 +3481,20 @@ public class BridgeInstance {
         }
         // WorldCreator
         if ("createWorld".equals(method) && !args.isEmpty()) {
-            Map<?, ?> opts = args.get(0) instanceof Map<?, ?> m ? m : Map.of("name", String.valueOf(args.get(0)));
-            String worldName = String.valueOf(opts.get("name"));
+            Object options = args.get(0);
+            Map<?, ?> opts;
+            if (options instanceof JsonObject jsonObject) {
+                opts = serializer.deserializeArgsObject(jsonObject);
+            } else if (options instanceof Map<?, ?> optionsMap) {
+                opts = optionsMap;
+            } else if (options instanceof String name) {
+                opts = Map.of("name", name);
+            } else {
+                throw new IllegalArgumentException("createWorld requires a name or settings mapping");
+            }
+            if (!(opts.get("name") instanceof String worldName) || worldName.isBlank()) {
+                throw new IllegalArgumentException("createWorld requires a non-empty world name");
+            }
             org.bukkit.WorldCreator creator = new org.bukkit.WorldCreator(worldName);
             if (opts.containsKey("environment")) {
                 creator.environment(World.Environment.valueOf(String.valueOf(opts.get("environment")).toUpperCase()));

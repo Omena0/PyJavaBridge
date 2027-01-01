@@ -5,6 +5,15 @@ from typing import Any, Dict
 from .registry import case
 
 
+@case("server_create_existing_world")
+async def server_create_existing_world(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import server
+
+    name = str(server.worlds[0].name)
+    world = await server.create_world(name)
+    return {"requested": name, "actual": str(world.name)}
+
+
 @case("server_metadata_broadcast")
 async def server_metadata_broadcast(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import server

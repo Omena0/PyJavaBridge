@@ -28,6 +28,11 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     await closeBot(bot)
   })
 
+  test('create_world deserializes settings and returns an already-loaded world by name', async () => {
+    const result = await runCase(server, bot, 'server_create_existing_world', {})
+    assert.equal(result.actual, result.requested)
+  })
+
   test('server metadata and player list match the real server and broadcast reaches both players', async () => {
     const token = `PJB-SERVER-BROADCAST-${Date.now()}`
     const firstReceipt = waitForChat(bot, token, { label: 'broadcast received by first player' })
