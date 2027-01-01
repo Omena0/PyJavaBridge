@@ -1667,6 +1667,10 @@ class OfflinePlayer(ProxyBase):
         """Whether the account is on the server whitelist."""
         return self._call_sync("isWhitelisted")
 
+    def set_whitelisted(self, value: bool) -> BridgeCall:
+        """Set whether the account is on the server whitelist."""
+        return self._call_ff("setWhitelisted", value)
+
     @property
     def is_banned(self) -> bool:
         """Whether the account is banned."""

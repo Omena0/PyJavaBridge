@@ -25,6 +25,13 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     by_uuid = OfflinePlayer(uuid=player_uuid)
     by_name = OfflinePlayer(name=player_name)
     profile = by_uuid.profile
+    original_whitelisted = by_uuid.is_whitelisted
+    try:
+        await by_uuid.set_whitelisted(not original_whitelisted)
+        whitelist_after_update = by_uuid.is_whitelisted
+    finally:
+        await by_uuid.set_whitelisted(original_whitelisted)
+    whitelist_after_restore = by_uuid.is_whitelisted
     pdc_key = NamespacedKey("pjb_test", f"offline_view_{uuid4().hex}")
     try:
         await event.player.set_persistent_data_value(pdc_key, PDCType.INTEGER, 42)
@@ -61,6 +68,8 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "last_played": by_uuid.last_played,
         "is_op": by_uuid.is_op,
         "is_whitelisted": by_uuid.is_whitelisted,
+        "whitelist_after_update": whitelist_after_update,
+        "whitelist_after_restore": whitelist_after_restore,
         "is_banned": by_uuid.is_banned,
         "profile_uuid": profile.uuid,
         "profile_name": profile.name,

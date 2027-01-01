@@ -47,6 +47,13 @@ class OfflinePlayerTest(unittest.TestCase):
             ["getName", "getUniqueId", "isOnline", "hasPlayedBefore", "getFirstPlayed", "getLastPlayed", "isOp", "isWhitelisted", "isBanned"],
         )
 
+    def test_whitelist_state_mutates_asynchronously(self) -> None:
+        account = OfflinePlayer.__new__(OfflinePlayer)
+
+        with patch.object(OfflinePlayer, "_call_ff", return_value="queued") as call_ff:
+            self.assertEqual(account.set_whitelisted(True), "queued")
+        self.assertEqual(call_ff.call_args.args, ("setWhitelisted", True))
+
     def test_statistics_read_synchronously_and_mutate_asynchronously(self) -> None:
         account = OfflinePlayer.__new__(OfflinePlayer)
 

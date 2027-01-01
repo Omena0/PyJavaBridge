@@ -47,6 +47,8 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.equal(result.is_op, true)
     assert.equal(result.is_whitelisted, false)
     assert.equal(result.is_banned, false)
+    assert.equal(result.whitelist_after_update, true)
+    assert.equal(result.whitelist_after_restore, false)
     assert.equal(result.profile_uuid, result.uuid)
     assert.equal(result.profile_name, result.name)
     assert.equal(typeof result.profile_complete, 'boolean')

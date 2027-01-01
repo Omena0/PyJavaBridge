@@ -33,6 +33,8 @@ Provide exactly one of `uuid` or `name`. Invalid UUIDs and empty names raise `Va
 
 These are synchronous reads. Use `Player` for operations that require the player to be online.
 
+Use `await account.set_whitelisted(value)` to change whitelist state.
+
 ## Statistics
 
 Statistics can be read synchronously and changed asynchronously, whether the player is online or offline.
