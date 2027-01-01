@@ -97,4 +97,10 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
     assert.equal(r.during, true)
     assert.equal(r.after, false)
   })
+
+  test('Chunk.set_inhabited_time updates the real chunk counter', async () => {
+    const r = await runCase(server, bot, 'world_chunk_inhabited_time', { x: X, z: Z })
+
+    assert.ok(r.observed >= r.requested)
+  })
 })

@@ -68,6 +68,12 @@ Whether this chunk is currently loaded in memory.
 
 Whether this chunk is kept loaded even when no players are nearby.
 
+### inhabited_time
+
+- **Type:** `int`
+
+The number of ticks this chunk has been inhabited.
+
 ---
 
 ## Methods
@@ -123,3 +129,11 @@ await chunk.set_force_loaded(True)
 
 Keep the chunk loaded independently of nearby players. Pass `False` to release
 the force-load state.
+
+### set_inhabited_time
+
+```python
+await chunk.set_inhabited_time(1200)
+```
+
+Set the chunk's inhabited tick count.

@@ -77,5 +77,18 @@ class ChunkForceLoadTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("setForceLoaded", True))
 
 
+class ChunkInhabitedTimeTest(unittest.TestCase):
+    def test_inhabited_time_uses_synchronous_get_and_async_set(self) -> None:
+        chunk = Chunk.__new__(Chunk)
+
+        with patch.object(Chunk, "_call_sync", return_value=1200) as call_sync:
+            self.assertEqual(chunk.inhabited_time, 1200)
+        self.assertEqual(call_sync.call_args.args, ("getInhabitedTime",))
+
+        with patch.object(Chunk, "_call", return_value="queued") as call:
+            self.assertEqual(chunk.set_inhabited_time(1800), "queued")
+        self.assertEqual(call.call_args.args, ("setInhabitedTime", 1800))
+
+
 if __name__ == "__main__":
     unittest.main()

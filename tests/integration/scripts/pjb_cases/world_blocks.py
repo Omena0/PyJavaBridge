@@ -102,3 +102,18 @@ async def world_chunk_force_loaded(event: Any, data: Dict[str, Any]) -> Any:
     finally:
         await chunk.set_force_loaded(False)
     return {"during": during, "after": chunk.is_force_loaded}
+
+
+@case("world_chunk_inhabited_time")
+async def world_chunk_inhabited_time(event: Any, data: Dict[str, Any]) -> Any:
+    """Set and read a chunk's inhabited time, restoring the original value."""
+    w = await world(data)
+    chunk = await w.chunk_at(int(data["x"]) // 16, int(data["z"]) // 16)
+    original = chunk.inhabited_time
+    requested = max(original + 10_000, 10_000_000)
+    try:
+        await chunk.set_inhabited_time(requested)
+        observed = chunk.inhabited_time
+    finally:
+        await chunk.set_inhabited_time(original)
+    return {"requested": requested, "observed": observed}

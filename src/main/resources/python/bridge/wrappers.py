@@ -3357,6 +3357,15 @@ class Chunk(ProxyBase):
         """Force-load or release this chunk."""
         return self._call("setForceLoaded", force_loaded)
 
+    @property
+    def inhabited_time(self) -> int:
+        """The number of ticks this chunk has been inhabited."""
+        return self._call_sync("getInhabitedTime")
+
+    def set_inhabited_time(self, ticks: int) -> BridgeCall:
+        """Set the number of ticks this chunk has been inhabited."""
+        return self._call("setInhabitedTime", ticks)
+
 class Inventory(ProxyBase):
     """Inventory. Can belong to an entity or block entity, or exist as a standalone open inventory screen."""
     def __init__(self, size: int = 9, title: str = "", contents: Optional[List[Item | None]] = None, handle: Optional[int] = None, type_name: Optional[str] = None, fields: Optional[Dict[str, Any]] = None, target: Optional[str] = None, ref_type: Optional[str] = None, ref_id: Optional[str] = None) -> None:
