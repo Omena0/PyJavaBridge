@@ -555,6 +555,8 @@ The server may cap these values according to its configured distances.
 
 `player.is_allowing_server_listings` reports whether the client permits this
 player to appear in server listings.
+`player.is_chat_colors_enabled` and `player.is_text_filtering_enabled` report
+the corresponding client preferences.
 
 `player.current_input` is a synchronous snapshot of the client's movement
 controls. It provides boolean `forward`, `backward`, `left`, `right`, `jump`,

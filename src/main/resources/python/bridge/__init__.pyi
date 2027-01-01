@@ -962,6 +962,8 @@ class Player(Entity):
     def set_health_scaled(self, value: bool) -> Awaitable[None]: ...
     client_view_distance: int
     is_allowing_server_listings: bool
+    is_chat_colors_enabled: bool
+    is_text_filtering_enabled: bool
     current_input: PlayerInput
     view_distance: int
     def set_view_distance(self, distance: int) -> Awaitable[None]: ...

@@ -310,12 +310,20 @@ class PlayerIdleDurationTest(unittest.TestCase):
 
 
 class PlayerClientOptionsTest(unittest.TestCase):
-    def test_server_listing_preference_is_a_synchronous_property(self) -> None:
+    def test_client_preferences_are_synchronous_properties(self) -> None:
         player = Player.__new__(Player)
 
         with patch.object(Player, "_call_sync", return_value=True) as call_sync:
             self.assertTrue(player.is_allowing_server_listings)
         self.assertEqual(call_sync.call_args.args, ("isAllowingServerListings",))
+
+        with patch.object(Player, "_call_sync", return_value=False) as call_sync:
+            self.assertFalse(player.is_chat_colors_enabled)
+        self.assertEqual(call_sync.call_args.args, ("isChatColorsEnabled",))
+
+        with patch.object(Player, "_call_sync", return_value=True) as call_sync:
+            self.assertTrue(player.is_text_filtering_enabled)
+        self.assertEqual(call_sync.call_args.args, ("isTextFilteringEnabled",))
 
 
 class PlayerCurrentInputTest(unittest.TestCase):

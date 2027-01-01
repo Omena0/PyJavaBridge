@@ -2607,6 +2607,12 @@ public class BridgeInstance {
                 player.resetIdleDuration();
                 return null;
             }
+            case "isChatColorsEnabled" -> {
+                return player.getClientOption(com.destroystokyo.paper.ClientOption.CHAT_COLORS_ENABLED);
+            }
+            case "isTextFilteringEnabled" -> {
+                return player.getClientOption(com.destroystokyo.paper.ClientOption.TEXT_FILTERING_ENABLED);
+            }
             case "getCurrentInput" -> {
                 org.bukkit.Input input = player.getCurrentInput();
                 if (input == null) {

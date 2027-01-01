@@ -153,7 +153,12 @@ async def player_distances(event: Any, data: Dict[str, Any]) -> Any:
 
 @case("player_client_options")
 async def player_client_options(event: Any, data: Dict[str, Any]) -> Any:
-    return {"allowing_server_listings": event.player.is_allowing_server_listings}
+    player = event.player
+    return {
+        "allowing_server_listings": player.is_allowing_server_listings,
+        "chat_colors_enabled": player.is_chat_colors_enabled,
+        "text_filtering_enabled": player.is_text_filtering_enabled,
+    }
 
 
 @case("player_current_input")

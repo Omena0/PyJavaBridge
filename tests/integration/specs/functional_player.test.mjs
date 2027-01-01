@@ -122,10 +122,12 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.ok(result.client_view_distance > 0)
   })
 
-  test('client server-listing preference is exposed as a boolean', async () => {
+  test('client preferences are exposed as booleans', async () => {
     const result = await runCase(server, bot, 'player_client_options', {})
 
     assert.equal(typeof result.allowing_server_listings, 'boolean')
+    assert.equal(typeof result.chat_colors_enabled, 'boolean')
+    assert.equal(typeof result.text_filtering_enabled, 'boolean')
   })
 
   test('current input reports movement controls pressed by the client', async () => {

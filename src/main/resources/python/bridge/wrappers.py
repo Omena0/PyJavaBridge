@@ -1826,6 +1826,16 @@ class Player(Entity):
         return self._call_sync("isAllowingServerListings")
 
     @property
+    def is_chat_colors_enabled(self) -> bool:
+        """Return whether the client has chat colors enabled."""
+        return self._call_sync("isChatColorsEnabled")
+
+    @property
+    def is_text_filtering_enabled(self) -> bool:
+        """Return whether the client has text filtering enabled."""
+        return self._call_sync("isTextFilteringEnabled")
+
+    @property
     def current_input(self) -> PlayerInput:
         """Return a snapshot of the player's current movement controls."""
         return self._call_sync("getCurrentInput")
