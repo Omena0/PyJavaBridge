@@ -124,6 +124,18 @@ Whether the player is a server operator.
 
 Whether the player is currently flying.
 
+### walk_speed
+
+- **Type:** `float`
+
+Current walking speed multiplier. Update it with `await player.set_walk_speed(speed)`.
+
+### fly_speed
+
+- **Type:** `float`
+
+Current flying speed multiplier. Update it with `await player.set_fly_speed(speed)`.
+
 ### is_sneaking
 
 - **Type:** `bool`

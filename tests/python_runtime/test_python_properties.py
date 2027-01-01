@@ -472,5 +472,19 @@ class PlayerCurrentInputTest(unittest.TestCase):
         self.assertEqual(call_sync.call_args.args, ("getCurrentInput",))
 
 
+class PlayerMovementSpeedsTest(unittest.TestCase):
+    def test_walk_and_fly_speed_properties_are_synchronous(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", side_effect=[0.2, 0.1]) as call_sync:
+            self.assertEqual(player.walk_speed, 0.2)
+            self.assertEqual(player.fly_speed, 0.1)
+
+        self.assertEqual(
+            [call.args for call in call_sync.call_args_list],
+            [("getWalkSpeed",), ("getFlySpeed",)],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

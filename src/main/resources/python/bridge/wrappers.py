@@ -1769,6 +1769,16 @@ class Player(Entity):
         """How long the player has been sleeping (ticks)."""
         return self._call_sync("getSleepTicks")
 
+    @property
+    def walk_speed(self) -> float:
+        """The player's current walking speed multiplier."""
+        return self._call_sync("getWalkSpeed")
+
+    @property
+    def fly_speed(self) -> float:
+        """The player's current flying speed multiplier."""
+        return self._call_sync("getFlySpeed")
+
     def set_walk_speed(self, speed: float) -> BridgeCall:
         """Set the walk speed."""
         return self._call_ff("setWalkSpeed", speed)

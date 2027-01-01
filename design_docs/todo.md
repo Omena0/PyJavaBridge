@@ -132,6 +132,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add Paper Player resource-pack status and multiple-pack controls.
 - [x] Add Paper Player client display settings and skin parts.
 - [x] Add Paper Player current-input snapshot.
+- [x] Add synchronous Player walk/fly speed readback properties.
 - [x] Add Paper Player chat-color and text-filtering preferences.
 - [x] Add Paper Player server-listing preference.
 - [x] Add Paper Player idle-duration read/reset.

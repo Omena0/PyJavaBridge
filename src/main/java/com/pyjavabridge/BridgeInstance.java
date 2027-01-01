@@ -2635,6 +2635,12 @@ public class BridgeInstance {
 
     private Object invokePlayerMethod(Player player, String method, List<Object> args) throws Exception {
         switch (method) {
+            case "getWalkSpeed" -> {
+                return player.getWalkSpeed();
+            }
+            case "getFlySpeed" -> {
+                return player.getFlySpeed();
+            }
             case "getIdleDurationSeconds" -> {
                 java.time.Duration idleDuration = player.getIdleDuration();
                 return idleDuration.getSeconds() + idleDuration.getNano() / 1_000_000_000.0;

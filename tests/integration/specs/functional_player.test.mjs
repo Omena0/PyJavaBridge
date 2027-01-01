@@ -167,6 +167,14 @@ describe('Player operations (oracle: real bot state)', () => {
     }
   })
 
+  test('walk and flight speed properties report current player values', async () => {
+    const result = await runCase(server, bot, 'player_movement_speeds', {})
+    assert.ok(Number.isFinite(result.walk_speed))
+    assert.ok(Number.isFinite(result.fly_speed))
+    assert.ok(result.walk_speed >= -1 && result.walk_speed <= 1)
+    assert.ok(result.fly_speed >= -1 && result.fly_speed <= 1)
+  })
+
   test('spectator target follows an entity and restores the original game mode', async () => {
     const result = await runCase(server, bot, 'player_spectator_target', {})
 

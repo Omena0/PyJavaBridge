@@ -204,6 +204,12 @@ async def player_current_input(event: Any, data: Dict[str, Any]) -> Any:
     return event.player.current_input
 
 
+@case("player_movement_speeds")
+async def player_movement_speeds(event: Any, data: Dict[str, Any]) -> Any:
+    player = event.player
+    return {"walk_speed": player.walk_speed, "fly_speed": player.fly_speed}
+
+
 @case("player_spectator_target")
 async def player_spectator_target(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import EntityType, GameMode, Location
