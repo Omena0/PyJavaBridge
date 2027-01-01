@@ -108,6 +108,23 @@ async def player_time_weather(event: Any, data: Dict[str, Any]) -> Any:
     }
 
 
+@case("player_health_scaling")
+async def player_health_scaling(event: Any, data: Dict[str, Any]) -> Any:
+    player = event.player
+    original_scale = player.health_scale
+    original_scaled = player.is_health_scaled
+    try:
+        await player.set_health_scaled(True)
+        await player.set_health_scale(40.0)
+        scale = player.health_scale
+        scaled = player.is_health_scaled
+    finally:
+        await player.set_health_scale(original_scale)
+        await player.set_health_scaled(original_scaled)
+
+    return {"scale": scale, "scaled": scaled}
+
+
 @case("player_reset_inventory")
 async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     inventory = event.player.inventory

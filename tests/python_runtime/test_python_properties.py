@@ -205,5 +205,26 @@ class PlayerTimeWeatherTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("resetPlayerWeather",))
 
 
+class PlayerHealthScalingTest(unittest.TestCase):
+    def test_health_scaling_reads_and_mutations_use_paper_methods(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", side_effect=[40.0, True]) as call_sync:
+            self.assertEqual(player.health_scale, 40.0)
+            self.assertTrue(player.is_health_scaled)
+        self.assertEqual([call.args for call in call_sync.call_args_list], [
+            ("getHealthScale",),
+            ("isHealthScaled",),
+        ])
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_health_scale(40.0), "queued")
+        self.assertEqual(call.call_args.args, ("setHealthScale", 40.0))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_health_scaled(True), "queued")
+        self.assertEqual(call.call_args.args, ("setHealthScaled", True))
+
+
 if __name__ == "__main__":
     unittest.main()

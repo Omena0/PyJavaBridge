@@ -526,6 +526,19 @@ await player.set_player_weather(WeatherType.DOWNFALL)
 await player.reset_player_weather()
 ```
 
+### Health scaling
+
+`player.health_scale` is the maximum health displayed to the player, and
+`player.is_health_scaled` reports whether custom scaling is enabled.
+
+```python
+await player.set_health_scaled(True)
+await player.set_health_scale(40.0)
+await player.set_health_scaled(False)
+```
+
+Changing the display scale does not change the player's actual health.
+
 ### scoreboard (setter)
 
 ```python

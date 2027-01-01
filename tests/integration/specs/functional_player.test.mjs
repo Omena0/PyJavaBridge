@@ -105,4 +105,12 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.equal(result.time_relative, false)
     assert.equal(result.weather, 'DOWNFALL')
   })
+
+  test('health scaling changes the displayed maximum without changing base health', async () => {
+    const result = await runCase(server, bot, 'player_health_scaling', {})
+
+    assert.equal(result.scale, 40)
+    assert.equal(result.scaled, true)
+    assert.equal(bot.health, 20)
+  })
 })

@@ -1798,6 +1798,24 @@ class Player(Entity):
         return self._call("resetPlayerWeather")
 
     @property
+    def health_scale(self) -> float:
+        """Return the player's health display scale."""
+        return self._call_sync("getHealthScale")
+
+    @property
+    def is_health_scaled(self) -> bool:
+        """Whether the player has a custom health display scale."""
+        return self._call_sync("isHealthScaled")
+
+    def set_health_scale(self, scale: float) -> BridgeCall:
+        """Set the player's displayed maximum health."""
+        return self._call("setHealthScale", scale)
+
+    def set_health_scaled(self, value: bool) -> BridgeCall:
+        """Enable or disable the player's custom health display scale."""
+        return self._call("setHealthScaled", value)
+
+    @property
     def name(self) -> Any:
         """The name value."""
         return self.fields.get("name")
