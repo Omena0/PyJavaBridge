@@ -572,6 +572,23 @@ order = player.player_list_order
 await player.set_player_list_order(order + 1)
 ```
 
+### Custom chat completions
+
+Set, add, or remove custom suggestions shown to this player while typing chat.
+Each suggestion is a string:
+
+```python
+await player.set_custom_chat_completions(["spawn", "home"])
+await player.add_custom_chat_completions(["warp"])
+await player.remove_custom_chat_completions(["home"])
+```
+
+Set an empty list to clear the custom suggestions:
+
+```python
+await player.set_custom_chat_completions([])
+```
+
 ### scoreboard (setter)
 
 ```python

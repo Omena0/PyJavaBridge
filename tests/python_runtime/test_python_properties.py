@@ -280,5 +280,21 @@ class PlayerListOrderTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("setPlayerListOrder", 42))
 
 
+class PlayerCustomChatCompletionsTest(unittest.TestCase):
+    def test_completion_updates_use_paper_method_names_and_lists(self) -> None:
+        player = Player.__new__(Player)
+        completions = ["spawn", "home"]
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_custom_chat_completions(completions), "queued")
+            self.assertEqual(call.call_args.args, ("setCustomChatCompletions", completions))
+
+            self.assertEqual(player.add_custom_chat_completions(completions), "queued")
+            self.assertEqual(call.call_args.args, ("addCustomChatCompletions", completions))
+
+            self.assertEqual(player.remove_custom_chat_completions(completions), "queued")
+            self.assertEqual(call.call_args.args, ("removeCustomChatCompletions", completions))
+
+
 if __name__ == "__main__":
     unittest.main()

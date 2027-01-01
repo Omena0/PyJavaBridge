@@ -135,4 +135,25 @@ describe('Player operations (oracle: real bot state)', () => {
 
     assert.equal(result.order, 42)
   })
+
+  test('custom chat completions reach the client with set, add, and remove actions', async () => {
+    const packets = []
+    const onPacket = (data, meta) => {
+      if (meta.name === 'chat_suggestions') packets.push(data)
+    }
+    bot._client.on('packet', onPacket)
+    try {
+      const result = await runCase(server, bot, 'player_custom_chat_completions', {})
+      assert.equal(result.updated, true)
+      await waitUntil(() => packets.length === 4, { label: 'custom chat completion packets' })
+      assert.deepEqual(packets, [
+        { action: 2, entries: ['pjb:test:base'] },
+        { action: 0, entries: ['pjb:test:added'] },
+        { action: 1, entries: ['pjb:test:base'] },
+        { action: 2, entries: [] },
+      ])
+    } finally {
+      bot._client.off('packet', onPacket)
+    }
+  })
 })

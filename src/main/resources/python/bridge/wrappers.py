@@ -1856,6 +1856,18 @@ class Player(Entity):
         """Set this player's ordering value in the player list."""
         return self._call("setPlayerListOrder", order)
 
+    def set_custom_chat_completions(self, completions: List[str]) -> BridgeCall:
+        """Replace this player's custom chat completion suggestions."""
+        return self._call("setCustomChatCompletions", completions)
+
+    def add_custom_chat_completions(self, completions: List[str]) -> BridgeCall:
+        """Add custom chat completion suggestions for this player."""
+        return self._call("addCustomChatCompletions", completions)
+
+    def remove_custom_chat_completions(self, completions: List[str]) -> BridgeCall:
+        """Remove custom chat completion suggestions for this player."""
+        return self._call("removeCustomChatCompletions", completions)
+
     @property
     def name(self) -> Any:
         """The name value."""

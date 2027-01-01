@@ -199,6 +199,20 @@ async def player_list_order(event: Any, data: Dict[str, Any]) -> Any:
     return {"order": observed_order}
 
 
+@case("player_custom_chat_completions")
+async def player_custom_chat_completions(event: Any, data: Dict[str, Any]) -> Any:
+    player = event.player
+    prefix = "pjb:test:"
+    try:
+        await player.set_custom_chat_completions([prefix + "base"])
+        await player.add_custom_chat_completions([prefix + "added"])
+        await player.remove_custom_chat_completions([prefix + "base"])
+    finally:
+        await player.set_custom_chat_completions([])
+
+    return {"updated": True}
+
+
 @case("player_reset_inventory")
 async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     inventory = event.player.inventory
