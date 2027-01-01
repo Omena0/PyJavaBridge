@@ -2078,6 +2078,11 @@ public class BridgeInstance {
                 setPersistentDataValue(world.getPersistentDataContainer(), args);
                 return null;
             }
+            case "removeWorldPDCValue" -> {
+                if (args.isEmpty()) throw new IllegalArgumentException("remove PDC value requires a key");
+                world.getPersistentDataContainer().remove(toNamespacedKey(args.get(0)));
+                return null;
+            }
             case "hasWorldPDCValue" -> {
                 return hasPersistentDataValue(world.getPersistentDataContainer(), args);
             }

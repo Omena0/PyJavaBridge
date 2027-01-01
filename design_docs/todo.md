@@ -146,7 +146,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [ ] Add complete WorldBorder, WorldInfo, and world configuration wrappers.
 - [ ] Expand structures and structure templates.
 - [ ] Complete world/block ray-tracing options and advanced entity targeting/nearby queries.
-- [ ] Add world-level plugin messaging and PDC.
+- [ ] Add world-level plugin messaging.
 - [ ] Add generic BlockState and TileState wrappers.
 - [ ] Complete BlockData and typed block-data subtypes.
 - [ ] Add specialized block states (containers, furnaces, brewing stands, dispensers, spawners, signs, banners, lecterns, beehives, command/structure blocks, and others).
@@ -176,7 +176,6 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add typed scalar and primitive-array PDC value access for BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, STRING, BYTE_ARRAY, INTEGER_ARRAY, and LONG_ARRAY.
 - [ ] Add custom PDC types and PDC support for block states and offline players.
 - [x] Add PDC support for entities, items, chunks, and worlds alongside players and blocks.
-- [ ] Support PDC on entities, chunks, worlds, items, block states, offline players, and players.
 - [ ] Add Bukkit Metadatable, MetadataValue, and plugin-owned metadata.
 - [x] Make NamespacedKey a first-class Python type.
 

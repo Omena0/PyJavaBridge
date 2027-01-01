@@ -127,7 +127,8 @@ ArmorStand, Villager, ItemFrame, FallingBlock and AreaEffectCloud.
 - More structure and structure-template functionality.
 - Complete world and block ray-tracing options.
 - Advanced entity targeting and nearby-entity query options.
-- Complete world-level plugin messaging and PDC.
+- Complete world-level plugin messaging.
+- [x] Support typed PDC values on worlds.
 
 [BLOCK AND BLOCK STATE API]
 - Generic BlockState wrapper.
@@ -211,8 +212,10 @@ not a complete wrapper around Bukkit's native LootTable API.
 - MetadataValue and plugin-owned metadata.
 - [x] NamespacedKey as a first-class Python type.
 
-Current Player/Block persistence helpers are primarily
-string-based and are not a complete PDC wrapper.
+Common holders support typed scalar, array, and nested-container values;
+Player and Block also provide string convenience helpers. Custom types,
+block-state and offline-player holders, and the complete Bukkit PDC surface
+remain incomplete.
 
 [TEXT, CHAT AND CLIENT-FACING UI]
 - Native Adventure Component API.

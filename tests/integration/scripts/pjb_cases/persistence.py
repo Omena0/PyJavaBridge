@@ -191,3 +191,24 @@ async def typed_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
         "block_string_map_value": block_string_map_value,
         "block_reset": str((await world.block_at(x, y, z)).type),
     }
+
+
+@case("world_pdc_roundtrip")
+async def world_pdc_roundtrip(event: Any, data: Dict[str, Any]) -> Any:
+    """Round-trip and remove a world-level typed persistent value."""
+    from bridge import NamespacedKey, PDCType, server
+
+    world = await server.world(str(data.get("world", "world")))
+    key = NamespacedKey("pjb_test", f"world_pdc/{data['token']}")
+    try:
+        await world.set_persistent_data_value(key, PDCType.STRING, "winter")
+        value = world.get_persistent_data_value(key, PDCType.STRING)
+        has_before_remove = world.has_persistent_data_value(key, PDCType.STRING)
+    finally:
+        await world.remove_persistent_data_value(key)
+
+    return {
+        "value": value,
+        "has_before_remove": has_before_remove,
+        "has_after_remove": world.has_persistent_data_value(key, PDCType.STRING),
+    }

@@ -2212,6 +2212,10 @@ class World(ProxyBase):
             raise TypeError("value_type must be a PDCType")
         return self._call("setWorldPDCValue", key, value_type.name, value)
 
+    def remove_persistent_data_value(self, key: NamespacedKey | str) -> BridgeCall:
+        """Remove a persistent value regardless of its stored type."""
+        return self._call("removeWorldPDCValue", key)
+
     def has_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[Any]) -> bool:
         if not isinstance(value_type, PDCType):
             raise TypeError("value_type must be a PDCType")

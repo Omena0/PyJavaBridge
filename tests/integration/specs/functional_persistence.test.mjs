@@ -122,4 +122,15 @@ describe('Config/State/Cooldown (oracle: files on disk + real timing)', () => {
     assert.equal(result.block_string_map_value, 'block-value')
     assert.equal(result.block_reset, 'AIR')
   })
+
+  test('world PDC values round-trip and can be removed', async () => {
+    const result = await runCase(server, bot, 'world_pdc_roundtrip', {
+      token: `world_${Date.now()}`,
+      world: 'world',
+    })
+
+    assert.equal(result.value, 'winter')
+    assert.equal(result.has_before_remove, true)
+    assert.equal(result.has_after_remove, false)
+  })
 })

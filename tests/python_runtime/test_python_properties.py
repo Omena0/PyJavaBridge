@@ -117,6 +117,16 @@ class WorldBiomeTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("setBiome", 1, 64, 2, Biome.DESERT))
 
 
+class WorldPersistentDataTest(unittest.TestCase):
+    def test_world_typed_pdc_remove_passes_only_the_key(self) -> None:
+        world = World.__new__(World)
+        key = NamespacedKey("my_plugin", "season")
+
+        with patch.object(World, "_call", return_value="queued") as call:
+            self.assertEqual(world.remove_persistent_data_value(key), "queued")
+        self.assertEqual(call.call_args.args, ("removeWorldPDCValue", key))
+
+
 class PluginApiTest(unittest.TestCase):
     def test_plugin_manager_uses_typed_synchronous_lookups(self) -> None:
         manager = PluginManager.__new__(PluginManager)

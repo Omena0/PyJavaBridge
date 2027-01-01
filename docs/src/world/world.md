@@ -170,7 +170,12 @@ season = world.get_persistent_data_value(
     NamespacedKey("my_plugin", "season"),
     PDCType.STRING,
 )
+if world.has_persistent_data_value(NamespacedKey("my_plugin", "season"), PDCType.STRING):
+    await world.remove_persistent_data_value(NamespacedKey("my_plugin", "season"))
 ```
+
+`remove_persistent_data_value(key)` removes the key regardless of its stored
+type.
 
 ### block_at
 
