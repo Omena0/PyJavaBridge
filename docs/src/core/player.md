@@ -553,6 +553,9 @@ await player.set_simulation_distance(2)
 
 The server may cap these values according to its configured distances.
 
+`player.is_allowing_server_listings` reports whether the client permits this
+player to appear in server listings.
+
 ### Spectator target
 
 `player.spectator_target` is the entity currently followed by a spectator, or

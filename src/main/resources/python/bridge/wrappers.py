@@ -1821,6 +1821,11 @@ class Player(Entity):
         return self._call_sync("getClientViewDistance")
 
     @property
+    def is_allowing_server_listings(self) -> bool:
+        """Return whether the client allows the player to appear in server listings."""
+        return self._call_sync("isAllowingServerListings")
+
+    @property
     def view_distance(self) -> int:
         """Return the view distance currently used for this player."""
         return self._call_sync("getViewDistance")

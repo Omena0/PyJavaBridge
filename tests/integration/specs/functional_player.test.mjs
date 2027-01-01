@@ -122,6 +122,12 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.ok(result.client_view_distance > 0)
   })
 
+  test('client server-listing preference is exposed as a boolean', async () => {
+    const result = await runCase(server, bot, 'player_client_options', {})
+
+    assert.equal(typeof result.allowing_server_listings, 'boolean')
+  })
+
   test('spectator target follows an entity and restores the original game mode', async () => {
     const result = await runCase(server, bot, 'player_spectator_target', {})
 

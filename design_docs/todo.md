@@ -129,6 +129,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Add spectator target control.
 - [x] Add player-list ordering controls.
 - [ ] Complete other Paper player features: client options/input, resource-pack status/multiple packs, and cookies.
+- [x] Add Paper Player server-listing preference.
 - [x] Add Paper Player idle-duration read/reset.
 - [x] Add Paper custom chat completion controls.
 

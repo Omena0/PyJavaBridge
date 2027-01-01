@@ -309,5 +309,14 @@ class PlayerIdleDurationTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("resetIdleDuration",))
 
 
+class PlayerClientOptionsTest(unittest.TestCase):
+    def test_server_listing_preference_is_a_synchronous_property(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", return_value=True) as call_sync:
+            self.assertTrue(player.is_allowing_server_listings)
+        self.assertEqual(call_sync.call_args.args, ("isAllowingServerListings",))
+
+
 if __name__ == "__main__":
     unittest.main()
