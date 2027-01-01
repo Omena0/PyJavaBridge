@@ -32,6 +32,13 @@ async def server_plugin_metadata(event: Any, data: Dict[str, Any]) -> Any:
     if plugin is None:
         return {"found": False}
 
+    await manager.enable_plugin(plugin)
+    missing_plugin_disable_rejected = False
+    try:
+        await manager.disable_plugin("PJB-no-such-plugin")
+    except ValueError:
+        missing_plugin_disable_rejected = True
+
     return {
         "found": True,
         "listed": any(candidate.name == plugin.name for candidate in manager.plugins),
@@ -42,4 +49,5 @@ async def server_plugin_metadata(event: Any, data: Dict[str, Any]) -> Any:
         "data_folder": plugin.data_folder,
         "enabled": plugin.enabled,
         "manager_enabled": manager.is_plugin_enabled(plugin.name),
+        "missing_plugin_disable_rejected": missing_plugin_disable_rejected,
     }

@@ -141,6 +141,28 @@ class PluginApiTest(unittest.TestCase):
         self.assertEqual(call_sync.call_args_list[1].args, ("getPlugin", "Example"))
         self.assertEqual(call_sync.call_args_list[2].args, ("isPluginEnabled", "Example"))
 
+    def test_plugin_enable_disable_accept_objects_or_exact_names(self) -> None:
+        manager = PluginManager.__new__(PluginManager)
+        plugin = Plugin.__new__(Plugin)
+
+        with patch.object(PluginManager, "_call", return_value="queued") as call:
+            self.assertEqual(manager.enable_plugin(plugin), "queued")
+            self.assertEqual(call.call_args.args, ("enablePlugin", plugin))
+            self.assertEqual(manager.disable_plugin(plugin), "queued")
+            self.assertEqual(call.call_args.args, ("disablePlugin", plugin))
+
+        with patch.object(PluginManager, "get_plugin", return_value=plugin):
+            with patch.object(PluginManager, "_call", return_value="queued") as call:
+                self.assertEqual(manager.enable_plugin("Example"), "queued")
+                self.assertEqual(call.call_args.args, ("enablePlugin", plugin))
+
+        with patch.object(PluginManager, "get_plugin", return_value=None):
+            with self.assertRaisesRegex(ValueError, "No plugin named 'Missing'"):
+                manager.disable_plugin("Missing")
+
+        with self.assertRaises(TypeError):
+            manager.enable_plugin(object())  # type: ignore[arg-type]
+
     def test_plugin_metadata_uses_snapshot_fields_and_live_enabled_state(self) -> None:
         plugin = Plugin.__new__(Plugin)
         plugin.fields = {

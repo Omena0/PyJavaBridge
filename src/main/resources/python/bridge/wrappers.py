@@ -511,6 +511,24 @@ class PluginManager(ProxyBase):
         """Return whether the named plugin is currently enabled."""
         return self._call_sync("isPluginEnabled", name)
 
+    def _resolve_plugin(self, plugin: Plugin | str) -> Plugin:
+        if isinstance(plugin, str):
+            resolved = self.get_plugin(plugin)
+            if resolved is None:
+                raise ValueError(f"No plugin named {plugin!r} is installed")
+            return resolved
+        if not isinstance(plugin, Plugin):
+            raise TypeError("plugin must be a Plugin instance or exact plugin name")
+        return plugin
+
+    def enable_plugin(self, plugin: Plugin | str) -> BridgeCall:
+        """Enable an installed plugin and surface Paper errors when awaited."""
+        return self._call("enablePlugin", self._resolve_plugin(plugin))
+
+    def disable_plugin(self, plugin: Plugin | str) -> BridgeCall:
+        """Disable an installed plugin and surface Paper errors when awaited."""
+        return self._call("disablePlugin", self._resolve_plugin(plugin))
+
 
 class Server(ProxyBase):
     """Server-level API."""

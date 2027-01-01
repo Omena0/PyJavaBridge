@@ -58,6 +58,7 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
     assert.match(result.data_folder, /(?:^|[\\/])PyJavaBridge$/)
     assert.equal(result.enabled, true)
     assert.equal(result.manager_enabled, true)
+    assert.equal(result.missing_plugin_disable_rejected, true)
     assert.ok(result.description === null || typeof result.description === 'string')
   })
 })

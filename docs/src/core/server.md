@@ -107,7 +107,16 @@ Each `Plugin` exposes `name`, `version`, `description`, `data_folder`, and its
 current `enabled` state. The data folder is returned as an absolute path.
 
 `manager.is_plugin_enabled(name)` checks the current enabled state by exact
-plugin name.
+plugin name. Plugins may be enabled or disabled with their typed `Plugin`
+object or exact registered name. A missing name raises `ValueError`; Paper
+failures are raised when the returned awaitable is awaited:
+
+```python
+plugin = manager.get_plugin("Example")
+if plugin is not None:
+    await manager.disable_plugin(plugin)
+    await manager.enable_plugin("Example")
+```
 
 ### scheduler
 

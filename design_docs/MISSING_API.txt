@@ -5,7 +5,7 @@ Reflection is an escape hatch, NOT feature coverage.
 [PLUGIN MANAGEMENT AND LIFECYCLE]
 - Typed PluginManager API:
   - [x] Get plugins, query enabled state, and plugin information.
-  - Enable/disable plugins.
+  - [x] Enable/disable plugins.
   - Register/unregister listeners.
 - ServicesManager:
   - Register, load and unregister services.

@@ -40,7 +40,7 @@ These unblock multiple API groups and should be implemented before broad surface
 ### 2. Plugin lifecycle, services, and plugin messaging
 
 - [x] Add typed plugin lookup/listing and plugin metadata (name, version, description, data folder, enabled state).
-- [ ] Add controlled plugin enable/disable operations with clear failure reporting.
+- [x] Add controlled plugin enable/disable operations with clear failure reporting.
 - [ ] Add ServicesManager registration, lookup, priority, and unregister APIs.
 - [ ] Add incoming/outgoing plugin channel registration and listener callbacks.
 - [ ] Add player/world plugin-message sending.
