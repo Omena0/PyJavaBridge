@@ -144,6 +144,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [x] Expose synchronous base Entity on-ground state.
 - [x] Expose synchronous Entity fall-distance reads with an async update operation.
 - [x] Add Entity invulnerability read and async update operations.
+- [x] Add Entity glowing-state read and async update operations.
 - [ ] Build typed wrappers for the Bukkit entity hierarchy (living entities, mobs, animals, ageable/tameable, damageable, projectiles, vehicles, hanging entities, explosives, and relevant subtypes).
 - [ ] Complete LivingEntity: health/absorption, damage sources, potion effects, equipment/armor, invulnerability, no-damage ticks, leashes, and breeding.
 - [ ] Complete Mob: AI/target controls, goals/behaviors, memory, and mob-specific settings.

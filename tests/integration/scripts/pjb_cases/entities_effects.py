@@ -87,6 +87,23 @@ async def entity_invulnerability(event: Any, data: Dict[str, Any]) -> Any:
     return {"before": before, "after": after}
 
 
+@case("entity_glowing")
+async def entity_glowing(event: Any, data: Dict[str, Any]) -> Any:
+    """Read, update, and restore an entity's glowing state."""
+    from bridge import Entity, Location, server
+
+    w = await _world(str(data.get("world", "world")))
+    ground = w.get_highest_block_at(0, 0)
+    entity = await Entity.spawn("ARMOR_STAND", Location(0.5, ground.y + 1, 0.5, world=w))
+    before = entity.is_glowing
+    await entity.set_glowing(True)
+    after = entity.is_glowing
+    await entity.set_glowing(False)
+    entity.remove()
+    await server.after(1)
+    return {"before": before, "after": after}
+
+
 @case("entity_teleport")
 async def entity_teleport(event: Any, data: Dict[str, Any]) -> Any:
     """Teleport a previously spawned entity and report its new location."""

@@ -796,6 +796,15 @@ class Entity(ProxyBase):
         return self._call_sync("isOnGround")
 
     @property
+    def is_glowing(self) -> bool:
+        """Whether the entity has the glowing outline effect."""
+        return self._call_sync("isGlowing")
+
+    def set_glowing(self, value: bool) -> BridgeCall:
+        """Set whether the entity has the glowing outline effect."""
+        return self._call("setGlowing", value)
+
+    @property
     def is_invulnerable(self) -> bool:
         """Whether the entity is invulnerable to damage."""
         return self._call_sync("isInvulnerable")

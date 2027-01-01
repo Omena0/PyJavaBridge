@@ -149,6 +149,18 @@ Whether the entity handle is still valid. Becomes `False` when the entity is rem
 
 Whether the entity is currently on the ground.
 
+### is_glowing
+
+- **Type:** `bool`
+
+Whether the entity has the glowing outline effect.
+
+Use `set_glowing(value)` to change this state; the operation is asynchronous.
+
+```python
+await entity.set_glowing(True)
+```
+
 ### is_invulnerable
 
 - **Type:** `bool`
