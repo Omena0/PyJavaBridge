@@ -12,6 +12,21 @@ from typing import Any, Dict
 from .registry import case, material, world
 
 
+@case("world_border_contains")
+async def world_border_contains(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import Location
+
+    w = await world(data)
+    original = w.world_border
+    try:
+        w.world_border = {"center_x": 0.0, "center_z": 0.0, "size": 20.0}
+        inside = w.is_inside_border(Location(0.0, 64.0, 0.0, world=w))
+        outside = w.is_inside_border(Location(11.0, 64.0, 0.0, world=w))
+        return {"inside": inside, "outside": outside, "size": w.world_border["size"]}
+    finally:
+        w.world_border = original
+
+
 async def _block_type(w: Any, x: int, y: int, z: int) -> str:
     block = await w.block_at(x, y, z)
     return str(block.type)

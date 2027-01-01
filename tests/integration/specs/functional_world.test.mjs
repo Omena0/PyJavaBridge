@@ -115,4 +115,11 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
 
     assert.equal(r.observed, 'DESERT')
   })
+
+  test('World.is_inside_border distinguishes points inside and outside the current border', async () => {
+    const r = await runCase(server, bot, 'world_border_contains', {})
+    assert.equal(r.size, 20)
+    assert.equal(r.inside, true)
+    assert.equal(r.outside, false)
+  })
 })

@@ -142,6 +142,14 @@ All game rules as a dictionary keyed by game-rule name.
 
 The `WorldBorderSettings` mapping accepts any subset of `center_x`, `center_z`, `size`, `damage_amount`, `damage_buffer`, `warning_distance`, and `warning_time`. The read property returns all of these fields.
 
+Use `world.is_inside_border(location)` to check whether a `Location` falls
+inside that world's current border:
+
+```python
+if not world.is_inside_border(player.location):
+    await player.teleport(world.spawn_location)
+```
+
 ### `__contains__`
 
 Supports `entity in world` operator:

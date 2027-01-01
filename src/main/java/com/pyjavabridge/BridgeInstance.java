@@ -2183,29 +2183,42 @@ public class BridgeInstance {
             result.put("warning_time", border.getWarningTime());
             return result;
         }
+        if ("isInsideBorder".equals(method)) {
+            if (args.isEmpty() || !(args.get(0) instanceof Location location)) {
+                throw new IllegalArgumentException("isInsideBorder requires a Location");
+            }
+            return world.getWorldBorder().isInside(location);
+        }
         if ("setWorldBorder".equals(method) && !args.isEmpty()) {
             WorldBorder border = world.getWorldBorder();
-            if (args.get(0) instanceof Map<?, ?> map) {
-                if (map.containsKey("center_x") && map.containsKey("center_z")) {
-                    double cx = ((Number) map.get("center_x")).doubleValue();
-                    double cz = ((Number) map.get("center_z")).doubleValue();
-                    border.setCenter(cx, cz);
-                }
-                if (map.containsKey("size")) {
-                    border.setSize(((Number) map.get("size")).doubleValue());
-                }
-                if (map.containsKey("damage_amount")) {
-                    border.setDamageAmount(((Number) map.get("damage_amount")).doubleValue());
-                }
-                if (map.containsKey("damage_buffer")) {
-                    border.setDamageBuffer(((Number) map.get("damage_buffer")).doubleValue());
-                }
-                if (map.containsKey("warning_distance")) {
-                    border.setWarningDistance(((Number) map.get("warning_distance")).intValue());
-                }
-                if (map.containsKey("warning_time")) {
-                    border.setWarningTime(((Number) map.get("warning_time")).intValue());
-                }
+            Object settings = args.get(0);
+            Map<?, ?> map;
+            if (settings instanceof JsonObject jsonObject) {
+                map = serializer.deserializeArgsObject(jsonObject);
+            } else if (settings instanceof Map<?, ?> settingsMap) {
+                map = settingsMap;
+            } else {
+                throw new IllegalArgumentException("setWorldBorder requires a settings mapping");
+            }
+            if (map.containsKey("center_x") && map.containsKey("center_z")) {
+                double cx = ((Number) map.get("center_x")).doubleValue();
+                double cz = ((Number) map.get("center_z")).doubleValue();
+                border.setCenter(cx, cz);
+            }
+            if (map.containsKey("size")) {
+                border.setSize(((Number) map.get("size")).doubleValue());
+            }
+            if (map.containsKey("damage_amount")) {
+                border.setDamageAmount(((Number) map.get("damage_amount")).doubleValue());
+            }
+            if (map.containsKey("damage_buffer")) {
+                border.setDamageBuffer(((Number) map.get("damage_buffer")).doubleValue());
+            }
+            if (map.containsKey("warning_distance")) {
+                border.setWarningDistance(((Number) map.get("warning_distance")).intValue());
+            }
+            if (map.containsKey("warning_time")) {
+                border.setWarningTime(((Number) map.get("warning_time")).intValue());
             }
             return null;
         }

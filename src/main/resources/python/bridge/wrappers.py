@@ -2853,6 +2853,10 @@ class World(ProxyBase):
         """Set the world border value."""
         self._call_sync("setWorldBorder", settings)
 
+    def is_inside_border(self, location: Location) -> bool:
+        """Return whether a location is inside this world's border."""
+        return self._call_sync("isInsideBorder", location)
+
     # --- Terrain Queries ---
     def get_highest_block_at(self, x: int, z: int) -> Block:
         """Return the highest non-air block at the given x/z coordinates."""

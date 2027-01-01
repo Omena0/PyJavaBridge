@@ -426,6 +426,17 @@ class PlayerCookieTest(unittest.IsolatedAsyncioTestCase):
             player.store_cookie(key, "not bytes")  # type: ignore[arg-type]
 
 
+class WorldBorderTest(unittest.TestCase):
+    def test_inside_border_query_is_synchronous(self) -> None:
+        world = World.__new__(World)
+        location = object()
+
+        with patch.object(World, "_call_sync", return_value=False) as call_sync:
+            self.assertFalse(world.is_inside_border(location))  # type: ignore[arg-type]
+
+        call_sync.assert_called_once_with("isInsideBorder", location)
+
+
 class PlayerCurrentInputTest(unittest.TestCase):
     def test_current_input_is_read_synchronously(self) -> None:
         player = Player.__new__(Player)

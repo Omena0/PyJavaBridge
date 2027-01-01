@@ -4,9 +4,9 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 
 ## Paper + Mineflayer functional scenarios
 
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **91 tests passed** in approximately 77 seconds, with one Paper server and no Fabric client. This verifies only the scenarios below.
+The Node suite was run locally against Paper 1.21.11 with Mineflayer: **92 tests passed** in approximately 77 seconds, with one Paper server and no Fabric client. This verifies only the scenarios below.
 
-- `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, `world.replace`, biome lookup/modification, chunk force-loading, inhabited-time updates, and chunk entity lookup; verifies world state via Mineflayer and wrapper readbacks.
+- `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, `world.replace`, biome lookup/modification, chunk force-loading, inhabited-time updates, chunk entity lookup, and WorldBorder inside/outside containment after setting and restoring border settings; verifies world state via Mineflayer and wrapper readbacks.
 - `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, health/food updates, per-player time/weather overrides, health scaling, view/simulation distance controls, client preferences (server listings, chat colors, text filtering, chat visibility, main hand, particles, skin parts), resource-pack state and lifecycle controls, cookie storage, live movement-input flags, spectator targeting, player-list order, custom chat completion set/add/remove, and idle-duration reset/readback; independently checks Mineflayer inventory, received chat, completion packets, position, and base health while the Paper wrapper verifies the added state readbacks.
 - `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, typed plugin listing/lookup/metadata, safe enable of the already-enabled bridge plugin, missing-plugin disable rejection, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
 - `functional_scoreboard.test.mjs`: sidebar objective title, exact score packets and updates, team membership/prefix, and objective/team cleanup; checks Mineflayer's received scoreboard and team packets.
@@ -26,8 +26,6 @@ The Node suite was run locally against Paper 1.21.11 with Mineflayer: **91 tests
 - `functional_extensions_dungeon.test.mjs`: `.droom` load, generated room paste, completion after clear, and independently checked world blocks.
 - `lifecycle_regression.test.mjs`: deleting a live script removes its command/listener/permission side effects.
 - `security_regression.test.mjs`: test-only command gating, stale permission request rejection, and path traversal rejection.
-
-The Node suite was run locally against Paper 1.21.11 with Mineflayer: **89 tests passed** in approximately 77 seconds, with one Paper server and no Fabric client. This verifies only the scenarios above.
 
 ## Client-side permission checks
 
