@@ -3640,6 +3640,91 @@ public class BridgeInstance {
     }
 
     private Object invokeServerMethod(org.bukkit.Server server, String method, List<Object> args) {
+        if ("getBanEntry".equals(method)) {
+            if (args.size() != 2) {
+                throw new IllegalArgumentException("getBanEntry expects a target and ban type");
+            }
+            String target = banTarget(args.get(0));
+            String type = banListType(args.get(1));
+            org.bukkit.BanEntry<?> entry;
+            if ("PROFILE".equals(type)) {
+                entry = server.getBanList(io.papermc.paper.ban.BanListType.PROFILE)
+                        .getBanEntry(profileBanTarget(server, target));
+            } else {
+                entry = server.getBanList(io.papermc.paper.ban.BanListType.IP)
+                        .getBanEntry(parseIpBanTarget(target));
+            }
+            return entry == null ? null : serializeBanEntry(entry);
+        }
+        if ("getBanEntries".equals(method)) {
+            if (args.size() != 1) {
+                throw new IllegalArgumentException("getBanEntries expects a ban type");
+            }
+            List<Map<String, Object>> entries = new ArrayList<>();
+            if ("PROFILE".equals(banListType(args.get(0)))) {
+                for (Object value : server.getBanList(io.papermc.paper.ban.BanListType.PROFILE).getEntries()) {
+                    if (value instanceof org.bukkit.BanEntry<?> entry) {
+                        entries.add(serializeBanEntry(entry));
+                    }
+                }
+            } else {
+                for (Object value : server.getBanList(io.papermc.paper.ban.BanListType.IP).getEntries()) {
+                    if (value instanceof org.bukkit.BanEntry<?> entry) {
+                        entries.add(serializeBanEntry(entry));
+                    }
+                }
+            }
+            return entries;
+        }
+        if ("addBan".equals(method)) {
+            if (args.size() != 5) {
+                throw new IllegalArgumentException("addBan expects a target, reason, expiry, source, and ban type");
+            }
+            String target = banTarget(args.get(0));
+            if (!(args.get(1) instanceof String reason) || !(args.get(3) instanceof String source)) {
+                throw new IllegalArgumentException("Ban reason and source must be strings");
+            }
+            java.util.Date expiration = null;
+            if (args.get(2) != null) {
+                if (!(args.get(2) instanceof Number timestamp)) {
+                    throw new IllegalArgumentException("Ban expiry must be a Unix timestamp in milliseconds or None");
+                }
+                expiration = new java.util.Date(timestamp.longValue());
+            }
+            org.bukkit.BanEntry<?> entry;
+            if ("PROFILE".equals(banListType(args.get(4)))) {
+                entry = server.getBanList(io.papermc.paper.ban.BanListType.PROFILE)
+                        .addBan(profileBanTarget(server, target), reason, expiration, source);
+            } else {
+                entry = server.getBanList(io.papermc.paper.ban.BanListType.IP)
+                        .addBan(parseIpBanTarget(target), reason, expiration, source);
+            }
+            return serializeBanEntry(entry);
+        }
+        if ("isBanned".equals(method)) {
+            if (args.size() != 2) {
+                throw new IllegalArgumentException("isBanned expects a target and ban type");
+            }
+            String target = banTarget(args.get(0));
+            if ("PROFILE".equals(banListType(args.get(1)))) {
+                return server.getBanList(io.papermc.paper.ban.BanListType.PROFILE)
+                        .isBanned(profileBanTarget(server, target));
+            }
+            return server.getBanList(io.papermc.paper.ban.BanListType.IP).isBanned(parseIpBanTarget(target));
+        }
+        if ("pardon".equals(method)) {
+            if (args.size() != 2) {
+                throw new IllegalArgumentException("pardon expects a target and ban type");
+            }
+            String target = banTarget(args.get(0));
+            if ("PROFILE".equals(banListType(args.get(1)))) {
+                server.getBanList(io.papermc.paper.ban.BanListType.PROFILE)
+                        .pardon(profileBanTarget(server, target));
+            } else {
+                server.getBanList(io.papermc.paper.ban.BanListType.IP).pardon(parseIpBanTarget(target));
+            }
+            return null;
+        }
         if ("hasWhitelist".equals(method)) {
             return server.hasWhitelist();
         }
@@ -3806,6 +3891,82 @@ public class BridgeInstance {
             return new ArrayList<>(Bukkit.getWorlds());
         }
         return UNHANDLED;
+    }
+
+    private static String banListType(Object value) {
+        if (!(value instanceof String text)) {
+            throw new IllegalArgumentException("Ban type must be PROFILE or IP");
+        }
+        return switch (text.toUpperCase(java.util.Locale.ROOT)) {
+            case "PROFILE", "IP" -> text.toUpperCase(java.util.Locale.ROOT);
+            default -> throw new IllegalArgumentException("Ban type must be PROFILE or IP");
+        };
+    }
+
+    private static String banTarget(Object value) {
+        if (!(value instanceof String target) || target.isBlank()) {
+            throw new IllegalArgumentException("Ban target must be a non-empty string");
+        }
+        return target;
+    }
+
+    private static com.destroystokyo.paper.profile.PlayerProfile profileBanTarget(
+            org.bukkit.Server server, String target) {
+        try {
+            return server.createProfile(java.util.UUID.fromString(target));
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Profile ban target must be a UUID", ex);
+        }
+    }
+
+    private static java.net.InetAddress parseIpBanTarget(String target) {
+        try {
+            if (target.contains(":") && target.matches("[0-9a-fA-F:.]+")) {
+                return java.net.InetAddress.getByName(target);
+            }
+            String[] octets = target.split("\\.", -1);
+            if (octets.length != 4) {
+                throw new IllegalArgumentException("IP ban target must be an IPv4 or IPv6 address");
+            }
+            byte[] address = new byte[4];
+            for (int i = 0; i < octets.length; i++) {
+                if (!octets[i].matches("[0-9]{1,3}")) {
+                    throw new IllegalArgumentException("IP ban target must be an IPv4 or IPv6 address");
+                }
+                int octet = Integer.parseInt(octets[i]);
+                if (octet > 255) {
+                    throw new IllegalArgumentException("IP ban target must be an IPv4 or IPv6 address");
+                }
+                address[i] = (byte) octet;
+            }
+            return java.net.InetAddress.getByAddress(address);
+        } catch (java.net.UnknownHostException ex) {
+            throw new IllegalArgumentException("Invalid IP ban target: " + target, ex);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Map<String, Object> serializeBanEntry(org.bukkit.BanEntry<?> entry) {
+        Map<String, Object> data = new java.util.LinkedHashMap<>();
+        String target = entry.getTarget();
+        Object banTarget = entry.getBanTarget();
+        if (banTarget instanceof com.destroystokyo.paper.profile.PlayerProfile profile) {
+            java.util.UUID uuid = profile.getId();
+            if (uuid != null) {
+                target = uuid.toString();
+            } else if (profile.getName() != null) {
+                target = profile.getName();
+            }
+        } else if (banTarget instanceof java.net.InetAddress address) {
+            // RFC 5952 form, matching how Python writes IPv6 addresses.
+            target = com.google.common.net.InetAddresses.toAddrString(address);
+        }
+        data.put("target", target);
+        data.put("created_at", entry.getCreated() == null ? null : entry.getCreated().getTime());
+        data.put("expires_at", entry.getExpiration() == null ? null : entry.getExpiration().getTime());
+        data.put("source", entry.getSource());
+        data.put("reason", entry.getReason());
+        return data;
     }
 
     @SuppressWarnings("unchecked")

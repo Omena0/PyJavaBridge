@@ -1,6 +1,6 @@
 """Type stubs for bridge — auto-completion & static analysis."""
 from __future__ import annotations
-from typing import Any, AsyncContextManager, Awaitable, Callable, ClassVar, Concatenate, ContextManager, Dict, Generic, Iterator, List, Optional, ParamSpec, Protocol, TypeVar, overload
+from typing import Any, AsyncContextManager, Awaitable, Callable, ClassVar, Concatenate, ContextManager, Dict, Generic, Iterator, List, Literal, Optional, ParamSpec, Protocol, TypeVar, overload
 
 from bridge.connection import BridgeConnection
 from bridge.wrappers import ProxyBase as ProxyBase
@@ -31,6 +31,7 @@ from bridge.types import (
     FireworkEffectData as FireworkEffectData,
     NamespacedKey as NamespacedKey,
     ProfileProperty as ProfileProperty,
+    BanEntry as BanEntry,
     PDCType as PDCType,
 )
 
@@ -1864,6 +1865,11 @@ class Server(ProxyBase):
     whitelist_enabled: bool
     whitelisted_players: list[OfflinePlayer]
     def set_whitelist_enabled(self, enabled: bool) -> Awaitable[None]: ...
+    def get_ban_entry(self, target: str, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> BanEntry | None: ...
+    def ban_entries(self, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> list[BanEntry]: ...
+    def is_banned(self, target: str, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> bool: ...
+    def ban(self, target: str, reason: str = "", expires_at: int | None = None, source: str = "", ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> Awaitable[BanEntry]: ...
+    def pardon(self, target: str, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> Awaitable[None]: ...
     def create_profile(self, uuid: str | None = None, name: str | None = None) -> Awaitable[PlayerProfile]: ...
     worlds: list[World]
     def world(self, name: str) -> Awaitable[World]: ...

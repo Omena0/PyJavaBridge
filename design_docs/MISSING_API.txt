@@ -59,20 +59,15 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
 
 [PLAYER AND PLAYER IDENTITY]
 - OfflinePlayer API:
-  - Offline player lookup.
-  - Last played, first played, playtime and online state.
-  - Offline player statistics.
-  - Offline player PDC.
-  - Operator state and profile information.
+  - [x] Offline player lookup.
+  - [x] Last played, first played, playtime and online state.
+  - [x] Offline player statistics.
+  - [x] Offline player PDC (read-only).
+  - [x] Operator state and profile information.
 - PlayerProfile:
-  - Profile creation and lookup.
-  - Skin textures and profile properties.
-  - Profile modification.
-- Ban management:
-  - ProfileBanList, IPBanList and ban entries.
-  - Temporary bans and expiration.
-  - Ban removal and queries.
-- Whitelist management.
+  - [x] Profile creation and lookup.
+  - [x] Skin textures and profile properties.
+  - [x] Profile modification.
 - Complete Paper Player API:
   - [x] Client display preferences and skin parts.
   - [x] Client server-listing preference.

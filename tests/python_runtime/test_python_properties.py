@@ -69,6 +69,53 @@ class OfflinePlayerTest(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, "enabled must be a bool"):
             server.set_whitelist_enabled(1)
 
+    def test_server_ban_management_validates_and_uses_profile_or_ip_lists(self) -> None:
+        server = Server.__new__(Server)
+        entry = {
+            "target": "203.0.113.10",
+            "created_at": 100,
+            "expires_at": 200,
+            "source": "test",
+            "reason": "temporary",
+        }
+        with patch.object(Server, "_call_sync", side_effect=[entry, [entry], True]) as call_sync:
+            self.assertEqual(server.get_ban_entry("203.0.113.10", "ip"), entry)
+            self.assertEqual(server.ban_entries("IP"), [entry])
+            self.assertTrue(server.is_banned("203.0.113.10", "IP"))
+        self.assertEqual(
+            [call.args for call in call_sync.call_args_list],
+            [
+                ("getBanEntry", "203.0.113.10", "IP"),
+                ("getBanEntries", "IP"),
+                ("isBanned", "203.0.113.10", "IP"),
+            ],
+        )
+
+        with patch.object(Server, "_call", return_value="completed") as call:
+            self.assertEqual(server.ban("203.0.113.10", "temporary", 200, "test", "ip"), "completed")
+            self.assertEqual(call.call_args.args, ("addBan", "203.0.113.10", "temporary", 200, "test", "IP"))
+            self.assertEqual(server.pardon("203.0.113.10", "ip"), "completed")
+            self.assertEqual(call.call_args.args, ("pardon", "203.0.113.10", "IP"))
+
+        with patch.object(Server, "_call_sync", return_value=True) as call_sync:
+            server.is_banned("550E8400E29B41D4A716446655440000")
+            server.is_banned("2001:DB8:0:0:0:0:0:1", "IP")
+        self.assertEqual(
+            [call.args[1] for call in call_sync.call_args_list],
+            ["550e8400-e29b-41d4-a716-446655440000", "2001:db8::1"],
+        )
+
+        with self.assertRaisesRegex(ValueError, "non-empty string"):
+            server.get_ban_entry(" ")
+        with self.assertRaisesRegex(ValueError, "PROFILE.*IP"):
+            server.ban_entries("NAME")
+        with self.assertRaisesRegex(ValueError, "IPv4 or IPv6"):
+            server.is_banned("localhost", "IP")
+        with self.assertRaisesRegex(ValueError, "Profile ban target must be a UUID"):
+            server.is_banned("Steve")
+        with self.assertRaisesRegex(TypeError, "expires_at must be an integer"):
+            server.ban("target", expires_at=True)
+
     def test_operator_state_mutates_asynchronously(self) -> None:
         account = OfflinePlayer.__new__(OfflinePlayer)
 

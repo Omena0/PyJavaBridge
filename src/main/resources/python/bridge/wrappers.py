@@ -4,13 +4,14 @@ from __future__ import annotations
 import asyncio
 import atexit
 import inspect
+import ipaddress
 import math
 import threading
 import sys
 import uuid
 from urllib.parse import urlsplit
 from types import SimpleNamespace
-from typing import Any, Callable, Dict, Generic, List, Optional, TypeVar, cast
+from typing import Any, Callable, Dict, Generic, List, Literal, Optional, TypeVar, cast
 
 from bridge.errors import BridgeError, ConnectionError, EntityGoneException
 from bridge.utils import _extract_xyz
@@ -561,6 +562,76 @@ class Server(ProxyBase):
         if not isinstance(enabled, bool):
             raise TypeError("enabled must be a bool")
         return self._call("setWhitelist", enabled)
+
+    @staticmethod
+    def _validate_ban_target(target: str, ban_type: Literal["PROFILE", "IP"]) -> str:
+        if not isinstance(target, str) or not target.strip():
+            raise ValueError("ban target must be a non-empty string")
+        if ban_type == "PROFILE":
+            try:
+                return str(uuid.UUID(target))
+            except ValueError as exc:
+                raise ValueError("Profile ban target must be a UUID") from exc
+        try:
+            address = ipaddress.ip_address(target)
+        except ValueError as exc:
+            raise ValueError("IP ban target must be an IPv4 or IPv6 address") from exc
+        if isinstance(address, ipaddress.IPv6Address) and address.scope_id is not None:
+            raise ValueError("IP ban target must not include an IPv6 scope identifier")
+        return str(address)
+
+    @staticmethod
+    def _validate_ban_type(ban_type: str) -> Literal["PROFILE", "IP"]:
+        if not isinstance(ban_type, str):
+            raise TypeError("ban_type must be 'PROFILE' or 'IP'")
+        normalized = ban_type.upper()
+        if normalized not in ("PROFILE", "IP"):
+            raise ValueError("ban_type must be 'PROFILE' or 'IP'")
+        return cast(Literal["PROFILE", "IP"], normalized)
+
+    def get_ban_entry(self, target: str, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> BanEntry | None:
+        """Return a snapshot of the matching ban entry, if one exists."""
+        normalized_type = self._validate_ban_type(ban_type)
+        return self._call_sync("getBanEntry", self._validate_ban_target(target, normalized_type), normalized_type)
+
+    def ban_entries(self, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> list[BanEntry]:
+        """Return a fresh snapshot of entries in one ban list."""
+        return self._call_sync("getBanEntries", self._validate_ban_type(ban_type))
+
+    def is_banned(self, target: str, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> bool:
+        """Check whether a target is present in one ban list."""
+        normalized_type = self._validate_ban_type(ban_type)
+        return self._call_sync("isBanned", self._validate_ban_target(target, normalized_type), normalized_type)
+
+    def ban(
+        self,
+        target: str,
+        reason: str = "",
+        expires_at: int | None = None,
+        source: str = "",
+        ban_type: Literal["PROFILE", "IP"] = "PROFILE",
+    ) -> BridgeCall:
+        """Add a profile or IP ban; ``expires_at`` is a Unix timestamp in milliseconds."""
+        if not isinstance(reason, str):
+            raise TypeError("reason must be a string")
+        if expires_at is not None and type(expires_at) is not int:
+            raise TypeError("expires_at must be an integer Unix timestamp in milliseconds or None")
+        if not isinstance(source, str):
+            raise TypeError("source must be a string")
+        normalized_type = self._validate_ban_type(ban_type)
+        return self._call(
+            "addBan",
+            self._validate_ban_target(target, normalized_type),
+            reason,
+            expires_at,
+            source,
+            normalized_type,
+        )
+
+    def pardon(self, target: str, ban_type: Literal["PROFILE", "IP"] = "PROFILE") -> BridgeCall:
+        """Remove a profile or IP ban."""
+        normalized_type = self._validate_ban_type(ban_type)
+        return self._call("pardon", self._validate_ban_target(target, normalized_type), normalized_type)
 
     def get_player(self, name: str) -> Player | None:
         """Return the online player with this exact name, or ``None`` when no such player is online."""

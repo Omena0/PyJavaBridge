@@ -73,6 +73,16 @@ class ProfileProperty:
         return self.signature is not None
 
 
+class BanEntry(TypedDict):
+    """Snapshot of one profile or IP ban entry."""
+
+    target: str
+    created_at: int | None
+    expires_at: int | None
+    source: str | None
+    reason: str | None
+
+
 _PDCValueT = TypeVar("_PDCValueT")
 
 

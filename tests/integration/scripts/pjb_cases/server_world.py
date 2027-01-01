@@ -16,6 +16,7 @@ async def server_create_existing_world(event: Any, data: Dict[str, Any]) -> Any:
 
 @case("offline_player_state")
 async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
+    from time import time
     from uuid import uuid4
 
     from bridge import NamespacedKey, OfflinePlayer, PDCType, ProfileProperty, server
@@ -71,6 +72,31 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     finally:
         await server.set_whitelist_enabled(whitelist_enabled_before)
     whitelist_enabled_after_restore = server.whitelist_enabled
+    profile_ban_target = str(uuid4())
+    ip_ban_target = "203.0.113.17"
+    ip_ban_expiration = int(time() * 1000) + 60_000
+    try:
+        profile_ban_entry = await server.ban(
+            profile_ban_target, "temporary profile test", source="integration", ban_type="PROFILE"
+        )
+        profile_ban_lookup = server.get_ban_entry(profile_ban_target, "PROFILE")
+        profile_ban_list_contains = any(
+            entry["target"] == profile_ban_target for entry in server.ban_entries("PROFILE")
+        )
+        ip_ban_entry = await server.ban(
+            ip_ban_target, "temporary IP test", ip_ban_expiration, "integration", "IP"
+        )
+        ip_ban_lookup = server.get_ban_entry(ip_ban_target, "IP")
+        ip_ban_list_contains = any(entry["target"] == ip_ban_target for entry in server.ban_entries("IP"))
+        profile_is_banned = server.is_banned(profile_ban_target, "PROFILE")
+        ip_is_banned = server.is_banned(ip_ban_target, "IP")
+        ipv6_ban_entry = await server.ban("2001:db8::17", ban_type="IP")
+    finally:
+        await server.pardon("2001:db8::17", "IP")
+        await server.pardon(profile_ban_target, "PROFILE")
+        await server.pardon(ip_ban_target, "IP")
+    profile_is_banned_after_pardon = server.is_banned(profile_ban_target, "PROFILE")
+    ip_is_banned_after_pardon = server.is_banned(ip_ban_target, "IP")
     pdc_key = NamespacedKey("pjb_test", f"offline_view_{uuid4().hex}")
     try:
         await event.player.set_persistent_data_value(pdc_key, PDCType.INTEGER, 42)
@@ -115,6 +141,20 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "whitelist_enabled_before": whitelist_enabled_before,
         "whitelist_enabled_after_update": whitelist_enabled_after_update,
         "whitelist_enabled_after_restore": whitelist_enabled_after_restore,
+        "profile_ban_target": profile_ban_target,
+        "profile_ban_entry": profile_ban_entry,
+        "profile_ban_lookup": profile_ban_lookup,
+        "profile_ban_list_contains": profile_ban_list_contains,
+        "profile_is_banned": profile_is_banned,
+        "profile_is_banned_after_pardon": profile_is_banned_after_pardon,
+        "ip_ban_target": ip_ban_target,
+        "ip_ban_expiration": ip_ban_expiration,
+        "ip_ban_entry": ip_ban_entry,
+        "ip_ban_lookup": ip_ban_lookup,
+        "ipv6_ban_target": ipv6_ban_entry["target"],
+        "ip_ban_list_contains": ip_ban_list_contains,
+        "ip_is_banned": ip_is_banned,
+        "ip_is_banned_after_pardon": ip_is_banned_after_pardon,
         "is_banned": by_uuid.is_banned,
         "profile_uuid": profile.uuid,
         "profile_name": profile.name,

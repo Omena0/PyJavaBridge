@@ -202,6 +202,7 @@ __all__ = [
     "OfflinePlayer",
     "PlayerProfile",
     "ProfileProperty",
+    "BanEntry",
     "Player",
     "World",
     "Firework",

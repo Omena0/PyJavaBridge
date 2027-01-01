@@ -43,6 +43,30 @@ A fresh snapshot of accounts currently on the whitelist.
 Use `await server.set_whitelist_enabled(enabled)` to enable or disable whitelist enforcement. Use
 `account.set_whitelisted(enabled)` to add or remove a specific account.
 
+### Ban management
+
+Use the server methods to inspect and change profile or IP bans. Profile targets must be UUIDs and
+IP targets must be literal IPv4 or IPv6 addresses. Ban entries are snapshots with
+`target`, `created_at`, `expires_at`, `source`, and `reason`; timestamps are Unix milliseconds.
+Pass `expires_at=None` for a permanent ban. Banning an online player does not disconnect them; call
+`player.kick()` as well:
+
+```python
+entry = await server.ban(
+    "203.0.113.10",
+    reason="Temporary test ban",
+    expires_at=1_900_000_000_000,
+    source="my_script",
+    ban_type="IP",
+)
+assert server.is_banned("203.0.113.10", "IP")
+assert server.get_ban_entry("203.0.113.10", "IP") == entry
+await server.pardon("203.0.113.10", "IP")
+```
+
+`ban_type` accepts `"PROFILE"` (the default) or `"IP"`. `ban_entries(ban_type)` returns a fresh
+snapshot; `get_ban_entry(target, ban_type)` returns `None` when no entry matches.
+
 ### worlds
 
 - **Type:** `list[World]`
