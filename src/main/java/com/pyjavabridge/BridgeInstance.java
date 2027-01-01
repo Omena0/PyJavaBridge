@@ -138,6 +138,7 @@ public class BridgeInstance {
     private final BridgeSerializer serializer;
     private final EventDispatcher eventDispatcher;
     private final EntitySpawner entitySpawner;
+    private final ServerBootGate serverBootGate;
 
     private final ChatFacade chatFacade = new ChatFacade();
     private final RaycastFacade raycastFacade = new RaycastFacade();
@@ -156,13 +157,15 @@ public class BridgeInstance {
     private Thread bridgeThread;
     private Process pythonProcess;
     private volatile boolean running = false;
+    private volatile boolean scriptReady = false;
     private volatile CountDownLatch shutdownLatch;
     private final java.util.concurrent.atomic.AtomicBoolean shutdownSignalSent =
             new java.util.concurrent.atomic.AtomicBoolean(false);
     private volatile long shutdownDeadlineNanos;
     private org.bukkit.event.Listener playerQuitListener;
 
-    BridgeInstance(PyJavaBridgePlugin plugin, String name, Path scriptPath, Path scriptsDir, Path runtimeDir) {
+    BridgeInstance(PyJavaBridgePlugin plugin, String name, Path scriptPath, Path scriptsDir, Path runtimeDir,
+            boolean serverStartupScript) {
         this.plugin = plugin;
         this.name = name;
         this.scriptPath = scriptPath;
@@ -170,6 +173,7 @@ public class BridgeInstance {
         this.runtimeDir = runtimeDir;
         this.serializer = new BridgeSerializer(registry, gson, plugin);
         this.entitySpawner = new EntitySpawner(plugin.getLogger(), name);
+        this.serverBootGate = new ServerBootGate(serverStartupScript);
         this.eventDispatcher = new EventDispatcher(plugin, serializer, name, pendingEvents,
                 this::send, gson);
         this.permissionsFacade = new PermissionsFacade(plugin, permissionAttachments);
@@ -507,9 +511,10 @@ public class BridgeInstance {
             case "call_batch" -> { handleCallBatch(message, startNano); return; }
             case "wait" -> handleWait(message);
             case "handshake" -> handleHandshake(message);
-            case "ready" -> Bukkit.getScheduler().runTaskLater(plugin,
-                    () -> sendEvent("server_boot", new JsonObject()),
-                    2L);
+            case "ready" -> {
+                scriptReady = true;
+                trySendServerBoot();
+            }
             case "event_done" -> handleEventDone(message);
             case "event_cancel" -> handleEventCancel(message);
             case "event_result" -> handleEventResult(message);
@@ -529,6 +534,21 @@ public class BridgeInstance {
             }
             default -> sendError(message, "Unknown message type: " + type, null);
         }
+    }
+
+    void serverStartupCompleted() {
+        trySendServerBoot();
+    }
+
+    private void trySendServerBoot() {
+        if (!scriptReady || !serverBootGate.claimDelivery(plugin.isServerStartupComplete())) {
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (running) {
+                sendEvent("server_boot", new JsonObject());
+            }
+        }, 2L);
     }
 
     private String summarizeMessage(JsonObject message) {

@@ -312,7 +312,7 @@ Events are resolved from handler function names: `snake_case` → `PascalCase` +
 
 ### Special cases
 
-- **`server_boot`** maps to `ServerLoadEvent`
+- **`server_boot`** is emitted once to scripts loaded during server startup; reloading a script does not fire it again.
 - **`block_explode`** is dispatched for both `BlockExplodeEvent` and `EntityExplodeEvent`
 
 ### Supported packages

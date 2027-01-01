@@ -64,6 +64,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     private long currentTick = 0L;
     private long lastTickNano = 0L;
     private double lastTickTimeMs = 0.0;
+    private volatile boolean serverStartupComplete = false;
 
     private final AtomicInteger eventCounter = new AtomicInteger(1);
     private ClientModChannelBridge clientModBridge;
@@ -191,7 +192,13 @@ public class PyJavaBridgePlugin extends JavaPlugin {
             clientModBridge = null;
         }
 
-        startScripts(scriptsDir, runtimeDir);
+        startScripts(scriptsDir, runtimeDir, true);
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            serverStartupComplete = true;
+            for (BridgeInstance instance : instances.values()) {
+                instance.serverStartupCompleted();
+            }
+        }, 2L);
 
         // Test-harness only: poll a request directory for data-driven probes.
         // Strictly gated behind a JVM system property so it can never be active
@@ -421,7 +428,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         }
     }
 
-    private void startScripts(Path scriptsDir, Path runtimeDir) {
+    private void startScripts(Path scriptsDir, Path runtimeDir, boolean serverStartup) {
         try {
             getLogger().info("Scanning scripts in " + scriptsDir);
 
@@ -431,7 +438,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                         .filter(path -> !path.getFileName().toString().equals("bridge.py"))
                         .filter(path -> !path.getFileName().toString().equals("runner.py"))
                         .filter(path -> !Files.isDirectory(path))
-                        .forEach(path -> startScript(path, scriptsDir, runtimeDir));
+                        .forEach(path -> startScript(path, scriptsDir, runtimeDir, serverStartup));
             }
 
         } catch (IOException e) {
@@ -439,12 +446,13 @@ public class PyJavaBridgePlugin extends JavaPlugin {
         }
     }
 
-    private void startScript(Path scriptPath, Path scriptsDir, Path runtimeDir) {
+    private void startScript(Path scriptPath, Path scriptsDir, Path runtimeDir, boolean serverStartup) {
         String scriptName = scriptPath.getFileName().toString();
 
         getLogger().info("Starting script: " + scriptName);
 
-        BridgeInstance instance = new BridgeInstance(this, scriptName, scriptPath, scriptsDir, runtimeDir);
+        BridgeInstance instance = new BridgeInstance(this, scriptName, scriptPath, scriptsDir, runtimeDir,
+                serverStartup);
 
         BridgeInstance previous = instances.putIfAbsent(scriptName, instance);
         if (previous != null && previous.isRunning()) {
@@ -498,7 +506,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                     Bukkit.getScheduler().runTask(PyJavaBridgePlugin.this, () -> {
                         try {
                             if (!instances.containsKey(scriptName)) {
-                                startScript(scriptPath, scriptsDir, runtimeDir);
+                                startScript(scriptPath, scriptsDir, runtimeDir, false);
                             }
                         } finally {
                             reloadingScripts.remove(scriptName);
@@ -549,7 +557,7 @@ public class PyJavaBridgePlugin extends JavaPlugin {
                     try {
                         ScriptCommand.unregisterAllScriptCommands(getLogger());
                         startScripts(getDataFolder().toPath().resolve("scripts"),
-                                getDataFolder().toPath().resolve("runtime"));
+                                getDataFolder().toPath().resolve("runtime"), false);
                     } finally {
                         reloadingScripts.clear();
                         fullReloadInProgress.set(false);
@@ -701,6 +709,10 @@ public class PyJavaBridgePlugin extends JavaPlugin {
     /** Returns the configured maximum bridge message size in bytes. */
     public int getMaxMessageSize() {
         return maxMessageSize;
+    }
+
+    boolean isServerStartupComplete() {
+        return serverStartupComplete;
     }
 
     /** Returns the configured event handler timeout in milliseconds. */

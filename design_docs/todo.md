@@ -81,7 +81,7 @@ These unblock multiple API groups and should be implemented before broad surface
 - [ ] Remove owned registrations on unload and on failed load, without undoing unrelated external side effects.
 - [ ] Make reload an unload followed by fresh execution; a failed reload remains unloaded.
 - [ ] Add explicit handles and cancellation for scheduled tasks.
-- [ ] Keep server_boot tied to server startup, not individual script reloads.
+- [x] Keep server_boot tied to server startup, not individual script reloads.
 - [ ] Add lifecycle regression tests for load, failure, unload, reload, and repeated registration.
 
 **Acceptance:** no PJB-owned callback remains active after its owner unloads; external changes made by user code are not silently rolled back.
