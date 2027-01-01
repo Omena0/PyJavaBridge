@@ -21,3 +21,25 @@ async def server_metadata_broadcast(event: Any, data: Dict[str, Any]) -> Any:
         "worlds": worlds,
         "broadcast": token,
     }
+
+
+@case("server_plugin_metadata")
+async def server_plugin_metadata(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import server
+
+    manager = server.plugin_manager
+    plugin = manager.get_plugin("PyJavaBridge")
+    if plugin is None:
+        return {"found": False}
+
+    return {
+        "found": True,
+        "listed": any(candidate.name == plugin.name for candidate in manager.plugins),
+        "missing": manager.get_plugin("PJB-no-such-plugin") is None,
+        "name": plugin.name,
+        "version": plugin.version,
+        "description": plugin.description,
+        "data_folder": plugin.data_folder,
+        "enabled": plugin.enabled,
+        "manager_enabled": manager.is_plugin_enabled(plugin.name),
+    }

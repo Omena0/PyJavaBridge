@@ -108,7 +108,7 @@ def _ensure_proxy_table() -> None:
         return
 
     from bridge.wrappers import (
-        ProxyBase, Server, Player, Entity, World, Dimension, Location, Block,
+        ProxyBase, Server, Plugin, PluginManager, Player, Entity, World, Dimension, Location, Block,
         Chunk, Vector, Inventory, Item, Effect, BossBar, Scoreboard, Team,
         Objective, Advancement, AdvancementProgress, Attribute, Event as EventCls,
     )
@@ -116,7 +116,8 @@ def _ensure_proxy_table() -> None:
     _Event_cls = EventCls
     _Entity_cls_u = Entity
     _proxy_map = {
-        "Server": Server, "Player": Player, "Entity": Entity,
+        "Server": Server, "Plugin": Plugin, "PluginManager": PluginManager,
+        "Player": Player, "Entity": Entity,
         "World": World, "WorldImpl": World, "Dimension": Dimension,
         "Location": Location, "Block": Block, "Chunk": Chunk,
         "Vector": Vector, "Inventory": Inventory, "ItemStack": Item,

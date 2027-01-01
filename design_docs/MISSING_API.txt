@@ -4,7 +4,7 @@ Reflection is an escape hatch, NOT feature coverage.
 
 [PLUGIN MANAGEMENT AND LIFECYCLE]
 - Typed PluginManager API:
-  - Get plugins, query enabled state, plugin information.
+  - [x] Get plugins, query enabled state, and plugin information.
   - Enable/disable plugins.
   - Register/unregister listeners.
 - ServicesManager:
@@ -15,7 +15,7 @@ Reflection is an escape hatch, NOT feature coverage.
   - Receive PluginMessageListener callbacks.
   - Send plugin messages through players/worlds.
 - Plugin metadata and configuration:
-  - Plugin description and data folder.
+  - [x] Plugin description and data folder.
   - Bukkit FileConfiguration / YAML configuration.
   - Plugin-owned configuration and resource management.
 - Paper lifecycle API:

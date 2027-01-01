@@ -6,7 +6,7 @@ This file records observable behaviors, not an API-to-test percentage. A listed 
 
 - `functional_world.test.mjs`: `world.set_block`, `Block.set_type`, `world.fill`, `world.replace`, biome lookup/modification, chunk force-loading, inhabited-time updates, and chunk entity lookup; verifies world state via Mineflayer and wrapper readbacks.
 - `functional_player.test.mjs`: real inventory insertion, client-side drop/readback, targeted inventory reset, player messaging, teleport coordinates, and health/food updates; independently checks Mineflayer inventory, received chat, position, and health.
-- `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
+- `functional_server.test.mjs`: server version, MOTD, max player count, online player names, loaded world names, typed plugin listing/lookup/metadata, and broadcast to two real players; compares metadata to server.properties and player/message state to Mineflayer.
 - `functional_scoreboard.test.mjs`: sidebar objective title, exact score packets and updates, team membership/prefix, and objective/team cleanup; checks Mineflayer's received scoreboard and team packets.
 - `functional_raycast.test.mjs`: exact ray hit block/coordinates/distance and no-hit `None`; verifies target block independently through Mineflayer and ensures the ray operation leaves world state unchanged.
 - `functional_containers.test.mjs`: chest inventory insert, Mineflayer withdrawal, Python inventory readback, and API clear; verifies the resulting container window and item counts.

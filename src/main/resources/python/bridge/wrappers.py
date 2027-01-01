@@ -468,6 +468,50 @@ def _start_at_time_loop() -> None:
 
     _connection.on("server_boot", lambda _: asyncio.ensure_future(_poll()))
 
+class Plugin(ProxyBase):
+    """Metadata and current enabled state for a server plugin."""
+    @property
+    def name(self) -> str:
+        """The plugin's registered name."""
+        return self.fields["name"]
+
+    @property
+    def version(self) -> str:
+        """The plugin's declared version."""
+        return self.fields["version"]
+
+    @property
+    def description(self) -> Optional[str]:
+        """The plugin's description, or None when not declared."""
+        return self.fields.get("description")
+
+    @property
+    def data_folder(self) -> str:
+        """The plugin's absolute data-folder path."""
+        return self.fields["data_folder"]
+
+    @property
+    def enabled(self) -> bool:
+        """Whether the plugin is currently enabled."""
+        return self._call_sync("isEnabled")
+
+
+class PluginManager(ProxyBase):
+    """Typed lookups for installed server plugins."""
+    @property
+    def plugins(self) -> list[Plugin]:
+        """A snapshot of installed plugins."""
+        return self._call_sync("getPlugins")
+
+    def get_plugin(self, name: str) -> Optional[Plugin]:
+        """Return the plugin with this exact name, or None if it is not installed."""
+        return self._call_sync("getPlugin", name)
+
+    def is_plugin_enabled(self, name: str) -> bool:
+        """Return whether the named plugin is currently enabled."""
+        return self._call_sync("isPluginEnabled", name)
+
+
 class Server(ProxyBase):
     """Server-level API."""
     def broadcast(self, message: str) -> BridgeCall:
@@ -518,8 +562,8 @@ class Server(ProxyBase):
         return self._call("getAdvancement", key)
 
     @property
-    def plugin_manager(self) -> Any:
-        """The plugin manager value."""
+    def plugin_manager(self) -> PluginManager:
+        """The server's typed plugin manager."""
         return self._call_sync("getPluginManager")
 
     @property

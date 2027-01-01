@@ -44,4 +44,20 @@ describe('Server/player listing and broadcast (oracle: connected bots + config)'
 
     await Promise.all([firstReceipt, secondReceipt])
   })
+
+  test('plugin manager lists and resolves typed plugin metadata', async () => {
+    const result = await runCase(server, bot, 'server_plugin_metadata', {})
+
+    assert.equal(result.found, true)
+    assert.equal(result.listed, true)
+    assert.equal(result.missing, true)
+    assert.equal(result.name, 'PyJavaBridge')
+    assert.equal(typeof result.version, 'string')
+    assert.ok(result.version.length > 0)
+    assert.equal(typeof result.data_folder, 'string')
+    assert.match(result.data_folder, /(?:^|[\\/])PyJavaBridge$/)
+    assert.equal(result.enabled, true)
+    assert.equal(result.manager_enabled, true)
+    assert.ok(result.description === null || typeof result.description === 'string')
+  })
 })

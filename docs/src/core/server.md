@@ -90,9 +90,24 @@ All active boss bars on the server.
 
 ### plugin_manager
 
-- **Type:** `any`
+- **Type:** `PluginManager`
 
-The Bukkit plugin manager. Primarily useful for advanced reflection use cases.
+Typed lookup for installed plugins.
+
+```python
+manager = server.plugin_manager
+plugin = manager.get_plugin("PyJavaBridge")
+if plugin is not None and plugin.enabled:
+    print(plugin.version, plugin.data_folder)
+```
+
+`manager.plugins` returns a snapshot of installed plugins. `get_plugin(name)`
+uses the exact registered name and returns `None` when no plugin matches.
+Each `Plugin` exposes `name`, `version`, `description`, `data_folder`, and its
+current `enabled` state. The data folder is returned as an absolute path.
+
+`manager.is_plugin_enabled(name)` checks the current enabled state by exact
+plugin name.
 
 ### scheduler
 

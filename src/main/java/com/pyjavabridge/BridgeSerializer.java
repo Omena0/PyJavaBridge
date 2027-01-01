@@ -97,6 +97,8 @@ public class BridgeSerializer {
             if (org.bukkit.advancement.Advancement.class.isAssignableFrom(clazz)) return "Advancement";
             if (org.bukkit.advancement.AdvancementProgress.class.isAssignableFrom(clazz)) return "AdvancementProgress";
             if (org.bukkit.attribute.AttributeInstance.class.isAssignableFrom(clazz)) return "AttributeInstance";
+            if (org.bukkit.plugin.PluginManager.class.isAssignableFrom(clazz)) return "PluginManager";
+            if (org.bukkit.plugin.Plugin.class.isAssignableFrom(clazz)) return "Plugin";
             if (org.bukkit.Server.class.isAssignableFrom(clazz))    return "Server";
             return clazz.getSimpleName();
         });
@@ -225,6 +227,10 @@ public class BridgeSerializer {
                 fields.addProperty("uuid", entity.getUniqueId().toString());
             }
 
+            if (value instanceof org.bukkit.plugin.Plugin plugin) {
+                addPluginMetadataFields(plugin, fields);
+            }
+
             if (value instanceof org.bukkit.Chunk chunk) {
                 fields.addProperty("x", chunk.getX());
                 fields.addProperty("z", chunk.getZ());
@@ -267,6 +273,10 @@ public class BridgeSerializer {
             fields.addProperty("name", world.getName());
             fields.addProperty("uuid", world.getUID().toString());
             fields.add("environment", serialize(world.getEnvironment(), seen));
+        }
+
+        if (value instanceof org.bukkit.plugin.Plugin plugin) {
+            addPluginMetadataFields(plugin, fields);
         }
 
         if (value instanceof org.bukkit.block.Block block) {
@@ -362,6 +372,14 @@ public class BridgeSerializer {
 
         obj.add("fields", fields);
         return obj;
+    }
+
+    private static void addPluginMetadataFields(org.bukkit.plugin.Plugin plugin, JsonObject fields) {
+        io.papermc.paper.plugin.configuration.PluginMeta metadata = plugin.getPluginMeta();
+        fields.addProperty("name", plugin.getName());
+        fields.addProperty("version", metadata.getVersion());
+        fields.addProperty("description", metadata.getDescription());
+        fields.addProperty("data_folder", plugin.getDataFolder().toPath().toAbsolutePath().toString());
     }
 
     private void addAttributionFields(org.bukkit.entity.Entity entity, JsonObject fields, Set<Object> seen) {

@@ -235,6 +235,8 @@ __all__ = [
     "Menu",
     "Paginator",
     "AtomicAbortCount",
+    "Plugin",
+    "PluginManager",
     "Server",
     "ChatFacade",
     "ReflectFacade",

@@ -1709,6 +1709,18 @@ class AtomicAbortCount:
 
 # ── Server / Chat / Reflect ──────────────────────────────────────────
 
+class Plugin(ProxyBase):
+    name: str
+    version: str
+    description: str | None
+    data_folder: str
+    enabled: bool
+
+class PluginManager(ProxyBase):
+    plugins: list[Plugin]
+    def get_plugin(self, name: str) -> Plugin | None: ...
+    def is_plugin_enabled(self, name: str) -> bool: ...
+
 class Server(ProxyBase):
     def broadcast(self, message: str) -> Awaitable[None]: ...
     def execute(self, command: str) -> Awaitable[None]: ...
@@ -1719,7 +1731,7 @@ class Server(ProxyBase):
     def create_boss_bar(self, title: str, color: BarColor, style: BarStyle) -> Awaitable[BossBar]: ...
     boss_bars: list[BossBar]
     def get_advancement(self, key: str) -> Awaitable[Advancement]: ...
-    plugin_manager: Any
+    plugin_manager: PluginManager
     scheduler: Any
     def after(self, ticks: int = 1, after: Callable[[], Any] | None = None) -> Awaitable[None]: ...
     def frame(self) -> Any: ...

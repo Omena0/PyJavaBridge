@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Biome, Block, Chunk, NamespacedKey, PDCType, Player, World
+from bridge import Biome, Block, Chunk, NamespacedKey, PDCType, Player, Plugin, PluginManager, World
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -115,6 +115,42 @@ class WorldBiomeTest(unittest.TestCase):
         with patch.object(World, "_call", return_value="queued") as call:
             self.assertEqual(world.set_biome(1, 64, 2, Biome.DESERT), "queued")
         self.assertEqual(call.call_args.args, ("setBiome", 1, 64, 2, Biome.DESERT))
+
+
+class PluginApiTest(unittest.TestCase):
+    def test_plugin_manager_uses_typed_synchronous_lookups(self) -> None:
+        manager = PluginManager.__new__(PluginManager)
+        expected = [Plugin.__new__(Plugin)]
+
+        with patch.object(PluginManager, "_call_sync", side_effect=[expected, expected[0], True]) as call_sync:
+            self.assertIs(manager.plugins, expected)
+            self.assertIs(manager.get_plugin("Example"), expected[0])
+            self.assertTrue(manager.is_plugin_enabled("Example"))
+
+        self.assertEqual(call_sync.call_args_list[0].args, ("getPlugins",))
+        self.assertEqual(call_sync.call_args_list[1].args, ("getPlugin", "Example"))
+        self.assertEqual(call_sync.call_args_list[2].args, ("isPluginEnabled", "Example"))
+
+    def test_plugin_metadata_uses_snapshot_fields_and_live_enabled_state(self) -> None:
+        plugin = Plugin.__new__(Plugin)
+        plugin.fields = {
+            "name": "Example",
+            "version": "1.2.3",
+            "description": "Example plugin",
+            "data_folder": "/server/plugins/Example",
+        }
+
+        self.assertEqual(plugin.name, "Example")
+        self.assertEqual(plugin.version, "1.2.3")
+        self.assertEqual(plugin.description, "Example plugin")
+        self.assertEqual(plugin.data_folder, "/server/plugins/Example")
+
+        plugin.fields.pop("description")
+        self.assertIsNone(plugin.description)
+
+        with patch.object(Plugin, "_call_sync", return_value=True) as call_sync:
+            self.assertTrue(plugin.enabled)
+        self.assertEqual(call_sync.call_args.args, ("isEnabled",))
 
 
 if __name__ == "__main__":
