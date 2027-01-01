@@ -329,6 +329,14 @@ Delete a saved structure.
 
 ## World Management
 
+### create_profile
+
+```python
+profile = await server.create_profile(uuid=None, name=None)
+```
+
+Create a `PlayerProfile` using a UUID, a name, or both. The result is a profile value; it does not change the account or player.
+
 ### create_world
 
 ```python

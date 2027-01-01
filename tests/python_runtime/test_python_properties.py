@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import unittest
+import uuid
 from unittest.mock import AsyncMock, patch
 
-from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, PlayerProfile, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, PlayerProfile, Plugin, PluginManager, ResourcePackStatus, Server, WeatherType, World
 
 
 class OfflinePlayerTest(unittest.TestCase):
@@ -105,6 +106,44 @@ class PlayerProfileTest(unittest.TestCase):
             [call.args[0] for call in call_sync.call_args_list],
             ["getName", "getUniqueId", "isComplete"],
         )
+
+    def test_profile_uuid_preserves_missing_identity(self) -> None:
+        profile = PlayerProfile.__new__(PlayerProfile)
+
+        with patch.object(PlayerProfile, "_call_sync", return_value=None):
+            self.assertIsNone(profile.uuid)
+
+    def test_server_profile_factory_validates_and_selects_native_overloads(self) -> None:
+        server = Server.__new__(Server)
+        with patch.object(Server, "_call", return_value="queued") as call:
+            with self.assertRaisesRegex(ValueError, "requires a UUID or name"):
+                server.create_profile()
+            with self.assertRaisesRegex(ValueError, "Invalid player profile UUID"):
+                server.create_profile(uuid="not-a-uuid")
+            with self.assertRaisesRegex(ValueError, "name cannot be empty"):
+                server.create_profile(name="")
+
+            self.assertEqual(server.create_profile(name="Steve"), "queued")
+            self.assertEqual(call.call_args.args, ("createProfile", "Steve"))
+            self.assertEqual(
+                server.create_profile(uuid="550e8400-e29b-41d4-a716-446655440000"),
+                "queued",
+            )
+            self.assertEqual(
+                call.call_args.args,
+                ("createProfile", uuid.UUID("550e8400-e29b-41d4-a716-446655440000")),
+            )
+            self.assertEqual(
+                server.create_profile(
+                    uuid="550e8400-e29b-41d4-a716-446655440000",
+                    name="Steve",
+                ),
+                "queued",
+            )
+            self.assertEqual(
+                call.call_args.args,
+                ("createProfile", uuid.UUID("550e8400-e29b-41d4-a716-446655440000"), "Steve"),
+            )
 
 
 class EntityBooleanTest(unittest.TestCase):

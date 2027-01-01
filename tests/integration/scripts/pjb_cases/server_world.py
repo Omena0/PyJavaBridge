@@ -18,13 +18,16 @@ async def server_create_existing_world(event: Any, data: Dict[str, Any]) -> Any:
 async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
     from uuid import uuid4
 
-    from bridge import NamespacedKey, OfflinePlayer, PDCType
+    from bridge import NamespacedKey, OfflinePlayer, PDCType, server
 
     player_uuid = str(event.player.uuid)
     player_name = str(event.player.name)
     by_uuid = OfflinePlayer(uuid=player_uuid)
     by_name = OfflinePlayer(name=player_name)
     profile = by_uuid.profile
+    profile_by_name = await server.create_profile(name=player_name)
+    profile_by_uuid = await server.create_profile(uuid=player_uuid)
+    profile_by_pair = await server.create_profile(uuid=player_uuid, name=player_name)
     original_op = by_uuid.is_op
     try:
         await by_uuid.set_op(not original_op)
@@ -83,6 +86,9 @@ async def offline_player_state(event: Any, data: Dict[str, Any]) -> Any:
         "profile_uuid": profile.uuid,
         "profile_name": profile.name,
         "profile_complete": profile.is_complete,
+        "created_profile_name": profile_by_name.name,
+        "created_profile_uuid": profile_by_uuid.uuid,
+        "created_profile_pair_uuid": profile_by_pair.uuid,
         "pdc_value": offline_pdc_value,
         "pdc_present": offline_pdc_present,
         "statistic_before": original_blocks_mined,

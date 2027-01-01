@@ -864,7 +864,7 @@ class AreaEffectCloud(Entity):
 
 class PlayerProfile(ProxyBase):
     name: str | None
-    uuid: str
+    uuid: str | None
     is_complete: bool
 
 class OfflinePlayer(ProxyBase):
@@ -1844,6 +1844,7 @@ class Server(ProxyBase):
     def broadcast(self, message: str) -> Awaitable[None]: ...
     def execute(self, command: str) -> Awaitable[None]: ...
     players: list[Player]
+    def create_profile(self, uuid: str | None = None, name: str | None = None) -> Awaitable[PlayerProfile]: ...
     worlds: list[World]
     def world(self, name: str) -> Awaitable[World]: ...
     scoreboard_manager: Any

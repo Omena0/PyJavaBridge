@@ -552,6 +552,24 @@ class Server(ProxyBase):
                 return player
         return None
 
+    def create_profile(self, uuid: str | None = None, name: str | None = None) -> BridgeCall:
+        """Create a player profile from a UUID, name, or both."""
+        if uuid is None and name is None:
+            raise ValueError("create_profile requires a UUID or name")
+        uuid_value = None
+        if uuid is not None:
+            import uuid as uuid_mod
+
+            try:
+                uuid_value = uuid_mod.UUID(str(uuid))
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Invalid player profile UUID: {uuid!r}") from exc
+        if name is not None and not name:
+            raise ValueError("Player profile name cannot be empty")
+        if uuid_value is not None and name is not None:
+            return self._call("createProfile", uuid_value, name)
+        return self._call("createProfile", uuid_value if uuid_value is not None else name)
+
     @property
     def worlds(self) -> list[World]:
         """The worlds value."""
@@ -1556,9 +1574,10 @@ class PlayerProfile(ProxyBase):
         return self._call_sync("getName")
 
     @property
-    def uuid(self) -> str:
+    def uuid(self) -> Optional[str]:
         """The profile UUID."""
-        return str(self._call_sync("getUniqueId"))
+        value = self._call_sync("getUniqueId")
+        return str(value) if value is not None else None
 
     @property
     def is_complete(self) -> bool:
