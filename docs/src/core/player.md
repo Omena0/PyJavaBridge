@@ -539,6 +539,20 @@ await player.set_health_scaled(False)
 
 Changing the display scale does not change the player's actual health.
 
+### View and simulation distance
+
+`player.client_view_distance` reports the distance requested by the client.
+`player.view_distance` and `player.simulation_distance` report the current
+server-side distances for this player. The server-side values can be changed
+without changing the client-requested value:
+
+```python
+await player.set_view_distance(3)
+await player.set_simulation_distance(2)
+```
+
+The server may cap these values according to its configured distances.
+
 ### scoreboard (setter)
 
 ```python

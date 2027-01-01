@@ -75,7 +75,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
 - Whitelist management.
 - Complete Paper Player API:
   - Client options and current input.
-  - Client view distance and simulation distance.
+  - [x] Client view distance and simulation distance.
   - [x] Player-specific time and weather.
   - Spectator target.
   - [x] Health scaling.

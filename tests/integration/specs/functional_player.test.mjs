@@ -113,4 +113,12 @@ describe('Player operations (oracle: real bot state)', () => {
     assert.equal(result.scaled, true)
     assert.equal(bot.health, 20)
   })
+
+  test('view and simulation distances are readable and configurable per player', async () => {
+    const result = await runCase(server, bot, 'player_distances', {})
+
+    assert.equal(result.view_distance, 3)
+    assert.equal(result.simulation_distance, 2)
+    assert.ok(result.client_view_distance > 0)
+  })
 })

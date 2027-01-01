@@ -125,6 +125,31 @@ async def player_health_scaling(event: Any, data: Dict[str, Any]) -> Any:
     return {"scale": scale, "scaled": scaled}
 
 
+@case("player_distances")
+async def player_distances(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import server
+
+    player = event.player
+    original_view_distance = player.view_distance
+    original_simulation_distance = player.simulation_distance
+    try:
+        await player.set_view_distance(3)
+        await player.set_simulation_distance(2)
+        await server.after(1)
+        view_distance = player.view_distance
+        simulation_distance = player.simulation_distance
+        client_view_distance = player.client_view_distance
+    finally:
+        await player.set_view_distance(original_view_distance)
+        await player.set_simulation_distance(original_simulation_distance)
+
+    return {
+        "view_distance": view_distance,
+        "simulation_distance": simulation_distance,
+        "client_view_distance": client_view_distance,
+    }
+
+
 @case("player_reset_inventory")
 async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     inventory = event.player.inventory

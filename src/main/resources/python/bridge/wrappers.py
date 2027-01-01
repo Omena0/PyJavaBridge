@@ -1816,6 +1816,29 @@ class Player(Entity):
         return self._call("setHealthScaled", value)
 
     @property
+    def client_view_distance(self) -> int:
+        """Return the view distance requested by the player's client."""
+        return self._call_sync("getClientViewDistance")
+
+    @property
+    def view_distance(self) -> int:
+        """Return the view distance currently used for this player."""
+        return self._call_sync("getViewDistance")
+
+    def set_view_distance(self, distance: int) -> BridgeCall:
+        """Set the view distance used for this player."""
+        return self._call("setViewDistance", distance)
+
+    @property
+    def simulation_distance(self) -> int:
+        """Return the simulation distance currently used for this player."""
+        return self._call_sync("getSimulationDistance")
+
+    def set_simulation_distance(self, distance: int) -> BridgeCall:
+        """Set the simulation distance used for this player."""
+        return self._call("setSimulationDistance", distance)
+
+    @property
     def name(self) -> Any:
         """The name value."""
         return self.fields.get("name")

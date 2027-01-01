@@ -226,5 +226,28 @@ class PlayerHealthScalingTest(unittest.TestCase):
         self.assertEqual(call.call_args.args, ("setHealthScaled", True))
 
 
+class PlayerDistanceTest(unittest.TestCase):
+    def test_distance_properties_and_setters_use_paper_methods(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", side_effect=[10, 8, 4]) as call_sync:
+            self.assertEqual(player.client_view_distance, 10)
+            self.assertEqual(player.view_distance, 8)
+            self.assertEqual(player.simulation_distance, 4)
+        self.assertEqual([call.args for call in call_sync.call_args_list], [
+            ("getClientViewDistance",),
+            ("getViewDistance",),
+            ("getSimulationDistance",),
+        ])
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_view_distance(8), "queued")
+        self.assertEqual(call.call_args.args, ("setViewDistance", 8))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_simulation_distance(4), "queued")
+        self.assertEqual(call.call_args.args, ("setSimulationDistance", 4))
+
+
 if __name__ == "__main__":
     unittest.main()
