@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
+from bridge import Biome, Block, ChatVisibility, Chunk, Entity, EntityGoneException, MainHand, NamespacedKey, OfflinePlayer, ParticleVisibility, PDCType, Player, PlayerProfile, Plugin, PluginManager, ResourcePackStatus, WeatherType, World
 
 
 class OfflinePlayerTest(unittest.TestCase):
@@ -76,6 +76,21 @@ class OfflinePlayerTest(unittest.TestCase):
             account.get_persistent_data_value(key, "INTEGER")
         with self.assertRaisesRegex(TypeError, "value_type must be a PDCType"):
             account.has_persistent_data_value(key, "INTEGER")
+
+
+class PlayerProfileTest(unittest.TestCase):
+    def test_profile_properties_read_through_synchronously(self) -> None:
+        profile = PlayerProfile.__new__(PlayerProfile)
+
+        with patch.object(PlayerProfile, "_call_sync", side_effect=["Steve", "550e8400-e29b-41d4-a716-446655440000", False]) as call_sync:
+            self.assertEqual(profile.name, "Steve")
+            self.assertEqual(profile.uuid, "550e8400-e29b-41d4-a716-446655440000")
+            self.assertFalse(profile.is_complete)
+
+        self.assertEqual(
+            [call.args[0] for call in call_sync.call_args_list],
+            ["getName", "getUniqueId", "isComplete"],
+        )
 
 
 class EntityBooleanTest(unittest.TestCase):

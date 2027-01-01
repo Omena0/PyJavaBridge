@@ -200,6 +200,7 @@ __all__ = [
     "FallingBlock",
     "AreaEffectCloud",
     "OfflinePlayer",
+    "PlayerProfile",
     "Player",
     "World",
     "Firework",

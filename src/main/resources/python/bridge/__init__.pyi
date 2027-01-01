@@ -862,6 +862,11 @@ class AreaEffectCloud(Entity):
 
 # ── Player ────────────────────────────────────────────────────────────
 
+class PlayerProfile(ProxyBase):
+    name: str | None
+    uuid: str
+    is_complete: bool
+
 class OfflinePlayer(ProxyBase):
     def __init__(self, uuid: str | None = None, name: str | None = None) -> None: ...
     name: str | None
@@ -873,6 +878,7 @@ class OfflinePlayer(ProxyBase):
     is_op: bool
     is_whitelisted: bool
     is_banned: bool
+    profile: PlayerProfile
     def get_statistic(self, stat: str, material_or_entity: str | None = None) -> int: ...
     def set_statistic(self, stat: str, value: int, material_or_entity: str | None = None) -> BridgeCall: ...
     def increment_statistic(self, stat: str, amount: int = 1, material_or_entity: str | None = None) -> BridgeCall: ...

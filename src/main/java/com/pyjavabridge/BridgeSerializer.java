@@ -83,6 +83,7 @@ public class BridgeSerializer {
                 return clazz.getSimpleName();
             if (Player.class.isAssignableFrom(clazz))               return "Player";
             if (org.bukkit.OfflinePlayer.class.isAssignableFrom(clazz)) return "OfflinePlayer";
+            if (com.destroystokyo.paper.profile.PlayerProfile.class.isAssignableFrom(clazz)) return "PlayerProfile";
             if (Entity.class.isAssignableFrom(clazz))               return "Entity";
             if (org.bukkit.World.class.isAssignableFrom(clazz))     return "World";
             if (Block.class.isAssignableFrom(clazz))                return "Block";

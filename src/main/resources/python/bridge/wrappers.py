@@ -1547,6 +1547,25 @@ class AreaEffectCloud(Entity):
         """Set the particle value."""
         self._call_sync("setParticle", value)
 
+class PlayerProfile(ProxyBase):
+    """Read-only identity and completeness information for a player profile."""
+
+    @property
+    def name(self) -> Optional[str]:
+        """The profile name, if available."""
+        return self._call_sync("getName")
+
+    @property
+    def uuid(self) -> str:
+        """The profile UUID."""
+        return str(self._call_sync("getUniqueId"))
+
+    @property
+    def is_complete(self) -> bool:
+        """Whether the profile has the required identity and texture data."""
+        return self._call_sync("isComplete")
+
+
 class OfflinePlayer(ProxyBase):
     """Offline-capable player identity and account state."""
 
@@ -1652,6 +1671,11 @@ class OfflinePlayer(ProxyBase):
     def is_banned(self) -> bool:
         """Whether the account is banned."""
         return self._call_sync("isBanned")
+
+    @property
+    def profile(self) -> PlayerProfile:
+        """The Paper profile associated with this account."""
+        return self._call_sync("getPlayerProfile")
 
     def get_statistic(self, stat: str, material_or_entity: str | None = None) -> int:
         """Get the value of an account statistic."""

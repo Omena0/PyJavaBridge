@@ -51,6 +51,7 @@ Drop your `.py` file into the server's `scripts/` folder and reload. The bridge 
 | [Entity](entity.md) | Base entity proxy |
 | [Player](player.md) | Player API (extends Entity) |
 | [OfflinePlayer](offlineplayer.md) | Online and offline player account information |
+| [PlayerProfile](playerprofile.md) | Player identity and profile status |
 | [Entity Subtypes](entitysubtypes.md) | ArmorStand, Villager, ItemFrame, FallingBlock, AreaEffectCloud |
 
 ### World & Space

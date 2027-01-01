@@ -29,6 +29,7 @@ Provide exactly one of `uuid` or `name`. Invalid UUIDs and empty names raise `Va
 | `is_op` | `bool` | Whether the account is an operator. |
 | `is_whitelisted` | `bool` | Whether the account is whitelisted. |
 | `is_banned` | `bool` | Whether the account is banned. |
+| `profile` | `PlayerProfile` | Paper profile associated with the account. |
 
 These are synchronous reads. Use `Player` for operations that require the player to be online.
 
