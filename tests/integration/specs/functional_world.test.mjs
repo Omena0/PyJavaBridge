@@ -122,6 +122,12 @@ describe('World/block operations (oracle: Mineflayer block view)', () => {
     assert.equal(r.observed, 'DESERT')
   })
 
+  test('World exposes the server world build-height boundaries', async () => {
+    const r = await runCase(server, bot, 'world_build_height', {})
+    assert.equal(r.min_height, -64)
+    assert.equal(r.max_height, 320)
+  })
+
   test('World.is_inside_border distinguishes points inside and outside the current border', async () => {
     const r = await runCase(server, bot, 'world_border_contains', {})
     assert.equal(r.size, 20)

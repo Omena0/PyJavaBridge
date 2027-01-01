@@ -437,6 +437,20 @@ class WorldBorderTest(unittest.TestCase):
         call_sync.assert_called_once_with("isInsideBorder", location)
 
 
+class WorldBuildHeightTest(unittest.TestCase):
+    def test_build_height_properties_are_synchronous(self) -> None:
+        world = World.__new__(World)
+
+        with patch.object(World, "_call_sync", side_effect=[-64, 320]) as call_sync:
+            self.assertEqual(world.min_height, -64)
+            self.assertEqual(world.max_height, 320)
+
+        self.assertEqual(
+            [call.args for call in call_sync.call_args_list],
+            [("getMinHeight",), ("getMaxHeight",)],
+        )
+
+
 class PlayerCurrentInputTest(unittest.TestCase):
     def test_current_input_is_read_synchronously(self) -> None:
         player = Player.__new__(Player)

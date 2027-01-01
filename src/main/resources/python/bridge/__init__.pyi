@@ -1069,6 +1069,8 @@ class World(ProxyBase):
     name: str
     uuid: str
     environment: Any
+    min_height: int
+    max_height: int
     entities: list[Entity]
     players: list[Player]
     seed: int

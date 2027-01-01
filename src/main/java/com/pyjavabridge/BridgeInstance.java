@@ -2086,6 +2086,12 @@ public class BridgeInstance {
             case "hasWorldPDCValue" -> {
                 return hasPersistentDataValue(world.getPersistentDataContainer(), args);
             }
+            case "getMinHeight" -> {
+                return world.getMinHeight();
+            }
+            case "getMaxHeight" -> {
+                return world.getMaxHeight();
+            }
         }
         if ("setBiome".equals(method)) {
             if (args.size() < 4 || !(args.get(0) instanceof Number x) || !(args.get(1) instanceof Number y)

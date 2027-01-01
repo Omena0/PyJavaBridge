@@ -2642,6 +2642,16 @@ class World(ProxyBase):
         """The environment value."""
         return self.fields.get("environment")
 
+    @property
+    def min_height(self) -> int:
+        """The world's minimum build height."""
+        return self._call_sync("getMinHeight")
+
+    @property
+    def max_height(self) -> int:
+        """The world's maximum build height."""
+        return self._call_sync("getMaxHeight")
+
     def set_block(self, x: int, y: int, z: int, material: Any, apply_physics: bool = False) -> Any:
         """Set the block."""
         if isinstance(material, str):

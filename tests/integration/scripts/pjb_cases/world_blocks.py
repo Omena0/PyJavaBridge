@@ -12,6 +12,12 @@ from typing import Any, Dict
 from .registry import case, material, world
 
 
+@case("world_build_height")
+async def world_build_height(event: Any, data: Dict[str, Any]) -> Any:
+    w = await world(data)
+    return {"min_height": w.min_height, "max_height": w.max_height}
+
+
 @case("world_border_contains")
 async def world_border_contains(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import Location

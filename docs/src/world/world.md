@@ -42,6 +42,18 @@ The world's unique identifier.
 
 The world environment (NORMAL, NETHER, THE_END).
 
+### min_height
+
+- **Type:** `int`
+
+The world's minimum build height.
+
+### max_height
+
+- **Type:** `int`
+
+The world's maximum build height.
+
 ### entities
 
 - **Type:** `list[Entity]`
