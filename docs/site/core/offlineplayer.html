@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-site-prefix="/PyJavaBridge/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OfflinePlayer — PyJavaBridge</title>
+  <meta property="og:title" content="OfflinePlayer — PyJavaBridge">
+  <meta name="description" content="Online and offline player account information">
+  <meta property="og:description" content="Online and offline player account information">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PyJavaBridge Docs">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/PyJavaBridge/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/PyJavaBridge/style.css">
+  <link rel="stylesheet" href="/PyJavaBridge/fonts.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <button class="menu-toggle" aria-label="Toggle menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <div class="header-brand-row">
+      <a rel="prefetch" href="/PyJavaBridge/core/index.html" class="header-brand">
+          <span class="logo">P</span>
+          PyJavaBridge
+      </a>
+      <div class="version-selector-wrap">  <select id="version-selector" class="version-selector" aria-label="Select version">    <option value="">Live</option>
+<option value="4C" data-label="release commit (empty)" data-commit="1b976e60">  4C</option>
+<option value="4C" data-label="Changelog: proto-v2 TCP transport, server-list status, rich MOTD API, integration suite" data-commit="5fa5aebc">  4C</option>
+<option value="4C" data-label="Merge branch &#x27;main&#x27; of https://github.com/Omena0/PyJavaBridge" data-commit="6e78c483">  4C</option>
+<option value="4C" data-label="Proto-v2 TCP transport, rich server-list status, session auth policy, offline-mode refusal" data-commit="c499f7f4">  4C</option>
+<option value="4B" data-label="Client mod improvements, robustness fixes, docs SEO and load time improvements" data-commit="c0323e85">  4B</option>
+<option value="4B" data-label="Client mod improvements, robustness fixes, docs SEO and load time improvements" data-commit="fe63c824">  4B</option>
+<option value="4A" data-label="fix workflow" data-commit="715f7ae5">  4A</option>
+<option value="4A" data-label="fix workflow" data-commit="88968a6e">  4A</option>
+<option value="3D" data-label="Performance improvements" data-commit="f06ca272">  3D</option>
+<option value="3D" data-label="Performance improvements" data-commit="6311929d">  3D</option>
+<option value="3C" data-label="Plugging some old holes in the API. Full codebase cleanup. New extensions." data-commit="a5a81a45">  3C</option>
+<option value="3C" data-label="Plugging some old holes in the API. Full codebase cleanup. New extensions." data-commit="7978fc5b">  3C</option>
+<option value="3B" data-label="Optimization update" data-commit="248f0f32">  3B</option>
+<option value="3B" data-label="Optimization update" data-commit="8fa4252a">  3B</option>
+<option value="3A" data-label="Extensions update" data-commit="67944ee4">  3A</option>
+<option value="3A" data-label="Extensions update" data-commit="e051d830">  3A</option>
+<option value="2A" data-label="First non-beta release" data-commit="fb49e8f4">  2A</option>
+<option value="2A" data-label="First non-beta release" data-commit="d24c7ec6">  2A</option>
+<option value="1D" data-label="Damage events and entity ownership" data-commit="252e5361">  1D</option>
+<option value="1C" data-label="Bugfixes and  QoL" data-commit="04ab4566">  1C</option>
+<option value="1B" data-label="Add docs" data-commit="7c133cac">  1B</option>
+<option value="1A" data-label="Initial release" data-commit="3659ac05">  1A</option>  </select></div>
+    </div>
+    <div class="header-search">
+      <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" aria-hidden="true">  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="header-search" placeholder="Search docs… (Ctrl+K)" autocomplete="off"><div id="search-results" class="search-results"></div>
+    </div>
+    <nav class="header-nav">
+      <a rel="prefetch" href="/PyJavaBridge/core/index.html">Docs</a>
+      <a rel="prefetch" href="/PyJavaBridge/core/index.html">Home</a>
+      <a rel="prefetch" href="/PyJavaBridge/core/client/index.html">Client</a>
+    </nav>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+<div class="search-box">
+  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true">
+    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+  </svg>
+  <input type="text" id="sidebar-search" placeholder="Search docs…">
+</div>
+<div class="sidebar-section">
+  <div class="sidebar-heading" data-section="getting-started">Getting started</div>
+  <ul class="sidebar-links">
+    <li><a rel="prefetch" href="/PyJavaBridge/index.html">Home</a></li>
+  </ul>
+</div>
+  </aside>
+  <div class="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="content">
+      <p class="subtitle">Online and offline player account information</p>
+      <h1>OfflinePlayer</h1>
+<p><code><a rel="prefetch" href="/PyJavaBridge/core/core/offlineplayer.html" class="filename-reference">OfflinePlayer</a></code> resolves a player account by UUID or name, whether or not that player is currently online.</p>
+<h2>Constructor</h2>
+<pre><code class="language-python"><span class="hl-variable">account</span> <span class="hl-operator">=</span> <span class="hl-function">OfflinePlayer</span>(<span class="hl-variable">uuid</span><span class="hl-operator">=</span><span class="hl-string">&quot;550e8400-e29b-41d4-a716-446655440000&quot;</span>)
+<span class="hl-variable">account</span> <span class="hl-operator">=</span> <span class="hl-function">OfflinePlayer</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;Steve&quot;</span>)
+</code></pre>
+<p>Provide exactly one of <code>uuid</code> or <code>name</code>. Invalid UUIDs and empty names raise <code>ValueError</code>.</p>
+<h2>Properties</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>str | None</code></td>
+<td>Known player name, if available.</td>
+</tr>
+<tr>
+<td><code>uuid</code></td>
+<td><code>str</code></td>
+<td>Player UUID.</td>
+</tr>
+<tr>
+<td><code>is_online</code></td>
+<td><code>bool</code></td>
+<td>Whether the player is currently online.</td>
+</tr>
+<tr>
+<td><code>has_played_before</code></td>
+<td><code>bool</code></td>
+<td>Whether the player has joined this server before.</td>
+</tr>
+<tr>
+<td><code>first_played</code></td>
+<td><code>int</code></td>
+<td>First-played timestamp in Unix milliseconds, or <code>0</code> if unknown.</td>
+</tr>
+<tr>
+<td><code>last_played</code></td>
+<td><code>int</code></td>
+<td>Last-played timestamp in Unix milliseconds, or <code>0</code> if unknown.</td>
+</tr>
+<tr>
+<td><code>is_op</code></td>
+<td><code>bool</code></td>
+<td>Whether the account is an operator.</td>
+</tr>
+<tr>
+<td><code>is_whitelisted</code></td>
+<td><code>bool</code></td>
+<td>Whether the account is whitelisted.</td>
+</tr>
+<tr>
+<td><code>is_banned</code></td>
+<td><code>bool</code></td>
+<td>Whether the account is banned.</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td><code><a rel="prefetch" href="/PyJavaBridge/core/playerprofile.html" class="filename-reference">PlayerProfile</a></code></td>
+<td>Paper profile associated with the account.</td>
+</tr>
+</tbody>
+</table>
+<p>These are synchronous reads. Use <code><a rel="prefetch" href="/PyJavaBridge/core/player.html" class="filename-reference">Player</a></code> for operations that require the player to be online.</p>
+<p>Use <code>await account.set_op(value)</code> and <code>await account.set_whitelisted(value)</code> to change operator and whitelist state.</p>
+<h2>Statistics</h2>
+<p>Statistics can be read synchronously and changed asynchronously, whether the player is online or offline.</p>
+<pre><code class="language-python"><span class="hl-variable">blocks_mined</span> <span class="hl-operator">=</span> <span class="hl-variable">account</span>.<span class="hl-property">get_statistic</span>(<span class="hl-string">&quot;MINE_BLOCK&quot;</span>, <span class="hl-string">&quot;STONE&quot;</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">account</span>.<span class="hl-property">increment_statistic</span>(<span class="hl-string">&quot;MINE_BLOCK&quot;</span>, <span class="hl-number">1</span>, <span class="hl-string">&quot;STONE&quot;</span>)
+<span class="hl-keyword">await</span> <span class="hl-variable">account</span>.<span class="hl-property">set_statistic</span>(<span class="hl-string">&quot;JUMP&quot;</span>, <span class="hl-number">10</span>)
+</code></pre>
+<p><code>get_statistic</code> accepts a statistic name and an optional material or entity type name. <code>set_statistic</code>, <code>increment_statistic</code>, and <code>decrement_statistic</code> return awaitables.</p>
+<h2>Persistent data</h2>
+<p>Offline accounts expose Paper's read-only persistent data view. Read typed values with <code>PDCType</code>; writes remain available through an online <code><a rel="prefetch" href="/PyJavaBridge/core/player.html" class="filename-reference">Player</a></code>.</p>
+<pre><code class="language-python"><span class="hl-variable">key</span> <span class="hl-operator">=</span> <span class="hl-function">NamespacedKey</span>(<span class="hl-string">&quot;my_plugin&quot;</span>, <span class="hl-string">&quot;score&quot;</span>)
+<span class="hl-variable">score</span> <span class="hl-operator">=</span> <span class="hl-variable">account</span>.<span class="hl-property">get_persistent_data_value</span>(<span class="hl-variable">key</span>, <span class="hl-constructor">PDCType</span>.<span class="hl-property">INTEGER</span>)
+<span class="hl-keyword">if</span> <span class="hl-variable">account</span>.<span class="hl-property">has_persistent_data_value</span>(<span class="hl-variable">key</span>, <span class="hl-constructor">PDCType</span>.<span class="hl-property">INTEGER</span>):
+    <span class="hl-function-builtin">print</span>(<span class="hl-variable">score</span>)
+</code></pre>
+<pre><code class="language-python"><span class="hl-variable">account</span> <span class="hl-operator">=</span> <span class="hl-function">OfflinePlayer</span>(<span class="hl-variable">name</span><span class="hl-operator">=</span><span class="hl-string">&quot;Steve&quot;</span>)
+<span class="hl-keyword">if</span> <span class="hl-variable">account</span>.<span class="hl-property">is_online</span>:
+    <span class="hl-variable">player</span> <span class="hl-operator">=</span> <span class="hl-function">Player</span>(<span class="hl-variable">uuid</span><span class="hl-operator">=</span><span class="hl-variable">account</span>.<span class="hl-property">uuid</span>)
+</code></pre>
+    </div>
+    <footer class="site-footer">
+      &copy; 2027 Omena0 &middot; PyJavaBridge Documentation
+    </footer>
+  </main>
+
+  <!-- Back to top -->
+  <button class="back-to-top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <script id="zstd-data" type="text/plain">  KLUv/WAznG3sAArQrCMwsIyMdBOAjL8iMZLt8WJGZEmw3ScJ0agnLfJlRK+YHj7MjjEmB0JDUU5/Sn9Kf1wCJQI3AikCkUsMS3QSFqRwrJN77GHwd9sWRdoMSwTLhsXFaZ7H3VrPVUE4Lk2AaZSWBVbw0g6XSE3v2yYm0W3+dgYH2JigwHDGUjPQyehi0MKrOZZEWq1ky0PR85Oht7oybNS6Hltu62flEhP9LZ1gKDABAW/QtlhcbCQwcVEB4bFYXBSAcPjktnq8I+IG+V4tWo1vfnWHv/dFoI3qSm24hN636S+VsbJh894rNUsKPayRGDVKD63wR69/wjFe7Z12v+iTenxupV6pzAXhu8dRlIiJrpjGro0WN+0Ot60jSujbS0nZlBakecAfO24qcpez1MYBtBMVQOedqdcitxrNiLGxIQHVH76/Cr0iYwJuoEM96iezHoRj4qKhIVExkdjSYgxqg/JfVS0uXuiky+rp1KYYrrSb6/GkrEqr/Yepm9Yf7Xxc+ynjSq2MsGn9Hrcdjk2jr82qOHp8XfdbLe7r952yRY+gOm75PrmkIuR/dVSfgE5zt0VfywVQffN6q1Jn2xLjLuhQzxA2Y5PYUFwmTMBEZYtxsHGUij6rCQRERAQDBhAQEgYNDVICwRogJNADB5VMJhAOdBIRwfY9CIdi9DUgHJXfzCRWUKt0zwU1H5AH0+pI/WaQ6ad2hAqhywiZS3TUbZOkC7wgZOr6vTb64nvoT25ZKkWBuOP9SFv1lMOgE9uGkJhE4MJgaP0wMLT9/qNRP3ZIA9G2ErfVemWzGLQ5glAg02sOqeBArfE/+yrtR1Qw0dJyy3pO23vsnARFMRktVCWEg7nH/nw4FCgBfjhtFZCSITmOg48bmNJdq4c5dcfR90UH0WGv2hEoDbY+jgsgwDGgtTGXFOpnc6T+ULm+vWglaZnjzd1MIUtl7jWoesocOJNK80cpPRQ0iag8vexxicqCf7zQz7dbzVFDt3H9toUcoxYdqQ251ytpg4Bpa4atVszr7cgKcuzXNCIetVn9LOzopPAIa67AiQjLhkQFxoaGRcLEY9m4ZFgkbFgsWvclFj/rzGijO0MOlgoMDInHwkJRcRHBbZsYwwy3CTHalr94ZUeIFt/psmwQSjRobpfLBTXwknhwV2d1Uvki8GVY8fubQADwF3rnPgBqkJPJo8i4YEDjobC4UEDiQtGp0ztl0MDARUaGxMPGRQSLy2NxkXFxwEEhYcmAAOFo3YexdCr9i0aPcVuQg+gohXV8X7BQpeO4brOs5xitJ4SJBzRXs9unQTgMmBw3hdDlZyBF8pFa7rbifhzngiEhcTr8Zqvall7ElBI8GIhSIgApNFfjgZRs5gj9oVvWLUv2yyzoQPR7Ky1lT02rFPVsMxQuArAADwLce4hesxvHlHcHp4FivVcN594ER7ObFiksmcHd4qZ4azty9OVHh62sscTwvHVFyBz0xAqTGm3zlTE4g+N4xAzVsVIqcoQYqpwkbtEr5kbW9kFACcW1MbCAiiP0d4pR1BZdkUrbGpdJyxHyxmzhM7dWpxNerWW/RHfqD5FpmQULGCFDhTJqE5RIBCsKsB9rp+7FUcLz+ME6ECIXc++R+OF/aHB40ACBC/iLLTeqvOPovYLNA8SHBe6q1zjCB9iAeYYbHxbQn5tjA4fI455tepi6ze/paZEKQ+9gbviL7Njh0qWFnRf7Jny32B3/e+JH6SgAXk6Fy+z3Z4e+0qq3PADCQTOZODxgE+FMsIlEqm24YAJNHiAV/VoLmBu/lrtmWgqbsYLkMoy90nOVLhdEUceU6f1J+F8iBAQUNIneyhjAROaUQm5NJbhsZCqDF86UzRg6om0R+mVCBEmjTf89oyu7SSrynbRTJWzZilHHShniRwATh+KuPXFbEA6UsH0AuLhtTBskLsMMf7FT/x3KjuCwRQMKPjuUlkncPNLmij2Y/SiRokJE0WofwkGJwNyTcJoe5FvhVCqXRKdwNR7Ou11nC9UneCQtSIFwuNffiRM4mUS454LWMrOfETd0JkcX0NumhNKitR3eVsPxWvAtjTy0saV1KtjqGaH7OhANE4fHcfU3SKp1zxEAPaJnxx9xzC61lpVj6uSyHwpXhAsoYHNh47GA2QkjiVstbMCrRTggAwNi0+BRwWZu6BiZekL8l8sKMy9qOZHMDFVMQYPCWnMGG7eyH63XjK5bqVN8fKG2L7Wh4OPzUx3iiunEFR8fFSSKxQFrTKHD9KKiS9pnC7fZ0zZr8zsyX7BwcX/rS6mBsYETB/xEZ44jdZw8YAW9I9rHyYSBBg8wlxAoE6wQoM16DZOg/muwYbb7/lTrNqfMYPPruGex5TjdoFz9/qnUxNX88SbFvQjkJrjlDOmjahQALbB5oZfisH4u2wQyPio46SMSwQhGKmCSkh5VZ+o6LEdvraqk1JviY8WlVriAWHHPRyMRBY7XfdmC4ldzFy0hbpPLyNWadaWEEHk3dXo6bY1aPXcc4UccW4aaYU4rArgMuw43wa1Dg/W4pwpIcSAc1IOHay841cy7lROy6w7KMreS48G2NcPNsSYtn9+iITFhybiwiHBpIleGUZVLwJUAjIMj0trW0cYKutZ/904qkmhzRI1ouCaYODyIcODKAUQGgoEDNmHwQE0YVE0DUiIeceu/yI8eK0nrHlJRKloR5rsRiUQSMSgFSFCtCAadei3gdSVzAOFAveNqAbnyDtXMAmY+KmBlsfFF7Qy7x9Ol9c9t1Y8pdIBwoHZsQ18KG3lnaxQLrbXwaszptpTRjNNKjicyWpYZx0b9NR+g7boZvBQrrRAp+myBBUTNktPKsTfV5IFyeKwlj6q8tRmZpLUn4UZC6Pj+IGDHZoHTDm6FnjbTdcrQM5NXa+o4lC5/m6ll6PI/KZcKdKrDZ8FCMwVkaiXlEua4ymWYHNoQvClsS+Yp4lxtWYUSRzk2oFtuVtMfJYbV2uvUaT3sYK6IQHgsHgUUS6INesykfJzBX49Q+h0plqqjq2Ot2Nll5aP8K98jjEQsGhMuNh4FIo4Gc9gSsxhtrGiItKh088ikQY1KhWgKEgAAc0AgKCQgMJsLSLsk6gB0I4iYi0ulgUkUEAeEJBmAwSACAOAAgAAhAAhihoGAAdDDZmqh8rHvlxVR2lyJMjzKoR4uczxffq5r75uXHBwTLmVP91nLyPL/JOlnagCLve4uhAiTBG06fRwVuJWQavUocCaY/XQunvpVh5X2UHEX/OBHpzLxO8OMDmC6Bce1Zt7tL7Sq+1aeP3rZiw3GIXeA/h9i8sidKZj98orb/RkRV7SmtTw/Wu7G+iCcFohPi+yOB5337RSFAglZEMZSWcEMq3QttkJIZnEQfEZJ3Bsc7ra9N5mpI1pJ5dtBwYGmMDb0NdCG2/w9gQNloGWgeYZseXdUVh9SUgdYbJUnunNPHS8yfjtdOjCy9YkZvoSgqTJVM2Fco+VdKv7IVQcwqsWKfcdo/TdCRseDqoFsD+E2fn6gJmnjbfm8GHKAX4Pl3Aj1EvMK4hWH0WY1Uiu45JE7h1QusK+vHkja1TgaWP2n0gokIAztA9lfbSJrQQF8uwDFfddoZKBCDBt8dZ3c8AjDBpGFuoW9drilsF93tvD111AAEudgqLTEFNB4+HXMQawDap0uoCOWW4P5CoEawbR2lTRt+/5tFGHHs2Otr5IiknE0xETG+91CfbnnUqYVK9oZFbwX8keUBAlYnvdEUFhOWOkSRMpDMTfLa4MdiFYLGrCuvC+4IDTvAC9Dxd1hJwRuxilJk4U5Amj3TZt+ZakPfyKaTaI93/FMz0OmINIxpPZTanoInAN1Rc7caxcE2p4/pt/DGdgKawj7KyTdzauR3h8od95oVyXK/2ux+et1oigosBqJXX9y+I7v6bZ46s43vP6/q0iHUqOswkbBsm4Bu98BczAnKrKjqd6HtyNY66w7/Lpc2CIOxEorVwscgvOvtJKc5OABnzo2S/jIS0kArt8MPjz/5ukO2ZH4S8S5kc2IrP+W5zcd8Ac/3ij+UR+nGu3HBCBmI7Toa6gYrueUqhjU4ookjckGd50gTz+vsNiEWyfcCI7kmELxMcFlcMtMq97A2gWVAhxwNkaYNxeQVX6y9pvLFfpkJcx5QotFhh61fJFOCtwRtj46RzC6aHqRu2MH1wI3noKGdYHmBQB37pO0lAnZ07tKPjjdyk3FEwU4WHLGgMwW79ZMPAvTTyaGOBDPdjnZ2O6GnooaiGix+x2/CHrX1rGsd/4h+p7NbTzHR2vFIoqB8xUEN3dr2HdwsL8YGgk/VAzxPVzn2BM7yDxHQkWI849UYk4OCduXgJ3Jok+st/OzWSAUxKaa4CdEvloaRMBH48FoHeCCcAKl2B/rnXfkWuljKxH111pzhYbItkiNC5rsXNzWOl9FXE7jo9CdXWwKR4JUtOh1lyBAI00sw7FRZloutyr+eL8COPvHsVZyomN9gGi91MNLsxjLKw3mM8FjDWsqQUuBVz4+PkSE6YVMeu/po0AK8fixfBdIakUfDQTpsz6MbTV4y7Pb6OsL2tNYb4TLLfRP3XAtqIrEqYKoaXPoc3q6X8QNccu5PPpCapKTg/ZJNlXWLdoF/LRNNIBg21BsDVx2dvzLlUm/BwGjZlRWafyOHkLCI0ICdBp6BgpQp8Q4lIzOS1HU30JzFZw25XPU2keK0gPMA2F0G48w2ogNGkI7aXsf5wTRkFOCsHEM6blSYOuqHLQMBWAI7PYZ+yStgirp5mIAEjNiNnVGsA4BgksNBX5hGmiUp2LADdJyqRrIEEIl8zqDQU/DrC/7iQFOWRxm1XT1DQsLVGatOv9ytS1rVd1oXSRNUm07+a96IY833Tw47FOmJ0sJo9TYOfZ1w+xbgAw86TC7mXDVu6jhCAbVP8O03nF92e9CfVJ4fcvw2P0VL8Rie6LnxAO7ev61g/nZ6mSm09BbDJ8xpqHMMGtd4AeNJMARGwBpD6Ym8/Ej9sCfSka+EqsDmi+9WWribGV9ci4iMtW0BXiDyMvASkkwU+zPYxRGQJEk7E7j8Rh67G0uF0BkSLyh04WAmg/Fig4VEdMTMkyNVMCASYikgmY9bjq/FMRqp5T9duGwm9KcYQBRVOcH6U3BVjqQAN/pVtjqRsO2uYoaHeUT1moiFItQ5W2yLyNaM0rmvRuseWmLp+1FU9Q9AYs3Ch1tgNF3gR2QlAnL7fYjwfRCdUx630/LptinDZbNrLyTLI2Q1fWx2PlcG9GmObKOaTeHJ2VUTUbe7pDqrodVSP6qCZYCv1oxOL/Ylf2WRIp6JvqD2o6PGNq1DsVtch0ibzMn50ojmv0HqnLqAn4aVCBCcKj3upeat50dBGCczkhgoAgAA3tccL+vUDynIxjV4Eshyjt0iZLmyaNKtI7JQUdZlUBBTOqhzY/ItSL6G3W4mFktaFdUWml7kWCZ44zKpUzI+5w19ppsv2boRybiHfFTumsNstf4/8dQB6FqyhoFkHf7f2PQWwaWRQbt/Zu6mVv5cBWAm7JGdGhKowGS6lTxjLRj9zVMRGm9+yvCIus5UedadY0pBezPLp3T3ZSzsuFAfOhaEcX6sznBqWgdpg7Hac6RdiACxfWFUApLHnuzA3J+4sPv/ArAXx6sSuWhlySiSm0UrDDswwrEaNPi2aJIOoCUVHQgCSwefeVzugx9IV9ADFSM6TiXw4PWMg4oFYdzQFM+lPA2xof7NidyVAcIxAvZ0mFwCBFig7bgrSyB+ob3LLVm3ZkmSNmDoK4IkIkEv3XT5Cuo2OvSSIfaKQ3TAYBrfYdjUohylMFb6kUmvpyVgj10j46uugsQ1XomlwEPL5GX5fEc9qzstNCvWyemLS8jmYvMcCNTUCTfDu+/iCEH4BD8zmnKZEOFVAOvow0u2i9YwXU8FA3Ge2ysIonH7KCkSJl2DYwElWInpX2HDFhVmjKl37zDNyvpn1x0sX0GyHVcHXxNC5MyK0f7etSEqWTQ4+xDSGyeclz9l+IRYA29Wz2L7kmNuk+PjrHojaGq1JCbi8ENBMwXsOx6mUKKXVQgQWFPWuT8bwHktWsLtnDbQfcycTGOzY8E6n8hxbq3qRpas3ePBZiAMTIMEio/kPV7snn26Po0myWAVLwuMJwj/YFw1vylQ6fMh3GWRb+sKKPDg5xp5EudoXSqPCZr5hsJM8JFi6uV2I+L6Fane3CDQhfslIdCuHIh0Y9VcaMAIpZFrp40jqPEDjlRxRHiZGa5UbtyoglkrUE+tuQjuzH/o8R0/cUjMKvAxNpHhNGaCLlm5cSKye5kBHpRB4Z3wpQI7JeX7zFIudzijByQ8iTOrzj/QJ3SzVNH79o6rOUY4X3vitCYCWkIvss6VoUiET2XTSpAzyhBafrlk6PbDeNtknuDJ4I+tye9Ha4CPRPwtGCCUrHR8Hk09mWt623uZjw6yyAR4qH8UxtV55HqTGPMIiTH7Ra1yRKRluVVA6K5HhLrB1ifkyjbcuZtOhAmIwCNHhPGCFWtwtyQ3v6I21EW+vFtA9MY4tKayX9foMmstDafOAPfmR4vB+ed4xLKzzSi34CetZabXEH++k4sHpw/WovkzXMUVlTCht1YAYU9NzZgsMSra6LXH8WlCpfrHPPvx7T3rWn63BMOiM6DkiEc0kQQoV7+OmH0FoJrwEfzY1p0UqDzORhfz6UEB2K4Pw8HPXk+QUbNOBulskUQjhZEp3W5ViGmG4tverGkXKzZcM8xVf4gBPQAHNf6BwQxtUD84eqKSev7TVzxjdMAELo5uSzFuzSmY5y6e/DLqQZfo/aBI6Bj+9RE4NNr5ZI4BKCmHqQPquGt8e7bgZS6ZqPXS+5t9SWL0hO/37Sx/Z8wOfkXC40ggT9tHX/2AHFJo+OgDpWmgST6Y9gu2cKZDmuh4LJAYyJr12nla1/GWboqQW5hRfskKEOHQliRxTX7hWT/7xRuYB2/sx5SSvkv92RhXkPUcKB0kRr3pCRJF7GEs5eNTx/MHbSmrHb56C/6q6adEX+qXbnCXU6kV7gau3ezp5SW9+Fdrw9Qg11cJRF0seccwtJIHCYZLKOBL0OHejeszTMb8H7EpR/kexjldWf9OURHy8zATF040Duzk+Lr7sUsvqBF+ugBGMZPwb3T8IE+KHy2WT5vhJLsw2R9oW8Nol3z/dmJRbg/WKnIxNVkTaPxgmI6ckeAsH5f7q8a7bsBarOyE6aD4LD6gMn0bJqaE/ChJ5lahb0cTya7Dg2BBWnyXa5Ypg+WbJpi7z600HmOMUhrN2QdTk9Ziib9fypZEK+LkQbj84FyvQjzBzwzwCj6SucLhX7sVr8RrJwZq+xn9SO1HWMmY9siZzkHEfIMoVnupDuGw9jL6fdc7ASzVwyTTIorMRSGqj+Uez5yR8a/R92QEJ25OgTnVdx5BWf7M8BaQ4gLDG/pM08gxEF2u/aaXHTMSdeFoMPy3xHFdSQCUMuSyaOlwC8CX6xy6bj3RtEI+F9dFeap22cjzmvhxUB7Al2ymsnJM2Dz84JTeFkRQAKJMVBhbdejT11dYHuk/8Oyx63weZewiO6xqnS3z8hhXJfPFSxuJeJtUNuIICC6PQBohX9FSNJcC1vjhEOeMJnsEVl3kpJwPZw68O6VO6tySzH8Wi5ksd0MyU4peZ2Jn7aRgIFdJejTCR2RRx9NCLuuk4gi8RTFSDMqy3/zalnXGpCQoj6EZlZaaRS2xWvZ1LAEHalgvTMIH2NwdNgJeIKfgjpB5UJCDQcCxFjMDyV2ziPxiKiXdzgHIUpZyonOxGwnQRGF23grqjHSkkUD7WlHIcPGj5F7IjkoxG4UkI3YELOX2NDsKjHblPLG7PVpM1CrgYRkzs5yBdd8KC45bKlYxtaQ+xz2Q0c+TBCg3NhNZ72p6WcpSQd4BekLgA6oPwIkMlo8I2FJj7/9iF4uMwArHSV5f7TkqjeN88cFRqnOfSFFAMa8yA+aI7/6KmJhid1XXeJWiWfnh/p1czujJukU/KiZllTW6y03pwlSri1cFejgfQtLM2VIIX5LO1+tKCvY0s5B85IcMb3Ha4daC40Gscmsz1amdH+QzXVCZyJKJW5IvYO13JlZgw3BKzZ7FFBsOKSF9HAhI9Kc5CjhwDGcQv23fUBxQDaZ87X52weNw3rXf0M2pFG4ROzt1qgn+gl/NxseW60BywsfWjMXs1+22YiOLCfl5QvcEIdJlyS7mrLnF5ILxVvjLclrceSADdx+HmcCs+ptmtP8H4O1mhkIg+/n/WEb31y3kZY/LT6tq2yxWmMzDvz73iZGyX99mGOLqDK3LwqsJcREcT4RcBHHOkWwnmZt/U9147StK2DWPgIMkGNpkQJ0zFeHIFUtRzompBts2AhGTJT20IcAXTT9yc2PFLEKhx0LaCqc6WlNY21P0nDKFX2sZwWjAW8BnCNDFqnvtunBOX0ECbrhezszP6m69Q9tnf9gw3aGOep1LQ5f/O4dxbjJngCK5xbEHLvmI0a/1Bsc2jfO+G3rBGKuBls21i+ZHLBl1/tkkVFm/ztDUexb6IZLpoWCuF3EQDknnlA1nDTiPPBRgzP+soOsvuXPdulFnJgeqzRhj2vxIamZVCtLlg0NZtG9xRehqkp1X7Q56fFZpHwhPbfRxJrtSIcf2nUujfj5U4JYpfLH8zosIbMRHy7fQTs4lZL6AlqVxza7ABONos/FnBaOAZ9kJ4P/ugrR+B0aQdcEmjHasTbiCmWocMFJ5XThiv0EciGwmwMsz4aNPLLXdCvdfNb9myQI7YHCdH+RFb5MytjrUfNRcL5J0/HHamHMCq5U8eNxX6ZRoxiB4aGrIEBInQvOIh4q7tl71DAV5Ay3nds9MeXcdfc1JvXCEuj0lDJ+YV5CIyvmgD1hKKwUmJfVbsLrnPuQKhhGbUjOP1WT7PN2GFOIQ11o6DUkhl1rP7H8TcfyGAhE8A8G1BZCIwDvBXjoK/8oFQFGO3UOUGnykTvfhtDOBe8pCn4WrPd6VrkZa5jg59i0/SWS/vGimlc4zeKfGgXrieCBjzf3giU+283tl8Db4qM5LWJ1Y1KbZa2ZS1UCEhmQXw8BGxg1FS+AWUiGrckO3P/CR4Sj8j7Uzlrey1i7JY56n6jzoLGqNSC6OnueZecewvMCxMx8cmSFxBsOHbplAFuuKu1HygLypiqOIRHdsNPREm6iQMjJwjN5dm3OhRBvXRSmMMNeciFG87SRH/I6GE+gMRO8Go0Uw1E3FsbTsD+/2WkWX9pp5VftyjyVqQPjqzNtjR6YAgUMIijHfjBqnop/aFOO/GPhP/anFb5O+i15wny0+PW4HTiqMDPrn0bzlWU+jm7mZbI1BaRuu//DC8F4qvMTA97N9s2CxP4Um1SBtnZ5YgBY2P80sf9mkk2iBoXz7fm0ThrwjNuwZHm7UXJXw6ifYRohVtOt03jA/igP+b0iB5p3T6T5LlsR6p6j1WD29NWAv4CVbkYzzgGQnOl7ds2by6ojqhY0WK83s0cJyvQC7MYLlPx49U+2EH5iuhZJr6HrrdByNvtuwCPbYFDGxd3HuyBgF7WIJH+on9e9blraIidKBYPnVXB0IJkOhJVi+dPLHRxPW/v/AimxOd/cMC5WCwgYdjHR9vK2UuaiXlAs667tZu1Ip1sk74UDx4k8vPEKNYPYVTalQ2M+O1rOAhw1hvgdOiOdmFoCosEayxrU8+fQ/FYoHpiTjG+87dgRc0m4woOyJipmndd7LFZxotlWzAeHGBHaudbIH1Y2pQDd9DdcG+1zAQC6HSXvED4BdYq4KtP0jKPdrvgCUEBOnhe7hJfHlly00cdC9hge7F+f1EFAohVi2A6ycehB0ghkSRBqJp7YOWO2H9I7jf/M5qSpDaENtTm1WNrpVZe+BRtjFM6dORJV+kPSxBg/IlgptRRLlOwKivnaTRXeiiD/TAr3v6/q9Qp2o/TOQBprBwyJcxvwrV7QiJTHx6vGyxQZW4fj5yxq8FWDGjV+PiBsf8YYxbOsI+Ui8p2rHn6llThJuIe54bAHMKPJLVbjGIpvyR7xpiD5zPfLC0opWVWhH0d2becK8x8qnLNY+k306cyXRu1jBeCJj83+O/wB</script>
+    <script id="code-refs-data" type="application/json">[]</script>
+    <script id="search-config" type="application/json">{"pages": true, "titles": true, "headings": true, "content": true, "symbols": true, "files": true}</script>
+    <script id="features-config" type="application/json">{"backlinks": true, "related": true, "auto_link": true, "versioning": true, "search": true, "code_references": true, "link_preview": true, "code_highlighting": true, "blockquotes": true, "ext_tags": true, "inline_copy": true}</script>
+    <script id="custom-tags-config" type="application/json">{"ext": {"label": "Extensions", "display": "ext", "class": "ext-tag"}}</script>
+    <script src="/PyJavaBridge/script.js" defer></script>
+</body>
+</html>
