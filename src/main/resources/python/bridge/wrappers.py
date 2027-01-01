@@ -685,6 +685,24 @@ class Entity(ProxyBase):
         """Remove this object."""
         return self._call_ff("remove")
 
+    def get_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]) -> _PDCValueT | None:
+        """Get a typed persistent data value from this entity."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getEntityPDCValue", key, value_type.name)
+
+    def set_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT], value: _PDCValueT) -> BridgeCall:
+        """Set a typed persistent data value on this entity."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call("setEntityPDCValue", key, value_type.name, value)
+
+    def has_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[Any]) -> bool:
+        """Return whether this entity has a typed persistent data value."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasEntityPDCValue", key, value_type.name)
+
     @property
     def velocity(self) -> Any:
         """The velocity value."""
@@ -2140,6 +2158,21 @@ class World(ProxyBase):
         else:
             super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
 
+    def get_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]) -> _PDCValueT | None:
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getWorldPDCValue", key, value_type.name)
+
+    def set_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT], value: _PDCValueT) -> BridgeCall:
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call("setWorldPDCValue", key, value_type.name, value)
+
+    def has_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[Any]) -> bool:
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasWorldPDCValue", key, value_type.name)
+
     def block_at(self, x: int, y: int, z: int) -> Any:
         """Get the block at the given coordinates."""
         return self._call("getBlockAt", x, y, z)
@@ -3272,6 +3305,21 @@ class Chunk(ProxyBase):
         else:
             super().__init__(handle=handle, type_name=type_name, fields=fields, target=target)
 
+    def get_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]) -> _PDCValueT | None:
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getChunkPDCValue", key, value_type.name)
+
+    def set_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT], value: _PDCValueT) -> BridgeCall:
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call("setChunkPDCValue", key, value_type.name, value)
+
+    def has_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[Any]) -> bool:
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasChunkPDCValue", key, value_type.name)
+
     @property
     def x(self) -> int:
         """The x value."""
@@ -3663,6 +3711,24 @@ class Item(ProxyBase):
             return self
 
         self._call_sync("setNbt", nbt)
+
+    def get_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT]) -> _PDCValueT | None:
+        """Get a typed persistent data value from this item."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("getItemPDCValue", key, value_type.name)
+
+    def set_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[_PDCValueT], value: _PDCValueT) -> BridgeCall:
+        """Set a typed persistent data value on this item."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call("setItemPDCValue", key, value_type.name, value)
+
+    def has_persistent_data_value(self, key: NamespacedKey | str, value_type: PDCType[Any]) -> bool:
+        """Return whether this item has a typed persistent data value."""
+        if not isinstance(value_type, PDCType):
+            raise TypeError("value_type must be a PDCType")
+        return self._call_sync("hasItemPDCValue", key, value_type.name)
 
     def clone(self) -> Any:
         """Create a copy."""
@@ -4469,13 +4535,13 @@ class Datapack(ProxyBase):
         """Register predicate."""
         return self._call("registerPredicate", namespace, path, predicate_json)
 
-    def register_worldgen(self, namespace: str, category: str, path: str, json_obj: Dict[str, Any]) -> Any:
+    def register_worldgen(self, category: str, name: str, json_obj: Dict[str, Any]) -> Any:
         """Register worldgen."""
-        return self._call("registerWorldgen", namespace, category, path, json_obj)
+        return self._call("registerWorldgen", category, name, json_obj)
 
-    def register_tag(self, namespace: str, tag_type: str, tag_id: str, values: List[str], replace: bool = False) -> Any:
+    def register_tag(self, tag_type: str, name: str, values: List[str], replace: bool = False) -> Any:
         """Register tag."""
-        return self._call("registerTag", namespace, tag_type, tag_id, values, replace)
+        return self._call("registerTag", tag_type, name, values, replace)
 
     def register_registry_entry(self, namespace: str, registry: str, path: str, entry_json: Dict[str, Any]) -> Any:
         """Register registry entry."""

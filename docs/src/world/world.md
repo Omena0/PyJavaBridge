@@ -155,6 +155,23 @@ if player in world:
 
 ## Methods
 
+### Persistent data
+
+World persistent data is stored with the world and supports typed value
+descriptors:
+
+```python
+await world.set_persistent_data_value(
+    NamespacedKey("my_plugin", "season"),
+    PDCType.STRING,
+    "winter",
+)
+season = world.get_persistent_data_value(
+    NamespacedKey("my_plugin", "season"),
+    PDCType.STRING,
+)
+```
+
 ### block_at
 
 ```python

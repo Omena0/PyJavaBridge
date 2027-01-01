@@ -31,7 +31,8 @@ These unblock multiple API groups and should be implemented before broad surface
 - [x] Define `NamespacedKey` as an immutable, validated Python value type with bridge serialization and typed Player/Block PDC inputs.
 - [x] Add generic `PDCType[T]` descriptors and typed scalar get/set/has methods for Player and Block PDCs (`BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`).
 - [x] Add primitive `BYTE_ARRAY`, `INTEGER_ARRAY`, and `LONG_ARRAY` PDC types with Python `list[int]` conversion.
-- [ ] Add nested-container, container-array, and custom PDC types; define Adventure components, profiles, and registry keys as shared first-class types.
+- [ ] Add custom PDC types; define Adventure components and profiles as shared first-class types.
+- [x] Add nested-container and container-array PDC types with typed Python values.
 - [ ] Keep reflection-only functionality out of the supported API until a stable PJB abstraction exists.
 
 **Acceptance:** common scripts need few imports; editor completion and strict type checking describe the actual runtime API; no public wrapper requires callers to know Bukkit class names.
@@ -167,7 +168,8 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 ### 12. Persistence and metadata
 
 - [x] Add typed scalar and primitive-array PDC value access for BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, STRING, BYTE_ARRAY, INTEGER_ARRAY, and LONG_ARRAY.
-- [ ] Add TAG_CONTAINER, TAG_CONTAINER_ARRAY, custom PDC types, and PDC support for the remaining Bukkit holders.
+- [ ] Add custom PDC types and PDC support for block states and offline players.
+- [x] Add PDC support for entities, items, chunks, and worlds alongside players and blocks.
 - [ ] Support PDC on entities, chunks, worlds, items, block states, offline players, and players.
 - [ ] Add Bukkit Metadatable, MetadataValue, and plugin-owned metadata.
 - [x] Make NamespacedKey a first-class Python type.
@@ -187,7 +189,7 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [ ] Integrate Paper RegistryEvent, bootstrap/lifecycle registration, COMMANDS, TAGS, and DATAPACK_DISCOVERY.
 - [ ] Add tag access and registry-backed values.
 - [ ] Complete advancement and predicate management.
-- [ ] Implement the missing Java paths for register_worldgen() and register_tag(); ensure apply_all() applies them.
+- [x] Implement the missing Java paths for register_worldgen() and register_tag(); ensure apply_all() applies them.
 - [ ] Define runtime data-driven content registration and validation.
 
 **Dependency:** Paper lifecycle/registry callbacks use a separate API from Bukkit Event/HandlerList subscriptions. Do not try to add them to the ordinary event catalogue.

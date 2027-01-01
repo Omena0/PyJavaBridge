@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import unittest
+import inspect
 from typing import is_typeddict
 
 import bridge
@@ -92,6 +93,18 @@ class StructuredContainerTypesTest(unittest.TestCase):
         self.assertEqual(bridge.MerchantRecipeData.__required_keys__, frozenset({"result", "ingredients"}))
         self.assertEqual(bridge.FireworkEffectData.__required_keys__, frozenset({"type"}))
 
+class DatapackSignatureTest(unittest.TestCase):
+    def test_worldgen_and_tag_signatures_match_documented_public_api(self) -> None:
+        from bridge.wrappers import Datapack
+
+        worldgen = inspect.signature(Datapack.register_worldgen)
+        tag = inspect.signature(Datapack.register_tag)
+
+        self.assertEqual(list(worldgen.parameters), ["self", "category", "name", "json_obj"])
+        self.assertEqual(list(tag.parameters), ["self", "tag_type", "name", "values", "replace"])
+        self.assertIs(tag.parameters["replace"].default, False)
+
+
 class PDCTypeTest(unittest.TestCase):
     def test_supported_scalar_types_are_typed_descriptors(self) -> None:
         expected = {
@@ -105,6 +118,8 @@ class PDCTypeTest(unittest.TestCase):
             "BYTE_ARRAY": list,
             "INTEGER_ARRAY": list,
             "LONG_ARRAY": list,
+            "TAG_CONTAINER": dict,
+            "TAG_CONTAINER_ARRAY": list,
         }
         for name in expected:
             with self.subTest(name=name):

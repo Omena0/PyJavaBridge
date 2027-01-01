@@ -2,6 +2,7 @@ package com.pyjavabridge.facade;
 
 import com.pyjavabridge.PyJavaBridgePlugin;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 
@@ -19,6 +20,8 @@ public class DatapackFacade {
     private final Map<String, JsonObject> advancements = new ConcurrentHashMap<>();
     private final Map<String, JsonObject> predicates = new ConcurrentHashMap<>();
     private final Map<String, JsonObject> registries = new ConcurrentHashMap<>();
+    private final Map<String, JsonObject> worldgen = new ConcurrentHashMap<>();
+    private final Map<String, JsonObject> tags = new ConcurrentHashMap<>();
 
     public DatapackFacade(PyJavaBridgePlugin plugin) {
         this.plugin = plugin;
@@ -56,12 +59,66 @@ public class DatapackFacade {
         registerRegistryEntry(namespace, "chat_types", id, json);
     }
 
+    Map<String, JsonObject> worldgenEntries() {
+        return worldgen;
+    }
+
+    Map<String, JsonObject> tagEntries() {
+        return tags;
+    }
+
+    public void registerWorldgen(String category, String namespacedName, JsonObject json) {
+        String[] parts = splitNamespacedName(namespacedName);
+        if (parts == null) {
+            throw new IllegalArgumentException("Worldgen name must use namespace:path form");
+        }
+        if (!isValidResourcePath(category, false)) {
+            throw new IllegalArgumentException("Worldgen category must be a valid resource path");
+        }
+        if (json == null) {
+            throw new IllegalArgumentException("Worldgen JSON must not be null");
+        }
+        String key = parts[0] + ":" + category + ":" + parts[1];
+        worldgen.put(key, json);
+        logInfo("Registered worldgen: " + namespacedName + " (" + category + ")");
+    }
+
+    public void registerTag(String tagType, String namespacedName, List<String> values, boolean replace) {
+        String[] parts = splitNamespacedName(namespacedName);
+        if (parts == null) {
+            throw new IllegalArgumentException("Tag name must use namespace:path form");
+        }
+        if (!isValidResourcePath(tagType, false)) {
+            throw new IllegalArgumentException("Tag type must be a valid resource path");
+        }
+        if (values == null) {
+            throw new IllegalArgumentException("Tag values must not be null");
+        }
+
+        JsonObject json = new JsonObject();
+        json.addProperty("replace", replace);
+        JsonArray entries = new JsonArray();
+        for (String value : values) {
+            if (splitNamespacedName(value) == null) {
+                throw new IllegalArgumentException("Tag values must be valid namespaced keys");
+            }
+            entries.add(value);
+        }
+        json.add("values", entries);
+
+        String key = parts[0] + ":" + tagType + ":" + parts[1];
+        tags.put(key, json);
+        logInfo("Registered tag: " + namespacedName + " (" + tagType + ")");
+    }
+
     public void applyAll() {
         Bukkit.getScheduler().runTask(plugin, () -> {
             plugin.getLogger().info("Applying datapack entries in-memory: models=" + models.size()
                     + " advancements=" + advancements.size()
                     + " predicates=" + predicates.size()
-                    + " registries=" + registries.size());
+                    + " registries=" + registries.size()
+                    + " worldgen=" + worldgen.size()
+                    + " tags=" + tags.size());
 
             try {
                 boolean wroteAny = writeRuntimeDatapack();
@@ -284,7 +341,12 @@ public class DatapackFacade {
         wroteAny |= writeNamespaceEntries(packRoot, predicates, "predicates");
         wroteAny |= writeRegistryEntries(packRoot, registries);
         wroteAny |= writeModelEntries(packRoot, models);
+        wroteAny |= writeWorldgenAndTagEntries(packRoot);
         return wroteAny;
+    }
+
+    boolean writeWorldgenAndTagEntries(Path packRoot) throws IOException {
+        return writeWorldgenEntries(packRoot, worldgen) | writeTagEntries(packRoot, tags);
     }
 
     private void writePackMeta(Path packRoot) throws IOException {
@@ -358,9 +420,41 @@ public class DatapackFacade {
         return wroteAny;
     }
 
+    private boolean writeWorldgenEntries(Path packRoot, Map<String, JsonObject> entries) throws IOException {
+        boolean wroteAny = false;
+        for (Map.Entry<String, JsonObject> entry : entries.entrySet()) {
+            String[] parts = splitThreePartKey(entry.getKey());
+            if (parts == null) {
+                continue;
+            }
+            Path out = packRoot.resolve("data").resolve(parts[0]).resolve("worldgen")
+                    .resolve(parts[1]).resolve(parts[2] + ".json");
+            Files.createDirectories(out.getParent());
+            Files.writeString(out, entry.getValue().toString(), StandardCharsets.UTF_8);
+            wroteAny = true;
+        }
+        return wroteAny;
+    }
+
+    private boolean writeTagEntries(Path packRoot, Map<String, JsonObject> entries) throws IOException {
+        boolean wroteAny = false;
+        for (Map.Entry<String, JsonObject> entry : entries.entrySet()) {
+            String[] parts = splitThreePartKey(entry.getKey());
+            if (parts == null) {
+                continue;
+            }
+            Path out = packRoot.resolve("data").resolve(parts[0]).resolve("tags")
+                    .resolve(parts[1]).resolve(parts[2] + ".json");
+            Files.createDirectories(out.getParent());
+            Files.writeString(out, entry.getValue().toString(), StandardCharsets.UTF_8);
+            wroteAny = true;
+        }
+        return wroteAny;
+    }
+
     private String[] splitTwoPartKey(String key) {
         String[] parts = key.split(":", 2);
-        if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
+        if (parts.length != 2 || !isValidNamespace(parts[0]) || !isValidResourcePath(parts[1], true)) {
             plugin.getLogger().warning("Invalid datapack key: " + key);
             return null;
         }
@@ -369,10 +463,51 @@ public class DatapackFacade {
 
     private String[] splitThreePartKey(String key) {
         String[] parts = key.split(":", 3);
-        if (parts.length != 3 || parts[0].isBlank() || parts[1].isBlank() || parts[2].isBlank()) {
+        if (parts.length != 3 || !isValidNamespace(parts[0])
+                || !isValidResourcePath(parts[1], false) || !isValidResourcePath(parts[2], true)) {
             plugin.getLogger().warning("Invalid registry key: " + key);
             return null;
         }
         return parts;
+    }
+
+    private String[] splitNamespacedName(String name) {
+        if (name == null) {
+            return null;
+        }
+        String[] parts = name.split(":", 2);
+        if (parts.length == 1) {
+            parts = new String[] {"minecraft", parts[0]};
+        }
+        if (!isValidNamespace(parts[0]) || !isValidResourcePath(parts[1], true)) {
+            return null;
+        }
+        return parts;
+    }
+
+    private boolean isValidNamespace(String namespace) {
+        return namespace != null && namespace.matches("[a-z0-9._-]+");
+    }
+
+    private boolean isValidResourcePath(String path, boolean allowDirectories) {
+        if (path == null || path.isEmpty() || path.indexOf('\\') >= 0) {
+            return false;
+        }
+        String expression = allowDirectories ? "[a-z0-9/._-]+" : "[a-z0-9._-]+";
+        if (!path.matches(expression)) {
+            return false;
+        }
+        for (String segment : path.split("/")) {
+            if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void logInfo(String message) {
+        if (plugin != null) {
+            plugin.getLogger().info(message);
+        }
     }
 }

@@ -14,12 +14,10 @@ async def helloworld(event: Event):
     event.player.send_message("Hello, World!")
 ```
 
-The entire API is, at core, asynchronous.
-Methods return awaitables, so you may `await` any bridge call to observe when it
-completes. Fire-and-forget methods (`send_message`, `teleport`, setters, ...)
-complete as soon as the message is queued for the bridge writer; awaiting them
-does **not** mean the server has finished applying the change. Use the
-`*_sync` accessors when you need a synchronous read.
+Bridge operations are asynchronous and start when called. Methods return
+awaitables, so you may `await` a result or deliberately leave the call
+running as fire-and-forget. Property reads are synchronous rather than
+awaitable.
 
 ## Supported versions
 

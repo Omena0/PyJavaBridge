@@ -166,6 +166,24 @@ Whether the item is unbreakable.
 
 ## Methods
 
+### Persistent data
+
+```python
+await item.set_persistent_data_value(
+    NamespacedKey("my_plugin", "rarity"),
+    PDCType.STRING,
+    "legendary",
+)
+rarity = item.get_persistent_data_value(
+    NamespacedKey("my_plugin", "rarity"),
+    PDCType.STRING,
+)
+has_rarity = item.has_persistent_data_value(
+    NamespacedKey("my_plugin", "rarity"),
+    PDCType.STRING,
+)
+```
+
 ### set_amount
 
 ```python

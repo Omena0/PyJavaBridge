@@ -109,7 +109,7 @@ datapack.register_tag("item", "my_mod:custom_gems", ["minecraft:diamond", "minec
 datapack.register_tag("block", "my_mod:placeable_on", ["minecraft:stone", "minecraft:dirt"])
 ```
 
-> **Note:** `register_tag` currently has a known issue where tags may not be recognized by all systems. Prefer creating physical tag files in your datapack for production use.
+The entry is written to the runtime datapack under `data/<namespace>/tags/<registry>/`.
 
 ### register_worldgen
 
@@ -141,7 +141,7 @@ handle = datapack.register_worldgen(
 )
 ```
 
-> **Note:** `register_worldgen` currently has a known issue where registered worldgen may not generate correctly. Prefer using physical datapack files for worldgen.
+The entry is written to the runtime datapack under `data/<namespace>/worldgen/<type>/`.
 
 ### register_registry_entry
 

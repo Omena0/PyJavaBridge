@@ -72,6 +72,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -1534,6 +1535,8 @@ public class BridgeInstance {
             result = invokeItemStackMethod(itemStack, method, args);
         } else if (target instanceof org.bukkit.Server server) {
             result = invokeServerMethod(server, method, args);
+        } else if (target instanceof org.bukkit.Chunk chunk) {
+            result = invokeChunkMethod(chunk, method, args);
         }
 
         if (result != UNHANDLED) {
@@ -1695,6 +1698,8 @@ public class BridgeInstance {
             case "BYTE_ARRAY" -> PersistentDataType.BYTE_ARRAY;
             case "INTEGER_ARRAY" -> PersistentDataType.INTEGER_ARRAY;
             case "LONG_ARRAY" -> PersistentDataType.LONG_ARRAY;
+            case "TAG_CONTAINER" -> PersistentDataType.TAG_CONTAINER;
+            case "TAG_CONTAINER_ARRAY" -> PersistentDataType.TAG_CONTAINER_ARRAY;
             default -> throw new IllegalArgumentException("Unsupported persistent data type: " + name);
         };
     }
@@ -1802,8 +1807,23 @@ public class BridgeInstance {
     private Object getPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
         if (args.size() < 2) throw new IllegalArgumentException("get PDC value requires key and type");
         NamespacedKey key = toNamespacedKey(args.get(0));
-        PersistentDataType type = persistentDataType(args.get(1));
+        String typeName = String.valueOf(args.get(1));
+        PersistentDataType type = persistentDataType(typeName);
         if (!pdc.has(key, type)) return null;
+        if ("TAG_CONTAINER".equals(typeName)) {
+            PersistentDataContainer container = pdc.get(key, PersistentDataType.TAG_CONTAINER);
+            return persistentContainerToMap(container);
+        }
+        if ("TAG_CONTAINER_ARRAY".equals(typeName)) {
+            PersistentDataContainer[] containers = pdc.get(key, PersistentDataType.TAG_CONTAINER_ARRAY);
+            List<Map<String, Object>> values = new ArrayList<>();
+            if (containers != null) {
+                for (PersistentDataContainer container : containers) {
+                    values.add(persistentContainerToMap(container));
+                }
+            }
+            return values;
+        }
         return pdc.get(key, type);
     }
 
@@ -1811,8 +1831,29 @@ public class BridgeInstance {
     private Object setPersistentDataValue(PersistentDataContainer pdc, List<Object> args) {
         if (args.size() < 3) throw new IllegalArgumentException("set PDC value requires key, type, and value");
         NamespacedKey key = toNamespacedKey(args.get(0));
-        PersistentDataType type = persistentDataType(args.get(1));
-        Object value = coercePersistentDataValue(args.get(1), args.get(2));
+        String typeName = String.valueOf(args.get(1));
+        PersistentDataType type = persistentDataType(typeName);
+        Object value;
+        if ("TAG_CONTAINER".equals(typeName)) {
+            if (!(args.get(2) instanceof Map<?, ?> map)) {
+                throw new IllegalArgumentException("TAG_CONTAINER persistent data values must be maps");
+            }
+            value = buildPersistentContainer(pdc, map);
+        } else if ("TAG_CONTAINER_ARRAY".equals(typeName)) {
+            if (!(args.get(2) instanceof List<?> entries)) {
+                throw new IllegalArgumentException("TAG_CONTAINER_ARRAY persistent data values must be lists of maps");
+            }
+            PersistentDataContainer[] containers = new PersistentDataContainer[entries.size()];
+            for (int i = 0; i < entries.size(); i++) {
+                if (!(entries.get(i) instanceof Map<?, ?> map)) {
+                    throw new IllegalArgumentException("TAG_CONTAINER_ARRAY entries must be maps");
+                }
+                containers[i] = buildPersistentContainer(pdc, map);
+            }
+            value = containers;
+        } else {
+            value = coercePersistentDataValue(typeName, args.get(2));
+        }
         pdc.set(key, type, value);
         return null;
     }
@@ -1823,6 +1864,160 @@ public class BridgeInstance {
         NamespacedKey key = toNamespacedKey(args.get(0));
         PersistentDataType type = persistentDataType(args.get(1));
         return pdc.has(key, type);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private PersistentDataContainer buildPersistentContainer(PersistentDataContainer owner, Map<?, ?> values) {
+        PersistentDataContainer container = owner.getAdapterContext().newPersistentDataContainer();
+        for (Map.Entry<?, ?> entry : values.entrySet()) {
+            NamespacedKey key = toNamespacedKey(entry.getKey());
+            Object rawValue = entry.getValue();
+            if (rawValue instanceof Map<?, ?> typed && typed.containsKey("type") && typed.containsKey("value")) {
+                String typeName = String.valueOf(typed.get("type"));
+                PersistentDataType type = persistentDataType(typeName);
+                Object value = coercePersistentContainerValue(container, typeName, typed.get("value"));
+                container.set(key, type, value);
+                continue;
+            }
+            setInferredPersistentContainerValue(container, key, rawValue);
+        }
+        return container;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void setInferredPersistentContainerValue(PersistentDataContainer container, NamespacedKey key, Object value) {
+        if (value instanceof String text) {
+            container.set(key, PersistentDataType.STRING, text);
+        } else if (value instanceof Byte number) {
+            container.set(key, PersistentDataType.BYTE, number);
+        } else if (value instanceof Short number) {
+            container.set(key, PersistentDataType.SHORT, number);
+        } else if (value instanceof Integer number) {
+            container.set(key, PersistentDataType.INTEGER, number);
+        } else if (value instanceof Long number) {
+            container.set(key, PersistentDataType.LONG, number);
+        } else if (value instanceof Float number) {
+            container.set(key, PersistentDataType.FLOAT, number);
+        } else if (value instanceof Double number) {
+            container.set(key, PersistentDataType.DOUBLE, number);
+        } else if (value instanceof byte[] bytes) {
+            container.set(key, PersistentDataType.BYTE_ARRAY, bytes);
+        } else if (value instanceof int[] integers) {
+            container.set(key, PersistentDataType.INTEGER_ARRAY, integers);
+        } else if (value instanceof long[] longs) {
+            container.set(key, PersistentDataType.LONG_ARRAY, longs);
+        } else if (value instanceof Map<?, ?> map) {
+            container.set(key, PersistentDataType.TAG_CONTAINER, buildPersistentContainer(container, map));
+        } else if (value instanceof List<?> list) {
+            if (list.isEmpty()) {
+                throw new IllegalArgumentException("Cannot infer the PDC type of an empty list");
+            }
+            if (list.get(0) instanceof Map<?, ?>) {
+                PersistentDataContainer[] containers = new PersistentDataContainer[list.size()];
+                for (int i = 0; i < list.size(); i++) {
+                    containers[i] = buildPersistentContainer(container, (Map<?, ?>) list.get(i));
+                }
+                container.set(key, PersistentDataType.TAG_CONTAINER_ARRAY, containers);
+            } else if (list.get(0) instanceof Number) {
+                boolean allIntegers = list.stream().allMatch(item -> item instanceof Byte || item instanceof Short
+                        || item instanceof Integer || item instanceof Long);
+                if (allIntegers) {
+                    int[] values = list.stream().mapToInt(item -> ((Number) item).intValue()).toArray();
+                    container.set(key, PersistentDataType.INTEGER_ARRAY, values);
+                } else {
+                    throw new IllegalArgumentException("Cannot infer a supported PDC array type from mixed values");
+                }
+            } else {
+                throw new IllegalArgumentException("Unsupported nested PDC value: " + value.getClass().getName());
+            }
+        } else {
+            throw new IllegalArgumentException("Unsupported nested PDC value: " + value.getClass().getName());
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private Object coercePersistentContainerValue(PersistentDataContainer container, String typeName, Object value) {
+        if ("TAG_CONTAINER".equals(typeName)) {
+            if (!(value instanceof Map<?, ?> map)) {
+                throw new IllegalArgumentException("TAG_CONTAINER values must be maps");
+            }
+            return buildPersistentContainer(container, map);
+        }
+        if ("TAG_CONTAINER_ARRAY".equals(typeName)) {
+            if (!(value instanceof List<?> list)) {
+                throw new IllegalArgumentException("TAG_CONTAINER_ARRAY values must be lists of maps");
+            }
+            PersistentDataContainer[] containers = new PersistentDataContainer[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                if (!(list.get(i) instanceof Map<?, ?> map)) {
+                    throw new IllegalArgumentException("TAG_CONTAINER_ARRAY entries must be maps");
+                }
+                containers[i] = buildPersistentContainer(container, map);
+            }
+            return containers;
+        }
+        return coercePersistentDataValue(typeName, value);
+    }
+
+    private Map<String, Object> persistentContainerToMap(PersistentDataContainer container) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        if (container == null) return values;
+        for (NamespacedKey key : container.getKeys()) {
+            Object value = readPersistentContainerValue(container, key);
+            values.put(key.toString(), value);
+        }
+        return values;
+    }
+
+    private Object readPersistentContainerValue(PersistentDataContainer container, NamespacedKey key) {
+        if (container.has(key, PersistentDataType.STRING)) return container.get(key, PersistentDataType.STRING);
+        if (container.has(key, PersistentDataType.BYTE)) return container.get(key, PersistentDataType.BYTE);
+        if (container.has(key, PersistentDataType.SHORT)) return container.get(key, PersistentDataType.SHORT);
+        if (container.has(key, PersistentDataType.INTEGER)) return container.get(key, PersistentDataType.INTEGER);
+        if (container.has(key, PersistentDataType.LONG)) return container.get(key, PersistentDataType.LONG);
+        if (container.has(key, PersistentDataType.FLOAT)) return container.get(key, PersistentDataType.FLOAT);
+        if (container.has(key, PersistentDataType.DOUBLE)) return container.get(key, PersistentDataType.DOUBLE);
+        if (container.has(key, PersistentDataType.BYTE_ARRAY)) {
+            return primitiveList(container.get(key, PersistentDataType.BYTE_ARRAY));
+        }
+        if (container.has(key, PersistentDataType.INTEGER_ARRAY)) {
+            return primitiveList(container.get(key, PersistentDataType.INTEGER_ARRAY));
+        }
+        if (container.has(key, PersistentDataType.LONG_ARRAY)) {
+            return primitiveList(container.get(key, PersistentDataType.LONG_ARRAY));
+        }
+        if (container.has(key, PersistentDataType.TAG_CONTAINER)) {
+            return persistentContainerToMap(container.get(key, PersistentDataType.TAG_CONTAINER));
+        }
+        if (container.has(key, PersistentDataType.TAG_CONTAINER_ARRAY)) {
+            PersistentDataContainer[] containers = container.get(key, PersistentDataType.TAG_CONTAINER_ARRAY);
+            List<Map<String, Object>> values = new ArrayList<>();
+            if (containers != null) {
+                for (PersistentDataContainer nested : containers) {
+                    values.add(persistentContainerToMap(nested));
+                }
+            }
+            return values;
+        }
+        throw new IllegalArgumentException("Unsupported PDC value under key: " + key);
+    }
+
+    private List<Integer> primitiveList(byte[] values) {
+        List<Integer> result = new ArrayList<>(values.length);
+        for (byte value : values) result.add((int) value);
+        return result;
+    }
+
+    private List<Integer> primitiveList(int[] values) {
+        List<Integer> result = new ArrayList<>(values.length);
+        for (int value : values) result.add(value);
+        return result;
+    }
+
+    private List<Long> primitiveList(long[] values) {
+        List<Long> result = new ArrayList<>(values.length);
+        for (long value : values) result.add(value);
+        return result;
     }
 
     private Location toLocation(Object arg, Entity context) {
@@ -1840,6 +2035,18 @@ public class BridgeInstance {
     }
 
     private Object invokeWorldMethod(World world, String method, List<Object> args, JsonObject argsObj) throws Exception {
+        switch (method) {
+            case "getWorldPDCValue" -> {
+                return getPersistentDataValue(world.getPersistentDataContainer(), args);
+            }
+            case "setWorldPDCValue" -> {
+                setPersistentDataValue(world.getPersistentDataContainer(), args);
+                return null;
+            }
+            case "hasWorldPDCValue" -> {
+                return hasPersistentDataValue(world.getPersistentDataContainer(), args);
+            }
+        }
         if (args.size() == 2 && ("spawnEntity".equals(method) || "spawn".equals(method))) {
             Object locationObj = args.get(0);
             Object typeObj = args.get(1);
@@ -2598,7 +2805,37 @@ public class BridgeInstance {
         return UNHANDLED;
     }
 
+    private Object invokeChunkMethod(org.bukkit.Chunk chunk, String method, List<Object> args) {
+        switch (method) {
+            case "getChunkPDCValue" -> {
+                return getPersistentDataValue(chunk.getPersistentDataContainer(), args);
+            }
+            case "setChunkPDCValue" -> {
+                setPersistentDataValue(chunk.getPersistentDataContainer(), args);
+                return null;
+            }
+            case "hasChunkPDCValue" -> {
+                return hasPersistentDataValue(chunk.getPersistentDataContainer(), args);
+            }
+            default -> {
+                return UNHANDLED;
+            }
+        }
+    }
+
     private Object invokeMobMethod(Entity entity, String method, List<Object> args) {
+        switch (method) {
+            case "getEntityPDCValue" -> {
+                return getPersistentDataValue(entity.getPersistentDataContainer(), args);
+            }
+            case "setEntityPDCValue" -> {
+                setPersistentDataValue(entity.getPersistentDataContainer(), args);
+                return null;
+            }
+            case "hasEntityPDCValue" -> {
+                return hasPersistentDataValue(entity.getPersistentDataContainer(), args);
+            }
+        }
         if (!(entity instanceof org.bukkit.entity.Mob mob)) return UNHANDLED;
         switch (method) {
             case "getTarget" -> { return mob.getTarget(); }
@@ -2735,6 +2972,20 @@ public class BridgeInstance {
     private Object invokeItemStackMethod(ItemStack itemStack, String method, List<Object> args) {
         ItemMeta meta = itemStack.getItemMeta();
         switch (method) {
+            case "getItemPDCValue" -> {
+                if (meta == null) return null;
+                return getPersistentDataValue(meta.getPersistentDataContainer(), args);
+            }
+            case "setItemPDCValue" -> {
+                if (meta != null) {
+                    setPersistentDataValue(meta.getPersistentDataContainer(), args);
+                    itemStack.setItemMeta(meta);
+                }
+                return null;
+            }
+            case "hasItemPDCValue" -> {
+                return meta != null && hasPersistentDataValue(meta.getPersistentDataContainer(), args);
+            }
             case "getName" -> {
                 if (meta != null && meta.hasDisplayName()) {
                     return PlainTextComponentSerializer.plainText().serialize(meta.displayName());

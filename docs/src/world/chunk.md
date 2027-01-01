@@ -66,6 +66,22 @@ Whether this chunk is currently loaded in memory.
 
 ## Methods
 
+### Persistent data
+
+Chunk persistent data survives chunk unloads and server restarts:
+
+```python
+await chunk.set_persistent_data_value(
+    NamespacedKey("my_plugin", "generated"),
+    PDCType.BYTE,
+    1,
+)
+is_generated = chunk.get_persistent_data_value(
+    NamespacedKey("my_plugin", "generated"),
+    PDCType.BYTE,
+)
+```
+
 ### load
 
 ```python

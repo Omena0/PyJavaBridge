@@ -392,7 +392,21 @@ await block.set_persistent_data_value(owner_id_key, PDCType.LONG, 123456789)
 owner_id = block.get_persistent_data_value(owner_id_key, PDCType.LONG)
 ```
 
-Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`, `BYTE_ARRAY`, `INTEGER_ARRAY`, and `LONG_ARRAY`. Array values use `list[int]`; integer entries are range-checked before writing. The `persistent_data` convenience mapping remains string-only.
+`TAG_CONTAINER` and `TAG_CONTAINER_ARRAY` support nested PDC values. Container
+entries are maps keyed by namespaced key strings:
+
+```python
+await block.set_persistent_data_value(
+    NamespacedKey("my_plugin", "metadata"),
+    PDCType.TAG_CONTAINER,
+    {
+        "my_plugin:name": "spawn",
+        "my_plugin:enabled": {"type": "BYTE", "value": 1},
+    },
+)
+```
+
+Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`, `BYTE_ARRAY`, `INTEGER_ARRAY`, `LONG_ARRAY`, `TAG_CONTAINER`, and `TAG_CONTAINER_ARRAY`. Primitive-array values use `list[int]`; integer entries are range-checked before writing. The `persistent_data` convenience mapping remains string-only.
 
 ### remove_persistent_data
 

@@ -726,7 +726,29 @@ if player.has_persistent_data_value(score_key, PDCType.INTEGER):
     print(score)
 ```
 
-Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`, `BYTE_ARRAY`, `INTEGER_ARRAY`, and `LONG_ARRAY`. Array values use `list[int]`; integer entries are range-checked before writing. The `persistent_data` convenience mapping continues to expose string values only.
+Nested containers and container arrays are also supported. Container values
+are maps whose keys are namespaced-key strings. Scalar values use inferred
+primitive types; use `{"type": ..., "value": ...}` when a specific primitive
+type is required.
+
+```python
+profile_key = NamespacedKey("my_plugin", "profile")
+
+await player.set_persistent_data_value(profile_key, PDCType.TAG_CONTAINER, {
+    "my_plugin:name": "Alex",
+    "my_plugin:level": 12,
+})
+
+profile = player.get_persistent_data_value(profile_key, PDCType.TAG_CONTAINER)
+
+await player.set_persistent_data_value(
+    NamespacedKey("my_plugin", "profiles"),
+    PDCType.TAG_CONTAINER_ARRAY,
+    [{"my_plugin:name": "Alex"}, {"my_plugin:name": "Sam"}],
+)
+```
+
+Supported types are `BYTE`, `SHORT`, `INTEGER`, `LONG`, `FLOAT`, `DOUBLE`, `STRING`, `BYTE_ARRAY`, `INTEGER_ARRAY`, `LONG_ARRAY`, `TAG_CONTAINER`, and `TAG_CONTAINER_ARRAY`. Primitive-array values use `list[int]`; integer entries are range-checked before writing. The `persistent_data` convenience mapping continues to expose string values only.
 
 ### has_persistent_data
 

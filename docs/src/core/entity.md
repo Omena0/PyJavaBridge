@@ -344,6 +344,24 @@ if entity:  # equivalent to entity.is_valid
 
 ## Methods
 
+### Persistent data
+
+```python
+await entity.set_persistent_data_value(
+    NamespacedKey("my_plugin", "quest_id"),
+    PDCType.STRING,
+    "tutorial",
+)
+quest_id = entity.get_persistent_data_value(
+    NamespacedKey("my_plugin", "quest_id"),
+    PDCType.STRING,
+)
+has_quest = entity.has_persistent_data_value(
+    NamespacedKey("my_plugin", "quest_id"),
+    PDCType.STRING,
+)
+```
+
 ### teleport
 
 ```python

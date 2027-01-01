@@ -201,11 +201,11 @@ not a complete wrapper around Bukkit's native LootTable API.
 - All PersistentDataTypes:
   - [x] BYTE, SHORT, INTEGER, LONG, FLOAT, DOUBLE, STRING.
   - [x] BYTE_ARRAY, INTEGER_ARRAY, LONG_ARRAY.
-  - [ ] TAG_CONTAINER and TAG_CONTAINER_ARRAY.
+  - [x] TAG_CONTAINER and TAG_CONTAINER_ARRAY.
   - [ ] Custom data types.
 - PDC for all applicable holders:
-  - Entities, chunks, worlds, items, block states,
-    offline players and players.
+  - [x] Entities, items, chunks, worlds, players, and blocks.
+  - [ ] Block states and offline players.
 - Bukkit Metadatable API.
 - MetadataValue and plugin-owned metadata.
 - [x] NamespacedKey as a first-class Python type.
@@ -238,9 +238,9 @@ It is useful, but not a replacement for the Adventure API.
 - Native runtime data-driven content management.
 
 Existing Datapack API defects:
-- register_worldgen() has no Java implementation.
-- register_tag() has no Java implementation.
-- apply_all() does not apply either category.
+- [x] register_worldgen() has a Java implementation.
+- [x] register_tag() has a Java implementation.
+- [x] apply_all() applies worldgen and tag entries through the runtime datapack.
 
 [SERVER ADMINISTRATION AND UTILITIES]
 - Full Permission API:
