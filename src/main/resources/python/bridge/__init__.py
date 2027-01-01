@@ -257,6 +257,7 @@ __all__ = [
     "spawn",
     "subscribe_event",
     "EventFields",
+    "PlayerInput",
     "PlayerMoveEventFields",
     "PlayerInteractEventFields",
     "EntityDamageEventFields",

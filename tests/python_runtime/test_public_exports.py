@@ -68,6 +68,15 @@ class EventSpecificPayloadTypesTest(unittest.TestCase):
         self.assertIs(typed_event.__origin__, bridge.Event)
 
 
+class PlayerInputTypeTest(unittest.TestCase):
+    def test_player_input_is_a_public_typed_mapping(self) -> None:
+        self.assertTrue(is_typeddict(bridge.PlayerInput))
+        self.assertEqual(
+            bridge.PlayerInput.__required_keys__,
+            frozenset({"forward", "backward", "left", "right", "jump", "sneak", "sprint"}),
+        )
+
+
 class CommandFieldsTest(unittest.TestCase):
     def test_command_fields_are_optional_and_cover_command_payload(self) -> None:
         fields = bridge.CommandFields

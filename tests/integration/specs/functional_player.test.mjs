@@ -2,7 +2,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { getServer } from '../lib/server.mjs'
 import {
-  connectBot, runCase, closeBot, waitUntil, inventoryItems, position,
+  connectBot, runCase, closeBot, waitUntil, inventoryItems, position, delay,
 } from '../lib/bot.mjs'
 
 function countOf (bot, name) {
@@ -126,6 +126,20 @@ describe('Player operations (oracle: real bot state)', () => {
     const result = await runCase(server, bot, 'player_client_options', {})
 
     assert.equal(typeof result.allowing_server_listings, 'boolean')
+  })
+
+  test('current input reports movement controls pressed by the client', async () => {
+    bot.setControlState('sneak', true)
+    try {
+      await delay(100)
+      const currentInput = await runCase(server, bot, 'player_current_input', {})
+      assert.equal(currentInput.sneak, true)
+      for (const key of ['forward', 'backward', 'left', 'right', 'jump', 'sprint']) {
+        assert.equal(typeof currentInput[key], 'boolean', `${key} input is boolean`)
+      }
+    } finally {
+      bot.setControlState('sneak', false)
+    }
   })
 
   test('spectator target follows an entity and restores the original game mode', async () => {

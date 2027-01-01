@@ -1826,6 +1826,11 @@ class Player(Entity):
         return self._call_sync("isAllowingServerListings")
 
     @property
+    def current_input(self) -> PlayerInput:
+        """Return a snapshot of the player's current movement controls."""
+        return self._call_sync("getCurrentInput")
+
+    @property
     def view_distance(self) -> int:
         """Return the view distance currently used for this player."""
         return self._call_sync("getViewDistance")

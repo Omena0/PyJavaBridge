@@ -169,6 +169,19 @@ EventFields = TypedDict(
     total=False,
 )
 
+PlayerInput = TypedDict(
+    "PlayerInput",
+    {
+        "forward": bool,
+        "backward": bool,
+        "left": bool,
+        "right": bool,
+        "jump": bool,
+        "sneak": bool,
+        "sprint": bool,
+    },
+)
+
 class PlayerMoveEventFields(EventFields, total=False):
     __annotations__ = {
         "player": Required["Player"],

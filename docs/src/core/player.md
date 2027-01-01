@@ -556,6 +556,15 @@ The server may cap these values according to its configured distances.
 `player.is_allowing_server_listings` reports whether the client permits this
 player to appear in server listings.
 
+`player.current_input` is a synchronous snapshot of the client's movement
+controls. It provides boolean `forward`, `backward`, `left`, `right`, `jump`,
+`sneak`, and `sprint` fields:
+
+```python
+if player.current_input["jump"]:
+    player.send_message("You are jumping")
+```
+
 ### Spectator target
 
 `player.spectator_target` is the entity currently followed by a spectator, or

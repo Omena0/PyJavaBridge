@@ -14,6 +14,7 @@ from bridge.types import (
     async_task as async_task,
     BridgeMethod as BridgeMethod,
     EventFields as EventFields,
+    PlayerInput as PlayerInput,
     PlayerMoveEventFields as PlayerMoveEventFields,
     PlayerInteractEventFields as PlayerInteractEventFields,
     EntityDamageEventFields as EntityDamageEventFields,
@@ -961,6 +962,7 @@ class Player(Entity):
     def set_health_scaled(self, value: bool) -> Awaitable[None]: ...
     client_view_distance: int
     is_allowing_server_listings: bool
+    current_input: PlayerInput
     view_distance: int
     def set_view_distance(self, distance: int) -> Awaitable[None]: ...
     simulation_distance: int

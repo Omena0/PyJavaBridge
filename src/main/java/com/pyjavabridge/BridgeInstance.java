@@ -2607,6 +2607,21 @@ public class BridgeInstance {
                 player.resetIdleDuration();
                 return null;
             }
+            case "getCurrentInput" -> {
+                org.bukkit.Input input = player.getCurrentInput();
+                if (input == null) {
+                    throw new IllegalStateException("Current player input is unavailable");
+                }
+                Map<String, Object> currentInput = new LinkedHashMap<>();
+                currentInput.put("forward", input.isForward());
+                currentInput.put("backward", input.isBackward());
+                currentInput.put("left", input.isLeft());
+                currentInput.put("right", input.isRight());
+                currentInput.put("jump", input.isJump());
+                currentInput.put("sneak", input.isSneak());
+                currentInput.put("sprint", input.isSprint());
+                return currentInput;
+            }
             case "playSound" -> {
                 Sound sound = resolveSound(args.isEmpty() ? null : args.get(0));
                 float volume = args.size() > 1 && args.get(1) instanceof Number n ? n.floatValue() : 1.0f;

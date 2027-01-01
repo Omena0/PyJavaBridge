@@ -156,6 +156,11 @@ async def player_client_options(event: Any, data: Dict[str, Any]) -> Any:
     return {"allowing_server_listings": event.player.is_allowing_server_listings}
 
 
+@case("player_current_input")
+async def player_current_input(event: Any, data: Dict[str, Any]) -> Any:
+    return event.player.current_input
+
+
 @case("player_spectator_target")
 async def player_spectator_target(event: Any, data: Dict[str, Any]) -> Any:
     from bridge import EntityType, GameMode, Location

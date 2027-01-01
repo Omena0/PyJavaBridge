@@ -318,5 +318,15 @@ class PlayerClientOptionsTest(unittest.TestCase):
         self.assertEqual(call_sync.call_args.args, ("isAllowingServerListings",))
 
 
+class PlayerCurrentInputTest(unittest.TestCase):
+    def test_current_input_is_read_synchronously(self) -> None:
+        player = Player.__new__(Player)
+        input_state = {"forward": True, "backward": False}
+
+        with patch.object(Player, "_call_sync", return_value=input_state) as call_sync:
+            self.assertIs(player.current_input, input_state)
+        self.assertEqual(call_sync.call_args.args, ("getCurrentInput",))
+
+
 if __name__ == "__main__":
     unittest.main()

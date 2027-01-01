@@ -74,8 +74,9 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
   - Ban removal and queries.
 - Whitelist management.
 - Complete Paper Player API:
-  - Client options and current input.
+  - Remaining client options and current input.
   - [x] Client server-listing preference.
+  - [x] Current player input.
   - [x] Client view distance and simulation distance.
   - [x] Player-specific time and weather.
   - [x] Spectator target.
