@@ -1760,6 +1760,44 @@ class Player(Entity):
         return self._call_ff("setFlySpeed", speed)
 
     @property
+    def player_time(self) -> int:
+        """Return the player's displayed time."""
+        return self._call_sync("getPlayerTime")
+
+    @property
+    def player_time_offset(self) -> int:
+        """Return the player's time offset from the world time."""
+        return self._call_sync("getPlayerTimeOffset")
+
+    @property
+    def is_player_time_relative(self) -> bool:
+        """Whether the player's time is relative to the world time."""
+        return self._call_sync("isPlayerTimeRelative")
+
+    def set_player_time(self, time: int, relative: bool = True) -> BridgeCall:
+        """Set the player's time, relative to the world by default."""
+        return self._call("setPlayerTime", time, relative)
+
+    def reset_player_time(self) -> BridgeCall:
+        """Restore the player's time to the world time."""
+        return self._call("resetPlayerTime")
+
+    @property
+    def player_weather(self) -> Optional[WeatherType]:
+        """Return the player's weather override, or None when unset."""
+        return self._call_sync("getPlayerWeather")
+
+    def set_player_weather(self, weather: WeatherType | str) -> BridgeCall:
+        """Set the player's weather override."""
+        if isinstance(weather, str):
+            weather = WeatherType.from_name(weather)
+        return self._call("setPlayerWeather", weather)
+
+    def reset_player_weather(self) -> BridgeCall:
+        """Remove the player's weather override."""
+        return self._call("resetPlayerWeather")
+
+    @property
     def name(self) -> Any:
         """The name value."""
         return self.fields.get("name")

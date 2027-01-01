@@ -75,6 +75,39 @@ async def player_health(event: Any, data: Dict[str, Any]) -> Any:
     return {"health": event.player.health, "food": event.player.food_level}
 
 
+@case("player_time_weather")
+async def player_time_weather(event: Any, data: Dict[str, Any]) -> Any:
+    from bridge import WeatherType
+
+    player = event.player
+    original_offset = player.player_time_offset
+    original_relative = player.is_player_time_relative
+    original_weather = player.player_weather
+    try:
+        await player.set_player_time(6000, relative=False)
+        time = player.player_time
+        time_offset = player.player_time_offset
+        time_relative = player.is_player_time_relative
+        await player.set_player_weather(WeatherType.DOWNFALL)
+        weather = player.player_weather
+    finally:
+        if original_relative and original_offset == 0:
+            await player.reset_player_time()
+        else:
+            await player.set_player_time(original_offset, relative=original_relative)
+        if original_weather is None:
+            await player.reset_player_weather()
+        else:
+            await player.set_player_weather(original_weather)
+
+    return {
+        "time": time,
+        "time_offset": time_offset,
+        "time_relative": time_relative,
+        "weather": weather.name if weather is not None else None,
+    }
+
+
 @case("player_reset_inventory")
 async def player_reset_inventory(event: Any, data: Dict[str, Any]) -> Any:
     inventory = event.player.inventory

@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from bridge import Biome, Block, Chunk, NamespacedKey, PDCType, Player, Plugin, PluginManager, World
+from bridge import Biome, Block, Chunk, NamespacedKey, PDCType, Player, Plugin, PluginManager, WeatherType, World
 
 
 class TypedPersistentDataTest(unittest.TestCase):
@@ -161,6 +161,48 @@ class PluginApiTest(unittest.TestCase):
         with patch.object(Plugin, "_call_sync", return_value=True) as call_sync:
             self.assertTrue(plugin.enabled)
         self.assertEqual(call_sync.call_args.args, ("isEnabled",))
+
+
+class PlayerTimeWeatherTest(unittest.TestCase):
+    def test_player_time_reads_and_mutations_use_paper_methods(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", side_effect=[6000, 1200, True]) as call_sync:
+            self.assertEqual(player.player_time, 6000)
+            self.assertEqual(player.player_time_offset, 1200)
+            self.assertTrue(player.is_player_time_relative)
+        self.assertEqual([call.args for call in call_sync.call_args_list], [
+            ("getPlayerTime",),
+            ("getPlayerTimeOffset",),
+            ("isPlayerTimeRelative",),
+        ])
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_player_time(6000, relative=False), "queued")
+        self.assertEqual(call.call_args.args, ("setPlayerTime", 6000, False))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.reset_player_time(), "queued")
+        self.assertEqual(call.call_args.args, ("resetPlayerTime",))
+
+    def test_player_weather_accepts_enum_or_name_and_can_reset(self) -> None:
+        player = Player.__new__(Player)
+
+        with patch.object(Player, "_call_sync", return_value=None) as call_sync:
+            self.assertIsNone(player.player_weather)
+        self.assertEqual(call_sync.call_args.args, ("getPlayerWeather",))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_player_weather("downfall"), "queued")
+        self.assertEqual(call.call_args.args, ("setPlayerWeather", WeatherType.DOWNFALL))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.set_player_weather(WeatherType.CLEAR), "queued")
+        self.assertEqual(call.call_args.args, ("setPlayerWeather", WeatherType.CLEAR))
+
+        with patch.object(Player, "_call", return_value="queued") as call:
+            self.assertEqual(player.reset_player_weather(), "queued")
+        self.assertEqual(call.call_args.args, ("resetPlayerWeather",))
 
 
 if __name__ == "__main__":

@@ -123,7 +123,8 @@ Implement these API groups on top of the shared types, lifecycle ownership, even
 - [ ] Add PlayerProfile creation/lookup, textures, properties, and modification.
 - [ ] Add profile/IP ban lists, ban entries, temporary bans, expiry, lookup, and removal.
 - [ ] Add whitelist management.
-- [ ] Complete Paper player features: client options/input, view and simulation distance, per-player time/weather, spectator target, health scaling, idle duration, resource-pack status/multiple packs, cookies, chat completions, and player-list ordering.
+- [x] Add per-player time and weather controls.
+- [ ] Complete other Paper player features: client options/input, view and simulation distance, spectator target, health scaling, idle duration, resource-pack status/multiple packs, cookies, chat completions, and player-list ordering.
 
 ### 8. Entity hierarchy and behavior
 

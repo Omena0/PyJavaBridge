@@ -76,7 +76,7 @@ The ./pjb events catalogue covers concrete classes in the standard Bukkit Event 
 - Complete Paper Player API:
   - Client options and current input.
   - Client view distance and simulation distance.
-  - Player-specific time and weather.
+  - [x] Player-specific time and weather.
   - Spectator target.
   - Health scaling.
   - Idle duration.

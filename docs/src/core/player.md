@@ -501,6 +501,31 @@ Set flying speed.
   - `speed` (`float`) — Speed multiplier. Default is 0.1. Range: -1.0 to 1.0.
 - **Returns:** `Awaitable[None]`
 
+### Per-player time
+
+`player.player_time` is the displayed time, `player.player_time_offset` is the
+offset from the world time, and `player.is_player_time_relative` indicates
+whether that offset is relative.
+
+```python
+await player.set_player_time(6000, relative=False)
+await player.reset_player_time()
+```
+
+`set_player_time(time, relative=True)` controls only this player's time view;
+resetting it follows the world time again.
+
+### Per-player weather
+
+`player.player_weather` is the player's weather override, or `None` when the
+player follows world weather. Use `WeatherType.CLEAR` or
+`WeatherType.DOWNFALL` (strings are also accepted):
+
+```python
+await player.set_player_weather(WeatherType.DOWNFALL)
+await player.reset_player_weather()
+```
+
 ### scoreboard (setter)
 
 ```python

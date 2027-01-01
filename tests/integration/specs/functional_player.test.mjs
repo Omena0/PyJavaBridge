@@ -96,4 +96,13 @@ describe('Player operations (oracle: real bot state)', () => {
     const restored = await runCase(server, bot, 'player_health', { health: 20, food: 20 })
     assert.equal(restored.health, 20)
   })
+
+  test('per-player time and weather can be changed and reset', async () => {
+    const result = await runCase(server, bot, 'player_time_weather', {})
+
+    assert.equal(result.time, 6000)
+    assert.equal(result.time_offset, 6000)
+    assert.equal(result.time_relative, false)
+    assert.equal(result.weather, 'DOWNFALL')
+  })
 })
